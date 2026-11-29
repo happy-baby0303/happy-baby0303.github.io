@@ -4095,12 +4095,12 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
             
             body.innerHTML = activeTimerTopHtml + `
                 <div style="background: #F2F0FC; border-radius: 20px; padding: 30px 20px; text-align: center; border: 1px solid #D5D1F4; margin-bottom: 20px;">
-                    <div style="font-size: 50px; margin-bottom: 12px; animation: pulseSOS 1.5s infinite;">🤱</div>
-                    <div style="font-size: 16px; font-weight: 900; color: #6A61CE; margin-bottom: 8px;">모유 수유 기록 중 (${dir})</div>
-                    <div style="font-size: 13px; font-weight: 700; color: #7F77DD; margin-bottom: 24px;">수유가 끝나면 아래 버튼을 눌러주세요</div>
+                    <div style="display: flex; justify-content: center; margin-bottom: 12px; animation: pulseSOS 1.5s infinite;">${bnIco('breast', 60)}</div>
+                    <div style="font-size: 16px; font-weight: 900; color: #6A61CE; margin-bottom: 8px;">모유 먹이는 중 · ${dir}</div>
+                    <div style="font-size: 13px; font-weight: 700; color: #7F77DD; margin-bottom: 24px;">다 먹이면 아래 버튼을 눌러 주세요<br>창을 닫아도 시간은 계속 재요</div>
                     
                     <button onclick="window.stopBreastTimer()" style="width: 100%; padding: 16px; background: #7F77DD; color: #FFF; border: none; border-radius: 14px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(127, 119, 221,0.3);">
-                        방금 다 먹였어요 (시간 자동계산)
+                        방금 다 먹였어요
                     </button>
                     <button onclick="window.cancelBreastTimer()" style="width: 100%; margin-top: 10px; padding: 14px; background: transparent; color: #A3958A; border: none; border-radius: 16px; font-size: 14px; font-weight: 800; cursor: pointer;">
                         기록 취소
@@ -4124,7 +4124,7 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         if (uniqueAmounts.length > 0) {
             uniqueAmounts.forEach(amt => {
                 // 🚨 파란색 ➔ 보라색으로 변경 완료!
-                quickButtonsHtml += `<button type="button" class="quick-btn active" onclick="window.setFeedAmount(${amt})" style="flex-shrink: 0; padding: 10px 14px; background: rgba(127, 119, 221, 0.15); color: var(--primary); border: none; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer;">🍼 ${amt}ml</button>`;
+                quickButtonsHtml += `<button type="button" class="quick-btn active" onclick="window.setFeedAmount(${amt})" style="flex-shrink: 0; padding: 10px 14px; background: rgba(127, 119, 221, 0.15); color: var(--primary); border: none; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer;">${amt}ml</button>`;
             });
         }
         /* ⚠️ 젖병 기록이 하나도 없으면 '🍼 160ml' 단추가 대신 떴다. 막 태어난 아기(한 번에 60ml 안팎)의 첫 기록에도 160 이었다.
@@ -4133,14 +4133,14 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         let foodRecords = records.filter(r => r.type === 'feed' && r.subType === '이유식' && r.amount > 0);
         let recentFoodAmount = foodRecords.length > 0 ? foodRecords[0].amount : 60;
         let foodQuickHtml = foodRecords.length > 0
-            ? `<button type="button" class="quick-btn active" onclick="window.adjustFoodAmount(${recentFoodAmount} - parseInt(document.getElementById('v-food-amount').value||0))" style="flex-shrink: 0; padding: 10px 14px; background: #FAF4E6; color: #B98A2E; border: none; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer;">🥄 늘 먹던 ${recentFoodAmount}g</button>`
+            ? `<button type="button" class="quick-btn active" onclick="window.adjustFoodAmount(${recentFoodAmount} - parseInt(document.getElementById('v-food-amount').value||0))" style="flex-shrink: 0; padding: 10px 14px; background: #FAF4E6; color: #B98A2E; border: none; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer;">늘 먹던 ${recentFoodAmount}g</button>`
             : '';
 
         let milkHtml = `
             <div id="milk-input-area" style="margin-top: 10px;">
                 <div style="display: flex; gap: 8px; margin-bottom: 24px;">
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'feed')" style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-sub); color: #A3958A; border: none; margin:0; transition:0.2s; padding: 16px 0; border-radius: 16px; font-weight: 700; font-size: 14.5px;">🍼 분유/유축</button>
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'feed')" style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-sub); color: #A3958A; border: none; margin:0; transition:0.2s; padding: 16px 0; border-radius: 16px; font-weight: 700; font-size: 14.5px;">🤱 모유 직수</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'feed')" style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-sub); color: #A3958A; border: none; margin:0; transition:0.2s; padding: 16px 0; border-radius: 16px; font-weight: 700; font-size: 14.5px;">${bnIco('bottle', 18, 1)}분유/유축</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'feed')" style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-sub); color: #A3958A; border: none; margin:0; transition:0.2s; padding: 16px 0; border-radius: 16px; font-weight: 700; font-size: 14.5px;">${bnIco('breast', 18, 1)}모유 직수</button>
                 </div>
 
                 <div id="feed-ml-area" style="text-align: center; margin-bottom: 20px;">
@@ -4204,8 +4204,8 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
 
         body.innerHTML = baseTimeInputHtml + `
             <div style="display: flex; align-items: center; justify-content: center; background: var(--bg-sub); border-radius: 18px; padding: 4px; margin-bottom: 24px; border: none; box-sizing: border-box; height: 54px;">
-                <button id="tab-btn-milk" class="btn-main" onclick="window.toggleMammaTab('milk')" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; margin: 0; background: rgba(127, 119, 221, 0.15); color: var(--primary); border: none; border-radius: 14px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: none; transition: 0.2s;">🍼 수유</button>
-                <button id="tab-btn-food" class="btn-main" onclick="window.toggleMammaTab('food')" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; margin: 0; background: transparent; color: #A3958A; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;">🥄 이유식</button>
+                <button id="tab-btn-milk" class="btn-main" onclick="window.toggleMammaTab('milk')" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; margin: 0; background: rgba(127, 119, 221, 0.15); color: var(--primary); border: none; border-radius: 14px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: none; transition: 0.2s;">${bnIco('bottle', 18, 1)}수유</button>
+                <button id="tab-btn-food" class="btn-main" onclick="window.toggleMammaTab('food')" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; margin: 0; background: transparent; color: #A3958A; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;">${bnIco('spoon', 18, 1)}이유식</button>
             </div>
             ${milkHtml}
             ${foodHtml}
@@ -4216,9 +4216,9 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         title.innerHTML = '기저귀 기록하기';
         body.innerHTML = baseTimeInputHtml + `
             <div style="display: flex; gap: 8px; margin-bottom: 24px;">
-                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_pee')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">💧 소변</button>
-                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_poop')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">💩 대변</button>
-                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_both')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">💩 둘 다</button>
+                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_pee')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">${bnIco('drop', 18, 1)}소변</button>
+                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_poop')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">${bnIco('poop', 18, 1)}대변</button>
+                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'diaper_both')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; transition:0.2s; padding:16px 0; border-radius:16px; font-weight:700; font-size: 14.5px;">${bnIco('both', 18, 1)}둘 다</button>
             </div>
             
             <div id="diaper-status-area" style="display:none; margin-bottom:10px;">
@@ -4289,8 +4289,8 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
 
         body.innerHTML = `
             <div style="display: flex; gap: 8px; margin-bottom: 24px;" id="sleep-type-buttons">
-                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'sleep_day')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; padding:16px 0; font-size:15px; font-weight:700; transition:0.2s; border-radius:16px;">☀️ 낮잠</button>
-                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'sleep_night')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; padding:16px 0; font-size:15px; font-weight:700; transition:0.2s; border-radius:16px;">🌙 밤잠</button>
+                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'sleep_day')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; padding:16px 0; font-size:15px; font-weight:700; transition:0.2s; border-radius:16px;">${bnIco('sun', 18, 1)}낮잠</button>
+                <button class="btn-main" onclick="window.selectTrackerBtn(this, 'sleep_night')" style="flex: 1; background: var(--bg-sub); color: #A3958A; border: none; box-shadow: none; margin:0; padding:16px 0; font-size:15px; font-weight:700; transition:0.2s; border-radius:16px;">${bnIco('moon', 18, 1)}밤잠</button>
             </div>
 
             <!-- 🚨 수면 시간 박스: 테두리 삭제 & 둥글기 증가 -->
@@ -4333,7 +4333,7 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
             <!-- 재우기 소리 (sleepsound.js) — 이 창을 닫고 소리 고르기 창을 연다. 지난 기록을 고칠 때는 안 보인다 -->
             ${!window.editingTrackerId && typeof window.openSleepSounds === 'function' ? `
             <button type="button" onclick="window.openSleepSounds()" style="width:100%; margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-radius:14px; border:none; background:#F4F2FC; cursor:pointer; font-family:inherit;">
-                <span style="font-size:14px; font-weight:800; color:#4F47A5;">🎵 재우기 소리</span>
+                <span style="font-size:14px; font-weight:800; color:#4F47A5;">${bnIco('note', 16, 1)}재우기 소리</span>
                 <span style="font-size:12px; font-weight:700; color:#7F77DD; white-space:nowrap;">백색소음 · 비 · 배 속 · 오르골 ›</span>
             </button>` : ''}
             
@@ -4786,6 +4786,14 @@ window.pickBottleKind = function (kind) {
     st.subType = kind;
     window.paintBottleKind();
 };
+/* 기록 그림 — index.html 의 <symbol id="bn-…"> 을 부른다
+   (bottle 젖병 · spoon 이유식 · breast 모유 · drop 소변 · poop 대변 · both 둘 다 · sun 낮잠 · moon 밤잠 · note 재우기 소리 · pill 약).
+   inl 이면 글자 옆 작은 그림 — 선 색이 버튼 글자색을 따른다 (고른 칸은 보라, 안 고른 칸은 회갈색).
+   ⚠️ 기록 창 칸 · 기록 목록이 🍼 💩 💧 ☀️ 🌙 이모지였다. 홈 버튼(그림)을 누르면 이모지 창이 떠서 결이 갈렸다 */
+function bnIco(id, s, inl) {
+    return '<svg class="bn-ico' + (inl ? ' bn-in' : '') + '" width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#bn-' + id + '"/></svg>';
+}
+
 window.paintBottleKind = function () {
     const box = document.getElementById('bottle-kind');
     if (!box) return;
@@ -5593,16 +5601,12 @@ window.updateTrackerDashboard = function() {
                 `;
                 
                 shown.forEach(r => {
+                    /* 홈 기록하기 버튼과 같은 그림 (index.html 의 bn-…) — 예전엔 🍼 💩 💧 🌙 이모지 */
                     let icon = '✨';
-                    // 투약 기록 아이콘 추가!
-                    if (r.type === 'feed') icon = (r.subType === '이유식') ? '🥄' : '🍼';
-                    else if (r.type === 'sleep') icon = (r.subType === '밤잠' ? '🌙' : '☀️');
-                    else if (r.type === 'diaper') {
-                        if (r.subType === '소변') icon = '💧';
-                        else if (r.subType === '대변') icon = '💩';
-                        else icon = '💩';
-                    }
-                    else if (r.type === 'med') icon = '💊';
+                    if (r.type === 'feed') icon = bnIco(r.subType === '이유식' ? 'spoon' : String(r.subType || '').indexOf('모유') > -1 ? 'breast' : 'bottle', 24);
+                    else if (r.type === 'sleep') icon = bnIco(r.subType === '밤잠' ? 'moon' : 'sun', 24);
+                    else if (r.type === 'diaper') icon = bnIco(r.subType === '소변' ? 'drop' : r.subType === '대변' ? 'poop' : 'both', 24);
+                    else if (r.type === 'med') icon = bnIco('pill', 24);
 
                     let txt = '';
                     let subLine = '';   // 둘째 줄 (토핑 이유식 재료)

@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="203">
+    <meta name="baenaet-build" content="204">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -397,6 +397,8 @@ body.dark-mode #stats-sheet-content { background: #4A413C !important; }
 /* 기록 그림 (맘마 · 기저귀 · 수면 · 약) — 선은 글자색을 따른다 (어두운 화면에선 밝은 선) */
 .bn-ico { display: block; flex-shrink: 0; color: #5B4636; }
 body.dark-mode .bn-ico { color: #EADFD2; }
+/* 글자 옆에 붙는 작은 그림 (기록 창 칸) — 선 색은 버튼 글자색을 따른다: 고른 칸은 보라, 안 고른 칸은 회갈색 */
+.bn-ico.bn-in { display: inline-block; vertical-align: -0.25em; margin-right: 5px; color: inherit; }
 
 /* ========================================== */
         /* 스마트 관리(눈뽕) & 하얀색 테두리 박멸 패치 */
@@ -986,6 +988,45 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
       <rect x="8.5" y="15.5" width="31" height="17" rx="8.5" fill="none" stroke="currentColor" stroke-width="3"/>
       <path d="M24 16 V32" stroke="currentColor" stroke-width="3"/>
     </g>
+  </symbol>
+  <!-- 기록 창 · 기록 목록 (script.js 의 bnIco 가 부른다) -->
+  <symbol id="bn-spoon" viewBox="0 0 48 48">
+    <g transform="rotate(36 24 24)">
+      <ellipse cx="24" cy="14" rx="10" ry="12" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+      <ellipse cx="24" cy="13" rx="5" ry="6.2" fill="#E3BE6A"/>
+      <path d="M24 26.5 V45" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-breast" viewBox="0 0 48 48">
+    <path d="M24 4.5 C24 4.5 10.5 19.5 10.5 29.5 A13.5 13.5 0 0 0 37.5 29.5 C37.5 19.5 24 4.5 24 4.5 Z" fill="#FFFDF7" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 36.5 C22 34.9 18.4 32.8 19 29.8 C19.5 27.4 22.5 27 24 29.1 C25.5 27 28.5 27.4 29 29.8 C29.6 32.8 26 34.9 24 36.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-drop" viewBox="0 0 48 48">
+    <path d="M24 4.5 C24 4.5 10.5 19.5 10.5 29.5 A13.5 13.5 0 0 0 37.5 29.5 C37.5 19.5 24 4.5 24 4.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M17.5 30 Q17.5 24.5 21 21" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-poop" viewBox="0 0 48 48">
+    <path d="M11 41 Q6.5 41 6.5 37 Q6.5 32.5 12 32 Q10 26.5 16 25 Q15 19 21.5 18 Q22 12 28 9.5 Q27 14.5 31 17 Q36.5 18.5 33.5 24.5 Q39.5 25.5 37.5 32 Q41.5 33 41.5 37 Q41.5 41 37 41 Z" fill="#E4C6A2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M12.5 32.5 Q24 35.5 36 32.3 M16.5 25.2 Q24 27.6 32.5 25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-both" viewBox="0 0 48 48">
+    <g transform="translate(-1 9) scale(.58)">
+      <path d="M24 4.5 C24 4.5 10.5 19.5 10.5 29.5 A13.5 13.5 0 0 0 37.5 29.5 C37.5 19.5 24 4.5 24 4.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(17.5 12) scale(.66)">
+      <path d="M11 41 Q6.5 41 6.5 37 Q6.5 32.5 12 32 Q10 26.5 16 25 Q15 19 21.5 18 Q22 12 28 9.5 Q27 14.5 31 17 Q36.5 18.5 33.5 24.5 Q39.5 25.5 37.5 32 Q41.5 33 41.5 37 Q41.5 41 37 41 Z" fill="#E4C6A2" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M12.5 32.5 Q24 35.5 36 32.3 M16.5 25.2 Q24 27.6 32.5 25" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-sun" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="9.5" fill="#F3D98B" stroke="currentColor" stroke-width="3"/>
+    <path d="M24 4.5 V9 M24 39 V43.5 M4.5 24 H9 M39 24 H43.5 M10.2 10.2 L13.4 13.4 M34.6 34.6 L37.8 37.8 M10.2 37.8 L13.4 34.6 M34.6 13.4 L37.8 10.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-note" viewBox="0 0 48 48">
+    <path d="M18.5 36 V12.5 L38 8 V31.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18.5 18.5 L38 14" fill="none" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="13.5" cy="36.5" rx="6" ry="4.8" transform="rotate(-20 13.5 36.5)" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="33" cy="32" rx="6" ry="4.8" transform="rotate(-20 33 32)" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
   </symbol>
 </svg>
 <!-- 🚀 온보딩 오버레이 — 시작(카카오) · 이름 · 생일 · 단계 · 기다리는 화면
@@ -3608,7 +3649,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261127-1"></script>
+<script src="script.js?v=20261129-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -3682,7 +3723,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 저장할 때 날짜가 오늘과 많이 다르면 한 번 묻기 (바퀴가 넓어져 날짜 쪽을 스칠 수 있어서) -->
 <script src="./recordguard.js?v=1"></script>
 <!-- 기록 한 번에 — 기록 창을 열면 지난번 그대로 골라 두고, 저장 버튼에 무엇이 남는지 적는다 -->
-<script src="./quickrec.js?v=5"></script>
+<script src="./quickrec.js?v=6"></script>
 <!-- 잊은 잠 타이머 — 낮잠 4시간 반 · 밤잠 14시간이 넘게 켜져 있으면 홈과 수면 창에서 알려 주고, 그대로 남기기 전에 한 번 묻기 -->
 <script src="./sleepguard.js?v=1"></script>
 <script src="./sleepwindow.js?v=3"></script>

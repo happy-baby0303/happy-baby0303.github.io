@@ -10,9 +10,10 @@
 
    이제
      창을 열면 지난번 그대로 골라 둔다. 저장 버튼에는 무엇이 남는지 적고 보라로 칠한다.
-         🍼 분유 150ml 남기기          🤱 모유 오른쪽 15분 남기기
-         🥄 이유식 80g 남기기          💧 소변 남기기
-         ☀️ 낮잠 · 방금 잠들었어요     🌙 밤잠 9시간 20분 남기기
+         분유 150ml 남기기          모유 오른쪽 15분 남기기
+         이유식 80g 남기기          소변 남기기
+         낮잠 · 방금 잠들었어요     밤잠 9시간 20분 남기기
+     ⚠️ 예전엔 글 앞에 🍼 🤱 🥄 💧 ☀️ 🌙 을 붙였다. 위 칸들에 이미 같은 그림(index.html 의 bn-…)이 있어서 뺐다.
      모자란 게 있으면 버튼이 무엇을 골라야 하는지 말한다 (분유 · 모유 직수 중에 골라 주세요).
 
    무엇을 골라 두나
@@ -259,27 +260,26 @@
         if (t === 'feed') {
             if (st.subType === '이유식') {
                 var area = $('food-input-area');
-                if (area && area.getAttribute('data-style') === 'topping') return ['🥄 토핑 이유식 남기기', true];
+                if (area && area.getAttribute('data-style') === 'topping') return ['토핑 이유식 남기기', true];
                 var g = num(val('v-food-amount'));
-                return g > 0 ? ['🥄 이유식 ' + g + 'g 남기기', true] : ['먹은 이유식 양(g)을 적어 주세요', false];
+                return g > 0 ? ['이유식 ' + g + 'g 남기기', true] : ['먹은 이유식 양(g)을 적어 주세요', false];
             }
             if (!st.subType) return ['분유 · 모유 직수 중에 골라 주세요', false];
             if (st.subType === '모유') {
                 if (!st.status) return ['왼쪽 · 오른쪽 · 양쪽 중에 골라 주세요', false];
                 var m = num(val('v-breast-amount'));
-                return m > 0 ? ['🤱 모유 ' + st.status + ' ' + m + '분 남기기', true] : ['먹인 시간(분)을 적어 주세요', false];
+                return m > 0 ? ['모유 ' + st.status + ' ' + m + '분 남기기', true] : ['먹인 시간(분)을 적어 주세요', false];
             }
             var ml = num(val('v-feed-amount'));
-            return ml > 0 ? ['🍼 ' + st.subType + ' ' + ml + 'ml 남기기', true] : ['먹은 양(ml)을 적어 주세요', false];
+            return ml > 0 ? [st.subType + ' ' + ml + 'ml 남기기', true] : ['먹은 양(ml)을 적어 주세요', false];
         }
         if (t === 'diaper') {
             if (!st.subType) return ['소변 · 대변 · 둘 다 중에 골라 주세요', false];
-            if (st.subType === '소변') return ['💧 소변 남기기', true];
-            return [(st.subType === '대변' ? '💩 대변' : '💩 소변 + 대변') + (st.status ? ' · ' + st.status : '') + ' 남기기', true];
+            if (st.subType === '소변') return ['소변 남기기', true];
+            return [(st.subType === '대변' ? '대변' : '소변 + 대변') + (st.status ? ' · ' + st.status : '') + ' 남기기', true];
         }
         if (t === 'sleep') {
             if (!st.subType) return ['낮잠 · 밤잠 중에 골라 주세요', false];
-            var icon = st.subType === '밤잠' ? '🌙 ' : '☀️ ';
             var s = sleepStart(), now = Date.now();
             var since = Math.abs(now - s) <= 5 * MIN ? '방금 잠들었어요' : hm(s) + '부터 자는 중';
             if (st.isSleeping) {
@@ -287,10 +287,10 @@
                 // 바퀴로 잠든 시간을 바꿨으면 그게 할 일이다 — 무엇이 바뀌는지 말하고 진하게
                 if (wasSleeping) {
                     var was = Number(localStorage.getItem('tosil_sleep_start')) || 0;
-                    if (was && !isNaN(s) && Math.abs(s - was) >= MIN) return [icon + hm(s) + '에 잠든 걸로 고치기', true];
-                    return [icon + st.subType + ' · ' + hm(s) + '부터 자는 중', false];
+                    if (was && !isNaN(s) && Math.abs(s - was) >= MIN) return [hm(s) + '에 잠든 걸로 고치기', true];
+                    return [st.subType + ' · ' + hm(s) + '부터 자는 중', false];
                 }
-                return [icon + st.subType + ' · ' + since, true];
+                return [st.subType + ' · ' + since, true];
             }
             var raw = val('v-sleep-amount'), a = num(raw);
             if (a < 0) return ['깬 시간이 잠든 시간보다 앞서요', false];
@@ -301,9 +301,9 @@
                 /* ⚠️ '이미 깼으면 깬 시간 적기' 를 눌러 깬 시간 칸을 연 채 두 바퀴가 같은 시각이면 단추가 '방금 잠들었어요' 였다.
                       깼다고 해 놓고 누르면 자는 중으로 남았다. 깬 시간 칸이 열려 있으면 무엇을 돌려야 하는지 말한다 */
                 if (st.showWake) return [Math.abs(now - s) <= 5 * MIN ? '잠든 시간을 골라 주세요' : '깬 시간을 골라 주세요', false];
-                return nowish(s) ? [icon + st.subType + ' · ' + since, true] : ['깬 시간을 골라 주세요', false];
+                return nowish(s) ? [st.subType + ' · ' + since, true] : ['깬 시간을 골라 주세요', false];
             }
-            return [icon + st.subType + ' ' + dur(a) + ' 남기기', true];
+            return [st.subType + ' ' + dur(a) + ' 남기기', true];
         }
         return null;
     }
