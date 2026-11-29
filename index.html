@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="211">
+    <meta name="baenaet-build" content="212">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1268,6 +1268,31 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
   <symbol id="bn-renew" viewBox="0 0 48 48">
     <path d="M37 26.5 A13.5 13.5 0 1 1 33.2 14.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
     <path d="M34.5 6.5 L34.2 15.2 L25.6 14.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 확인 창 맨 위 (지우기 휴지통 · 묻는 말풍선 · 가족 연결 고리 · 로그아웃 문) — script.js showConfirm -->
+  <symbol id="bn-trash" viewBox="0 0 48 48">
+    <path d="M19 11 V8.5 Q19 6.5 21 6.5 H27 Q29 6.5 29 8.5 V11" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M11.5 16.5 H36.5 L34.4 39 Q34.1 42 31 42 H17 Q13.9 42 13.6 39 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="8" y="11" width="32" height="6" rx="2.5" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M19.5 22.5 V35.5 M24 22.5 V35.5 M28.5 22.5 V35.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-ask" viewBox="0 0 48 48">
+    <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M19.8 17.4 Q19.8 13.4 24 13.4 Q28.2 13.4 28.2 17 Q28.2 19.5 25.6 20.7 Q24 21.5 24 23.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="28" r="1.9" fill="currentColor"/>
+  </symbol>
+  <symbol id="bn-link" viewBox="0 0 48 48">
+    <g transform="rotate(-40 24 24)">
+      <rect x="5" y="18" width="22" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="3.4"/>
+      <rect x="21" y="18" width="22" height="12" rx="6" fill="none" stroke="#B98A2E" stroke-width="3.4"/>
+      <path d="M21.2 24 H26.8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-door" viewBox="0 0 48 48">
+    <path d="M27 9 H11.5 Q9 9 9 11.5 V36.5 Q9 39 11.5 39 H27" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 11 L22 7.5 V40.5 L9 37 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="18" cy="24" r="1.7" fill="currentColor"/>
+    <path d="M28 24 H41 M35.5 18.5 L41 24 L35.5 29.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
 </svg>
 <!-- 🚀 온보딩 오버레이 — 시작(카카오) · 이름 · 생일 · 단계 · 기다리는 화면
@@ -3907,7 +3932,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-4"></script>
+<script src="script.js?v=20261129-5"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -4171,7 +4196,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
 <div id="custom-confirm-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div style="background: var(--bg-card, #FFF); width: 85%; max-width: 320px; border-radius: 24px; padding: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;">
-        <div id="confirm-icon" style="font-size: 36px; margin-bottom: 12px;">🚨</div>
+        <div id="confirm-icon" style="font-size: 36px; margin-bottom: 12px;"></div>
         <div id="confirm-message" style="font-size: 15px; font-weight: 800; color: var(--text-m, #4A413C); line-height: 1.5; word-break: keep-all; margin-bottom: 20px;">정말 삭제하시겠습니까?</div>
         
         <!-- 안전 잠금 입력창 -->

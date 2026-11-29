@@ -7529,7 +7529,16 @@ window.showConfirm = function(message, onConfirm, icon = '🚨', confirmText = '
     modal.style.zIndex = '999999';
     
     msgEl.innerHTML = message.replace(/\n/g, '<br>');
-    iconEl.innerHTML = icon;
+    /* 맨 위 그림. ⚠️ 예전엔 넘겨받은 이모지를 그대로 넣었고, 기본값이 🚨 사이렌이라
+          사진 한 장 지울 때도, 기록 날짜를 물을 때도 사이렌이 떴다.
+          무엇에 대한 물음인지 보여 주는 그림으로 바꾼다. 표에 없는 건 빨간 단추(지우기)면 휴지통, 아니면 묻는 말풍선 */
+    const CONFIRM_ICO = { '🔗': 'link', '💬': 'qa', '📸': 'photo', '🧺': 'photo', '✍️': 'pencil', '📖': 'book', '💌': 'mail',
+        '🔄': 'renew', '🕒': 'cal', '⏰': 'moon', '🎙️': 'tape', '🕯️': 'seal', '📄': 'receipt', '👋': 'door', '🙏': 'ask',
+        '🗑️': 'trash', '✂️': 'trash', '🧹': 'trash', '🤔': 'trash' };
+    const isRed = String(confirmColor || '').toUpperCase() === '#D32F2F';
+    const ico = !icon ? '' : (CONFIRM_ICO[icon] || (isRed ? 'trash' : 'ask'));
+    iconEl.innerHTML = ico ? '<svg width="46" height="46" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-' + ico + '"/></svg>' : '';
+    iconEl.style.display = ico ? '' : 'none';
     btnOk.innerText = confirmText;
     btnOk.style.background = confirmColor;
     
@@ -11707,7 +11716,7 @@ setTimeout(() => {
 // 🔐 카카오 로그아웃 & 회원 탈퇴 엔진 (찐 카카오 서버 통신 추가!)
 // ==========================================
 window.logoutKakao = function() {
-    window.showConfirm("정말 로그아웃 하시겠습니까?", async function() {
+    window.showConfirm("로그아웃할까요?<br><span style='font-size:12.5px; font-weight:600; color:#A3958A;'>기록은 그대로예요. 다시 들어오면 이어서 써요</span>", async function() {
         // 🚨 1. 카카오 서버에서 진짜로 로그아웃 시키기!
         if (typeof Kakao !== 'undefined' && Kakao.Auth.getAccessToken()) {
             Kakao.Auth.logout(function() {
@@ -11731,7 +11740,7 @@ window.logoutKakao = function() {
               '로그아웃했어요' 뒤에도 계속 로그인된 채로 동기화됐다. 서버 로그인도 같이 끊는다. */
         try { if (window.auth && typeof window.auth.signOut === 'function') window.auth.signOut(); } catch (e) {}
 
-        window.showToast("👋 로그아웃했어요");
+        window.showToast("로그아웃했어요");
         setTimeout(() => location.reload(), 800);
     }, "👋", "로그아웃", "#A3958A");
 };
