@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="207">
+    <meta name="baenaet-build" content="208">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1080,6 +1080,87 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <circle cx="29.2" cy="16.3" r="1.9" fill="#E3BE6A"/>
     <path d="M18.6 25 L22.6 20.8 L25.6 23.4 L28 21.4 L32.4 25 Z" fill="#CFE2C6"/>
   </symbol>
+  <!-- 툴박스 (위 칩 여덟 개) · 냉장고 재료 종류 -->
+  <symbol id="bn-receipt" viewBox="0 0 48 48">
+    <path d="M11.5 5 H36.5 V42 L32.3 39 L28.1 42 L23.9 39 L19.7 42 L15.5 39 L11.5 42 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M17 12.5 H31 M17 18.5 H31 M17 24.5 H25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="16.5" y="29" width="15" height="4.6" rx="1.4" fill="#E3BE6A"/>
+  </symbol>
+  <symbol id="bn-thermo" viewBox="0 0 48 48">
+    <path d="M19.5 9.5 A4.5 4.5 0 0 1 28.5 9.5 V29.5 A8.5 8.5 0 1 1 19.5 29.5 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="36" r="4.6" fill="#F2A7A0"/>
+    <rect x="22.3" y="17" width="3.4" height="17" rx="1.7" fill="#F2A7A0"/>
+    <path d="M32.5 12 H36 M32.5 17.5 H36 M32.5 23 H36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-ruler" viewBox="0 0 48 48">
+    <g transform="rotate(-38 24 24)">
+      <rect x="4.5" y="17.5" width="39" height="13" rx="2.5" fill="#F3D98B" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M11 17.5 V23.5 M17 17.5 V21.5 M23 17.5 V23.5 M29 17.5 V21.5 M35 17.5 V23.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-tag" viewBox="0 0 48 48">
+    <path d="M25 6 H38.5 Q42 6 42 9.5 V23 Q42 24.4 41 25.4 L25.4 41 Q23.6 42.8 21.8 41 L7 26.2 Q5.2 24.4 7 22.6 L22.6 7 Q23.6 6 25 6 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="34.5" cy="13.5" r="3.2" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M17.5 30.5 L28.5 19.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="18.6" cy="21.4" r="2.4" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
+    <circle cx="27.4" cy="30.2" r="2.4" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="bn-cal" viewBox="0 0 48 48">
+    <path d="M10.5 10 H37.5 Q41.5 10 41.5 14 V20 H6.5 V14 Q6.5 10 10.5 10 Z" fill="#CFC8F2"/>
+    <rect x="6.5" y="10" width="35" height="31.5" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M6.5 20 H41.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M16 6 V13.5 M32 6 V13.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="14.5" cy="27.5" r="1.8" fill="currentColor"/><circle cx="21.5" cy="27.5" r="1.8" fill="currentColor"/>
+    <circle cx="14.5" cy="34.5" r="1.8" fill="currentColor"/><circle cx="21.5" cy="34.5" r="1.8" fill="currentColor"/>
+    <circle cx="31.5" cy="31" r="5" fill="#E3BE6A" stroke="currentColor" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="bn-cube" viewBox="0 0 48 48">
+    <path d="M10.5 18 L21 11.5 H38.5 L28 18 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M28 18 L38.5 11.5 V31 L28 38 Z" fill="#BFD3EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M10.5 18 H28 V38 H10.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14.5 22.5 V29" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M40 34 L41 37 L44 38 L41 39 L40 42 L39 39 L36 38 L39 37 Z" fill="#E3BE6A"/>
+  </symbol>
+  <symbol id="bn-baton" viewBox="0 0 48 48">
+    <g transform="rotate(-35 26 22)">
+      <path d="M13.5 16.5 H38.5 V27.5 H13.5 A3 5.5 0 0 1 13.5 16.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="38.5" cy="22" rx="3" ry="5.5" fill="#B8893A" stroke="currentColor" stroke-width="3"/>
+      <path d="M21 16.5 V27.5 M30 16.5 V27.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    </g>
+    <path d="M5 33 H12 M7 39.5 H15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <!-- 고기: 뼈 붙은 고깃덩이 (뼈 테두리는 굵은 선을 먼저 깔고 속을 덮어 하나로 이어 보이게) -->
+  <symbol id="bn-meat" viewBox="0 0 48 48">
+    <g transform="translate(-0.5 -0.6) rotate(45 24 24)">
+      <path d="M27 21.6 H40.5 V26.4 H27 Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="40.5" cy="20.8" r="3.3" fill="currentColor" stroke="currentColor" stroke-width="5"/>
+      <circle cx="40.5" cy="27.2" r="3.3" fill="currentColor" stroke="currentColor" stroke-width="5"/>
+      <path d="M27 21.6 H40.5 V26.4 H27 Z" fill="#FFF8EA"/>
+      <circle cx="40.5" cy="20.8" r="3.3" fill="#FFF8EA"/>
+      <circle cx="40.5" cy="27.2" r="3.3" fill="#FFF8EA"/>
+      <path d="M31 19.5 C28.5 13.5 22 11.5 15.5 12.5 C8 13.5 4 19 4.5 25 C5 31.5 10.5 36 17.5 35.5 C23.5 35 28.5 32.5 31 28.5 Q32.6 24 31 19.5 Z" fill="#EFB2AB" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M9.5 22.5 Q10.5 17.8 15 16.6" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-leaf" viewBox="0 0 48 48">
+    <path d="M9 40 Q6 20 24 11 Q34.5 6 41 7 Q42 13.5 37.5 23.5 Q29 40.5 9 40 Z" fill="#CFE2C6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M9 40 Q20 27 33 14.5 M18 31 Q17.5 25.5 19 21.5 M24.5 25 Q27 27.5 31.5 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-apple" viewBox="0 0 48 48">
+    <path d="M24 17 C18.5 12 8.5 13.5 8.5 25.5 C8.5 35 15 42.5 20.5 41.5 C22.3 41.1 25.7 41.1 27.5 41.5 C33 42.5 39.5 35 39.5 25.5 C39.5 13.5 29.5 12 24 17 Z" fill="#F4B9B2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 17 Q23.5 11 26.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M26.8 10.5 Q31.5 5.5 36.5 8.5 Q32 13.5 26.8 10.5 Z" fill="#CFE2C6" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M14.5 25 Q15 21 18 19.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <!-- 냉장고 '육수 · 죽' — shared/bn.svg 의 이유식 그릇과 같은 그림 (고치면 둘 다) -->
+  <symbol id="bn-bowl" viewBox="0 0 48 48">
+    <path d="M11.5 24 Q12.5 17 19.5 17.5 Q23 12.5 28.5 15.5 Q35 14.5 36.5 24 Z" fill="#CFE2C6" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M30 20 L39.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="41.2" cy="5.8" rx="2.8" ry="3.8" transform="rotate(37 41.2 5.8)" fill="#FFF8EA" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M5.5 24 H42.5 Q41.5 38 29 39.5 H19 Q6.5 38 5.5 24 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M9 28.5 H39" fill="none" stroke="#E3BE6A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M18.5 39.5 V43 H29.5 V39.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
 </svg>
 <!-- 🚀 온보딩 오버레이 — 시작(카카오) · 이름 · 생일 · 단계 · 기다리는 화면
      ⚠️ 이름 · 생일 · 단계 화면 머리에 👋 🎂 🥄 큰 이모지가 있었고, 생일 뒤 3.5초 동안 '성장 구간 분석 중…' 이 지나갔다.
@@ -1652,14 +1733,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <!-- ⚠️ 가계부가 💰(달러 표시 돈주머니), 성장이 📈(주식 그래프) 였다. 원화 가계부엔 🧾 영수증,
                     키 · 몸무게엔 📏 자 (홈 '성장 기록' 카드는 이미 📏) -->
             <div class="toolbox-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 30px;">
-                          <div id="btn-tool-money" class="tool-chip" onclick="switchTool('money', this)"><span class="t-icon">🧾</span><span class="t-label">가계부</span></div>
-                <div id="btn-tool-fever" class="tool-chip" onclick="switchTool('fever', this)"><span class="t-icon">🌡️</span><span class="t-label">해열제</span></div>
-                <div id="btn-tool-growth" class="tool-chip" onclick="switchTool('growth', this)"><span class="t-icon">📏</span><span class="t-label">성장</span></div>
-                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon">🔥</span><span class="t-label">핫딜</span></div>
-                <div id="btn-tool-formula" class="tool-chip" onclick="switchTool('formula', this)"><span class="t-icon">🍼</span><span class="t-label">퐁당맘마</span></div>
-                <div id="btn-tool-tracker" class="tool-chip" onclick="switchTool('tracker', this)"><span class="t-icon">🗓️</span><span class="t-label">언제깠지</span></div>
-                <div id="btn-tool-cube" class="tool-chip" onclick="switchTool('cube', this)"><span class="t-icon">🧊</span><span class="t-label">냉장고</span></div>
-                <div id="btn-tool-baton" class="tool-chip" onclick="switchTool('baton', this)"><span class="t-icon">💌</span><span class="t-label">바통터치</span></div>
+                          <div id="btn-tool-money" class="tool-chip" onclick="switchTool('money', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-receipt"/></svg></span><span class="t-label">가계부</span></div>
+                <div id="btn-tool-fever" class="tool-chip" onclick="switchTool('fever', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-thermo"/></svg></span><span class="t-label">해열제</span></div>
+                <div id="btn-tool-growth" class="tool-chip" onclick="switchTool('growth', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-ruler"/></svg></span><span class="t-label">성장</span></div>
+                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-tag"/></svg></span><span class="t-label">핫딜</span></div>
+                <div id="btn-tool-formula" class="tool-chip" onclick="switchTool('formula', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-bottle"/></svg></span><span class="t-label">퐁당맘마</span></div>
+                <div id="btn-tool-tracker" class="tool-chip" onclick="switchTool('tracker', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cal"/></svg></span><span class="t-label">언제깠지</span></div>
+                <div id="btn-tool-cube" class="tool-chip" onclick="switchTool('cube', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cube"/></svg></span><span class="t-label">냉장고</span></div>
+                <div id="btn-tool-baton" class="tool-chip" onclick="switchTool('baton', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-baton"/></svg></span><span class="t-label">바통터치</span></div>
             </div>
           
 
@@ -2055,11 +2136,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 카테고리 폭을 90px로 확 줄이고 플레이스홀더 폰트를 13px로 조절 -->
         <div style="display: flex; gap: 8px; margin-bottom: 12px; width: 100%;">
             <select id="cube-category" style="width: 90px; flex-shrink: 0; box-sizing: border-box; padding: 14px 4px; border-radius: 12px; background: #FBF8F3; border: 1px solid #EDE6DE; font-weight: 800; font-size: 13px; color: #4A413C; outline:none; text-align:center;">
-                <option value="meat">🥩 고기</option>
-                <option value="veg">🥦 채소</option>
-                <option value="fruit">🍎 과일</option>
-                <option value="soup">🍲 육수·죽</option>
-                <option value="etc">🧊 기타</option>
+                <option value="meat">고기</option>
+                <option value="veg">채소</option>
+                <option value="fruit">과일</option>
+                <option value="soup">육수·죽</option>
+                <option value="etc">기타</option>
             </select>
             <input type="text" id="cube-name" placeholder="직접 입력 (예: 소고기)" style="flex:1; min-width:0; box-sizing: border-box; padding:14px 10px; border-radius:12px; background: #FBF8F3; border: 1px solid #EDE6DE; font-size: 13px; font-weight: 800; color: #4A413C; outline:none;">
         </div>
@@ -2075,7 +2156,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         </div>
         
         <button class="btn-main" onclick="addCubeRecord()" style="width:100%; box-sizing: border-box; padding:18px; background: rgb(127, 119, 221) !important; color: #FFFFFF !important; border:none; border-radius:14px; font-weight:900; font-size: 16px; cursor:pointer; box-shadow:0 4px 12px rgba(127, 119, 221, 0.25) !important; margin:0; transition: 0.2s;">
-    ❄️ 냉동실 보관 시작
+    냉동실 보관 시작
 </button>
     </div>
     
@@ -3701,7 +3782,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-1"></script>
+<script src="script.js?v=20261129-2"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -3724,7 +3805,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./hotdeal.js?v=3"></script>      <!-- 핫딜: 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=1"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
-<script src="./cube.js?v=1"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
+<script src="./cube.js?v=2"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
 <script src="./baton.js?v=1"></script>        <!-- 바통터치: 부탁 단위로 합치기 · 끝낸 부탁은 안 살아난다 -->
 <script src="playdata.js"></script>
 <script src="receiptData.js?v=3"></script>

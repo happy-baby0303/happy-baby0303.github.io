@@ -3059,12 +3059,14 @@ function renderCubeQuicks() {
     quicks.forEach((q, index) => {
         /* ⚠️ 고기는 경고 빨강, 채소는 민트였다 (색 원칙에 없는 색). 색은 하나로, 종류는 그림으로 */
         const bg = '#FBF8F3', color = '#5A4D44', border = '#EDE6DE';
-        const icon = ({ meat: '🥩', veg: '🥦', fruit: '🍎', soup: '🍲', etc: '🧊' })[q.cat] || '🥦';
+        /* ⚠️ 종류 그림이 🥩 🥦 🍎 🍲 🧊 이었다 — 채소는 다 🥦 라서 '🥦 애호박' 처럼 브로콜리 그림이 애호박에 붙었다.
+              고기 · 잎 · 사과 · 그릇 · 얼음 그림 (index.html 의 bn-…) */
+        const icon = bnIco(({ meat: 'meat', veg: 'leaf', fruit: 'apple', soup: 'bowl', etc: 'cube' })[q.cat] || 'leaf', 17, 1);
 
         if (isCubeQuickEditMode) {
-            html += `<button onclick="deleteCubeQuick(${index})" style="flex-shrink:0; padding:8px 14px; background:#F6F2EC; color:#A3958A; border:1px dashed #D1D6DB; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${q.name} ❌</button>`;
+            html += `<button onclick="deleteCubeQuick(${index})" style="flex-shrink:0; padding:8px 14px; background:#F6F2EC; color:#A3958A; border:1px dashed #D1D6DB; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${q.name} <span style="font-weight:900; margin-left:2px;">×</span></button>`;
         } else {
-            html += `<button onclick="setCubeQuick('${q.cat}', '${q.name}')" style="flex-shrink:0; padding:8px 14px; background:${bg}; color:${color}; border:1px solid ${border}; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${icon} ${q.name}</button>`;
+            html += `<button onclick="setCubeQuick('${q.cat}', '${q.name}')" style="flex-shrink:0; padding:8px 14px; background:${bg}; color:${color}; border:1px solid ${border}; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${icon}${q.name}</button>`;
         }
     });
 

@@ -18,7 +18,8 @@
 (function () {
     'use strict';
     var KEY = 'tosil_cube_records', META = 'tosil_cube_meta', TOMB_TTL = 180 * 86400000;
-    var CATS = { meat: '🥩', veg: '🥦', fruit: '🍎', soup: '🍲', etc: '🧊' };
+    /* 종류 → 그림 (index.html 의 bn-…). ⚠️ 예전엔 🥩 🥦 🍎 🍲 🧊 이모지 — 채소는 모두 🥦 였다 */
+    var CATS = { meat: 'meat', veg: 'leaf', fruit: 'apple', soup: 'bowl', etc: 'cube' };
 
     function num(v) { return Number(v) || 0; }
     function $(id) { return document.getElementById(id); }
@@ -135,7 +136,8 @@
             var by = r.by === 'mom' ? ' · 엄마' : (r.by === 'dad' ? ' · 아빠' : '');
             return '<div style="background:var(--bg-card); border:1px solid var(--border); padding:14px 16px; border-radius:16px; margin-bottom:8px;">' +
                 '<div style="display:flex; align-items:center; gap:12px;">' +
-                    '<div style="font-size:22px; background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (CATS[r.cat] || '🧊') + '</div>' +
+                    '<div style="background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#5B4636;">' +
+                        '<svg width="26" height="26" aria-hidden="true"><use href="#bn-' + (CATS[r.cat] || 'cube') + '"/></svg></div>' +
                     '<div style="flex:1; min-width:0; font-size:15px; font-weight:900; color:var(--text-m); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(r.name) + '</div>' +
                     '<button type="button" onclick="useCube(\'' + esc(r.id) + '\')" style="background:#F7F3ED; color:#7A6F68; border:none; border-radius:10px; width:52px; height:38px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; font-family:inherit;">1개 쓰기</button>' +
                 '</div>' +
