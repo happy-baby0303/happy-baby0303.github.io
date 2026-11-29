@@ -101,8 +101,9 @@ const REVIEW_UID = "kakao:review";
 
 exports.reviewCustomAuth = onCall({ ...US, secrets: [REVIEW_PASS] }, async (request) => {
   const id = String((request.data && request.data.id) || "").trim().toLowerCase();
-  const pass = String((request.data && request.data.pass) || "");
-  const want = String(REVIEW_PASS.value() || "");
+  // trim both: 복사해 붙여 넣을 때 따라온 앞뒤 빈칸 · 줄바꿈은 무시한다 (비밀 저장소에 넣을 때도, 심사원이 플레이 콘솔에서 복사할 때도)
+  const pass = String((request.data && request.data.pass) || "").trim();
+  const want = String(REVIEW_PASS.value() || "").trim();
   const hash = (s) => crypto.createHash("sha256").update(s, "utf8").digest();
   const ok = want.length >= 10 && id === REVIEW_ID && crypto.timingSafeEqual(hash(pass), hash(want));
   if (!ok) {
