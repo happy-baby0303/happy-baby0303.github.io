@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 배냇함 큐레이터 그림 (유모차 · 카시트 · 젖병 · 이유식 · 장난감) — 홈 기록 그림과 같은 결 (갈색 선 · 크림 · 금색 · 연보라 · 분홍 · 세이지).
+       쓰는 곳: 육아정보 탭 '지금 쓸 …' 다섯 줄 · 육아템 배너 (index.html), 큐레이터 다섯 화면의 위 탭 (stroller · carseat · bottle · food · toy).
+       <svg width="18" height="18"><use href="../shared/bn.svg#bn-bear"/></svg> 처럼 부른다. 선은 글자색(currentColor)을 따른다.
+       ⚠️ bn-bottle 은 index.html 안의 기록 그림(sprite)에도 똑같이 있다 — 고치면 둘 다 고친다.
+       ⚠️ 예전엔 👶 🚘 🍼 🥦 🧸 이모지였다. 폰마다 모양이 다르고, 🚘 · 🥦 는 무엇을 고르는 곳인지 한 번 더 봐야 했다. -->
+  <symbol id="bn-stroller" viewBox="0 0 48 48">
+    <path d="M24 24 V8.5 A15.5 15.5 0 0 0 8.5 24 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M6.5 24 H39.5 Q38.5 35.5 28 36 H18 Q7.5 35.5 6.5 24 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M39.5 24 L43.5 12.5 M40.5 12.5 H46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="15" cy="41" r="4" fill="#FFFFFF" stroke="currentColor" stroke-width="3"/>
+    <circle cx="31" cy="41" r="4" fill="#FFFFFF" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+  <symbol id="bn-car" viewBox="0 0 48 48">
+    <path d="M5.5 32.5 V28 Q5.5 25 8.5 24.4 L12.8 23.6 L17.8 15.4 Q19.3 13.2 22 13.2 H30.8 Q33.4 13.2 34.9 15.4 L40 23 Q43 23.8 43 27.4 V32.5 Q43 35 40.5 35 H8 Q5.5 35 5.5 32.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M16.6 23.2 L20.6 16.8 Q21.3 15.9 22.4 15.9 H26 V23.2 Z M29 15.9 H31 Q32.2 15.9 33 17 L36.8 23.2 H29 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="14" cy="35.5" r="4.8" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="34.5" cy="35.5" r="4.8" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <rect x="38.6" y="26.4" width="3.4" height="2.8" rx="1.2" fill="#E3BE6A"/>
+  </symbol>
+  <symbol id="bn-bottle" viewBox="0 0 48 48">
+    <path d="M19.5 13.5 Q24 2.5 28.5 13.5 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="15.5" y="13" width="17" height="6.5" rx="2.2" fill="#E3BE6A" stroke="currentColor" stroke-width="3"/>
+    <path d="M17.5 19.5 H30.5 Q34 23 34 27.5 V39 Q34 44 29 44 H19 Q14 44 14 39 V27.5 Q14 23 17.5 19.5 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26.5 28 H30 M26.5 33.5 H30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-bowl" viewBox="0 0 48 48">
+    <path d="M11.5 24 Q12.5 17 19.5 17.5 Q23 12.5 28.5 15.5 Q35 14.5 36.5 24 Z" fill="#CFE2C6" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M30 20 L39.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="41.2" cy="5.8" rx="2.8" ry="3.8" transform="rotate(37 41.2 5.8)" fill="#FFF8EA" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M5.5 24 H42.5 Q41.5 38 29 39.5 H19 Q6.5 38 5.5 24 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M9 28.5 H39" fill="none" stroke="#E3BE6A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M18.5 39.5 V43 H29.5 V39.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-bear" viewBox="0 0 48 48">
+    <circle cx="12.8" cy="14.4" r="6.2" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="35.2" cy="14.4" r="6.2" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="11.8" cy="13.4" r="2.6" fill="#CFC8F2"/>
+    <circle cx="36.2" cy="13.4" r="2.6" fill="#CFC8F2"/>
+    <circle cx="24" cy="27" r="16" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="24" cy="32.6" rx="7.4" ry="5.8" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="18" cy="24.4" r="1.8" fill="currentColor"/>
+    <circle cx="30" cy="24.4" r="1.8" fill="currentColor"/>
+    <path d="M22 30.2 Q24 29.2 26 30.2 Q25.5 31.8 24 32 Q22.5 31.8 22 30.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="14.8" cy="30.4" r="2" fill="#F6C9C4"/>
+    <circle cx="33.2" cy="30.4" r="2" fill="#F6C9C4"/>
+  </symbol>
+</svg>
