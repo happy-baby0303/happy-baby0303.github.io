@@ -11,12 +11,14 @@
      비밀번호는 코드에 없다 (비밀 저장소 REVIEW_PASS).
 
    여는 법
-     시작 화면의 상자 그림을 4초 안에 다섯 번. 일반 사용자에게 보이는 단추는 없다.
+     시작 화면의 상자 그림을 4초 안에 다섯 번.
+     기기 언어가 한국어가 아닌 폰(심사원 폰)에는 노란 단추 아래 'Reviewer sign-in' 글씨도 보인다.
+     한국어 폰을 쓰는 사용자에게는 보이는 단추가 없다.
      플레이 콘솔 '앱 액세스' 에 이 방법과 아이디 · 비밀번호를 영어로 적어 둔다.
      심사원이 읽으니 창의 글은 영어가 먼저, 한국어를 옆에.
 
    index.html: opened.js 다음 한 줄
-     <script src="./reviewlogin.js?v=1"></script>
+     <script src="./reviewlogin.js?v=2"></script>
    ============================================================ */
 (function () {
     'use strict';
@@ -79,11 +81,24 @@
         pwIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     }
 
+    /* 기기 언어가 한국어가 아닌 폰(심사원 폰)에는 노란 단추 아래에 작은 글씨로 보여 준다.
+       ⚠️ 상자 그림 다섯 번만으로는 심사원이 못 찾을까 걱정이었다. 한국어 폰을 쓰는 사용자에게는 안 보인다 */
+    function link(step) {
+        var lang = String(navigator.language || (navigator.languages && navigator.languages[0]) || 'ko');
+        if (/^ko/i.test(lang) || document.getElementById('review-login-link')) return;
+        var foot = step.querySelector('.ob-foot') || step;
+        var a = el('button', 'display:block; margin:10px auto 0; padding:6px 10px; background:none; border:none; font-size:12.5px; font-weight:700; color:#A3958A; text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-family:inherit;', 'Reviewer sign-in');
+        a.id = 'review-login-link'; a.type = 'button';
+        a.onclick = sheet;
+        foot.appendChild(a);
+    }
+
     /* 시작 화면 상자 그림 — 4초 안에 다섯 번 */
     function hook() {
         var step = document.getElementById('onboarding-step-0');
         var img = step && step.querySelector('img');
         if (!img) return false;
+        link(step);
         if (img.__review) return true;
         img.__review = true;
         img.addEventListener('click', function () {
