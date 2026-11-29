@@ -1281,15 +1281,16 @@ window.shiftMoneyMonth = function (delta) {
 // 그 달의 항목별 합계
 /* 아기 돈 항목 — 버튼 · 목록 딱지 · 그래프 · '어디에 썼나' 가 이 표 하나를 본다.
    ⚠️ 예전엔 위생 · 식비 · 기타 셋이라 옷 · 장난감 · 책 · 유모차 · 병원비가 다 '기타' 였다.
-      옛 기록은 이름으로 읽는다 ('🧻 위생' → 기저귀 · 위생, '🍼 식비' → 분유 · 이유식, '🧸 기타' → 기타) */
+      옛 기록은 이름으로 읽는다 ('🧻 위생' → 기저귀 · 위생, '🍼 식비' → 분유 · 이유식, '🧸 기타' → 기타)
+   d 는 그림 (index.html 의 bn-…). ⚠️ 예전엔 e 로 🧷 🍼 👕 🧸 🛒 🏥 📦 이모지를 이름 앞에 붙였다 */
 window.MONEY_CATS = [
-    { k: 'diaper',  e: '🧷', n: '기저귀·위생', color: '#7F77DD', words: ['기저귀', '위생'] },
-    { k: 'food',    e: '🍼', n: '분유·이유식', color: '#B98A2E', words: ['분유', '이유식', '식비'] },
-    { k: 'clothes', e: '👕', n: '옷',          color: '#D9785B', words: ['옷'] },
-    { k: 'toy',     e: '🧸', n: '장난감·책',   color: '#E8954A', words: ['장난감', '책'] },
-    { k: 'gear',    e: '🛒', n: '용품',        color: '#5E9C88', words: ['용품'] },
-    { k: 'med',     e: '🏥', n: '병원',        color: '#C0718F', words: ['병원'] },
-    { k: 'etc',     e: '📦', n: '기타',        color: '#9C9088', words: [] }
+    { k: 'diaper',  d: 'diaper', n: '기저귀·위생', color: '#7F77DD', words: ['기저귀', '위생'] },
+    { k: 'food',    d: 'bottle', n: '분유·이유식', color: '#B98A2E', words: ['분유', '이유식', '식비'] },
+    { k: 'clothes', d: 'onesie', n: '옷',          color: '#D9785B', words: ['옷'] },
+    { k: 'toy',     d: 'bear',   n: '장난감·책',   color: '#E8954A', words: ['장난감', '책'] },
+    { k: 'gear',    d: 'bag',    n: '용품',        color: '#5E9C88', words: ['용품'] },
+    { k: 'med',     d: 'medkit', n: '병원',        color: '#C0718F', words: ['병원'] },
+    { k: 'etc',     d: 'parcel', n: '기타',        color: '#9C9088', words: [] }
 ];
 window.moneyCat = function (k) { return window.MONEY_CATS.find(c => c.k === k) || window.MONEY_CATS[window.MONEY_CATS.length - 1]; };
 window.moneyCatOf = function (h) {
@@ -1552,13 +1553,13 @@ window.addDailyExpense = async function(type, opt) {
     if(type === 'saving') {
         ledger.savedTotal += amount;
         ledger.history.unshift({ id: rid, ts: rts, by: rby, time: timeStr, ym: ymNow, amount: amount, type: 'saving', catName: '저축', memo: memo });
-        if(typeof showToast === 'function') showToast(`🎉 목표 달성을 위해 ${amount.toLocaleString()}원 저금했어요`);
+        if(typeof showToast === 'function') showToast(`${amount.toLocaleString()}원 저금했어요`);
     } else {
         ledger.total += amount;
         const C = window.moneyCat(type);
-        typeName = C.e + ' ' + C.n;
+        typeName = C.n;
         ledger.history.unshift({ id: rid, ts: rts, by: rby, time: timeStr, ym: ymNow, amount: amount, type: 'expense', cat: C.k, catName: typeName, memo: memo });
-        if(typeof showToast === 'function') showToast(`✅ ${memo || C.n} ${amount.toLocaleString()}원 적었어요`);
+        if(typeof showToast === 'function') showToast(`${memo || C.n} ${amount.toLocaleString()}원 적었어요`);
     }
     
     // 달별로 보려면 한 달치가 다 남아 있어야 한다 (30개면 두 달도 안 된다)
@@ -1614,7 +1615,7 @@ window.updateLedgerUI = function() {
             shown = ms.total;
             const lab = document.getElementById('money-total-label');
             if (lab) {
-                lab.innerText = (ym === window.moneyThisYM() ? '이번 달' : window.moneyMonthLabel(ym)) + ' 지출 💸';
+                lab.innerText = (ym === window.moneyThisYM() ? '이번 달' : window.moneyMonthLabel(ym)) + ' 지출';
             }
         }
         window.animateNumber('money-total-display', 0, shown, 800);
@@ -1657,7 +1658,7 @@ window.updateLedgerUI = function() {
                 
                 const C = window.moneyCat(window.moneyCatOf(h));
                 const bgColor = isSave ? "#F0EEFB" : C.color + '1F', textColor = isSave ? "#6A61CE" : C.color;
-                const label = isSave ? '💰 저축' : C.e + ' ' + C.n;
+                const label = isSave ? bnIco('piggy', 15, 1) + '저축' : bnIco(C.d, 15, 1) + C.n;
                 const badge = `<span style="background:${bgColor}; color:${textColor}; padding:6px 12px; border-radius:10px; font-size:13px; font-weight:900; white-space:nowrap;">${label}</span>`;
                 const amountColor = isSave ? '#7F77DD' : 'var(--text-m)';
 
@@ -1703,7 +1704,7 @@ window.paintMoneyQuick = function () {
         '<div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">' +
         list.map((x, i) => { const C = window.moneyCat(x.cat);
             return '<button type="button" onclick="window.addMoneyQuick(' + i + ')" style="max-width:100%; padding:10px 13px; border-radius:12px; border:1px solid var(--border); background:var(--bg-sub); color:var(--text-m); font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
-                C.e + ' ' + esc(x.memo || C.n) + ' <span style="color:var(--text-s); font-weight:700;">' + x.amount.toLocaleString() + '</span></button>'; }).join('') +
+                bnIco(C.d, 16, 1) + esc(x.memo || C.n) + ' <span style="color:var(--text-s); font-weight:700;">' + x.amount.toLocaleString() + '</span></button>'; }).join('') +
         '</div>';
 };
 window.addMoneyQuick = function (i) {
@@ -3075,6 +3076,9 @@ function renderCubeQuicks() {
     }
 
     container.innerHTML = html;
+    /* 고치는 중엔 '다 했어요'. ⚠️ 예전엔 늘 '⚙️ 편집' 이라 어떻게 끝내는지 몰랐다 */
+    const eb = document.getElementById('cube-quick-edit-btn');
+    if (eb) eb.innerHTML = isCubeQuickEditMode ? '다 했어요' : '<svg width="13" height="13" aria-hidden="true" style="display:inline-block; vertical-align:-0.15em; margin-right:4px;"><use href="#bn-pencil"/></svg>편집';
 }
 
 function toggleCubeQuickEdit() {
@@ -3089,7 +3093,7 @@ function deleteCubeQuick(index) {
         quicks.splice(index, 1);
         localStorage.setItem('tosil_cube_quicks', JSON.stringify(quicks));
         renderCubeQuicks();
-        showToast("🗑️ 지웠어요");
+        showToast("지웠어요");
     }, "✂️", "삭제", "#D32F2F");
 }
 window.deleteCubeQuick = deleteCubeQuick;
@@ -3613,7 +3617,7 @@ window.updateSyncBadge = function() {
         badgeBtn.style.background = "#F0EEFB";
         badgeBtn.style.color = "#6A61CE";
         badgeText.innerText = "안심 보관 중"; 
-        if(badgeIcon) badgeIcon.innerText = "☁️"; 
+        if(badgeIcon) badgeIcon.innerHTML = '<svg width="15" height="15" aria-hidden="true" style="display:block;"><use href="#bn-cloud"/></svg>';   // ⚠️ 예전 ☁️
         
         badgeBtn.style.pointerEvents = "none"; 
     } else {
@@ -3621,7 +3625,7 @@ window.updateSyncBadge = function() {
         badgeBtn.style.background = "#FFF0F1";
         badgeBtn.style.color = "#D32F2F";
         badgeText.innerText = "가족 초대하기"; 
-        if(badgeIcon) badgeIcon.innerText = "💌"; 
+        if(badgeIcon) badgeIcon.innerHTML = '<svg width="15" height="15" aria-hidden="true" style="display:block;"><use href="#bn-mail"/></svg>';    // ⚠️ 예전 💌
         
         badgeBtn.style.pointerEvents = "auto"; 
     }

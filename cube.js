@@ -125,7 +125,7 @@
         var recs = read().records.slice();
         if (!recs.length) {
             box.innerHTML = '<div style="text-align:center; padding:30px; background:var(--bg-sub); border-radius:16px; border:1px dashed var(--border);">' +
-                '<div style="font-size:24px; margin-bottom:10px;">🌬️</div><div style="font-size:13.5px; font-weight:800; color:var(--text-s); line-height:1.6;">넣어 둔 큐브가 없어요<br>얼린 날을 적어 두면 오래된 것부터 보여요</div></div>';
+                '<div style="color:#5B4636; opacity:0.5; margin-bottom:8px;"><svg width="34" height="34" aria-hidden="true"><use href="#bn-cube"/></svg></div><div style="font-size:13.5px; font-weight:800; color:var(--text-s); line-height:1.6;">넣어 둔 큐브가 없어요<br>얼린 날을 적어 두면 오래된 것부터 보여요</div></div>';
             return;
         }
         recs.sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : (String(a.date) > String(b.date) ? 1 : 0); });

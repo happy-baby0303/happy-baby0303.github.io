@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="208">
+    <meta name="baenaet-build" content="209">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1161,6 +1161,70 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <path d="M9 28.5 H39" fill="none" stroke="#E3BE6A" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M18.5 39.5 V43 H29.5 V39.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
   </symbol>
+  <!-- 머리줄 (설정 톱니 · 안심 보관 구름) · 가계부 항목 (옷 · 장난감 곰 · 용품 가방 · 병원 가방 · 기타 상자 · 저금 돼지)
+       곰은 shared/bn.svg 의 장난감 곰과 같은 그림 (고치면 둘 다) -->
+  <symbol id="bn-gear" viewBox="0 0 48 48">
+    <path d="M20.0 9.7 L20.4 4.8 L27.6 4.8 L28.0 9.7 L31.3 11.1 L35.0 7.9 L40.1 13.0 L36.9 16.7 L38.3 20.0 L43.2 20.4 L43.2 27.6 L38.3 28.0 L36.9 31.3 L40.1 35.0 L35.0 40.1 L31.3 36.9 L28.0 38.3 L27.6 43.2 L20.4 43.2 L20.0 38.3 L16.7 36.9 L13.0 40.1 L7.9 35.0 L11.1 31.3 L9.7 28.0 L4.8 27.6 L4.8 20.4 L9.7 20.0 L11.1 16.7 L7.9 13.0 L13.0 7.9 L16.7 11.1 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="24" r="6.2" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
+  </symbol>
+  <symbol id="bn-cloud" viewBox="0 0 48 48">
+    <g transform="translate(-1 1)">
+      <g fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+        <circle cx="16" cy="28.5" r="7"/><circle cx="25.5" cy="21.5" r="10"/><circle cx="34.5" cy="28" r="7.5"/><rect x="16" y="26" width="18.5" height="9.5"/>
+      </g>
+      <g fill="#FFFFFF">
+        <circle cx="16" cy="28.5" r="7"/><circle cx="25.5" cy="21.5" r="10"/><circle cx="34.5" cy="28" r="7.5"/><rect x="16" y="26" width="18.5" height="9.5"/>
+      </g>
+      <path d="M19.5 28 L23.5 31.6 L30.5 23.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-onesie" viewBox="0 0 48 48">
+    <path d="M19 7.5 Q24 13.5 29 7.5 H33.5 L41.5 13.5 L37.8 20.5 L33 18 V31 Q33 36.5 28 41 H20 Q15 36.5 15 31 V18 L10.2 20.5 L6.5 13.5 L14.5 7.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 29.2 C22.6 28 20.2 26.6 20.6 24.6 C21 23 23 22.8 24 24.2 C25 22.8 27 23 27.4 24.6 C27.8 26.6 25.4 28 24 29.2 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M21 37.5 H27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 3" />
+  </symbol>
+  <symbol id="bn-bear" viewBox="0 0 48 48">
+    <circle cx="12.8" cy="14.4" r="6.2" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="35.2" cy="14.4" r="6.2" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="11.8" cy="13.4" r="2.6" fill="#CFC8F2"/>
+    <circle cx="36.2" cy="13.4" r="2.6" fill="#CFC8F2"/>
+    <circle cx="24" cy="27" r="16" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="24" cy="32.6" rx="7.4" ry="5.8" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="18" cy="24.4" r="1.8" fill="currentColor"/>
+    <circle cx="30" cy="24.4" r="1.8" fill="currentColor"/>
+    <path d="M22 30.2 Q24 29.2 26 30.2 Q25.5 31.8 24 32 Q22.5 31.8 22 30.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="14.8" cy="30.4" r="2" fill="#F6C9C4"/>
+    <circle cx="33.2" cy="30.4" r="2" fill="#F6C9C4"/>
+  </symbol>
+  <symbol id="bn-bag" viewBox="0 0 48 48">
+    <path d="M17.5 18 V13.5 Q17.5 7 24 7 Q30.5 7 30.5 13.5 V18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M10 17 H38 L36.2 40 Q36 41.5 34.5 41.5 H13.5 Q12 41.5 11.8 40 Z" fill="#CFE2C6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="17.5" cy="22.5" r="1.7" fill="currentColor"/><circle cx="30.5" cy="22.5" r="1.7" fill="currentColor"/>
+    <path d="M15.6 28 V35.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-medkit" viewBox="0 0 48 48">
+    <path d="M18 15 V11.5 Q18 9 20.5 9 H27.5 Q30 9 30 11.5 V15" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="6.5" y="15" width="35" height="25" rx="5" fill="#F6C9C4" stroke="currentColor" stroke-width="3"/>
+    <path d="M21.4 20.5 H26.6 V25 H31 V30.2 H26.6 V34.7 H21.4 V30.2 H17 V25 H21.4 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-parcel" viewBox="0 0 48 48">
+    <rect x="7" y="11.5" width="34" height="28.5" rx="3" fill="#F3DFB0" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M7 20.5 H41" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <rect x="20" y="11.5" width="8" height="13.5" fill="#FFF8EA" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="27.5" y="29.5" width="9" height="6.5" rx="1.2" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="bn-piggy" viewBox="0 0 48 48">
+    <rect x="14.5" y="33" width="5.5" height="8" rx="2" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6"/>
+    <rect x="27.5" y="33" width="5.5" height="8" rx="2" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M27 18.5 Q28.6 11 31.4 11.2 Q34 11.5 34.6 19.5" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="23.5" cy="27.5" rx="15" ry="11.5" fill="#F6C9C4" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="38.5" cy="28" rx="3.6" ry="4.6" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="37.6" cy="26.6" r="0.9" fill="currentColor"/><circle cx="37.6" cy="29.4" r="0.9" fill="currentColor"/>
+    <circle cx="31" cy="23.5" r="1.7" fill="currentColor"/>
+    <path d="M18.5 17.4 H25" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="21.8" cy="10" r="4.3" fill="#E3BE6A" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M8.8 25.5 Q5 25.5 5.5 22 Q6 19.5 8.5 20.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
 </svg>
 <!-- 🚀 온보딩 오버레이 — 시작(카카오) · 이름 · 생일 · 단계 · 기다리는 화면
      ⚠️ 이름 · 생일 · 단계 화면 머리에 👋 🎂 🥄 큰 이모지가 있었고, 생일 뒤 3.5초 동안 '성장 구간 분석 중…' 이 지나갔다.
@@ -1390,17 +1454,17 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             배냇함
         </div>
         
-        <!-- 우측: 연동 배지 + ⚙️ 설정 딱 2개만 남겨서 여백의 미 확보! -->
+        <!-- 우측: 가족 배지 (안심 보관 중 · 가족 초대하기) + 설정 -->
         <div style="display:flex; align-items:center; gap: 10px;">
             <button id="sync-badge-btn" onclick="openFamilySyncModal()" style="background: #F7F3ED; color: #7A6F68; border: none; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: 0.2s;">
-                <span id="sync-status-icon">🔗</span><span id="sync-status-text">연동설정</span>
+                <span id="sync-status-icon" style="display:flex;"><svg width="15" height="15" aria-hidden="true" style="display:block;"><use href="#bn-mail"/></svg></span><span id="sync-status-text">가족 초대하기</span>
             </button>
             <script>/* 다시 열릴 때 큰 스크립트를 다 읽기 전까지 '🔗 연동설정' 이 잠깐 보였다. 저장된 가족 코드만 보고 바로 맞춘다 (updateSyncBadge 와 같은 모양) */
             (function () { try { var c = localStorage.getItem('family_sync_code'), b = document.getElementById('sync-badge-btn'); if (!b || !c) return;
               b.style.background = '#F0EEFB'; b.style.color = '#6A61CE'; b.style.pointerEvents = 'none';
-              document.getElementById('sync-status-text').textContent = '안심 보관 중'; document.getElementById('sync-status-icon').textContent = '☁️'; } catch (e) {} })();</script>
-          <button onclick="window.openSettingsTab()" style="background:none; border:none; font-size: 20px; cursor:pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: 0.2s;">
-                ⚙️
+              document.getElementById('sync-status-text').textContent = '안심 보관 중'; document.getElementById('sync-status-icon').innerHTML = '<svg width="15" height="15" aria-hidden="true" style="display:block;"><use href="#bn-cloud"/></svg>'; } catch (e) {} })();</script>
+          <button onclick="window.openSettingsTab()" aria-label="설정" style="background:none; border:none; font-size: 20px; cursor:pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: 0.2s;">
+                <svg width="22" height="22" aria-hidden="true" style="display:block; color:#5B4636;"><use href="#bn-gear"/></svg>
             </button>
         </div>
         
@@ -1757,7 +1821,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     
     <!-- 왼쪽: 누적 지출 영역 (화면 작아지면 자동 축소) -->
     <div style="flex: 1 1 50%; min-width: 120px;">
-        <div id="money-total-label" style="font-size: 13px; font-weight: 800; color: var(--text-s); margin-bottom: 6px;">이번 달 지출 💸</div>
+        <div id="money-total-label" style="font-size: 13px; font-weight: 800; color: var(--text-s); margin-bottom: 6px;">이번 달 지출</div>
         <div style="display:flex; align-items:baseline; gap: 4px;">
             <div id="money-total-display" style="font-size: clamp(24px, 8vw, 32px); font-weight: 900; color: var(--text-m); letter-spacing: -1px; line-height: 1; word-break: break-all;">0</div>
             <div style="font-size: 16px; font-weight: 800; color: var(--text-m); flex-shrink: 0;">원</div>
@@ -1766,7 +1830,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
 <!-- 오른쪽: 예산 영역 -->
     <div style="flex: 1 1 40%; text-align: right; min-width: 100px;">
-        <div style="font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 6px; background: #F2F0FC; display: inline-block; padding: 4px 10px; border-radius: 12px; white-space: nowrap;">이번 달 예산 🎯</div>
+        <div style="font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 6px; background: #F2F0FC; display: inline-block; padding: 4px 10px; border-radius: 12px; white-space: nowrap;">이번 달 예산</div>
         <div style="display: flex; align-items: baseline; justify-content: flex-end; width: 100%;">
             <input type="text" inputmode="numeric" id="v-budget" placeholder="500,000" onkeyup="formatNum(this); window.analyzeMoney();" style="flex: 1; min-width: 50px; font-size: 18px; font-weight: 900; border: none; outline: none; background: transparent; color: var(--text-m); text-align: right; padding: 0;">
             <span style="font-size: 14px; font-weight: 800; color: var(--text-s); margin-left: 4px; flex-shrink: 0;">원</span>
@@ -1793,15 +1857,16 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                         <!-- 카테고리 버튼들 -->
                         <div id="expense-category-area" style="opacity: 0.3; pointer-events: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform: translateY(10px);">
                             <div style="font-size: 12px; font-weight: 800; color: var(--text-s); margin-bottom: 12px;">어디에 썼나요? 누르면 바로 남아요</div>
-<!-- 아기 돈 항목 일곱 (script.js MONEY_CATS 와 같은 순서) · 저축은 아래 목표 저금통에서 -->
+<!-- 아기 돈 항목 일곱 (script.js MONEY_CATS 와 같은 순서 · 같은 그림) · 저축은 아래 목표 저금통에서
+     ⚠️ 예전엔 🧷 🍼 👕 🧸 🛒 🏥 📦 이모지 -->
                             <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%;">
-                                <button class="btn-main" onclick="window.addDailyExpense('diaper')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">🧷</span>기저귀·위생</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('food')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">🍼</span>분유·이유식</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('clothes')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">👕</span>옷</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('toy')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">🧸</span>장난감·책</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('gear')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">🛒</span>용품</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('med')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">🏥</span>병원</button>
-                                <button class="btn-main" onclick="window.addDailyExpense('etc')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><span style="display:block; font-size:19px; margin-bottom:3px;">📦</span>기타</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('diaper')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-diaper"/></svg>기저귀·위생</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('food')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-bottle"/></svg>분유·이유식</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('clothes')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-onesie"/></svg>옷</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('toy')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-bear"/></svg>장난감·책</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('gear')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-bag"/></svg>용품</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('med')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-medkit"/></svg>병원</button>
+                                <button class="btn-main" onclick="window.addDailyExpense('etc')" style="padding:12px 2px 11px; border-radius:14px; background:var(--bg-sub) !important; color:var(--text-m) !important; border:1px solid var(--border) !important; font-weight:800; font-size:12px; line-height:1.3; cursor:pointer; margin:0; box-shadow:none !important; word-break:keep-all;"><svg width="24" height="24" aria-hidden="true" style="display:block; margin:0 auto 4px; color:#5B4636;"><use href="#bn-parcel"/></svg>기타</button>
                             </div>
                         </div>
                     </div>
@@ -1809,10 +1874,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                     <div id="money-quick" style="display:none; margin-top:18px; padding-top:16px; border-top:1px dashed var(--border); text-align:center;"></div>
                 </div>
 
-                <!-- 🎁 2. 목표 저금통 -->
+                <!-- 2. 목표 저금통 (예전 🎁 → 저금 돼지) -->
                 <div class="box-main" style="border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.02); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
                     <div style="display:flex; align-items:center; gap:12px; flex: 1; min-width: 0;">
-                        <div style="font-size: 32px; background: var(--bg-sub); width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border);">🎁</div>
+                        <div style="background: var(--bg-sub); width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border); color:#5B4636;"><svg width="36" height="36" aria-hidden="true"><use href="#bn-piggy"/></svg></div>
                         <div style="flex: 1; min-width: 0;">
                             <input type="text" id="v-goal-text" placeholder="모을 곳 (예: 아기 전집)" onchange="window.saveGoal()" style="background:transparent; border:none; color:var(--text-m); font-size: 15px; font-weight: 900; width: 100%; outline:none; margin-bottom: 4px; padding: 0;">
                             <!-- 자바스크립트 자동 리사이즈 끄고, CSS 플렉스로 영역 침범 방어! -->
@@ -1854,7 +1919,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                             
                             <!-- 🌟 실시간 프로그레스 바 (기존 money-avg-percent 대체) 🌟 -->
                             <div id="v-budget-progress" style="background: #F2F0FC; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 16px; transition: background 0.5s ease;">
-                                <span style="font-size: 13px; font-weight: 800; color: #7F77DD;" id="budget-status-text">이번 달 예산의 0%를 썼어요 💸</span>
+                                <span style="font-size: 13px; font-weight: 800; color: #7F77DD;" id="budget-status-text">이번 달 예산의 0%를 썼어요</span>
                             </div>
 
                             <div id="money-insight-detail" style="font-size:13.5px; line-height:1.6; padding:18px; border-radius:16px; font-weight:700; background: var(--bg-sub); border: none; color: var(--text-m);"></div>
@@ -1862,7 +1927,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                     </div>
                     <!-- 데이터가 없을 때 빈 상태 표시 -->
                     <div id="money-empty-state" style="padding: 30px 0; text-align: center; color: var(--text-s); font-size: 13.5px; font-weight: 800;">
-                        위에서 금액을 입력하면<br>자동으로 분석 리포트가 완성됩니다 ✨
+                        아직 이번 달 기록이 없어요.<br>위에 금액을 적고 항목을 눌러 주세요.
                     </div>
                 </div>
 
@@ -2064,7 +2129,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <div style="background: #FFFFFF; border-radius: 20px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
     <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 8px 0; color: #4A413C; letter-spacing: -0.5px;">핫딜 계산기</h2>
     <div style="font-size: 12.5px; font-weight: 600; color: #7A6F68; margin: 0 0 14px 0; line-height: 1.4; word-break: keep-all;">
-        📢 본 서비스는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        본 서비스는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
     </div>
     <p style="font-size: 13.5px; font-weight: 700; color: #7A6F68; line-height: 1.6; word-break: keep-all; margin: 0 0 20px 0;">
         묶음마다 장수가 달라도 1장 값(분유는 100g 값)으로 비교해요. 산 값을 남겨 두면 다음에 이번이 싼지 알려 드려요.
@@ -2126,7 +2191,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div style="font-size: 14px; font-weight: 800; color: #4A413C;">자주 얼리는 재료</div>
-            <button onclick="toggleCubeQuickEdit()" style="background: #FBF8F3; border: 1px solid #EDE6DE; color: #7A6F68; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:800; cursor:pointer; transition:0.2s;">⚙️ 편집</button>
+            <button id="cube-quick-edit-btn" onclick="toggleCubeQuickEdit()" style="background: #FBF8F3; border: 1px solid #EDE6DE; color: #7A6F68; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:800; cursor:pointer; transition:0.2s;"><svg width="13" height="13" aria-hidden="true" style="display:inline-block; vertical-align:-0.15em; margin-right:4px;"><use href="#bn-pencil"/></svg>편집</button>
         </div>
         
         <div id="cube-quick-container" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; margin-bottom:16px; scrollbar-width:none;">
@@ -3782,7 +3847,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-2"></script>
+<script src="script.js?v=20261129-3"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -3796,7 +3861,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./rolelock.js?v=8"></script>
 <script src="./grandhome.js?v=2"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
     <script src="./sitterplus.js?v=3"></script>
-    <script src="./duty.js?v=6"></script>
+    <script src="./duty.js?v=7"></script>
 <script src="./graveyard.js"></script>
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
@@ -3805,7 +3870,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./hotdeal.js?v=3"></script>      <!-- 핫딜: 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=1"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
-<script src="./cube.js?v=2"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
+<script src="./cube.js?v=3"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
 <script src="./baton.js?v=1"></script>        <!-- 바통터치: 부탁 단위로 합치기 · 끝낸 부탁은 안 살아난다 -->
 <script src="playdata.js"></script>
 <script src="receiptData.js?v=3"></script>
