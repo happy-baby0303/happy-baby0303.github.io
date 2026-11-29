@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="221">
+    <meta name="baenaet-build" content="222">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1277,6 +1277,18 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
   <symbol id="bn-word" viewBox="0 0 48 48">
     <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 26.5 C21.8 24.8 18.8 22.9 19.3 20.2 C19.7 18.2 22.6 17.8 24 19.7 C25.4 17.8 28.3 18.2 28.7 20.2 C29.2 22.9 26.2 24.8 24 26.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 의료 창 (사이트에서만) — 우는 아기 · 전화 수화기 — index.html SOS · script.js 응급처치 · emergency119.js -->
+  <symbol id="bn-cry" viewBox="0 0 48 48">
+    <circle cx="24" cy="25.5" r="17" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <path d="M22 9 Q24.5 5.5 28 7.5 Q25.5 8.5 26 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14.5 22.5 Q17.5 19.5 20.5 22.5 M27.5 22.5 Q30.5 19.5 33.5 22.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="24" cy="32" rx="4.6" ry="3.8" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M14 26.5 Q11.6 30 11.6 31.4 A2.4 2.4 0 0 0 16.4 31.4 Q16.4 30 14 26.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M34 26.5 Q31.6 30 31.6 31.4 A2.4 2.4 0 0 0 36.4 31.4 Q36.4 30 34 26.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-call" viewBox="0 0 48 48">
+    <path d="M15 6.5 H19.5 Q21 6.5 21.5 8 L24 15 Q24.5 16.6 23.2 17.6 L19.8 20.2 Q22.5 26 28 28.4 L30.6 25 Q31.6 23.7 33.2 24.2 L40 26.6 Q41.5 27.1 41.5 28.6 V33.5 Q41.5 41.5 33.5 41.5 Q8 40 6.5 14.5 Q6.5 6.5 15 6.5 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
   </symbol>
   <!-- 열리는 창 — 재우기 소리(백색소음 물결 · 빗소리) · 목소리 녹음 마이크 · 예방접종 주사기 — sleepsound.js · voice.js · vaccine.js -->
   <symbol id="bn-rain" viewBox="0 0 48 48">
@@ -3260,19 +3272,19 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
         <div id="sos-step-choice" style="margin-top:10px;">
             <div style="text-align:center; margin-bottom:20px;">
-                <div style="font-size:32px; margin-bottom:8px;">🚨</div>
+                <svg class="bn-ico" width="40" height="40" aria-hidden="true" style="margin:0 auto 8px;"><use href="#bn-siren"/></svg>
                 <div style="font-size:18px; font-weight:900; color:var(--text-m);">어떤 상황인가요?</div>
                 <div style="font-size:13px; color:var(--text-s); margin-top:4px;">당황하지 마시고 해당하는 버튼을 눌러주세요.</div>
             </div>
             
             <div style="display:flex; gap:12px; width:100%;">
                 <button class="sos-btn-cry box-tint-blue" onclick="window.showSosChecklist()" style="flex:1; height:135px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:16px; text-align:center; cursor:pointer; padding:10px; box-sizing:border-box;">
-                    <div style="font-size:26px; margin-bottom:8px;">😭</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin-bottom:8px;"><use href="#bn-cry"/></svg>
                     <div style="font-size:14px; font-weight:900; color:var(--primary); margin-bottom:4px; line-height:1.2; word-break:keep-all;">아기가 계속 울어요</div>
                     <div style="font-size:11px; font-weight:800; color:var(--primary); opacity:0.8;">30초 원인 파악</div>
                 </button>
                 <button class="sos-btn-medical box-tint-red" onclick="window.showSosMedical()" style="flex:1; height:135px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:16px; text-align:center; cursor:pointer; padding:10px; box-sizing:border-box;">
-                    <div style="font-size:26px; margin-bottom:8px;">🚑</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin-bottom:8px;"><use href="#bn-medkit"/></svg>
                     <div style="font-size:14px; font-weight:900; color:var(--danger); margin-bottom:4px; line-height:1.2; word-break:keep-all;">열이 나거나 아파요</div>
                     <div style="font-size:11px; font-weight:800; color:var(--danger); opacity:0.8;">119 의료상담</div>
                 </button>
@@ -3285,10 +3297,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 응급실에 가야 할지 망설여진다면 <strong>119에 전화해서 전문의(의사) 상담</strong>을 먼저 받아보세요. 24시간 친절하게 증상 상담과 대처법을 알려줍니다.
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
-                <a href="tel:119" style="text-align:center; display:block; background:var(--danger); color:#FFF; padding:16px; border-radius:14px; font-size:15px; font-weight:900; text-decoration:none; box-shadow:0 4px 12px rgba(240,68,82,0.2);">🚨 119 전문의 상담 전화걸기</a>
+                <a href="tel:119" style="text-align:center; display:block; background:var(--danger); color:#FFF; padding:16px; border-radius:14px; font-size:15px; font-weight:900; text-decoration:none; box-shadow:0 4px 12px rgba(240,68,82,0.2);"><svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true" style="color:#FFFFFF;"><use href="#bn-call"/></svg>119 전문의 상담 전화걸기</a>
                 <div style="display:flex; gap:10px; margin-top:8px;">
-    <a href="https://www.e-gen.or.kr/moonlight/main.do" target="_blank" class="box-tint-yellow" style="flex:1; text-align:center; padding:14px 0; border-radius:12px; font-size:12px; font-weight:900; color:#B78103; text-decoration:none; white-space:nowrap; letter-spacing:-0.5px;">🌙 달빛어린이병원</a>
-    <a href="https://www.pharm114.or.kr/" target="_blank" class="box-tint-green" style="flex:1; text-align:center; padding:14px 0; border-radius:12px; font-size:12px; font-weight:900; color:#A07722; text-decoration:none; white-space:nowrap; letter-spacing:-0.5px;">💊 휴일/심야 약국</a>
+    <a href="https://www.e-gen.or.kr/moonlight/main.do" target="_blank" class="box-tint-yellow" style="flex:1; text-align:center; padding:14px 0; border-radius:12px; font-size:12px; font-weight:900; color:#B78103; text-decoration:none; white-space:nowrap; letter-spacing:-0.5px;">달빛어린이병원</a>
+    <a href="https://www.pharm114.or.kr/" target="_blank" class="box-tint-green" style="flex:1; text-align:center; padding:14px 0; border-radius:12px; font-size:12px; font-weight:900; color:#A07722; text-decoration:none; white-space:nowrap; letter-spacing:-0.5px;">휴일/심야 약국</a>
 </div>
             </div>
         </div>
@@ -3297,23 +3309,23 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div style="text-align:center; font-size:18px; font-weight:900; margin-bottom:16px; color:var(--text-m);">자지러질 때 30초 체크리스트</div>
             <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
                 <div class="box-sub" style="padding:14px; border-radius:12px;">
-                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;">🍼 배가 고픈가요?</div>
+                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-bottle"/></svg>배가 고픈가요?</div>
                     <div style="font-size:12px; color:var(--text-s);">마지막 수유 시간을 확인하고 쪽쪽이를 물려보세요.</div>
                 </div>
                 <div class="box-sub" style="padding:14px; border-radius:12px;">
-                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;">💩 기저귀가 찝찝한가요?</div>
+                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-diaper"/></svg>기저귀가 찝찝한가요?</div>
                     <div style="font-size:12px; color:var(--text-s);">대소변을 확인하고 발진이 없는지 체크하세요.</div>
                 </div>
                 <div class="box-sub" style="padding:14px; border-radius:12px;">
-                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;">💨 배에 가스가 찼나요? (영아산통)</div>
+                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-wave"/></svg>배에 가스가 찼나요? (영아산통)</div>
                     <div style="font-size:12px; color:var(--text-s);">배가 빵빵한지 만져보고, 하늘 자전거 마사지를 해주세요.</div>
                 </div>
                 <div class="box-sub" style="padding:14px; border-radius:12px;">
-                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;">🌡️ 방이 너무 덥거나 춥나요?</div>
+                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-thermo"/></svg>방이 너무 덥거나 춥나요?</div>
                     <div style="font-size:12px; color:var(--text-s);">아기 목덜미나 등을 만져보고 땀이 났는지 확인하세요.</div>
                 </div>
                 <div class="box-sub" style="padding:14px; border-radius:12px;">
-                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;">👕 옷이나 기저귀가 불편한가요?</div>
+                    <div style="font-weight:900; color:var(--text-m); font-size:14px; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-onesie"/></svg>옷이나 기저귀가 불편한가요?</div>
                     <div style="font-size:12px; color:var(--text-s); word-break:keep-all;">라벨이 찌르거나, 머리카락이 발가락에 감겼는지 살피세요.</div>
                 </div>
             </div>
@@ -4046,7 +4058,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-3"></script>
+<script src="script.js?v=20261130-4"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -4155,10 +4167,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./feverguard.js?v=2"></script> 
 <script src="./mobile.js?v=3"></script>
 <script src="./fit.js"></script>
-<script src="./emergency119.js?v=5"></script>
+<script src="./emergency119.js?v=6"></script>
 <script src="./libraryplus.js?v=5"></script>
 <script src="./infopick.js?v=10"></script>
-<script src="./sosplus.js"></script>
+<script src="./sosplus.js?v=2"></script>
 <!-- 🍎 아이폰은 홈 화면에 담아둔 앱에만 알림을 준다.
      그 안내를 띄운다. 안드로이드·PC 에서는 아무 일도 안 한다. -->
 <script src="./iospush.js?v=1"></script>
@@ -4171,7 +4183,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 창이 화면보다 길어지면 창 안에서 스크롤되게 — 큰 글씨 폰 · 작은 폰 · 가로 화면의 마지막 안전망 -->
 <script src="./sheetfit.js?v=2"></script>
 <!-- 💉 예방접종 일정 (질병관리청 표준일정) -->
-<script src="./vaccine.js?v=2"></script>
+<script src="./vaccine.js?v=3"></script>
 <!-- 🕯️ 가까운 날에 열리는 봉인 편지 -->
 <script src="./sealsoon.js?v=3"></script>
 <!-- 🎨 하단 탭 아이콘(icons.js)은 탭 줄(</nav>) 바로 다음으로 옮겼다 -->

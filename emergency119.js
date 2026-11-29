@@ -334,11 +334,11 @@
                 'text-decoration:none; margin-top:16px; padding:17px; ' +
                 'background:rgba(211,46,46,0.09); border:1.5px solid rgba(211,46,46,0.30); ' +
                 'color:' + RED + '; border-radius:14px; font-size:16px; font-weight:900; letter-spacing:-0.3px;">' +
-                '<span style="font-size:17px;">📞</span> 119 전화걸기</a>' +
+                '<svg class="bn-ico bn-in" width="19" height="19" aria-hidden="true" style="margin-right:0;"><use href="#bn-call"/></svg>119 전화걸기</a>' +   // ⚠️ 예전엔 📞 이모지 · 연한 빨간 바탕이라 선은 글자색(빨강)을 따른다
 
             '<div style="display:flex; gap:8px; margin-top:8px;">' +
-                softBtn("📋 복사하기", "window.copy119()") +
-                softBtn("🌙 문 연 병원", "", "https://www.e-gen.or.kr/moonlight/main.do") +
+                softBtn("복사하기", "window.copy119()") +
+                softBtn("문 연 병원", "", "https://www.e-gen.or.kr/moonlight/main.do") +
             '</div>' +
 
             '<div style="font-size:11px; font-weight:600; color:var(--text-sub); ' +

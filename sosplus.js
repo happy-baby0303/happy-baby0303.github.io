@@ -73,7 +73,7 @@
             return '<div onclick="window.markSwallowTime()" ' +
                 'style="text-align:center; padding:14px; background:var(--bg-sub); ' +
                 'border-radius:13px; font-size:13px; font-weight:800; color:var(--text-m); cursor:pointer;">' +
-                '🕐 삼킨 시각 기록해두기</div>';
+                '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-cal"/></svg>삼킨 시각 기록해두기</div>';   // ⚠️ 예전엔 🕐 이모지
         }
         var d = new Date(at);
         return '<div style="background:rgba(211,46,46,0.07); border:1px solid rgba(211,46,46,0.20); ' +
@@ -95,7 +95,7 @@
 
     function head(icon, title, sub, color) {
         return '<div style="text-align:center; margin-bottom:18px;">' +
-            '<div style="font-size:30px; margin-bottom:6px;">' + icon + '</div>' +
+            '<svg class="bn-ico" width="40" height="40" aria-hidden="true" style="margin:0 auto 6px;"><use href="#bn-' + icon + '"/></svg>' +   // ⚠️ 예전엔 이모지 (😨 🚨)
             '<div style="font-size:17px; font-weight:900; color:' + (color || "var(--text-m)") + ';">' + esc(title) + '</div>' +
             '<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-top:4px; ' +
                 'line-height:1.55; word-break:keep-all;">' + esc(sub) + '</div>' +
@@ -106,7 +106,7 @@
         return '<a href="tel:119" style="display:block; text-align:center; text-decoration:none; ' +
             'padding:16px; background:rgba(211,46,46,0.09); border:1.5px solid rgba(211,46,46,0.30); ' +
             'color:' + RED + '; border-radius:14px; ' +
-            'font-size:15.5px; font-weight:900; margin-top:6px;">📞 ' + esc(label || "119 전화걸기") + '</a>';
+            'font-size:15.5px; font-weight:900; margin-top:6px;"><svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true"><use href="#bn-call"/></svg>' + esc(label || "119 전화걸기") + '</a>';   // ⚠️ 예전엔 📞 이모지
     }
 
     function block(color, bg, title, lines) {
@@ -126,36 +126,36 @@
 
     function swallowHTML() {
         return '' +
-        head("😨", "무언가를 삼켰어요", "지금 숨을 못 쉬거나 축 처지면 바로 119부터 누르세요", RED) +
+        head("pill", "무언가를 삼켰어요", "지금 숨을 못 쉬거나 축 처지면 바로 119부터 누르세요", RED) +
 
         '<div id="swallow-clock" style="margin-bottom:14px;">' + clockHTML() + '</div>' +
 
-        block(RED, "rgba(211,46,46,0.06)", "🚫 절대 하면 안 되는 세 가지", [
+        block(RED, "rgba(211,46,46,0.06)", "절대 하면 안 되는 세 가지", [
             "<b>억지로 토하게 하지 마세요.</b> 세제·표백제·석유류는 올라오면서 식도와 기도를 한 번 더 태웁니다",
             "<b>손가락을 넣어 빼지 마세요.</b> 더 깊이 밀려 들어갑니다",
             "<b>물·우유·음식을 임의로 먹이지 마세요.</b> 119나 의사 지시를 먼저 받으세요"
         ]) +
 
-        block(RED, "rgba(211,46,46,0.06)", "🚨 지금 바로 응급실 — 기다리지 마세요", [
+        block(RED, "rgba(211,46,46,0.06)", "지금 바로 응급실 — 기다리지 마세요", [
             "<b>단추형 전지(동전 모양)</b> — 식도에 걸리면 몇 시간 안에 화상이 생깁니다. 제일 급합니다",
             "<b>자석 두 개 이상</b> — 장을 사이에 두고 붙어 구멍을 냅니다",
             "<b>바늘·핀·이쑤시개 같은 날카로운 것</b>",
             "숨이 가쁘거나, 침을 계속 흘리거나, 삼키기를 힘들어할 때"
         ]) +
 
-        block(ORANGE, "rgba(224,123,57,0.07)", "📞 먼저 119에 전화할 것", [
+        block(ORANGE, "rgba(224,123,57,0.07)", "먼저 119에 전화할 것", [
             "<b>세제 · 표백제 · 화장품 · 방향제 · 석유류</b>",
             "<b>어른 약</b> — 무엇을 몇 알, 언제 먹었는지 확인하세요",
             "<b>담배 · 니코틴 액상</b>",
             "무엇을 삼켰는지 모를 때"
         ]) +
 
-        block("#5A8F6B", "rgba(90,143,107,0.07)", "🩺 병원에서 확인받을 것", [
+        block("#5A8F6B", "rgba(90,143,107,0.07)", "병원에서 확인받을 것", [
             "<b>동전 · 작은 장난감 조각</b> — 잘 먹고 잘 놀아도 걸려 있을 수 있어요",
             "<b>땅콩 · 견과류</b> — 기침이나 쌕쌕거림이 남으면 기도로 들어간 것일 수 있습니다"
         ]) +
 
-        block("#7F77DD", "rgba(127,119,221,0.07)", "🎒 병원에 가져갈 것", [
+        block("#7F77DD", "rgba(127,119,221,0.07)", "병원에 가져갈 것", [
             "삼킨 것과 <b>똑같은 물건</b> (같은 전지, 같은 약, 같은 세제 용기)",
             "제품 <b>포장과 성분표</b>",
             "<b>삼킨 시각</b>과 대략의 양 — 위에 적어두신 시계를 그대로 읽어주세요"
@@ -167,7 +167,7 @@
             ? '<div onclick="window.openEmergencyModal(\'heimlich\')" ' +
               'style="text-align:center; padding:15px; margin-top:8px; background:var(--bg-sub); ' +
               'color:var(--text-m); border-radius:14px; font-size:13.5px; font-weight:800; cursor:pointer;">' +
-              '🫁 숨을 못 쉬어요 · 하임리히 보기</div>'
+              '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-hand"/></svg>숨을 못 쉬어요 · 하임리히 보기</div>'   // ⚠️ 예전엔 🫁 이모지
             : '') +
 
         '<div style="font-size:11px; font-weight:600; color:var(--text-sub); ' +
@@ -180,7 +180,7 @@
 
     function anaHTML() {
         return '' +
-        head("🚨", "알레르기 쇼크가 의심돼요", "아나필락시스는 몇 분 만에 나빠집니다. 나아 보여도 병원에 가야 해요", RED) +
+        head("siren", "알레르기 쇼크가 의심돼요", "아나필락시스는 몇 분 만에 나빠집니다. 나아 보여도 병원에 가야 해요", RED) +
 
         block(RED, "rgba(211,46,46,0.06)", "두 가지가 같이 오면 119 · 숨쉬기 힘들어하거나 축 처지면 그것 하나로도 바로 119", [
             "전신에 <b>두드러기</b>가 번짐",
@@ -265,7 +265,7 @@
             "cursor:pointer; padding:10px; box-sizing:border-box; " +
             "border:1px solid " + color + "33; background:" + color + "12;";
         b.innerHTML =
-            '<div style="font-size:26px; margin-bottom:8px;">' + icon + '</div>' +
+            '<svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin-bottom:8px;"><use href="#bn-' + icon + '"/></svg>' +   // ⚠️ 예전엔 이모지
             '<div style="font-size:14px; font-weight:900; color:' + color + '; margin-bottom:4px; ' +
                 'line-height:1.2; word-break:keep-all;">' + esc(title) + '</div>' +
             '<div style="font-size:11px; font-weight:800; color:' + color + '; opacity:0.8;">' + esc(sub) + '</div>';
@@ -286,9 +286,9 @@
         row.style.cssText = "display:flex; gap:12px; width:100%; margin-top:12px;";
 
         row.appendChild(tile("sos-btn-swallow", "window.showSosSwallow()",
-            "😨", "무언가를 삼켰어요", "약 · 세제 · 전지", RED));
+            "pill", "무언가를 삼켰어요", "약 · 세제 · 전지", RED));
         row.appendChild(tile("sos-btn-ana", "window.showSosAnaphylaxis()",
-            "🚨", "알레르기 쇼크 같아요", "두드러기 + 숨차함", ORANGE));
+            "siren", "알레르기 쇼크 같아요", "두드러기 + 숨차함", ORANGE));
 
         choice.appendChild(row);
     }

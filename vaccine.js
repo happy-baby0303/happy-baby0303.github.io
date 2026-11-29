@@ -497,7 +497,7 @@
 
             '<div style="display:flex; justify-content:space-between; align-items:center;">' +
                 '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); ' +
-                    'letter-spacing:-0.4px;">💉 예방접종</span>' +
+                    'letter-spacing:-0.4px;"><svg class="bn-ico bn-in" width="19" height="19" aria-hidden="true"><use href="#bn-syringe"/></svg>예방접종</span>' +
                 '<span onclick="document.getElementById(\'vaccine-sheet\').remove()" ' +
                     'style="font-size:22px; font-weight:300; color:var(--text-sub); ' +
                     'cursor:pointer; line-height:1; padding:0 6px;">×</span>' +
