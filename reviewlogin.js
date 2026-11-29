@@ -12,13 +12,13 @@
 
    여는 법
      시작 화면의 상자 그림을 4초 안에 다섯 번.
-     기기 언어가 한국어가 아닌 폰(심사원 폰)에는 노란 단추 아래 'Reviewer sign-in' 글씨도 보인다.
-     한국어 폰을 쓰는 사용자에게는 보이는 단추가 없다.
+     플레이 앱 안에서는 늘, 사이트에서는 기기 언어가 한국어가 아닐 때 노란 단추 아래 'Reviewer sign-in' 글씨도 보인다.
+     사이트를 한국어 폰으로 여는 사용자에게는 보이는 단추가 없다.
      플레이 콘솔 '앱 액세스' 에 이 방법과 아이디 · 비밀번호를 영어로 적어 둔다.
      심사원이 읽으니 창의 글은 영어가 먼저, 한국어를 옆에.
 
    index.html: opened.js 다음 한 줄
-     <script src="./reviewlogin.js?v=2"></script>
+     <script src="./reviewlogin.js?v=3"></script>
    ============================================================ */
 (function () {
     'use strict';
@@ -81,11 +81,15 @@
         pwIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     }
 
-    /* 기기 언어가 한국어가 아닌 폰(심사원 폰)에는 노란 단추 아래에 작은 글씨로 보여 준다.
-       ⚠️ 상자 그림 다섯 번만으로는 심사원이 못 찾을까 걱정이었다. 한국어 폰을 쓰는 사용자에게는 안 보인다 */
+    /* 노란 단추 아래 작은 글씨 'Reviewer sign-in'.
+       ⚠️ 상자 그림 다섯 번만으로는 심사원이 못 찾을까 걱정이었다.
+         - 플레이 앱(앱 껍데기) 안: 언어와 상관없이 보인다. 심사원 폰이 한국어일 수도 있어서.
+           지금 플레이 앱을 쓰는 사람은 비공개 테스터뿐이다. 승인 뒤 숨길지는 그때 정한다.
+         - 사이트(크롬 · 사파리): 기기 언어가 한국어가 아닐 때만 */
     function link(step) {
         var lang = String(navigator.language || (navigator.languages && navigator.languages[0]) || 'ko');
-        if (/^ko/i.test(lang) || document.getElementById('review-login-link')) return;
+        var inApp = !!window.__NATIVE_APP__ || /BaenatApp/i.test(navigator.userAgent || '');
+        if ((!inApp && /^ko/i.test(lang)) || document.getElementById('review-login-link')) return;
         var foot = step.querySelector('.ob-foot') || step;
         var a = el('button', 'display:block; margin:10px auto 0; padding:6px 10px; background:none; border:none; font-size:12.5px; font-weight:700; color:#A3958A; text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-family:inherit;', 'Reviewer sign-in');
         a.id = 'review-login-link'; a.type = 'button';
