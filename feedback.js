@@ -100,7 +100,7 @@
                         '<div style="font-size:13.5px; font-weight:600; color:var(--text-m); margin-top:3px; line-height:1.5; word-break:keep-all; white-space:pre-wrap; ' + CLAMP + '">' + esc(x.text) + '</div>' +
                         (x.reply
                             ? '<div style="margin-top:10px; padding:10px 12px; border-radius:10px; background:#F4F2FC;">' +
-                                  '<div style="font-size:11.5px; font-weight:800; color:#6A61CE;">💌 답장 · ' + day(x.repliedAt || x.at) + '</div>' +
+                                  '<div style="font-size:11.5px; font-weight:800; color:#6A61CE;"><svg class="bn-ico bn-in" width="15" height="15" aria-hidden="true"><use href="#bn-mail"/></svg>답장 · ' + day(x.repliedAt || x.at) + '</div>' +
                                   '<div style="font-size:13.5px; font-weight:600; color:#4F47A5; margin-top:3px; line-height:1.55; word-break:keep-all; white-space:pre-wrap;">' + esc(x.reply) + '</div>' +
                               '</div>'
                             : '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:6px;">읽고 답장해 드릴게요</div>') +
@@ -165,7 +165,7 @@
             '<div style="font-size:11px; color:#71717A; margin-top:6px; word-break:break-all;">' + esc(x.device || "") + '</div>' +
             '<div id="fb-r-' + id + '" style="margin-top:12px;">' +
                 (x.reply
-                    ? '<div style="padding:10px 12px; border-radius:10px; background:#3B3655; color:#DCD8F5; font-size:13.5px; line-height:1.55; white-space:pre-wrap;">💌 ' + esc(x.reply) + '</div>'
+                    ? '<div style="padding:10px 12px; border-radius:10px; background:#3B3655; color:#DCD8F5; font-size:13.5px; line-height:1.55; white-space:pre-wrap;">' + esc(x.reply) + '</div>'
                     : (id ? '<textarea id="fb-rt-' + id + '" rows="3" placeholder="답장을 쓰면 보낸 사람 폰으로 알림이 가요" style="width:100%; box-sizing:border-box; border-radius:12px; border:1px solid #52525B; background:#18181B; color:#FFFFFF; font-size:16px; padding:10px 12px; font-family:inherit; resize:none;"></textarea>' +
                            '<div onclick="window.__fbReply(\'' + id + '\')" style="margin-top:8px; text-align:center; padding:11px; border-radius:12px; background:#7F77DD; color:#FFFFFF; font-size:14px; font-weight:900; cursor:pointer;">답장 보내기</div>' : '')) +
             '</div>' +
@@ -178,7 +178,7 @@
         w.id = "fb-inbox";
         w.setAttribute("style", "position:fixed; inset:0; z-index:10000000; background:#18181B; overflow-y:auto; padding:22px 18px 40px; box-sizing:border-box;");
         w.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">' +
-                '<div style="font-size:20px; font-weight:900; color:#FFFFFF;">📮 의견함</div>' +
+                '<div style="font-size:20px; font-weight:900; color:#FFFFFF;">의견함</div>' +
                 '<div id="fb-inbox-x" style="font-size:22px; color:#FFFFFF; cursor:pointer; padding:4px 8px;">✕</div>' +
             '</div>' +
             '<div id="fb-inbox-list" style="font-size:13.5px; font-weight:600; color:#A1A1AA;">불러오는 중…</div>';
@@ -202,7 +202,7 @@
             var r = await window.httpsCallable(window.functions, "replyFeedback")({ id: id, reply: reply });
             var d = (r && r.data) || {};
             if (!d.ok) { toast("보내지 못했어요 (" + (d.error || "?") + ")"); return; }
-            if (box) box.innerHTML = '<div style="padding:10px 12px; border-radius:10px; background:#3B3655; color:#DCD8F5; font-size:13.5px; line-height:1.55; white-space:pre-wrap;">💌 ' + esc(reply) + '</div>';
+            if (box) box.innerHTML = '<div style="padding:10px 12px; border-radius:10px; background:#3B3655; color:#DCD8F5; font-size:13.5px; line-height:1.55; white-space:pre-wrap;">' + esc(reply) + '</div>';
             toast(d.sent ? "답장을 보냈어요" : "답장을 남겼어요. 그 사람 폰 알림은 꺼져 있어서 다음에 창을 열면 보여요");
         } catch (e) {
             toast("보내지 못했어요. 잠시 뒤 다시 눌러 주세요");

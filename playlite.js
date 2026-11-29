@@ -121,8 +121,8 @@
         '#btn-tool-fever', '#panel-fever',
         '[onclick*="directGoToolbox(\'fever\')"]', '[onclick*="switchTool(\'fever\')"]',
         '[onclick*="openPediatricianReport"]', '[onclick*="downloadFeverReport"]',
-        // 약/비타민 기록
-        '[onclick*="openTrackerSheet(\'med\')"]', '#btn-sub-med',
+        // 약/비타민 기록 (기록 · 통계의 '약' 거르기 칩도 — 가족 폰에서 온 약 기록이 있으면 떴다)
+        '[onclick*="openTrackerSheet(\'med\')"]', '#btn-sub-med', '[onclick*="setHistFilter(\'med\')"]',
         // 응급
         '[onclick*="openSOSModal"]', '[onclick*="openEmergencyModal"]', '[onclick*="open119Card"]',
         '#sos-modal', '#emergency-modal', '#sos-row-plus', '.sos-btn-medical', '#sos-step-medical',
@@ -401,7 +401,8 @@
         var rows = document.querySelectorAll('.swipe-list-item');
         for (var i = 0; i < rows.length; i++) {
             if (rows[i].classList.contains('pl-hide')) continue;
-            if (String(rows[i].textContent || '').indexOf('💊') > -1) rows[i].classList.add('pl-hide');
+            /* ⚠️ 약 기록 줄의 💊 이모지가 그림(알약)으로 바뀌면서 글자로는 못 찾아 플레이 앱에 약 기록이 보였다 — 줄에 붙인 표시(data-kind="med")로 찾는다 */
+            if (rows[i].getAttribute('data-kind') === 'med' || String(rows[i].textContent || '').indexOf('💊') > -1) rows[i].classList.add('pl-hide');
         }
     }
 
@@ -461,7 +462,7 @@
                         '아기마다 다를 수 있으니 <strong>참고용</strong>으로만 봐 주세요. ' +
                         '아기가 평소와 다르거나 걱정되면 소아과 의료진과 상담해 주세요.';
                     var t = el.previousElementSibling;
-                    if (t && String(t.textContent).indexOf('면책') > -1) t.textContent = '⚠️ 배냇함 안내';
+                    if (t && String(t.textContent).indexOf('면책') > -1) t.textContent = '배냇함 안내';
                     textDone.disclaimer = true;
                     break;
                 }

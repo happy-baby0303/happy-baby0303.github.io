@@ -468,7 +468,7 @@
         var btn119 = (typeof window.open119Card === "function")
             ? '<div onclick="event.stopPropagation(); window.open119Card()" ' +
               'style="flex:1; text-align:center; padding:11px; background:' + RED + '; color:#FFF; ' +
-              'border-radius:11px; font-size:12.5px; font-weight:800; cursor:pointer;">🚨 119에 읽어줄 카드</div>'
+              'border-radius:11px; font-size:12.5px; font-weight:800; cursor:pointer;"><svg class="bn-ico bn-in" width="16" height="16" aria-hidden="true"><use href="#bn-siren"/></svg>119에 읽어줄 카드</div>'
             : '';
 
         var card = document.createElement("div");
@@ -489,7 +489,7 @@
                 '<a href="tel:119" onclick="event.stopPropagation();" ' +
                     'style="flex:1; text-align:center; text-decoration:none; padding:11px; ' +
                     'background:var(--bg-sub); color:var(--text-m); border-radius:11px; ' +
-                    'font-size:12.5px; font-weight:800;">📞 119 의료상담</a>' +
+                    'font-size:12.5px; font-weight:800;"><svg class="bn-ico bn-in" width="15" height="15" aria-hidden="true"><use href="#bn-call"/></svg>119 의료상담</a>' +
             '</div>' +
             '<div style="font-size:11px; font-weight:600; color:var(--text-sub); ' +
                 'line-height:1.6; margin-top:9px; word-break:keep-all;">' +
@@ -563,7 +563,7 @@
             'background:var(--bg-card); border:1px solid var(--border); ' +
             'border-radius:16px; padding:14px 16px; margin-bottom:12px;">' +
 
-            '<div style="font-size:19px; flex-shrink:0;">💉</div>' +
+            '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-syringe"/></svg>' +   // ⚠️ 예전엔 💉 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:13.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' +
                     '생후 ' + v.month + '개월 접종' +

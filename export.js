@@ -290,7 +290,7 @@
         el.setAttribute("style", "position:fixed; inset:0; z-index:100005; background:rgba(35,29,24,0.62); display:flex; align-items:center; justify-content:center; padding:26px;");
         el.innerHTML =
             '<div style="width:100%; max-width:330px; background:var(--bg-card); border-radius:24px; padding:30px 24px 24px; text-align:center;">' +
-                '<div style="font-size:38px; margin-bottom:16px;">🧺</div>' +
+                '<svg class="bn-ico" width="46" height="46" aria-hidden="true" style="margin:0 auto 16px;"><use href="#bn-parcel"/></svg>' +   // ⚠️ 예전엔 🧺 이모지
                 '<div style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">배냇함을 싸는 중이에요</div>' +
                 '<div id="export-msg" style="font-size:12.5px; font-weight:700; color:var(--text-sub); margin-top:9px; line-height:1.6; word-break:keep-all;">준비하고 있어요…</div>' +
                 '<div style="height:7px; background:var(--bg-sub); border-radius:4px; margin:20px 0 6px; overflow:hidden;">' +

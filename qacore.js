@@ -842,7 +842,7 @@
         } else {
             var done = localStorage.getItem(K.nudge) === today();
             h += '<div class="qa-text">' + you + '의 답을 기다려요</div>' +
-                (done ? '<span class="qa-chip done">💌 오늘은 살짝 알렸어요</span>'
+                (done ? '<span class="qa-chip done">오늘은 살짝 알렸어요</span>'
                       : '<button type="button" class="qa-chip" onclick="QA.__nudge(' + day + ', this)">💌 ' + you + '에게 살짝 알리기</button>');
         }
         return h + '</div>';

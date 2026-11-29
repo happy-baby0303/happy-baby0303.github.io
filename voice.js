@@ -904,10 +904,10 @@
                             (typeof window.downloadWaveCard === "function"
                                 ? '<span onclick="window.downloadWaveCard(\'' + k + '\',\'' + esc(v.id) + '\')" ' +
                                   'style="flex:1.5; text-align:center; padding:9px; border-radius:11px; background:rgba(185,138,46,0.12); ' +
-                                  'font-size:11px; font-weight:800; color:#B98A2E; cursor:pointer;">🎵 파형 엽서</span>' : '') +
+                                  'font-size:11px; font-weight:800; color:#B98A2E; cursor:pointer;"><svg class="bn-ico bn-in" width="14" height="14" aria-hidden="true"><use href="#bn-note"/></svg>파형 엽서</span>' : '') +
                             
                             '<span onclick="window.downloadVoiceAudio(\'' + k + '\',\'' + esc(v.id) + '\')" ' +
-                                  'style="flex:1.5; text-align:center; padding:9px; border-radius:11px; background:rgba(127,119,221,0.12); font-size:11px; font-weight:800; color:#7F77DD; cursor:pointer;">💾 음성 저장</span>' +
+                                  'style="flex:1.5; text-align:center; padding:9px; border-radius:11px; background:rgba(127,119,221,0.12); font-size:11px; font-weight:800; color:#7F77DD; cursor:pointer;">음성 저장</span>' +
 
                             '<span onclick="event.stopPropagation(); window.removeVoice(\'' + k + '\',\'' + esc(v.id) + '\');" ' +
                                 'style="flex:1; text-align:center; padding:9px; border-radius:11px; background:var(--bg-sub); font-size:11px; font-weight:700; color:var(--text-sub); cursor:pointer;">빼기</span>' +

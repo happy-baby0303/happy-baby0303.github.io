@@ -442,7 +442,7 @@
             out += (n >= cap && !pro)
                 ? '<span onclick="event.stopPropagation(); window.openPlus && window.openPlus(\'photo\')" style="flex:1; text-align:center; ' +
                   'padding:9px 4px; border-radius:11px; background:rgba(185,138,46,0.10); font-size:11px; font-weight:800; ' +
-                  'color:#B98A2E; cursor:pointer;">🔒 사진</span>'
+                  'color:#B98A2E; cursor:pointer;">사진 · PLUS</span>'   // ⚠️ 예전엔 '🔒 사진' — 이모지 대신 PLUS 로 잠긴 칸임을 말한다
                 : chip("사진", "window.addDayPhoto('" + key + "')");
         }
         if (typeof window.openVoiceSheet === "function") out += chip("소리", "window.openVoiceSheet('" + key + "')");

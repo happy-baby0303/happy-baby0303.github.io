@@ -667,7 +667,7 @@
         var pct = total ? Math.round((now / total) * 100) : 0;
         el.innerHTML =
             '<div style="width:280px; text-align:center; color:#FFF;">' +
-                '<div style="font-size:34px; margin-bottom:18px;">📖</div>' +
+                '<svg class="bn-ico" width="42" height="42" aria-hidden="true" style="margin:0 auto 18px;"><use href="#bn-book"/></svg>' +   // ⚠️ 예전엔 📖 이모지
                 '<div style="font-size:15px; font-weight:800; letter-spacing:-0.3px;">' + esc(label) + '</div>' +
                 '<div style="height:5px; background:rgba(255,255,255,0.18); border-radius:3px; margin-top:18px; overflow:hidden;">' +
                     '<div style="height:100%; width:' + pct + '%; background:#D2A340; transition:width .25s;"></div>' +

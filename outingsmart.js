@@ -543,7 +543,7 @@
             (wx.guessed
                 ? '<div onclick="window.useMyRegion()" style="flex-shrink:0; ' +
                   'background:rgba(127,119,221,0.10); color:' + PURPLE + '; border-radius:10px; padding:8px 11px; ' +
-                  'font-size:11.5px; font-weight:900; cursor:pointer; white-space:nowrap;">📍 내 위치로</div>'
+                  'font-size:11.5px; font-weight:900; cursor:pointer; white-space:nowrap;">내 위치로</div>'
                 : (wet && !F.indoor
                     ? '<div onclick="window.toggleOutingFilter(\'indoor\')" style="flex-shrink:0; ' +
                       'background:rgba(127,119,221,0.10); color:' + PURPLE + '; border-radius:10px; padding:8px 11px; ' +

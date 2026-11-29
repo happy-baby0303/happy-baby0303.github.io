@@ -411,7 +411,7 @@
             "background:linear-gradient(135deg, rgba(185,138,46,0.10), rgba(185,138,46,0.03)); " +
             "border:1px solid rgba(185,138,46,0.22); border-radius:18px;";
         el.innerHTML =
-            '<div style="font-size:21px; flex-shrink:0;">🎧</div>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-tape"/></svg>' +   // ⚠️ 예전엔 🎧 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' +
                     '처음부터 이어듣기</div>' +

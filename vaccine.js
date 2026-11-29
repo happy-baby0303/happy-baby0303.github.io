@@ -298,7 +298,7 @@
             'background:rgba(127,119,221,0.07); border:1px solid rgba(127,119,221,0.20); ' +
             'border-radius:20px; padding:15px 16px; margin-bottom:24px; cursor:pointer;">' +
 
-            '<div style="font-size:20px; flex-shrink:0;">💉</div>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-syringe"/></svg>' +   // ⚠️ 예전엔 💉 이모지
 
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14px; font-weight:900; color:' + PURPLE + '; ' +
@@ -357,7 +357,7 @@
             'style="display:flex; align-items:center; gap:13px; ' +
             'background:rgba(127,119,221,0.07); border:1px solid rgba(127,119,221,0.20); ' +
             'border-radius:20px; padding:15px 16px; margin-bottom:24px; cursor:pointer;">' +
-            '<div style="font-size:20px; flex-shrink:0;">🌡️</div>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-thermo"/></svg>' +   // ⚠️ 예전엔 🌡️ 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14px; font-weight:900; color:' + PURPLE + '; letter-spacing:-0.3px; ' +
                     'word-break:keep-all; line-height:1.4;">' + (s.days === 0 ? "오늘" : "어제") + ' ' + esc(s.v.name) +
@@ -541,7 +541,7 @@
             "background:rgba(127,119,221,0.06); border:1px solid rgba(127,119,221,0.18); " +
             "border-radius:18px; padding:16px 18px; margin-bottom:20px; cursor:pointer;";
         el.innerHTML =
-            '<span style="font-size:20px; flex-shrink:0;">💉</span>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-syringe"/></svg>' +   // ⚠️ 예전엔 💉 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14.5px; font-weight:900; color:var(--text-m); ' +
                     'letter-spacing:-0.3px;">예방접종 일정</div>' +

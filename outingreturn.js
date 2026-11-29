@@ -142,7 +142,7 @@
             'style="display:flex; align-items:center; gap:13px; background:#F0EEFB; ' +
             'border:1px solid #DDD9F5; border-radius:20px; padding:15px 16px; margin-bottom:24px;">' +
 
-            '<div style="font-size:20px; flex-shrink:0;">🏠</div>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-door"/></svg>' +   // ⚠️ 예전엔 🏠 이모지
 
             '<div style="flex:1; min-width:0; cursor:pointer;" onclick="window.openComebackList()">' +
                 '<div style="font-size:14px; font-weight:900; color:#6A61CE; letter-spacing:-0.3px; ' +

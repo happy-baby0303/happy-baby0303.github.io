@@ -830,7 +830,7 @@
         if (!w) return "";
         var first = localStorage.getItem("tosil_preg_since") === key;
         return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;">' +
-            (first ? '<span style="font-size:11px;font-weight:800;color:#8A5A00;background:#FFF3D6;padding:4px 10px;border-radius:9px;">💛 우리에게 와 준 날</span>' : '') +
+            (first ? '<span style="font-size:11px;font-weight:800;color:#8A5A00;background:#FFF3D6;padding:4px 10px;border-radius:9px;">우리에게 와 준 날</span>' : '') +
             '<span style="font-size:11px;font-weight:800;color:' + GOLD + ';background:rgba(185,138,46,0.10);padding:4px 10px;border-radius:9px;">' +
                 '🤰 임신 ' + w.weeks + '주 ' + w.days + '일</span></div>';
     }
@@ -953,7 +953,7 @@
         var card = document.createElement("div");
         card.id = "stage-beta-card";
         card.setAttribute("style", "background:var(--bg-card);padding:18px 20px;border-radius:16px;border:1px " + (t ? "dashed " + PURPLE : "solid var(--border)") + ";margin-bottom:12px;");
-        card.innerHTML = '<div style="font-size:15px;font-weight:900;color:var(--text-m);margin-bottom:4px;">' + (t ? '🧪 단계 미리 써보기' : '임신 · 준비 기록') + '</div>' +
+        card.innerHTML = '<div style="font-size:15px;font-weight:900;color:var(--text-m);margin-bottom:4px;">' + (t ? '단계 미리 써 보기' : '임신 · 준비 기록') + '</div>' +
             '<div style="font-size:12px;font-weight:600;color:var(--text-sub);margin-bottom:12px;">' +
                 (t ? '시험 스위치가 켜진 폰에서만 보여요. ' : '') + '지금: <b>' + ({ born: "태어났어요", pregnant: "임신 중", paused: "기록 멈춤", prep: "준비" }[s] || s) + '</b></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +

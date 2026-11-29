@@ -182,7 +182,7 @@
         if (!start) {
             body =
                 '<div onclick="window.sitterArrive()" style="text-align:center; padding:17px; border-radius:16px; cursor:pointer; ' +
-                    'background:#FBF8F3; border:1px solid #EDE6DE; color:#4A413C; font-size:16px; font-weight:900;">👋 왔어요</div>' +
+                    'background:#FBF8F3; border:1px solid #EDE6DE; color:#4A413C; font-size:16px; font-weight:900;"><svg class="bn-ico bn-in" width="19" height="19" aria-hidden="true"><use href="#bn-door"/></svg>왔어요</div>' +
                 '<div style="font-size:12px; font-weight:700; color:var(--text-sub); text-align:center; margin-top:10px;">' +
                     '누르면 오신 시각이 남아요</div>';
         } else {
@@ -193,7 +193,7 @@
                 '<div style="font-size:12.5px; font-weight:700; color:var(--text-sub); line-height:1.6; margin-bottom:14px; word-break:keep-all;">' +
                     esc(s.text) + '</div>' +
                 '<div onclick="window.sitterDone()" style="text-align:center; padding:17px; border-radius:16px; cursor:pointer; ' +
-                    'background:' + PURPLE + '; color:#FFF; font-size:16px; font-weight:900;">🌙 오늘 다 봤어요</div>' +
+                    'background:' + PURPLE + '; color:#FFF; font-size:16px; font-weight:900;"><svg class="bn-ico bn-in" width="19" height="19" aria-hidden="true"><use href="#bn-moon"/></svg>오늘 다 봤어요</div>' +
                 '<div style="font-size:12px; font-weight:700; color:var(--text-sub); text-align:center; margin-top:10px;">' +
                     '누르면 엄마·아빠에게 오늘 요약이 가요</div>';
         }
@@ -281,7 +281,7 @@
 
         var inner =
             '<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">' +
-                '<span style="font-size:19px;">🧡</span>' +
+                '<svg class="bn-ico" width="22" height="22" aria-hidden="true"><use href="#bn-heart"/></svg>' +   // ⚠️ 예전엔 🧡 이모지
                 '<span style="font-size:15px; font-weight:900; color:var(--text-m);">돌봄 기록</span>' +
                 (plus ? '' : '<span style="margin-left:auto; font-size:11px; font-weight:900; color:' + GOLD + '; background:rgba(185,138,46,0.12); padding:5px 10px; border-radius:9px;">PLUS</span>') +
             '</div>' +

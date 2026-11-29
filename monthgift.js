@@ -169,7 +169,7 @@
                       '<img src="' + esc(thumb) + '" loading="lazy" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">' +
                   '</div>'
                 : '<div style="width:66px; height:66px; border-radius:16px; flex-shrink:0; background:rgba(185,138,46,0.10); ' +
-                      'display:flex; align-items:center; justify-content:center; font-size:26px;">🎁</div>') +
+                      'display:flex; align-items:center; justify-content:center; font-size:26px;"><svg class="bn-ico" width="30" height="30" aria-hidden="true"><use href="#bn-gift"/></svg></div>') +
 
             '<div style="flex:1; min-width:0; cursor:pointer;" onclick="window.openMonthGift()">' +
                 '<div style="font-size:10px; font-weight:900; color:' + GOLD + '; letter-spacing:1.6px; margin-bottom:5px;">' +

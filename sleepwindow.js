@@ -135,7 +135,7 @@
         if (left < -LATE_MAX) return null;
 
         var g = { at: at, wake: W, gap: med, night: night, left: left, samples: got.length, days: days(got), span: span };
-        g.icon = night ? '🌙' : '😪';
+        g.icon = night ? 'moon' : 'sun';   // ⚠️ 예전엔 🌙 · 😪 이모지 — 달(밤잠) · 해(낮잠) 그림 이름
         /* ⚠️ '… 뒤에 잤어요 · 지난 7일' 은 줄이 넘치면 '지난 7일' 만 둘째 줄에 혼자 떨어졌다. 기간을 앞에 두고 한 문장으로 */
         g.sub = '지난 ' + (span === 7 ? '7일' : '2주') + ' 동안 이맘때 깨면 보통 ' + dur(Math.round(med / 10) * 10) + '쯤 뒤에 ' + (night ? '밤잠을 잤어요' : '잤어요');
         if (left > 15) {
@@ -162,7 +162,7 @@
         var g = helperView() ? null : window.sleepyGuess();
         if (!g || !row || !row.parentNode) { if (old) old.remove(); return; }
         var tone = g.state === 'late' ? '#9A6B12' : '#4F47A5', bg = g.state === 'late' ? '#FBF5E8' : '#F4F2FC';
-        var html = '<div style="font-size:18px;line-height:1;flex-shrink:0;">' + g.icon + '</div>' +
+        var html = '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-' + g.icon + '"/></svg>' +
             '<div style="flex:1;min-width:0;">' +
                 '<div style="font-size:14px;font-weight:800;color:' + tone + ';letter-spacing:-0.2px;">' + esc(g.title) + '</div>' +
                 '<div style="font-size:12px;font-weight:600;color:var(--text-sub);margin-top:3px;line-height:1.45;word-break:keep-all;">' + esc(g.sub) + '</div>' +

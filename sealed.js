@@ -373,7 +373,7 @@
                     (draft.locked
                         ? '<div onclick="window.closeSealSheet()" style="padding:15px 20px; background:var(--bg-sub); color:var(--text-sub); border-radius:14px; font-size:14px; font-weight:700; cursor:pointer;">닫기</div>'
                         : '<div onclick="window.openSealSheet()" style="padding:15px 20px; background:var(--bg-sub); color:var(--text-sub); border-radius:14px; font-size:14px; font-weight:700; cursor:pointer;">뒤로</div>') +
-                    '<div onclick="window.doSeal()" style="flex:1; text-align:center; padding:15px; background:' + GOLD + '; color:#FFF; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer;">🕯️ 봉인하기</div>' +
+                    '<div onclick="window.doSeal()" style="flex:1; text-align:center; padding:15px; background:' + GOLD + '; color:#FFF; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer;"><svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true"><use href="#bn-seal"/></svg>봉인하기</div>' +
                 '</div>' +
                 '<div style="text-align:center; font-size:11.5px; font-weight:600; color:var(--text-sub); margin-top:14px; line-height:1.75; word-break:keep-all;">' +
                     '한 줄이어도 괜찮아요.<br>' +

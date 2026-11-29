@@ -171,7 +171,7 @@
         if (!body) return;
 
         if (!list.length) {
-            body.innerHTML = '<div style="padding:60px 0; text-align:center; font-size:14px; font-weight:700; color:var(--text-sub); line-height:1.6;">주변에 등록된 공공 수유실이 없어요 🥲<br>위치 권한을 허용했는지 확인해주세요.</div>';
+            body.innerHTML = '<div style="padding:60px 0; text-align:center; font-size:14px; font-weight:700; color:var(--text-sub); line-height:1.6;">주변에 등록된 공공 수유실이 없어요<br>위치 권한을 허용했는지 확인해 주세요.</div>';
             return;
         }
 

@@ -728,7 +728,7 @@ function filterPlaces() {
             return matchesRegion && (currentSubRegion === 'all' || R.key === currentSubRegion) && `${title} ${addr}`.toLowerCase().includes(keyword);
         });
         
-        if(filteredEvents.length === 0) { container.innerHTML = `<p style="text-align:center; padding:50px 0; color:var(--text-sub); font-size:14px; font-weight:700;">🔍 이번 달에 열리는 행사가 없어요.</p>`; return; }
+        if(filteredEvents.length === 0) { container.innerHTML = `<p style="text-align:center; padding:50px 0; color:var(--text-sub); font-size:14px; font-weight:700;">이번 달에 열리는 행사가 없어요.</p>`; return; }
 
         /* ⚠️ 행사가 가나다순으로만 나왔고, 카드에 날짜가 없었다. '주말 행사' 인데 언제 하는지 알려면 하나씩 눌러 봐야 했다.
               지금 하는 행사를 먼저(곧 끝나는 순), 그다음 곧 시작하는 행사(가까운 순). 카드에 기간과 '진행 중 · D-3' 을 붙인다. */
@@ -761,7 +761,7 @@ function filterPlaces() {
             /* 하루짜리 행사가 '10.24 ~ 10.24' 로 나왔다 */
             const dateText = ed ? (ed === sd ? `${sd} 하루` : `${sd} ~ ${ed}`) : sd, shortAddr = festRegionOf(addr).label;
             const card = document.createElement('div'); card.className = 'fest-card';
-            let imgHtml = rawImg ? `<img src="${rawImg}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<div style="width:100%; height:100%; background:var(--bg-main); display:flex; align-items:center; justify-content:center; font-size:32px;">🎪</div>`;
+            let imgHtml = rawImg ? `<img src="${rawImg}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<div style="width:100%; height:100%; background:var(--bg-main); display:flex; align-items:center; justify-content:center; font-size:32px;"><svg class="bn-ico" width="40" height="40" aria-hidden="true" style="opacity:0.55;"><use href="#bn-cal"/></svg></div>`;
             
             // 행사 탭에서는 마지막에 true를 보냅니다!
             card.onclick = () => openFestivalModal(title, dateText, addr, item.tel || '정보없음', item.review || '', title, rawImg || '⚙️GRAPHIC', true);
@@ -4866,27 +4866,30 @@ window.selectTrackerBtn = function(btn, category) {
 
         let warningTxt = ''; let warningColor = ''; let warningBg = '';
         const isSolidFood = (localStorage.getItem('tosil_feedingStage') || '').includes('이유식');
+        // ⚠️ 🟢 · 🚨 이모지였다 — 해열제 기록과 같은 색 점 (괜찮음 초록 · 바로 소아과 빨강)
+        const DOT_OK = '<span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#5A9E6F; margin-right:6px; vertical-align:1px;"></span>';
+        const DOT_BAD = '<span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>';
 
         if (category === 'status_golden') { 
             activeBg = '#D2A340'; activeColor = '#000'; window.trackerState.status = '황금색'; 
-            warningTxt = '🟢 흔히 보는 색이에요<br>평소와 다르거나 걱정되면 소아과에 물어보세요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)';
+            warningTxt = DOT_OK + '흔히 보는 색이에요<br>평소와 다르거나 걱정되면 소아과에 물어보세요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)';
         } else if (category === 'status_green') { 
             activeBg = '#4ADE80'; activeColor = '#FFF'; window.trackerState.status = '녹색'; 
-            warningTxt = '🟢 흔히 보는 색이에요<br>담즙 · 철분 든 분유 · 초록 채소 때문에 초록빛이 돌 수 있어요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)';
+            warningTxt = DOT_OK + '흔히 보는 색이에요<br>담즙 · 철분 든 분유 · 초록 채소 때문에 초록빛이 돌 수 있어요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)';
         } else if (category === 'status_brown') { 
             activeBg = '#B45309'; activeColor = '#FFF'; window.trackerState.status = '갈색'; 
             /* ⚠️ 이유식 전 갈색 변에 '⚠️ 수분 부족 / 변비 의심' 이 빨갛게 떴다. 갈색은 흔한 색이다 (분유면 더). */
             if (isSolidFood) { warningTxt = '🟢 이유식을 먹으면 흔히 보는 색이에요'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)'; }
-            else { warningTxt = '🟢 흔히 보는 색이에요<br>변이 딱딱하거나 아기가 힘들어하면 소아과에 물어보세요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)'; }
+            else { warningTxt = DOT_OK + '흔히 보는 색이에요<br>변이 딱딱하거나 아기가 힘들어하면 소아과에 물어보세요.'; warningColor = 'var(--success)'; warningBg = 'rgba(185, 138, 46, 0.1)'; }
         } else if (category === 'status_white') { 
             activeBg = 'var(--bg-sub)'; activeColor = 'var(--text-m)'; window.trackerState.status = '흰/회색';
-            warningTxt = '🚨 흰색 · 회색 변은 바로 소아과에 보여 주세요<br>미루면 안 되는 색이에요. 기저귀를 사진으로 찍어 가세요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
+            warningTxt = DOT_BAD + '흰색 · 회색 변은 바로 소아과에 보여 주세요<br>미루면 안 되는 색이에요. 기저귀를 사진으로 찍어 가세요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
         } else if (category === 'status_red') { 
             activeBg = 'var(--danger)'; activeColor = '#FFF'; window.trackerState.status = '붉은색';
-            warningTxt = '🚨 피가 섞인 것 같으면 소아과에 보여 주세요<br>기저귀를 사진으로 찍어 두세요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
+            warningTxt = DOT_BAD + '피가 섞인 것 같으면 소아과에 보여 주세요<br>기저귀를 사진으로 찍어 두세요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
         } else if (category === 'status_black') { 
             activeBg = '#1F2937'; activeColor = '#FFF'; window.trackerState.status = '검은색';
-            warningTxt = '🚨 까만 변이 계속되면 소아과에 보여 주세요<br>태어나고 처음 며칠은 태변이라 까매요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
+            warningTxt = DOT_BAD + '까만 변이 계속되면 소아과에 보여 주세요<br>태어나고 처음 며칠은 태변이라 까매요.'; warningColor = 'var(--danger)'; warningBg = 'rgba(240, 68, 82, 0.1)';
         }
         const warningArea = document.getElementById('poop-warning-msg');
         if(warningArea) {
@@ -5150,7 +5153,7 @@ window.deleteTrackerRecord = function(id) {
             window.updateTrackerDashboard();
         }
         
-        window.showToast("🗑️ 기록을 지웠어요");
+        window.showToast("기록을 지웠어요");
     }, "🗑️", "삭제", "#D32F2F");
 };
 
@@ -5656,7 +5659,7 @@ window.updateTrackerDashboard = function() {
                     }
                     else if(r.type === 'sleep') {
                         if (r.amount === 0) {
-                            txt = `<span style="color:#7F77DD">${r.subType || '낮잠'} (자는중 💤)</span>`;
+                            txt = `<span style="color:#7F77DD">${r.subType || '낮잠'} (자는 중)</span>`;
                         } else {
                             let h = Math.floor(r.amount / 60);
                             let m = r.amount % 60;
@@ -5674,15 +5677,15 @@ window.updateTrackerDashboard = function() {
                     }
                     
                     historyHtml += `
-                        <div class="swipe-list-item" style="position:relative; margin-bottom:8px; border-radius:12px; background:var(--bg-card); border:1px solid #EDE6DE; overflow:hidden;">
+                        <div class="swipe-list-item" data-kind="${r.type === 'med' ? 'med' : 'rec'}" style="position:relative; margin-bottom:8px; border-radius:12px; background:var(--bg-card); border:1px solid #EDE6DE; overflow:hidden;">
                             
                             <!-- div를 button으로 교체! (iOS 터치 씹힘 해결) -->
                             <div style="position:absolute; top:0; right:0; height:100%; display:flex; z-index:1;">
                                 <button type="button" onclick="window.editTrackerRecord('${r.id}')" style="background:#F0EEFB; color:#7F77DD; width:65px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:12px; cursor:pointer; border:none; padding:0; outline:none; pointer-events:auto;">
-                                    <span style="font-size:16px; margin-bottom:2px;">✏️</span>수정
+                                    <svg class="bn-ico" width="20" height="20" aria-hidden="true" style="margin-bottom:3px; color:#7F77DD;"><use href="#bn-pencil"/></svg>수정
                                 </button>
                                 <button type="button" onclick="window.deleteTrackerRecord('${r.id}')" style="background:#FFF0F1; color:#D32F2F; width:65px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:12px; cursor:pointer; border:none; padding:0; outline:none; pointer-events:auto;">
-                                    <span style="font-size:16px; margin-bottom:2px;">🗑️</span>삭제
+                                    <svg class="bn-ico" width="20" height="20" aria-hidden="true" style="margin-bottom:3px; color:#D32F2F;"><use href="#bn-trash"/></svg>삭제
                                 </button>
                             </div>
                             
@@ -6096,9 +6099,9 @@ window.updateTrackerDashboard = function() {
         feedDisp = `<div style="font-size:16px; font-weight:900; color:#C4B5A9; text-align:center;">0ml</div>`;
     } else {
         feedDisp = `<div style="display:flex; flex-direction:column; gap:4px; font-size:12.5px; font-weight:900; line-height:1.2; text-align:left; color:#7F77DD;">`;
-        if (todayFormulaAmt > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">🍼분  유</span>${todayFormulaAmt}ml</div>`;
-        if (todayBreastMins > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">🤱모  유</span>${todayBreastMins}분</div>`;
-        if (todayFoodAmt > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">🥄이유식</span>${todayFoodAmt}g</div>`;
+        if (todayFormulaAmt > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">분유</span>${todayFormulaAmt}ml</div>`;
+        if (todayBreastMins > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">모유</span>${todayBreastMins}분</div>`;
+        if (todayFoodAmt > 0) feedDisp += `<div><span style="opacity:0.6; font-size:11px; margin-right:4px;">이유식</span>${todayFoodAmt}g</div>`;
         feedDisp += `</div>`;
     }
 
@@ -6143,7 +6146,7 @@ window.updateTrackerDashboard = function() {
 
     let sleepBtnText = '기록 없음';
     if (isSleeping) {
-        sleepBtnText = '<span style="position:relative; display:inline-flex; align-items:center;">자는중<span style="position:absolute; left:100%; margin-left:3px; font-size:12px;">💤</span></span>';
+        sleepBtnText = '자는 중';   // ⚠️ 예전엔 '자는중' 뒤에 💤 이모지
     } else if (lastCompletedSleep && lastCompletedSleep.amount > 0) {
         let h = Math.floor(lastCompletedSleep.amount / 60);
         let m = lastCompletedSleep.amount % 60;
@@ -6696,7 +6699,7 @@ window.saveTrackerRecord = async function() {
     if (saveBtn) {
         if (saveBtn.disabled) return;
         saveBtn.disabled = true;
-        saveBtn.innerText = '저장 중... 💾';
+        saveBtn.innerText = '저장 중...';
         saveBtn.style.opacity = '0.5';
     }
 
@@ -7341,7 +7344,7 @@ window.openReceiptModal = function(dayKey) {
             ${totalPee > 0 ? makeItem('Water Drop', '쉬야', `${totalPee} EA`) : ''}
             ${totalSleepMins > 0 ? makeItem('Sweet Dream', '꿀잠 충전소', sleepStr) : ''}
             
-            ${isEmpty ? `<div style="text-align:center; font-size:12px; padding: 12px 0; color:#555; font-family:'Pretendard',sans-serif; text-transform:none;">오늘 영업 내역이 없습니다 🥲</div>` : ''}
+            ${isEmpty ? `<div style="text-align:center; font-size:12px; padding: 12px 0; color:#555; font-family:'Pretendard',sans-serif; text-transform:none;">오늘 영업 내역이 없습니다</div>` : ''}
 
             <div class="rcpt-dash"></div>
 
@@ -7701,7 +7704,7 @@ window.clearAllData = function() {
     showConfirm("기록을 모두 지울까요?<br>지우면 되돌릴 수 없어요", function() {
         window.wipeAllRecordsSafely(); // 🚨 무식한 clear() 대신 정밀 타격 엔진 가동
         window.updateTrackerDashboard(); 
-        showToast("🗑️ 기록을 모두 지웠어요");
+        showToast("기록을 모두 지웠어요");
         setTimeout(() => location.reload(), 1000);
     }, "🚨", "초기화", "#D32F2F");
 };
@@ -7884,7 +7887,7 @@ window.paintInviteNote = function () {
     if (!code) { note.style.display = 'none'; return; }
     const nm = String(localStorage.getItem('pending_invite_name') || '').trim();
     const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    note.innerHTML = '💌 ' + (nm ? '<b>' + esc(nm) + '</b> 기록에 초대받았어요' : '가족방에 초대받았어요') +
+    note.innerHTML = '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mail"/></svg>' + (nm ? '<b>' + esc(nm) + '</b> 기록에 초대받았어요' : '가족방에 초대받았어요') +   // ⚠️ 예전엔 💌 이모지
         '<span>카카오로 시작하면 바로 같이 봐요</span>';
     note.style.display = 'block';
 };
@@ -8866,7 +8869,7 @@ window.renderSettingsTab = function() {
                     
                     <!-- 🤍 시터/조부모 초대 (깔끔하고 부드러운 라이트 그레이 톤) -->
                     <button onclick="window.sendKakaoInvite('viewer')" style="width: 100%; padding: 16px; border-radius: 14px; background: #F6F2EC; color: #7A6F68; font-size: 14.5px; font-weight: 800; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.2s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
-                        조부모 / 돌봄 선생님 초대하기
+                        조부모 · 돌봄 선생님 초대하기
                     </button>
 
                 </div>
@@ -9693,7 +9696,7 @@ window.updateDadBriefing = function() {
         parentDiv.style.boxShadow = "0 4px 16px rgba(0,0,0,0.03)"; 
 
         const actionButtonHtml = isCleared 
-            ? `<button disabled style="background: var(--bg-sub); border: 1px solid var(--border); color: var(--text-s); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 900; cursor: not-allowed; flex-shrink: 0;">완수 👏</button>`
+            ? `<button disabled style="background: var(--bg-sub); border: 1px solid var(--border); color: var(--text-s); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 900; cursor: not-allowed; flex-shrink: 0;">완수</button>`
             : `<button onclick="window.completeTopMission(this, '${missionMsg.replace(/'/g, "\\'")}')" style="background: var(--text-m); color: var(--bg-main); border: none; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 900; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s;">완료하기</button>`;
 
         parentDiv.innerHTML = `
@@ -9912,7 +9915,7 @@ window.completeTopMission = function(btnElement, missionText) {
     btnElement.style.background = "#B98A2E"; // 초록색으로 변경
     btnElement.style.border = "none";
     btnElement.style.color = "#FFFFFF";
-    btnElement.innerText = "완수 👏";
+    btnElement.innerText = "완수";
     btnElement.style.transform = "scale(1.1)";
     btnElement.disabled = true; // 중복 클릭 방지
     btnElement.style.cursor = "not-allowed";
@@ -13301,7 +13304,7 @@ function msRowHTML(item, index, ach, hit) {
                 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; margin-right: 8px;">
                     <div style="font-size: 15px; font-weight: 900; color: var(--text-m); margin-bottom: 4px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${title}</div>
                     <div style="font-size: 12.5px; font-weight: 600; color: var(--text-s); line-height: 1.35; margin-bottom: ${isDone ? '8px' : '0'}; word-break: keep-all;">${msEsc(item.desc)}</div>
-                    ${isDone ? `<div onclick="event.stopPropagation(); window.editMilestoneDate && window.editMilestoneDate('${item.id}')" style="font-size: 11px; font-weight: 800; color: #8A6A2A; display: inline-flex; align-items: center; background: #FFFFFF; border: 1px solid rgba(185, 138, 46, 0.35); padding: 5px 8px; border-radius: 6px; cursor: pointer; align-self: flex-start; white-space: nowrap;">📅 ${displayDate} ▾</div>` : ``}
+                    ${isDone ? `<div onclick="event.stopPropagation(); window.editMilestoneDate && window.editMilestoneDate('${item.id}')" style="font-size: 11px; font-weight: 800; color: #8A6A2A; display: inline-flex; align-items: center; background: #FFFFFF; border: 1px solid rgba(185, 138, 46, 0.35); padding: 5px 8px; border-radius: 6px; cursor: pointer; align-self: flex-start; white-space: nowrap;">${bnIco('cal', 14, 1)}${displayDate} ▾</div>` : ``}
                 </div>
                 <!-- 우측: 도장 (milestonebook.js가 이 녀석 바로 앞에 빈 액자를 꽂아넣음) -->
                 <div style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; min-width: 28px;">
@@ -14387,7 +14390,7 @@ window.toggleSeniorRoutine = async function() {
     let isChecked = btn.innerText.includes('먹였어요');
     isChecked = !isChecked;
     if (isChecked) {
-        btn.innerText = '먹였어요 ✅'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E';
+        btn.innerText = '먹였어요'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E';
         if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
         window.showToast("💊 먹였다고 남겼어요");
     } else {
@@ -14410,7 +14413,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const routineData = JSON.parse(localStorage.getItem('tosil_routine_data')) || {};
         if (routineData['senior_care']) {
             const btn = document.getElementById('senior-routine-btn');
-            if(btn) { btn.innerText = '먹였어요 ✅'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E'; }
+            if(btn) { btn.innerText = '먹였어요'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E'; }
         }
     }, 500);
 });
@@ -15164,7 +15167,7 @@ window.toggleBreastTimer = function() {
     } else {
         // ▶ 시작 (스톱워치 모드로 변신)
         window.breastIsRunning = true;
-        btn.innerHTML = '⏸ 타이머 정지';
+        btn.innerHTML = '타이머 정지';   // ⚠️ 예전엔 ⏸ (시작은 ▶ 세모 글자라 그대로)
         
         // 🚨 버튼 색상도 빨간색 대신 차분하고 세련된 다크톤으로 변경!
         btn.style.background = '#F6F2EC';
@@ -16627,7 +16630,7 @@ window.initNursingMap = async function() {
     if (!document.getElementById('nursing-me-btn') && container.parentNode) {
         const b = document.createElement('div');
         b.id = 'nursing-me-btn';
-        b.textContent = '📍 내 위치로';
+        b.textContent = '내 위치로';
         b.setAttribute('style', 'display:inline-block; margin:0 0 8px; padding:9px 14px; border-radius:12px; background:var(--bg-card); ' +
             'border:1px solid var(--border); font-size:13px; font-weight:800; color:var(--text-m); cursor:pointer;');
         b.onclick = function () { window.nursingLocate(false); };

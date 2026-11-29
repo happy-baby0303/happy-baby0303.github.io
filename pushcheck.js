@@ -138,7 +138,7 @@
         var senior = localStorage.getItem("user_role") === "senior";
         var what = senior ? "맘마 시간, 가족이 남긴 말" : "맘마 시간, 육퇴, 가족이 남긴 부탁";
         return '<div style="display:flex; align-items:center; gap:12px;">' +
-                '<div style="width:38px; height:38px; border-radius:12px; flex-shrink:0; background:rgba(127,119,221,0.10); display:flex; align-items:center; justify-content:center; font-size:19px;">🔔</div>' +
+                '<div style="width:38px; height:38px; border-radius:12px; flex-shrink:0; background:rgba(127,119,221,0.10); display:flex; align-items:center; justify-content:center; font-size:19px;"><svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-bell"/></svg></div>' +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:14.5px; font-weight:900; color:' + INK + ';">' + (denied ? "이 폰은 알림이 꺼져 있어요" : "알림이 아직 꺼져 있어요") + '</div>' +
                     '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub); margin-top:2px; line-height:1.5; word-break:keep-all;">' + what + '을 폰으로 알려 드려요</div>' +

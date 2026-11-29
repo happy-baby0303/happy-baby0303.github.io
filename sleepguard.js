@@ -78,7 +78,7 @@
                 'font-size:13.5px;font-weight:800;color:#7A5A12;cursor:pointer;white-space:nowrap;">' + dur(m) + '</span>';
         }).join('');
         return '<div id="' + NOTE + '" style="background:#FAF4E6;border:1px solid rgba(185,138,46,0.25);border-radius:16px;padding:14px 14px 12px;margin-bottom:18px;text-align:left;">' +
-            '<div style="font-size:14.5px;font-weight:900;color:#7A5A12;">⏰ ' + lt.type + ' 타이머가 ' + durExact(lt.mins) + '째 켜져 있어요</div>' +
+            '<div style="font-size:14.5px;font-weight:900;color:#7A5A12;">' + lt.type + ' 타이머가 ' + durExact(lt.mins) + '째 켜져 있어요</div>' +
             '<div style="font-size:12.5px;font-weight:700;color:#A07722;margin:5px 0 11px;line-height:1.5;word-break:keep-all;">깼다면 자고 깬 만큼을 골라 주세요. 바퀴로 직접 돌려도 돼요.</div>' +
             '<div style="display:flex;gap:6px;">' + chips + '</div></div>';
     }
