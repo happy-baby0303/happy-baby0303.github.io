@@ -241,10 +241,10 @@
        → 초대할 때 누구인지 고르고(inviteLabel), 가족 문서 labels[uid] 에 이름을 남긴다.
          이름에 따라 말투와 카드가 달라진다. 권한(보안 규칙)은 그대로다. */
     var LABELS = ["할머니", "할아버지", "시터 선생님", "가족"];
-    var ICON = { "할머니": "👵", "할아버지": "👴", "시터 선생님": "🧑‍🍼", "가족": "🏠" };   // 시터: 아기를 돌보는 사람
-    /* ⚠️ 엄마 · 아빠 줄은 늘 집(🏠) 그림이었다 — 사람 줄에 집이 붙어 '우리 가족' 이 집 목록처럼 보였다.
-          할머니(👵) · 할아버지(👴)처럼 사람으로. 누군지 아직 모르면 👤 (설정 맨 위 내 칸과 같은 그림) */
-    var PICON = { "엄마": "👩", "아빠": "👨" };
+    /* 가족 줄 맨 앞 네모 — 부르는 이름의 첫 글자 (엄 · 아 · 할 · 시 · 가 · 보).
+       ⚠️ 예전엔 👩 👨 👵 👴 🧑‍🍼 🏠 🤝 👤 이모지였다. 폰마다 생김새가 달랐고, 설정 화면에서 이 줄만 이모지가 남아 있었다.
+          (그보다 전엔 엄마 · 아빠 줄이 집 🏠 이라 '우리 가족' 이 집 목록처럼 보였다 — 사람으로 읽히는 건 그대로 지킨다) */
+    function initial(t) { var s = String(t || "").replace(/<[^>]*>/g, "").trim(); return s ? s.charAt(0) : "?"; }
     function isFamilyLabel(l) { return l === "할머니" || l === "할아버지" || l === "가족"; }
     window.helperLabel = function () { return localStorage.getItem("tosil_helper_label") || ""; };
     window.helperIsFamily = function () { return isFamilyLabel(window.helperLabel()); };
@@ -364,10 +364,13 @@
         var fam = await loadFamily(false), m = fam && fam.members;
         if (!m || Array.isArray(m)) { card.style.display = "none"; return; }
         var dev = await loadDevices(false);
-        var labels = Object.assign({}, fam.labels || {});
+        /* 이름표는 고를 수 있는 넷(LABELS)만 읽는다.
+           ⚠️ 가족 문서는 가족 누구나 고칠 수 있는데, 이름표 글자를 그대로 화면(HTML)에 그렸다 — 다른 글자가 들어 있으면 그대로 그려질 뻔했다 */
+        var labels = {};
+        Object.keys(fam.labels || {}).forEach(function (u) { if (LABELS.indexOf(fam.labels[u]) > -1) labels[u] = fam.labels[u]; });
         /* 방금 초대한 사람(이름표 없는 도우미가 딱 한 명)에게 초대할 때 고른 이름을 붙인다 */
         var unnamed = Object.keys(m).filter(function (u) { return m[u] === "viewer" && !labels[u]; });
-        if (fam.inviteLabel && unnamed.length === 1 && typeof window.updateDoc === "function") {
+        if (LABELS.indexOf(fam.inviteLabel) > -1 && unnamed.length === 1 && typeof window.updateDoc === "function") {
             labels[unnamed[0]] = fam.inviteLabel;
             try { await window.updateDoc(window.doc(window.db, "families", syncCode()), { labels: labels, inviteLabel: "" }); famCache = null; } catch (e) {}
         }
@@ -397,8 +400,8 @@
                 sub = bits.join(" · ");
             }
             return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);">' +
-                '<span style="width:34px;height:34px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:' +
-                    (r === "viewer" ? "#F3EFE9" : "#EFEDFB") + ';">' + (r === "viewer" ? (ICON[lb] || "🤝") : (PICON[word] || "👤")) + '</span>' +
+                '<span style="width:34px;height:34px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:800;' +
+                    'color:' + (r === "viewer" ? "#8A7F76" : "#7F77DD") + ';background:' + (r === "viewer" ? "#F3EFE9" : "#EFEDFB") + ';">' + initial(title) + '</span>' +
                 '<div style="flex:1;min-width:0;">' +
                     '<div style="font-size:14.5px;font-weight:700;color:var(--text-m);">' + title + (!lb && n && helpers > 1 ? ' ' + n : '') +
                         (r === "viewer" ? ' <span onclick="window.__nameHelper(\'' + uid + '\')" style="font-size:11.5px;font-weight:700;color:var(--text-sub);cursor:pointer;margin-left:4px;">' + (lb ? '바꾸기' : '이름 붙이기') + '</span>' : '') +
@@ -462,7 +465,7 @@
     window.__nameHelper = function (uid) {
         var b = LABELS.map(function (l) {
             return '<div onclick="window.__setHelperName(\'' + uid + '\',\'' + l + '\')" style="padding:13px;border-radius:13px;border:1px solid var(--border,#EDE6DE);' +
-                'font-size:15px;font-weight:700;color:var(--text-m,#4A413C);cursor:pointer;">' + ICON[l] + ' ' + l + '</div>';
+                'font-size:15px;font-weight:700;color:var(--text-m,#4A413C);cursor:pointer;">' + l + '</div>';
         }).join("");
         box('<div style="font-size:18px;font-weight:800;color:var(--text-m,#4A413C);margin-bottom:14px;">누구신가요?</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + b + '</div>' +

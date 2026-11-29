@@ -8803,8 +8803,8 @@ window.renderSettingsTab = function() {
 
     if (loggedIn) {
         const imgTag = savedProfileImg 
-            ? `<img src="${window.escapeHTML(savedProfileImg)}" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='👤'" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` 
-            : `👤`;
+            ? `<img src="${window.escapeHTML(savedProfileImg)}" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=bnIco('person',30)" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` 
+            : bnIco('person', 30);   // ⚠️ 예전엔 👤 이모지
             
         profileHtml = `
             <div style="display: flex; align-items: center; gap: 16px; background: var(--bg-card); padding: 20px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); box-sizing: border-box; width: 100%;">
@@ -8820,11 +8820,11 @@ window.renderSettingsTab = function() {
     } else {
         profileHtml = `
             <div style="background: var(--bg-card); padding: 24px 20px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); text-align: center; box-sizing: border-box; width: 100%;">
-                <div style="width: 56px; height: 56px; border-radius: 50%; background: #F7F3ED; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px auto;">👤</div>
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: #F7F3ED; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px auto;">${bnIco('person', 30)}</div>
                 <div style="font-size: 12px; font-weight: 800; color: #A3958A; margin-bottom: 4px;">내 정보 안전하게 보관하기</div>
                 <div style="font-size: 15.5px; font-weight: 900; color: var(--text-m); margin-bottom: 16px;">로그인이 필요해요</div>
                 <button onclick="window.loginWithKakao()" style="width: 100%; padding: 14px; border-radius: 12px; background: #FEE500; color: #4A413C; font-size: 14.5px; font-weight: 900; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(254,229,0,0.2);">
-                    💬 카카오로 시작하기
+                    카카오로 시작하기
                 </button>
             </div>
         `;
@@ -8841,7 +8841,7 @@ window.renderSettingsTab = function() {
                 <!-- 🚨 gap 추가, flex-shrink와 nowrap으로 두 줄 깨짐 완벽 방어! -->
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px;">
                     <div style="font-size: 16px; font-weight: 900; color: var(--text-m); letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        <span>☁️</span> 안심 클라우드
+                        ${bnIco('cloud', 22)}안심 클라우드
                     </div>
                     <span style="background: rgba(127, 119, 221, 0.1); color: #7F77DD; font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;">연동 중</span>
                 </div>
@@ -16443,7 +16443,7 @@ window.pushPermLine = function (p) {
           : on                 ? '부탁 · 교대 · 문답 소식이 오면 바로 알려 드려요'
                                : '지금은 꺼져 있어요';
 
-        return '<div style="font-size:22px;">🔔</div>' +
+        return bnIco('bell', 26) +   // ⚠️ 예전엔 🔔 이모지
             '<div style="flex:1; min-width:0;">' +
                 /* ⚠️ '바통터치 알림' 이라고 적혀 있었는데, 끄면 서버가 이 사람에게
                       가족 알림을 전부 안 보낸다 (문답 답장 · 재촉 포함). 이름을 사실대로. */
@@ -16483,7 +16483,7 @@ window.pushPermLine = function (p) {
             }
             localStorage.setItem(OFF_KEY, 'false');
             await tellServer(true);
-            window.showToast('🔔 가족 소식을 바로 알려 드릴게요');
+            window.showToast('가족 소식을 바로 알려 드릴게요');
         }
         card.innerHTML = inner();
     }

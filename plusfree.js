@@ -186,7 +186,7 @@
         return '<div style="background:rgba(185,138,46,0.10); border:1px solid rgba(185,138,46,0.30); ' +
             'border-radius:14px; padding:14px 16px; margin-bottom:16px;">' +
             '<div style="font-size:13.5px; font-weight:900; color:' + GOLD + '; margin-bottom:4px;">' +
-                (lateTrial() ? '🎁 처음 ' + MIN_DAYS + '일은 PLUS를 그냥 써 보세요' : '🎁 지금은 출시 기념으로 모두 열려 있어요') + '</div>' +
+                (lateTrial() ? '처음 ' + MIN_DAYS + '일은 PLUS를 그냥 써 보세요' : '지금은 출시 기념으로 모두 열려 있어요') + '</div>' +
             '<div style="font-size:12px; font-weight:700; color:' + GOLD + '; line-height:1.7; ' +
                 'word-break:keep-all; opacity:0.92;">' +
                 (lateTrial()
@@ -249,7 +249,7 @@
                 '</div>' +
             '</details>';
         return '<div style="display:flex; align-items:center; gap:10px;">' +
-                '<span style="font-size:19px;">' + (open ? "🎁" : "✨") + '</span>' +
+                '<svg class="bn-ico" width="22" height="22" aria-hidden="true"><use href="#bn-gift"/></svg>' +   // ⚠️ 예전엔 🎁 · ✨ 이모지
                 '<span style="font-size:15px; font-weight:900; color:var(--text-m);">PLUS</span>' +
                 (open
                     ? '<span style="margin-left:auto; font-size:11px; font-weight:900; color:' + GOLD + '; ' +
@@ -319,7 +319,7 @@
         return '<div id="plusfree-notice" style="display:flex; align-items:flex-start; gap:11px; ' +
             'background:rgba(185,138,46,0.10); border:1px solid rgba(185,138,46,0.28); ' +
             'border-radius:18px; padding:14px 16px; margin-bottom:20px;">' +
-            '<span style="font-size:18px; flex-shrink:0; line-height:1.3;">' + (end ? "🎁" : "🙏") + '</span>' +
+            '<svg class="bn-ico" width="22" height="22" aria-hidden="true" style="margin-top:1px;"><use href="#bn-gift"/></svg>' +   // ⚠️ 예전엔 🎁 · 🙏 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:13.5px; font-weight:900; color:' + GOLD + '; margin-bottom:3px;">' +
                     (end ? (lateTrial() ? "PLUS 체험이 " : "PLUS 무료 개방이 ") + n + "일 남았어요"
@@ -381,7 +381,7 @@
                         var el = document.getElementById("vip-modal-overlay");
                         if (el) el.style.display = "none";
                         if (typeof window.showToast === "function") {
-                            window.showToast("지금은 모두 열려 있어요 🎁");
+                            window.showToast("지금은 모두 열려 있어요");
                         }
                         return;
                     }

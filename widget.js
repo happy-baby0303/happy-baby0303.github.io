@@ -107,7 +107,7 @@
             c.className = 'bnh-settings-card';
             c.style.cssText = CARD;
             c.innerHTML =
-                '<div style="font-size:22px;">📱</div>' +
+                '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-phone"/></svg>' +   // ⚠️ 예전엔 📱 이모지
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:15px; font-weight:900; color:var(--text-m);">바탕화면 위젯</div>' +
                     '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px; word-break:keep-all;">' +

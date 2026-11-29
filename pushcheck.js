@@ -244,7 +244,7 @@
             line = (t ? esc(t) + "마다" + (more ? "<br>" + more + "도" : "") : more) +
                    ' 알려 드려요  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
         }
-        return '<div style="font-size:22px;">🍼</div>' +
+        return '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-bottle"/></svg>' +   // ⚠️ 예전엔 🍼 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:15px; font-weight:900; color:var(--text-m);">수유 · 기저귀 · 졸릴 때 알림</div>' +
                 '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px; word-break:keep-all;">' + line + '</div>' +

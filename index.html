@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="216">
+    <meta name="baenaet-build" content="217">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1275,6 +1275,33 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
   <symbol id="bn-word" viewBox="0 0 48 48">
     <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 26.5 C21.8 24.8 18.8 22.9 19.3 20.2 C19.7 18.2 22.6 17.8 24 19.7 C25.4 17.8 28.3 18.2 28.7 20.2 C29.2 22.9 26.2 24.8 24 26.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 설정 화면 (내 칸 사람 · 가족 알림 종 · PLUS 선물 · 바탕화면 위젯 폰) — script.js · remind.js · pushcheck.js · widget.js · plusfree.js -->
+  <symbol id="bn-person" viewBox="0 0 48 48">
+    <path d="M9.5 41.5 Q9.5 29.5 24 29.5 Q38.5 29.5 38.5 41.5 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="17.5" r="8.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="20.3" cy="20" r="1.5" fill="#F6C9C4"/><circle cx="27.7" cy="20" r="1.5" fill="#F6C9C4"/>
+  </symbol>
+  <symbol id="bn-bell" viewBox="0 0 48 48">
+    <path d="M24 4.5 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M19.5 37.5 Q24 43.5 28.5 37.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M24 8 Q34.5 8 34.5 20.5 V27.5 L39 34.5 H9 L13.5 27.5 V20.5 Q13.5 8 24 8 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18.6 21 Q18.6 14.6 23 13.4" fill="none" stroke="#FFF8EA" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-gift" viewBox="0 0 48 48">
+    <path d="M24 15 C21 9.5 14.5 8 13.5 11.6 C12.7 14.6 18.5 15.4 24 15 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M24 15 C27 9.5 33.5 8 34.5 11.6 C35.3 14.6 29.5 15.4 24 15 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="9.5" y="21.5" width="29" height="19" rx="2.5" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="7" y="15" width="34" height="7.5" rx="2" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 15.5 V40" fill="none" stroke="#E3BE6A" stroke-width="5"/>
+    <path d="M21 15.5 V40 M27 15.5 V40" fill="none" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <symbol id="bn-phone" viewBox="0 0 48 48">
+    <rect x="12.5" y="5.5" width="23" height="37" rx="4.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <rect x="17" y="11.5" width="14" height="9.5" rx="2" fill="#CFC8F2" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="17" y="24" width="6" height="6" rx="1.5" fill="#E3BE6A" stroke="currentColor" stroke-width="2"/>
+    <rect x="25" y="24" width="6" height="6" rx="1.5" fill="#CFE2C6" stroke="currentColor" stroke-width="2"/>
+    <path d="M21 37 H27" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
   </symbol>
   <!-- 확인 창 맨 위 (지우기 휴지통 · 묻는 말풍선 · 가족 연결 고리 · 로그아웃 문) — script.js showConfirm -->
   <symbol id="bn-trash" viewBox="0 0 48 48">
@@ -3943,7 +3970,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-6"></script>
+<script src="script.js?v=20261129-7"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -3954,7 +3981,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./readylist.js"></script>
     <script src="./prepstage.js?v=2"></script>
 <script src="./outingreturn.js"></script>
-<script src="./rolelock.js?v=8"></script>
+<script src="./rolelock.js?v=9"></script>
 <script src="./grandhome.js?v=2"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
     <script src="./sitterplus.js?v=3"></script>
     <script src="./duty.js?v=7"></script>
@@ -3973,7 +4000,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="receiptData.js?v=3"></script>
 <script src="./emotion.js?v=8"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
-<script src="./widget.js?v=1"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
+<script src="./widget.js?v=2"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
 <script src="./memorybox.js?v=12"></script>
 <script src="./boxfill.js?v=4"></script>
 <script src="./newbadge.js?v=2"></script>
@@ -4002,7 +4029,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./photobook.js?v=6"></script>
 <script src="./premium.js?v=4"></script>
     <!-- 🎁 출시 기념 무료 개방 (구글 결제 붙이기 전까지) -->
-    <script src="./plusfree.js?v=6"></script>
+    <script src="./plusfree.js?v=7"></script>
 <script src="./anniversaries.js?v=2"></script>
 <script src="./home.js?v=6"></script>
  <script src="./homefix.js?v=11"></script>
@@ -4035,11 +4062,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./joinhello.js?v=1"></script>
 <!-- 밤사이 — 아침에 홈 위쪽에 어젯밤 한 장 (기록마다 누가 남겼는지도 붙인다) -->
 <script src="./nightcard.js?v=2"></script>
-<script src="./remind.js?v=2"></script>
+<script src="./remind.js?v=3"></script>
     <script src="./carealarm.js?v=5"></script>
     <!-- 바꿀 때 알림 — 이유식 단계 · 컵 · 젖꼭지 · 카시트 어깨끈을 그날 아침 폰으로 (서버 nextStepDaily 가 보낸다) -->
     <script src="./nextstep.js?v=1"></script>
-    <script src="./pushcheck.js?v=6"></script>
+    <script src="./pushcheck.js?v=7"></script>
     <script src="./feedback.js?v=5"></script>
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
     <script src="./inapp.js?v=1"></script>

@@ -205,7 +205,7 @@
         localStorage.setItem(OFF_KEY, on ? "false" : "true");
         await window.syncBedtimeReminder(true, "toggle");
         if (on && !allowed) toast("알림을 허용해야 이 폰으로 알려드릴 수 있어요");
-        else toast(on ? "🌙 육퇴 시간에 살짝 알려드릴게요" : "알림을 껐어요");
+        else toast(on ? "육퇴 시간에 살짝 알려 드릴게요" : "알림을 껐어요");
         redrawCard();
     };
 
@@ -214,7 +214,7 @@
         var p = ("Notification" in window) ? Notification.permission : "unsupported";
         if (!isOff() && p === "default" && typeof window.requestPushPermission === "function") {
             var ok = await window.requestPushPermission();
-            toast(ok ? "🌙 이제 육퇴 시간에 알려드릴게요" : "알림을 허용해야 이 폰으로 알려드릴 수 있어요");
+            toast(ok ? "이제 육퇴 시간에 알려 드릴게요" : "알림을 허용해야 이 폰으로 알려 드릴 수 있어요");
             return redrawCard();
         }
         if (!isOff() && p === "denied" && typeof window.openPushCheck === "function") return window.openPushCheck();
@@ -248,7 +248,7 @@
         wrap.innerHTML =
         '<div style="width:100%; max-width:480px; max-height:84vh; overflow-y:auto; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(30px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
-                '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">🌙 육퇴 시간 정하기</span>' +
+                '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">육퇴 시간 정하기</span>' +
                 '<span onclick="document.getElementById(\'bedtime-sheet\').remove()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1;">×</span>' +
             '</div>' +
             '<div style="font-size:12px; font-weight:600; color:var(--text-sub); line-height:1.7; margin-bottom:18px; word-break:keep-all;">' +
@@ -282,7 +282,7 @@
         else line = esc(when) + '에 알려 드려요' + (mode ? ' · ' + esc(mode) : '') +
                     '  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
 
-        return '<div style="font-size:22px;">🌙</div>' +
+        return '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-moon"/></svg>' +   // ⚠️ 예전엔 🌙 이모지
             '<div style="flex:1; min-width:0;" onclick="window.__remindCardTap()">' +
                 '<div style="font-size:15px; font-weight:900; color:var(--text-m);">육퇴 알림</div>' +
                 '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px; word-break:keep-all;">' + line + '</div>' +
