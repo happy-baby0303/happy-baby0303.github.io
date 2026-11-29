@@ -121,7 +121,8 @@
         s.id = 'gr-style';
         s.textContent =
             '#panel-growth .gr-card{border-radius:20px;padding:22px 20px;box-shadow:0 4px 12px rgba(0,0,0,0.03);margin-bottom:14px;}' +
-            '#panel-growth .gr-h2{font-size:20px;font-weight:900;margin:0 0 6px;color:var(--text-m);letter-spacing:-0.5px;}' +
+            /* ⚠️ 20px 였다. 다른 도구 제목은 tune.css 가 18px 로 맞추는데 이건 class 라 빠져서 혼자 컸다 */
+            '#panel-growth .gr-h2{font-size:18px;font-weight:900;margin:0 0 6px;color:var(--text-m);letter-spacing:-0.5px;}' +
             '#panel-growth .gr-who{font-size:13px;font-weight:700;color:var(--text-s);line-height:1.6;word-break:keep-all;}' +
             '#panel-growth .gr-who b{color:var(--text-m);font-weight:800;}' +
             '#panel-growth .gr-sexpick{display:flex;gap:8px;margin-top:10px;}' +

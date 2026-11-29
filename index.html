@@ -34,7 +34,7 @@
     <!-- 🧰 안전망: 한 곳이 죽어도 나머지 화면은 살게. 제일 먼저 켜져 있어야 한다 -->
       <script src="./shared/safenet.js?v=3"></script>
     <!-- 📱 플레이 앱에서만 의료 기능을 숨긴다(웹은 그대로). 화면이 그려지기 전에 켜져야 해서 여기 둔다 -->
-      <script src="./playlite.js?v=9"></script>
+      <script src="./playlite.js?v=10"></script>
       <!-- 📱 앱 껍데기(크롬 없이 뜨는 플레이 앱) 안에서만: 카카오 로그인·푸시·저장·공유를 앱으로 잇는다. 웹에서는 아무것도 안 한다 -->
       <script src="./native.js?v=3"></script>
       <script src="./familyhome.js?v=1"></script>
@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="215">
+    <meta name="baenaet-build" content="216">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1887,6 +1887,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <!-- ========================================== -->
             <!-- 💰 하이엔드 가계부 (머니로그) 패널 (B안 통합형) -->
             <!-- ========================================== -->
+            <!-- ⚠️ 도구 칸 위 여백이 둘로 갈렸다. 가계부 · 바통은 margin-top 24 가 위 칩 묶음의 아래 여백(30)과 겹쳐서 30,
+                    나머지 여섯은 padding-top 24 가 더해져서 54 였다. 도구를 바꿀 때마다 카드가 위아래로 뛰었다.
+                    여섯의 padding-top 을 0 으로 — 모두 30 -->
             <div id="panel-money" class="panel-block active" style="box-shadow:none !important; border:none !important; padding:0 !important; background:transparent !important; margin-top:24px;">
 
                <!-- 💳 1. 하이엔드 대시보드 & 빠른 입력 -->
@@ -2029,7 +2032,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             </div> <!-- panel-money 닫기 -->
 
 
-            <div id="panel-fever" class="panel-block" style="display:none; padding-top:24px; padding-bottom: 24px;">
+            <div id="panel-fever" class="panel-block" style="display:none; padding-top:0; padding-bottom: 24px;">
             
 <!-- 💊 첫 번째 카드: 몸무게 기록 및 투약 가이드 -->
     <div style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px;">
@@ -2140,7 +2143,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     </div>
 </div>
 
-<div id="panel-growth" class="panel-block" style="display:none; padding: 24px 0 24px !important; background: transparent !important; box-shadow: none !important; border: none !important;">
+<div id="panel-growth" class="panel-block" style="display:none; padding: 0 0 24px !important; background: transparent !important; box-shadow: none !important; border: none !important;">
     <!-- ⚠️ 성장 도구를 다시 짰다 (growth.js 머리말).
          예전엔 계산 뒤 '저장하기' 를 한 번 더 눌러야 남았고, 결과의 반이 성장과 상관없었다 (D+ · 등수 · 카우프 · 원더윅스 · 접종).
          칸 id 는 v-height · v-weight-growth · v-birth · growth-result · res-corr · growth-history-list 를 이어 쓴다 -->
@@ -2200,7 +2203,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     </button>
 </div> <!-- panel-growth 닫기 -->
 
-            <div id="panel-hotdeal" class="panel-block" style="display:none; padding-top: 24px; padding-bottom: 24px;">
+            <div id="panel-hotdeal" class="panel-block" style="display:none; padding-top: 0; padding-bottom: 24px;">
 <!-- ⚠️ 핫딜 계산기를 다시 짰다 (hotdeal.js 머리말) — 1장 · 100g 값으로 견주고, 산 값은 두 폰이 같이 본다 -->
 <div style="background: #FFFFFF; border-radius: 20px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
     <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 8px 0; color: #4A413C; letter-spacing: -0.5px;">핫딜 계산기</h2>
@@ -2257,7 +2260,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 </div>
             </div>
 
-           <div id="panel-cube" class="panel-block" style="display:none; padding-top: 24px; padding-bottom: 24px;">
+           <div id="panel-cube" class="panel-block" style="display:none; padding-top: 0; padding-bottom: 24px;">
     
     <!-- 🧊 첫 번째 카드: 큐브 입력 및 냉동실 넣기 -->
     <div style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px;">
@@ -2340,9 +2343,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 <!-- ▲▲▲ 경험치 바 끝 ▲▲▲ -->
 
                 <!-- ⚠️ data-theme-src="" 를 떼었다. theme.js 가 빈칸을 '원래 모양' 으로 읽고 아래 여백 · 둥근 모서리를 지웠다 -->
-                <div class="box-main" style="border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px;">
+                <!-- ⚠️ 제목이 15px 글자(div)라 다른 도구(h2 · 20px → tune.css 가 18px 로 맞춘다)보다 작았다. 상자 안 여백도 20 → 24 로 다른 도구와 같게 -->
+                <div class="box-main" style="border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
-                        <div style="font-size: 15px; font-weight: 900; color: var(--text-m); letter-spacing: -0.5px;">짝꿍에게 바통 넘기기</div>
+                        <h2 style="font-size: 20px; font-weight: 900; margin: 0; color: #4A413C; letter-spacing: -0.5px;">짝꿍에게 바통 넘기기</h2>
                     </div>
                     
                     <div style="margin-bottom: 16px;">
@@ -2387,7 +2391,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <!-- ========================================== -->
             <!-- 🍼 퐁당맘마 (분유/수유 계산기) 패널 -->
             <!-- ========================================== -->
-            <div id="panel-formula" class="panel-block" style="display:none; padding-top: 24px; padding-bottom: 24px;">
+            <div id="panel-formula" class="panel-block" style="display:none; padding-top: 0; padding-bottom: 24px;">
 <!-- ⚠️ 퐁당맘마를 다시 짰다 (formula.js 머리말) — 나이에 맞는 하루 양 · 어제 먹은 양 · 갈아타기는 시작한 날로 -->
 <div style="background: #FFFFFF; border-radius: 20px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 16px;">
     <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 16px 0; color: #4A413C; letter-spacing: -0.5px;">하루 분유 얼마나</h2>
@@ -2438,7 +2442,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <!-- ========================================== -->
             <!-- 🗓️ 언제깠지 (개봉일 네임펜) 패널 -->
             <!-- ========================================== -->
-            <div id="panel-tracker" class="panel-block" style="display:none; padding-top: 24px; padding-bottom: 24px;">
+            <div id="panel-tracker" class="panel-block" style="display:none; padding-top: 0; padding-bottom: 24px;">
                 <div style="background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px;">
                     <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 16px 0; color: #4A413C; letter-spacing: -0.5px;">뜯은 날 적어 두기</h2>
                     <p style="font-size: 13px; font-weight: 700; color: #A3958A; margin-bottom: 20px; word-break: keep-all;">통에 네임펜으로 쓰던 날짜, 여기 적어 두면 지워지지 않아요. 언제까지 쓰면 좋은지도 같이 보여 드려요.</p>
@@ -3958,7 +3962,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
 <script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
-<script src="./growth.js?v=2"></script>       <!-- 성장 화면 · 원더윅스 창 -->
+<script src="./growth.js?v=3"></script>       <!-- 성장 화면 · 원더윅스 창 -->
 <script src="./hotdeal.js?v=3"></script>      <!-- 핫딜: 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->

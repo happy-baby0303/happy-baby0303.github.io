@@ -354,10 +354,16 @@
             card.setAttribute('onclick', "directGoToolbox('growth')");
             card.style.position = 'relative';
             card.style.display = 'block';
-            var head = card.firstElementChild;
-            var spans = head ? head.querySelectorAll('span') : [];
-            if (spans[0]) spans[0].textContent = '📏';   // 📈 은 주식 그래프로 읽혔다. 키 · 몸무게는 자
-            if (spans[1]) spans[1].textContent = '성장 기록';
+            /* 그림은 자, 제목은 '성장 기록'. (📈 은 주식 그래프로 읽혔다. 키 · 몸무게는 자)
+               ⚠️ 예전엔 span 순서로 찾았다 (첫 span = 🌡️ 이모지, 둘째 = 제목).
+                  앱 버전 215 에서 해열제 카드의 🌡️ 이 그림(svg)이 되자 첫 span 이 제목이 되어
+                  제목 자리에 📏 이 들어가고 체온계 그림이 그대로 남았다. 이제 그림 · 글로 찾는다 */
+            var use = card.querySelector('use');
+            if (use) use.setAttribute('href', '#bn-ruler');
+            var spans = [].slice.call(card.querySelectorAll('span'));
+            var title = spans.filter(function (s) { return /해열제/.test(s.textContent || ''); })[0];
+            if (title) title.textContent = '성장 기록';
+            if (!use && spans[0] && spans[0] !== title) spans[0].textContent = '📏';   // 옛 화면(이모지 span)이 남아 있을 때
             var old = card.querySelector('#db-fever-text');
             var box = document.createElement('div');
             box.id = 'db-growth-text';
