@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="214">
+    <meta name="baenaet-build" content="215">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -584,8 +584,10 @@ button[onclick*="openReceiptModal"] {
 }
 
 button[onclick*="openReceiptModal"]::before {
-    content: '💌'; /* 영수증 대신 편지봉투 이모지 */
-    font-size: 18px;
+    /* 편지 그림 (그림 묶음의 bn-mail 과 같은 그림). ⚠️ 예전엔 content: '💌' 이모지 */
+    content: '';
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='5.5' y='11.5' width='37' height='26' rx='3' fill='%23FFF8EA' stroke='%235B4636' stroke-width='3' stroke-linejoin='round'/><path d='M7 13 L24 25.5 L41 13' fill='none' stroke='%235B4636' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><path d='M24 35.5 C22.4 34.2 19.6 32.6 20 30.3 C20.4 28.6 22.8 28.3 24 29.9 C25.2 28.3 27.6 28.6 28 30.3 C28.4 32.6 25.6 34.2 24 35.5 Z' fill='%23E3BE6A' stroke='%235B4636' stroke-width='1.8' stroke-linejoin='round'/></svg>") center / contain no-repeat;
 }
 
 /* 7. 홈 상단 '오늘의 레터(Today's Letter)' 디자인 정돈 */
@@ -1269,6 +1271,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <path d="M37 26.5 A13.5 13.5 0 1 1 33.2 14.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
     <path d="M34.5 6.5 L34.2 15.2 L25.6 14.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <!-- 첫 단어 사전 (분홍 말풍선 · 하트) — firstwords.js -->
+  <symbol id="bn-word" viewBox="0 0 48 48">
+    <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 26.5 C21.8 24.8 18.8 22.9 19.3 20.2 C19.7 18.2 22.6 17.8 24 19.7 C25.4 17.8 28.3 18.2 28.7 20.2 C29.2 22.9 26.2 24.8 24 26.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
   <!-- 확인 창 맨 위 (지우기 휴지통 · 묻는 말풍선 · 가족 연결 고리 · 로그아웃 문) — script.js showConfirm -->
   <symbol id="bn-trash" viewBox="0 0 48 48">
     <path d="M19 11 V8.5 Q19 6.5 21 6.5 H27 Q29 6.5 29 8.5 V11" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
@@ -1823,7 +1830,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 <div onclick="directGoToolbox('fever')" style="background: var(--bg-card); height: 135px; border-radius: 20px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; box-sizing: border-box;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <div style="display:flex; align-items:center; gap: 6px;">
-                            <span style="font-size:18px;">🌡️</span>
+                            <svg width="20" height="20" aria-hidden="true" style="display:block; flex-shrink:0; color:#5B4636;"><use href="#bn-thermo"/></svg>
                             <span style="font-size:13.5px; font-weight:900; color:var(--text-m);">해열제 기록</span>
                         </div>
                         <div style="font-size:16px; color:var(--text-sub); line-height: 1;">›</div>
@@ -1837,7 +1844,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 <div id="db-ledger-card" onclick="directGoToolbox('money')" style="background: var(--bg-card); height: 135px; border-radius: 20px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; box-sizing: border-box;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <div style="display:flex; align-items:center; gap: 6px;">
-                            <span style="font-size:18px;">🐷</span>
+                            <svg width="20" height="20" aria-hidden="true" style="display:block; flex-shrink:0; color:#5B4636;"><use href="#bn-piggy"/></svg>
                             <span style="font-size:13.5px; font-weight:900; color:var(--text-m);">목표 저금통</span>
                         </div>
                         <div style="font-size:16px; color:var(--text-sub); line-height: 1;">›</div>
@@ -2031,7 +2038,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         
         <!-- 🚨 면책 조항 (초압축 2줄 다이어트 완료!) -->
         <div class="disclaimer-box box-tint-red" style="border-radius: 14px; padding: 16px; margin-bottom: 24px;">
-            <p style="color:var(--danger); font-size:13px; font-weight:900; margin-bottom:4px; margin-top:0;">🚨 먹일 양은 약 상자에서 확인해요</p>
+            <p style="color:var(--danger); font-size:13px; font-weight:900; margin-bottom:4px; margin-top:0;">먹일 양은 약 상자에서 확인해요</p>
             <p style="font-size:12px; color:var(--danger); line-height:1.45; opacity: 0.9; word-break: keep-all; margin: 0;">
                 약마다 농도가 달라서 앱은 양을 계산하지 않아요.<br>
                 꼭 <strong>약 상자 뒷면의 몸무게별 권장표</strong>를 보고 먹여 주세요.
@@ -2055,11 +2062,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <!-- 결과 출력 박스 (JS에서 제어됨) -->
         <div id="fever-result" style="display:none; margin-top:24px; border-top: 1px solid #F7F3ED; padding-top:24px;">
             <div class="pill-card box-tint-red" style="border-radius:16px; padding:18px; margin-bottom:12px; text-align:center;">
-                <div class="pill-title" style="font-size:15px; font-weight:800; color:var(--danger);">🔴 아세트아미노펜 계열 <span style="font-weight:600; font-size:12.5px; color:var(--text-s);">(빨강 챔프 등)</span></div>
+                <div class="pill-title" style="font-size:15px; font-weight:800; color:var(--danger);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트아미노펜 계열 <span style="font-weight:600; font-size:12.5px; color:var(--text-s);">(빨강 챔프 등)</span></div>
                 <div class="pill-dose" style="margin-top:8px; color:var(--text-m);"><span id="dose-red" style="font-size:20px; font-weight:900;">0 ~ 0</span> <small style="font-size:16px; font-weight:800;">ml</small></div>
             </div>
             <div class="pill-card box-tint-blue" style="border-radius:16px; padding:18px; text-align:center;">
-                <div class="pill-title" style="font-size:15px; font-weight:800; color:var(--primary);">🔵 이부프로펜 계열 <span style="font-weight:600; font-size:12.5px; color:var(--text-s);">(파랑 챔프 등)</span></div>
+                <div class="pill-title" style="font-size:15px; font-weight:800; color:var(--primary);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부프로펜 계열 <span style="font-weight:600; font-size:12.5px; color:var(--text-s);">(파랑 챔프 등)</span></div>
                 <div class="pill-dose" style="margin-top:8px; color:var(--text-m);"><span id="dose-blue" style="font-size:20px; font-weight:900;">0 ~ 0</span> <small style="font-size:16px; font-weight:800;">ml</small></div>
             </div>
         </div>
@@ -2072,12 +2079,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div id="fever-alert" class="box-tint-red" style="display:none; color:var(--danger); padding:12px 16px; border-radius:12px; font-size:13.5px; font-weight:800; margin-bottom:16px; text-align:center; animation: pulseSOS 1.5s infinite;"></div>
         
         <div id="fever-timer-box" style="display:none; background: #FBF8F3; padding:16px; border-radius: 16px; border: 1px solid #F7F3ED; margin-bottom:24px;">
-            <div style="font-size:14px; font-weight:800; margin-bottom:12px; color:var(--text-m); border-bottom:1px solid #EDE6DE; padding-bottom:8px;">⏳ 다음 투약 가능 시간 (안전 타이머)</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:12px; color:var(--text-m); border-bottom:1px solid #EDE6DE; padding-bottom:8px;">다음 투약 가능 시간 (안전 타이머)</div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13.5px;">
-                <span style="font-weight:700; color:var(--text-m);">🔴 아세트 계열:</span><span id="timer-red" style="font-weight:900; color:var(--text-m);"></span>
+                <span style="font-weight:700; color:var(--text-m);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트 계열:</span><span id="timer-red" style="font-weight:900; color:var(--text-m);"></span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px;">
-                <span style="font-weight:700; color:var(--text-m);">🔵 이부/덱시 계열:</span><span id="timer-blue" style="font-weight:900; color:var(--text-m);"></span>
+                <span style="font-weight:700; color:var(--text-m);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부/덱시 계열:</span><span id="timer-blue" style="font-weight:900; color:var(--text-m);"></span>
             </div>
         </div>
 
@@ -2085,8 +2092,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div style="background: #FBF8F3; border-radius: 16px; padding: 20px; border: 1px solid #F7F3ED; margin-bottom: 24px;">
             <label style="font-size:14px; font-weight:800; display:block; margin-bottom:12px; color:var(--text-m);">1. 방금 먹인 약</label>
             <div class="pill-selector" style="display:flex; gap:10px; margin-bottom:20px;">
-                <button id="btn-pill-red" class="pill-btn" onclick="selectPill('red')" style="flex:1; padding:14px 0; border: 1px solid #F7F3ED; background: #FFFFFF; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; transition:all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">🔴 아세트아미노펜<br><span style="font-size:11px; font-weight:600; color: #A3958A;">(빨강)</span></button>
-                <button id="btn-pill-blue" class="pill-btn" onclick="selectPill('blue')" style="flex:1; padding:14px 0; border: 1px solid #F7F3ED; background: #FFFFFF; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; transition:all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">🔵 이부프로펜<br><span style="font-size:11px; font-weight:600; color: #A3958A;">(파랑)</span></button>
+                <button id="btn-pill-red" class="pill-btn" onclick="selectPill('red')" style="flex:1; padding:14px 0; border: 1px solid #F7F3ED; background: #FFFFFF; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; transition:all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.02);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트아미노펜<br><span style="font-size:11px; font-weight:600; color: #A3958A;">(빨강)</span></button>
+                <button id="btn-pill-blue" class="pill-btn" onclick="selectPill('blue')" style="flex:1; padding:14px 0; border: 1px solid #F7F3ED; background: #FFFFFF; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; transition:all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.02);"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부프로펜<br><span style="font-size:11px; font-weight:600; color: #A3958A;">(파랑)</span></button>
             </div>
 
             <label style="font-size:14px; font-weight:800; display:block; margin-bottom:12px; color:var(--text-m);">2. 복용 직전 체온 (℃)</label>
@@ -2099,24 +2106,24 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:24px;">
                 <label style="cursor:pointer;">
                     <input type="checkbox" id="sym-cough" style="display:none;">
-                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">🤧 기침/콧물</div>
+                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">기침 · 콧물</div>
                 </label>
                 <label style="cursor:pointer;">
                     <input type="checkbox" id="sym-vomit" style="display:none;">
-                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">🤮 구토</div>
+                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">구토</div>
                 </label>
                 <label style="cursor:pointer;">
                     <input type="checkbox" id="sym-diarrhea" style="display:none;">
-                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">💩 설사</div>
+                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">설사</div>
                 </label>
                 <label style="cursor:pointer;">
                     <input type="checkbox" id="sym-nofood" style="display:none;">
-                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">😰 밥 거부</div>
+                    <div class="sym-btn" style="display:flex; justify-content:center; align-items:center; height:100%; padding:14px 10px; border-radius:12px; font-size:13.5px; font-weight:800; box-sizing:border-box; background: #FFFFFF; border: 1px solid #F7F3ED; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">밥 거부</div>
                 </label>
             </div>
 
             <button class="btn-main" onclick="addFeverRecord()" style="width: 100%; padding: 16px; border-radius: 14px; border: none !important; background: #4A413C !important; color: #FFF !important; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: none !important; transition: transform 0.1s;">
-                ⏱️ 차트에 기록 추가하기
+                차트에 기록 추가하기
             </button>
         </div>
 
@@ -2967,7 +2974,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
                     <!-- 🚨 라이브러리 내부를 모두 아우르는 강력한 종합 면책 조항 -->
 <div style="margin: 16px 0 24px 0; padding: 16px; background: var(--bg-sub); border-radius: 12px; border: 1px solid var(--border);">
-    <div style="font-size: 11px; font-weight: 900; color: #A3958A; margin-bottom: 4px;">⚠️ 배냇함 의료 및 안전 면책 안내</div>
+    <div style="font-size: 11px; font-weight: 900; color: #A3958A; margin-bottom: 4px;">배냇함 의료 및 안전 면책 안내</div>
     <div style="font-size: 12.5px; font-weight: 600; color: var(--text-s); line-height: 1.5; word-break: keep-all;">
         본 앱에서 제공하는 모든 <strong>의학적 지침(응급처치, 해열제 등) 및 약품 등의 권장 기한</strong> 정보는 소아과학회, 식약처 등 전문 기관의 일반적인 가이드라인을 요약한 것입니다.<br><br>
         보관 환경이나 아기의 체질에 따라 결과가 다를 수 있으므로, 본 앱은 <strong>단순 참고용 보조 도구</strong>로만 사용해 주세요. 아기에게 위급한 이상 증세가 있거나 변질이 의심되는 경우 즉시 <strong>119 구급대에 신고하거나 전문의(소아과)의 진단</strong>을 받으시길 바랍니다. 배냇함은 사용자의 판단으로 인한 결과에 법적 책임을 지지 않습니다.
@@ -3932,7 +3939,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-5"></script>
+<script src="script.js?v=20261129-6"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -4033,15 +4040,15 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
     <script src="./inapp.js?v=1"></script>
 <script src="./memories.js"></script>    
-<script src="./firstwords.js?v=4"></script>
+<script src="./firstwords.js?v=5"></script>
 <script src="./babytab.js"></script> 
 <script src="./homelayout.js?v=4"></script>
 <script src="./settingscards.js?v=6"></script>
 <script src="./emoji.js"></script>
-<script src="./feverguard.js"></script> 
+<script src="./feverguard.js?v=2"></script> 
 <script src="./mobile.js?v=3"></script>
 <script src="./fit.js"></script>
-<script src="./emergency119.js?v=3"></script>
+<script src="./emergency119.js?v=4"></script>
 <script src="./libraryplus.js?v=5"></script>
 <script src="./infopick.js?v=9"></script>
 <script src="./sosplus.js"></script>

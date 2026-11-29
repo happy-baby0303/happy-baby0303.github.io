@@ -1810,6 +1810,11 @@ document.addEventListener("DOMContentLoaded", () => {
 // 🛍️ 핫딜 계산기 — hotdeal.js 로 옮겼다 (1장 · 100g 값으로 견주고, 산 값은 두 폰이 같이 본다)
 
 // ==========================================
+/* 동반 증상 이름 — 옛 기록은 '🤧기침' 처럼 이모지가 붙어 있다. 떼고 ', ' 로 잇는다 */
+window.feverSym = function (list) {
+    return (Array.isArray(list) ? list : []).map(s => String(s || '').replace(/^[^가-힣A-Za-z0-9]+/, '').replace('밥거부', '밥 거부')).filter(Boolean).join(', ');
+};
+
 // 5. 스마트 해열제 타이머 엔진 (실시간 연동형 + 하이엔드 디테일)
 // ==========================================
 /* ==========================================================
@@ -2056,10 +2061,11 @@ async function addFeverRecord() {
     if (aw) window.showToast('⚠️ ' + aw.split('\n')[0]);
     
     const symptoms = [
-        document.getElementById('sym-cough').checked ? '🤧기침' : '', 
-        document.getElementById('sym-vomit').checked ? '🤮구토' : '',
-        document.getElementById('sym-diarrhea').checked ? '💩설사' : '', 
-        document.getElementById('sym-nofood').checked ? '😰밥거부' : ''
+        /* ⚠️ 예전엔 '🤧기침' 처럼 이모지를 붙여 저장했다. 옛 기록은 보여 줄 때 window.feverSym 이 뗀다 */
+        document.getElementById('sym-cough').checked ? '기침' : '', 
+        document.getElementById('sym-vomit').checked ? '구토' : '',
+        document.getElementById('sym-diarrhea').checked ? '설사' : '', 
+        document.getElementById('sym-nofood').checked ? '밥 거부' : ''
     ].filter(Boolean);
     
     const now = new Date(), timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
@@ -2116,7 +2122,7 @@ async function addFeverRecord() {
     renderFeverTimeline(); 
     setTimeout(updateHomeDashboard, 100); 
     
-    window.showToast("💊 약 기록을 저장했어요");
+    window.showToast("약 기록을 저장했어요");
 }
 
 function renderFeverTimeline() {
@@ -2135,9 +2141,9 @@ function renderFeverTimeline() {
     
     let html = '';
     records.forEach(r => {
-        const pillLabel = r.type === 'red' ? '🔴 아세트 (빨강)' : '🔵 이부 (파랑)'; 
+        const pillLabel = r.type === 'red' ? '<span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트 (빨강)' : '<span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부 (파랑)'; 
         const tempStyle = r.temp >= 38.5 ? 'color:#FF4B2B; font-weight:900;' : 'font-weight:800;';
-        let symHtml = r.symptoms && r.symptoms.length > 0 ? `<div style="margin-top:8px; font-size:11.5px; color:var(--text-m); background:var(--bg-sub); padding:6px 10px; border-radius:8px; display:inline-block; border:1px solid var(--border);">🚨 동반증상: ${r.symptoms.join(', ')}</div>` : '';
+        let symHtml = r.symptoms && r.symptoms.length > 0 ? `<div style="margin-top:8px; font-size:11.5px; color:var(--text-m); background:var(--bg-sub); padding:6px 10px; border-radius:8px; display:inline-block; border:1px solid var(--border);">동반 증상: ${window.feverSym(r.symptoms)}</div>` : '';
         html += `<div class="timeline-item" style="padding:16px 12px; border-bottom:1px solid var(--border);"><div style="display:flex; justify-content:space-between; align-items:center; font-size:14px;"><span style="font-weight:800; opacity:0.7; width:45px;">${r.time}</span><span style="flex:1; text-align:center; font-weight:800;">${pillLabel}</span><span style="${tempStyle}">${r.temp}℃</span></div>${symHtml}</div>`;
     });
     container.innerHTML = html;
@@ -2170,7 +2176,7 @@ window.updateFeverTimer = function(records) {
             //   (괄호 글자만 지우면 "생후 6개월 미만현재 3개월" 처럼 붙었다)
             let msg = hardCheck.short || hardCheck.why.split('\n')[0].replace(/\s*\([^)]*\)/g, '');
             return { 
-                html: `<div style="background:#F7F3ED; color:#7A6F68; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px;">🚫 불가 (${msg})</div>`, 
+                html: `<div style="background:#F7F3ED; color:#7A6F68; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px;">불가 (${msg})</div>`, 
                 locked: true 
             };
         }
@@ -2183,7 +2189,7 @@ window.updateFeverTimer = function(records) {
             if (match) { 
                 // 🚨 "4시간 0분" -> "4시간", "0시간 30분" -> "30분" 처럼 쓸데없는 글자 압축
                 let timeStr = match[2].replace(' 0분', '').replace('0시간 ', '');
-                shortText = `🔒 ${match[1]}부터 <span style="opacity:0.75; font-size:11px; margin-left:2px;">(${timeStr})</span>`;
+                shortText = `${match[1]}부터 <span style="opacity:0.75; font-size:11px; margin-left:2px;">(${timeStr})</span>`;
             }
             return { 
                 html: `<div style="background:#FFF0F1; color:#D32F2F; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px;">${shortText}</div>`, 
@@ -2198,7 +2204,7 @@ window.updateFeverTimer = function(records) {
             const otherTimeCheck = window.doseStatus(otherType);
             if (otherTimeCheck.locked) {
                 return {
-                    html: `<div style="background:#F2F0FC; color:#7F77DD; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px; animation:pulseSOS 1.5s infinite;">💡 다른 계열 가능</div>`,
+                    html: `<div style="background:#F2F0FC; color:#7F77DD; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px; animation:pulseSOS 1.5s infinite;">다른 계열 가능</div>`,
                     locked: false
                 };
             }
@@ -2206,7 +2212,7 @@ window.updateFeverTimer = function(records) {
 
         // 4. 즉시 복용 가능
         return {
-            html: `<div style="background:#FAF4E6; color:#B98A2E; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px;">✅ 복용 가능</div>`,
+            html: `<div style="background:#FAF4E6; color:#B98A2E; padding:5px 8px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; letter-spacing:-0.5px;">복용 가능</div>`,
             locked: false
         };
     };
@@ -2312,8 +2318,8 @@ async function clearFeverRecord() {
         setTimeout(updateHomeDashboard, 100); 
         
         showToast(keep.length
-            ? "🧹 지난 기록을 정리했어요. 최근 24시간 투약 " + keep.length + "건은 남겨뒀어요"
-            : "🧹 투약 기록을 정리했어요");
+            ? "지난 기록을 정리했어요. 최근 24시간 투약 " + keep.length + "건은 남겨 뒀어요"
+            : "투약 기록을 정리했어요");
         
     }, "🧹", "정리하기", "#D32F2F");
 }
@@ -3810,8 +3816,8 @@ window.openPediatricianReport = function() {
         recordHtml = '<div class="box-sub" style="max-height: 200px; overflow-y: auto; padding:16px; border-radius:12px; border:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">';
         records.slice(0, 10).forEach(r => {
             let pillText = '<span style="color:#A3958A; font-weight:700;">약 안 먹음</span>';
-            if (r.type === 'red') pillText = '<span style="color:#FF4B2B; font-weight:900;">🔴 아세트 (빨강)</span>';
-            else if (r.type === 'blue') pillText = '<span style="color:#7F77DD; font-weight:900;">🔵 이부/덱시 (파랑)</span>';
+            if (r.type === 'red') pillText = '<span style="color:#FF4B2B; font-weight:900;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트 (빨강)</span>';
+            else if (r.type === 'blue') pillText = '<span style="color:#7F77DD; font-weight:900;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부/덱시 (파랑)</span>';
             
             let tempStyle = r.temp >= 38.0 ? 'color:#E32636; font-weight:900; font-size:16px;' : 'color:var(--text-m); font-weight:800; font-size:15px;';
             
@@ -3904,7 +3910,7 @@ window.copySymptomMemo = function() {
     if(records.length > 0) {
         let latest = records[0];
         let pillName = latest.type === 'red' ? '아세트아미노펜' : '이부프로펜';
-        let symp = (latest.symptoms && latest.symptoms.length > 0) ? latest.symptoms.join(', ') : '특이증상 없음';
+        let symp = (latest.symptoms && latest.symptoms.length > 0) ? window.feverSym(latest.symptoms) : '특이증상 없음';
         text += `- 최근 체온: ${latest.temp}도\n- 복용: ${pillName}\n- 증상: ${symp}`;
     } else {
         text += `- 최근 발열 및 특이사항 없음 (건강함)`;
@@ -4365,10 +4371,12 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         }, 10);
     }
     else if (type === 'med') {
+        /* ⚠️ 예전 안내는 홈에 없는 '[데일리 루틴]' · '[스마트 해열]' 을 가리켰다 (지금 이름은 '매일 챙기기' · 툴박스 '해열제').
+              앞의 💡 도 뺐다 */
         const medTips = [
-            "💡 <b>팁:</b> 영양제는 홈 화면 <b>[데일리 루틴]</b>에서 체크하는 게 훨씬 편해요",
-            "💡 <b>팁:</b> 해열제 타이머는 홈 화면 <b>[스마트 해열]</b>을 이용해주세요",
-            "💡 <b>팁:</b> 항생제는 임의로 중단하지 말고 의사 처방을 꼭 지켜주세요."
+            "영양제는 홈 화면 <b>매일 챙기기</b>에서 눌러 두면 더 편해요",
+            "해열제는 툴박스 <b>해열제</b>에서 다음에 먹일 수 있는 시각까지 볼 수 있어요",
+            "항생제는 마음대로 끊지 말고 처방받은 대로 끝까지 먹여 주세요"
         ];
         const randomTip = medTips[Math.floor(Math.random() * medTips.length)];
 
@@ -4378,13 +4386,13 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
                 <label style="font-size: 14px; font-weight: 900; color: var(--text-m); display: block; margin-bottom: 16px; text-align:center;">어떤 약/영양제를 먹이셨나요?</label>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_fever')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">🌡️ 해열제</button>
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_cold')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">🤧 감기약</button>
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_anti')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">💊 항생제</button>
-                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_oint')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">🩹 연고류</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_fever')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">해열제</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_cold')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">감기약</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_anti')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">항생제</button>
+                    <button class="btn-main" onclick="window.selectTrackerBtn(this, 'med_oint')" style="padding:16px 10px; background:var(--bg-sub); color:#A3958A; border:none; font-size:14.5px; font-weight:700; border-radius:16px; margin:0; transition:0.2s;">연고류</button>
                 </div>
 
-                <div style="font-size: 12px; color: var(--text-s); margin-bottom: 8px; font-weight:700; text-align:left;">찾는 약이 없다면 직접 입력하세요 👇</div>
+                <div style="font-size: 12px; color: var(--text-s); margin-bottom: 8px; font-weight:700; text-align:left;">찾는 약이 없다면 직접 적어 주세요</div>
                 <input type="text" id="v-med-custom" placeholder="직접 입력 (예: 코미시럽 3ml 등)" oninput="window.clearMedButtons()" style="width: 100%; box-sizing: border-box; padding: 16px; border-radius: 16px; border: none; background: var(--bg-sub); font-size: 15px; font-weight: 800; color: var(--text-m); outline: none; transition: 0.2s;">
             </div>
             
@@ -4895,7 +4903,7 @@ window.selectTrackerBtn = function(btn, category) {
     else if (category === 'breast_left') window.trackerState.status = '왼쪽';
     else if (category === 'breast_right') window.trackerState.status = '오른쪽';
     else if (category.includes('med_')) {
-        window.trackerState.subType = btn.innerText;
+        window.trackerState.subType = btn.innerText.replace(/^[^가-힣A-Za-z0-9]+/, '').trim();   // ⚠️ 예전엔 '🌡️ 해열제' 처럼 이모지까지 저장했다
         const customInput = document.getElementById('v-med-custom');
         if(customInput) customInput.value = '';
     } else if (category === 'feed') {
@@ -5657,7 +5665,7 @@ window.updateTrackerDashboard = function() {
                     }
                     // 투약 기록 텍스트 추가!
                     else if(r.type === 'med') {
-                        txt = `<span style="color:#A07722">${r.subType}</span>`;
+                        txt = `<span style="color:#A07722">${String(r.subType || '').replace(/^[^가-힣A-Za-z0-9]+/, '')}</span>`;   // 옛 기록의 '🌡️ ' 를 뗀다
                     }
                     
                     historyHtml += `
@@ -6396,7 +6404,7 @@ window.renderRoutineChecklist = function() {
         <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <div style="font-size: 14px; font-weight: 800; color: var(--text-m); letter-spacing: -0.3px;">매일 챙기기</div>
-                <button class="hide-on-senior" onclick="window.openRoutineSettings()" style="background: var(--bg-sub); color: #A3958A; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: 0.2s;">⚙️ 편집</button>
+                <button class="hide-on-senior" onclick="window.openRoutineSettings()" style="background: var(--bg-sub); color: #A3958A; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: 0.2s;"><svg width="12" height="12" aria-hidden="true" style="display:inline-block; vertical-align:-0.15em; margin-right:4px;"><use href="#bn-pencil"/></svg>편집</button>
             </div>
             <div style="display: flex; gap: 8px; justify-content: center;">
                 ${createBtn('probiotics', routineNames[0])}
@@ -9976,7 +9984,7 @@ window.exportToExcel = function() {
         const d = new Date(f.timestamp);
         const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         let pillName = f.type === 'red' ? '아세트아미노펜(빨강)' : '이부프로펜(파랑)';
-        let detail = f.symptoms && f.symptoms.length > 0 ? f.symptoms.join('/') : '증상없음';
+        let detail = f.symptoms && f.symptoms.length > 0 ? window.feverSym(f.symptoms).replace(/, /g, '/') : '증상없음';
         
         csvContent += `${dateStr},${f.time},해열제,${pillName} (${detail}),${f.temp}도\n`;
     });
@@ -10044,12 +10052,12 @@ window.copySymptomMemo = function() {
     
     let latest = records[0];
     let pillName = latest.type === 'red' ? '아세트아미노펜(빨강)' : '이부프로펜(파랑)';
-    let symp = (latest.symptoms && latest.symptoms.length > 0) ? latest.symptoms.join(', ') : '특이증상 없음';
+    let symp = (latest.symptoms && latest.symptoms.length > 0) ? window.feverSym(latest.symptoms) : '특이증상 없음';
     
     let text = `[증상요약]\n- 최근 체온: ${latest.temp}도\n- 복용 약: ${pillName}\n- 몸무게: ${weight}kg\n- 동반 증상: ${symp}`;
     
     navigator.clipboard.writeText(text).then(() => {
-        window.showToast("📋 진료 접수용 메모를 복사했어요<br>예약 앱이나 문자에 붙여 넣으세요");
+        window.showToast("진료 접수용 메모를 복사했어요<br>예약 앱이나 문자에 붙여 넣으세요");
     });
 };
 
@@ -15614,10 +15622,10 @@ window.downloadPediatricianReport = function() {
             const tempColor = isFever ? '#E32636' : '#4A413C';
             
             let pillTag = '';
-            if (r.type === 'red') pillTag = '<span style="background:#FFF0F1; color:#D32F2F; padding:6px 10px; border-radius:6px; font-size:13px; font-weight:800; margin-left:12px;">🔴 아세트아미노펜</span>';
-            if (r.type === 'blue') pillTag = '<span style="background:#F2F0FC; color:#7F77DD; padding:6px 10px; border-radius:6px; font-size:13px; font-weight:800; margin-left:12px;">🔵 이부/덱시부프로펜</span>';
+            if (r.type === 'red') pillTag = '<span style="background:#FFF0F1; color:#D32F2F; padding:6px 10px; border-radius:6px; font-size:13px; font-weight:800; margin-left:12px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트아미노펜</span>';
+            if (r.type === 'blue') pillTag = '<span style="background:#F2F0FC; color:#7F77DD; padding:6px 10px; border-radius:6px; font-size:13px; font-weight:800; margin-left:12px;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부/덱시부프로펜</span>';
             
-            const sympTag = r.symptoms && r.symptoms.length > 0 ? `<div style="color:#6B7684; font-size:14px; font-weight:700; margin-top:8px; background:#F6F2EC; display:inline-block; padding:4px 10px; border-radius:8px;">증상: ${r.symptoms.join(', ')}</div>` : '';
+            const sympTag = r.symptoms && r.symptoms.length > 0 ? `<div style="color:#6B7684; font-size:14px; font-weight:700; margin-top:8px; background:#F6F2EC; display:inline-block; padding:4px 10px; border-radius:8px;">증상: ${window.feverSym(r.symptoms)}</div>` : '';
 
             timelineHtml += `
                 <div style="border-left:4px solid #EDE6DE; padding:0 0 30px 24px; position:relative;">

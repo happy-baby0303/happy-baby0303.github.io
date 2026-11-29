@@ -255,7 +255,7 @@
         wrap.innerHTML =
         '<div style="max-width:520px; margin:0 auto; padding:26px 22px calc(120px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
-                '<span style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.6px;">💬 ' + esc(babyName()) + '의 첫 단어 사전</span>' +
+                '<span style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.6px;">' + esc(babyName()) + '의 첫 단어 사전</span>' +
                 '<span onclick="document.getElementById(\'words-sheet\').remove(); document.body.style.overflow=\'\';" ' +
                     'style="font-size:24px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1;">×</span>' +
             '</div>' +
@@ -283,7 +283,7 @@
         '<div id="home-words-card" onclick="window.openWordsSheet()" ' +
             'style="display:flex; align-items:center; gap:14px; background:var(--bg-card); border:1px solid var(--border); ' +
             'border-radius:22px; padding:16px 18px; margin-bottom:24px; cursor:pointer;">' +
-            '<div style="font-size:22px; flex-shrink:0;">💬</div>' +
+            '<svg width="26" height="26" aria-hidden="true" style="display:block; flex-shrink:0; color:#5B4636;"><use href="#bn-word"/></svg>' +   // ⚠️ 예전 💬
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">첫 단어 사전</div>' +
                 '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +

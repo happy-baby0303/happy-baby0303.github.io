@@ -156,7 +156,8 @@
 
         var symptom = "";
         for (var i = 0; i < recs.length && !symptom; i++) {
-            if (recs[i].symptoms && String(recs[i].symptoms).trim()) symptom = String(recs[i].symptoms).trim();
+            // 옛 기록은 ['🤧기침', '🤮구토'] 처럼 이모지가 붙어 있다 → window.feverSym 이 떼고 ', ' 로 잇는다
+            if (recs[i].symptoms && String(recs[i].symptoms).trim()) symptom = (Array.isArray(recs[i].symptoms) && window.feverSym) ? window.feverSym(recs[i].symptoms) : String(recs[i].symptoms).trim();
             if (Number(recs[i].timestamp) < now - 48 * 3600000) break;
         }
 
