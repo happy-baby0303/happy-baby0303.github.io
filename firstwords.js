@@ -176,7 +176,7 @@
         wrap.innerHTML =
         '<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(30px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
-                '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">💬 오늘 처음 한 말</span>' +
+                '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;"><svg class="bn-ico bn-in" width="19" height="19" aria-hidden="true"><use href="#bn-word"/></svg>오늘 처음 한 말</span>' +
                 '<span onclick="document.getElementById(\'word-input-sheet\').remove()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1;">×</span>' +
             '</div>' +
             '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-bottom:16px; word-break:keep-all;">' +

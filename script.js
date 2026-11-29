@@ -7314,7 +7314,7 @@ window.openReceiptModal = function(dayKey) {
                 <div style="font-weight: 900; font-size: 23px; letter-spacing: 2px; margin-bottom: 3px;">BAENAET CAFE</div>
                 <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: #444;">BABY CARE ROASTERS</div>
                 <div style="font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #666; margin-top: 1px;">HOME SWEET HOME, KOREA</div>
-                <div style="font-size: 10px; font-weight: 800; color: #7F77DD; margin-top: 3px; font-family: 'Pretendard', sans-serif; text-transform: none;">📶 WI-FI: LOVE1004*#</div>
+                <div style="font-size: 10px; font-weight: 800; color: #7F77DD; margin-top: 3px; font-family: 'Pretendard', sans-serif; text-transform: none;">WI-FI: LOVE1004*#</div>
             </div>
 
             <div class="rcpt-dash"></div>
@@ -13354,7 +13354,7 @@ function msListHTML() {
         const open = msOpenList();
         html += `
     <button onclick="window.openPostcardPicker()" style="width: 100%; background: var(--bg-card); color: var(--text-m); border: 1px solid var(--border); padding: 13px; border-radius: 16px; font-size: 14px; font-weight: 800; margin-bottom: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;">
-        💌 사진 붙인 순간을 엽서로 만들기
+        ${bnIco('mail', 17, 1)}사진 붙인 순간을 엽서로 만들기
     </button>
     <div id="milestone-capture-area" style="background: transparent; padding-bottom: 10px;">`;
         MS_STAGES.forEach((st, si) => {

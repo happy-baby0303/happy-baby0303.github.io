@@ -434,7 +434,7 @@
 
             resetRec();
             window.closeVoiceSheet();
-            toast("🎙️ " + babyName() + "의 목소리가 담겼어요");
+            toast(babyName() + "의 목소리가 담겼어요");
             repaint();
         } catch (e) {
                        console.error("[목소리] 업로드 실패", e);
@@ -571,7 +571,7 @@
             body =
                 '<div style="text-align:center; padding:14px 0 6px;">' +
                     '<div onclick="window.voiceStart()" style="width:88px; height:88px; margin:0 auto; border-radius:50%; background:#7F77DD; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 22px rgba(127,119,221,0.32);">' +
-                        '<span style="font-size:34px;">🎙️</span>' +
+                        '<svg class="bn-ico" width="44" height="44" aria-hidden="true" style="color:#FFFFFF;"><use href="#bn-mic"/></svg>' +   // ⚠️ 예전엔 🎙️ 이모지
                     '</div>' +
                     '<div style="font-size:13px; font-weight:700; color:var(--text-sub); margin-top:16px;">눌러서 녹음을 시작해요</div>' +
                     '<div style="font-size:11.5px; font-weight:600; color:var(--text-sub); opacity:0.7; margin-top:5px;">최대 ' + MAX_SEC + '초까지 담겨요</div>' +
@@ -581,7 +581,7 @@
                         '<div style="font-size:14.5px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px;">' + esc(g.what) + '</div>' +
                         '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:5px; line-height:1.6; word-break:keep-all;">' + esc(g.why) + '</div>' +
                         '<div style="border-top:1px dashed var(--border); margin-top:13px; padding-top:11px; font-size:11.5px; font-weight:700; color:var(--text-sub); word-break:keep-all;">' +
-                            '💡 ' + esc(tipOfDay()) + '</div>' +
+                            esc(tipOfDay()) + '</div>' +
                     '</div>' +
                 '</div>';
         } else if (state === "recording") {
@@ -816,7 +816,7 @@
         var lock = (n >= voiceCap() && typeof window.lockChip === "function") ? window.lockChip("플러스") : "";
         var act = n ? "window.openVoiceBox()" : "window.openVoiceSheet()";
         return '<div onclick="' + act + '" style="display:flex; justify-content:space-between; align-items:center; padding:17px 18px; border:1px dashed var(--border); border-radius:18px; margin-bottom:14px; cursor:pointer;">' +
-            '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);">🎙️ ' + (n ? "소리함 열기" : "오늘 목소리 담기") + '</span>' +
+            '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);">' + (n ? '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-tape"/></svg>소리함 열기' : '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mic"/></svg>오늘 목소리 담기') + '</span>' +
             '<span style="font-size:11.5px; font-weight:600; color:var(--text-sub);">' +
                 (lock || (n ? n + "개 담겼어요" : "옹알이는 지금뿐이에요")) + '</span>' +
         '</div>';
@@ -932,7 +932,7 @@
             '</div>' +
 
             '<div onclick="window.closeVoiceBox(); window.openVoiceSheet();" style="display:flex; justify-content:space-between; align-items:center; padding:16px 18px; border:1px dashed var(--border); border-radius:18px; margin-bottom:6px; cursor:pointer;">' +
-                '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);">🎙️ 새로 담기</span>' +
+                '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mic"/></svg>새로 담기</span>' +
                 '<span style="font-size:11.5px; font-weight:600; color:var(--text-sub);">' + esc(guide().what) + '</span>' +
             '</div>' +
 

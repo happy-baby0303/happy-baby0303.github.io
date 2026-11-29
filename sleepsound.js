@@ -364,10 +364,10 @@
 
   /* ═══════════ 트는 곳 ═══════════ */
   var KINDS = [
-    { k: 'white',    icon: '🌀', name: '백색소음',        sub: '잡소리를 덮어 주는 쏴— 소리' },
-    { k: 'rain',     icon: '🌧️', name: '빗소리',          sub: '창밖에 조용히 내리는 비' },
-    { k: 'womb',     icon: '🤰', name: '엄마 배 속 소리', sub: '배 속에서 듣던 쿵쿵 · 쉭쉭' },
-    { k: 'musicbox', icon: '🎵', name: '오르골 자장가',   sub: '브람스 자장가 · 작은 별' }
+    { k: 'white',    ico: 'wave',  name: '백색소음',        sub: '잡소리를 덮어 주는 쏴— 소리' },
+    { k: 'rain',     ico: 'rain',  name: '빗소리',          sub: '창밖에 조용히 내리는 비' },
+    { k: 'womb',     ico: 'heart', name: '엄마 배 속 소리', sub: '배 속에서 듣던 쿵쿵 · 쉭쉭' },
+    { k: 'musicbox', ico: 'note',  name: '오르골 자장가',   sub: '브람스 자장가 · 작은 별' }
   ];
   var TIMES = [[15, '15분'], [30, '30분'], [60, '1시간'], [0, '계속']];
   var K_KIND = 'tosil_sleepsound_kind', K_MIN = 'tosil_sleepsound_min', FADE = 30;
@@ -566,7 +566,7 @@
       '<div style="font-size:12.5px; font-weight:600; color:var(--text-s); line-height:1.6; margin-top:6px; word-break:keep-all;">폰은 아기 머리맡에서 멀찍이(2m쯤) 두고, 소리는 조용히 말하는 소리보다 작게 틀어 주세요.</div>' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">' + KINDS.map(function (o) {
         return '<button type="button" data-kind="' + o.k + '" aria-pressed="false" style="' + BTN + ' position:relative; text-align:left; padding:14px 12px 13px; border-radius:16px; min-height:98px;">' +
-          '<div style="font-size:20px; line-height:1;">' + o.icon + '</div>' +
+          '<svg class="bn-ico" width="28" height="28" aria-hidden="true"><use href="#bn-' + o.ico + '"/></svg>' +   // ⚠️ 예전엔 🌀 🌧️ 🤰 🎵 이모지
           '<div data-t="1" style="font-size:14.5px; font-weight:900; margin-top:9px; letter-spacing:-0.3px;">' + esc(o.name) + '</div>' +
           '<div style="font-size:11.5px; font-weight:700; color:var(--text-s); margin-top:3px; line-height:1.4; word-break:keep-all; text-wrap:balance;">' + esc(o.sub) + '</div>' +
           '<div data-st="1" style="position:absolute; top:13px; right:12px; font-size:11px; font-weight:800; color:#7F77DD;"></div>' +
@@ -735,7 +735,7 @@
     var nav = document.querySelector('.bottom-nav'), r = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect() : null;
     b.style.bottom = Math.round((r && r.height > 0 ? Math.max(0, innerHeight - r.top) : 0) + 10) + 'px';   // 탭 줄은 fixed 라 offsetParent 가 늘 null
     var it = info(S.kind) || KINDS[0], l = left();
-    b.querySelector('[data-ss="bn"]').textContent = it.icon + ' ' + it.name;
+    b.querySelector('[data-ss="bn"]').textContent = it.name;
     b.querySelector('[data-ss="bt"]').textContent = l ? l.bar : '';
   }
   function paint() { try { paintSheet(); paintNight(); paintBar(); } catch (e) {} }

@@ -177,7 +177,7 @@
 
         shown = list.slice(0, 50);
         body.innerHTML =
-            (hasPos ? '' : '<div style="padding:12px; background:#FFF0F1; border-radius:12px; margin-bottom:16px; font-size:12.5px; font-weight:800; color:#D32F2F; text-align:center;">🚨 위치(GPS) 권한을 허용해야 가장 가까운 곳을 찾을 수 있어요</div>') +
+            (hasPos ? '' : '<div style="padding:12px; background:#FFF0F1; border-radius:12px; margin-bottom:16px; font-size:12.5px; font-weight:800; color:#D32F2F; text-align:center;">위치(GPS) 권한을 허용해야 가장 가까운 곳을 찾을 수 있어요</div>') +
             shown.map(rowHTML).join("");
     }
 

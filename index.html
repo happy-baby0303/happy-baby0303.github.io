@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="220">
+    <meta name="baenaet-build" content="221">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1277,6 +1277,46 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
   <symbol id="bn-word" viewBox="0 0 48 48">
     <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 26.5 C21.8 24.8 18.8 22.9 19.3 20.2 C19.7 18.2 22.6 17.8 24 19.7 C25.4 17.8 28.3 18.2 28.7 20.2 C29.2 22.9 26.2 24.8 24 26.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 열리는 창 — 재우기 소리(백색소음 물결 · 빗소리) · 목소리 녹음 마이크 · 예방접종 주사기 — sleepsound.js · voice.js · vaccine.js -->
+  <symbol id="bn-rain" viewBox="0 0 48 48">
+    <g transform="translate(-1 -6)">
+      <g fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+        <circle cx="16" cy="28.5" r="7"/><circle cx="25.5" cy="21.5" r="10"/><circle cx="34.5" cy="28" r="7.5"/><rect x="16" y="26" width="18.5" height="9.5"/>
+      </g>
+      <g fill="#D6E4F2">
+        <circle cx="16" cy="28.5" r="7"/><circle cx="25.5" cy="21.5" r="10"/><circle cx="34.5" cy="28" r="7.5"/><rect x="16" y="26" width="18.5" height="9.5"/>
+      </g>
+      <path d="M20.5 19.5 Q21.8 15.8 25.5 15.2" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <path d="M15.5 34.5 Q13 38.3 13 39.8 A2.5 2.5 0 0 0 18 39.8 Q18 38.3 15.5 34.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M24 37 Q21.5 40.8 21.5 42.3 A2.5 2.5 0 0 0 26.5 42.3 Q26.5 40.8 24 37 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M32.5 34.5 Q30 38.3 30 39.8 A2.5 2.5 0 0 0 35 39.8 Q35 38.3 32.5 34.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-wave" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="18" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
+    <path d="M12.5 18.5 C14.8 15.6 17.2 15.6 19.5 18.5 S24.2 21.4 26.5 18.5 S31.2 15.6 35.5 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M11 25.5 C13.3 22.6 15.7 22.6 18 25.5 S22.7 28.4 25 25.5 S29.7 22.6 32 25.5 S35.5 27.2 37 25.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M15.5 32.5 C17.6 30 19.7 30 21.8 32.5 S26 35 28 32.5" fill="none" stroke="#FFF8EA" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-syringe" viewBox="0 0 48 48">
+    <g transform="rotate(45 24 24)">
+      <path d="M24 3.5 V9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M18 9 H30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <rect x="19" y="12" width="10" height="21" rx="1.5" fill="#D6E4F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="19" y="23" width="10" height="10" rx="1.5" fill="#F6C9C4"/>
+      <rect x="19" y="12" width="10" height="21" rx="1.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M19 12 H29" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M22 17 H25 M22 21 H25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M22 33 H26 L25 36 H23 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M24 36 V44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="bn-mic" viewBox="0 0 48 48">
+    <rect x="17" y="5" width="14" height="24" rx="7" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
+    <path d="M21.2 12.5 H26.8 M21.2 17.5 H26.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M11 22.5 Q11 35.5 24 35.5 Q37 35.5 37 22.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M24 35.5 V42 M17 42.5 H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
   </symbol>
   <!-- 나들이 검색 돋보기 · 육아정보 위급 카드 (사이렌 · 손 · 하트) — index.html · emergency119.js -->
   <symbol id="bn-search" viewBox="0 0 48 48">
@@ -3319,7 +3359,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         
         <!-- 헤더 영역 -->
         <div style="text-align:center; padding-bottom: 16px; border-bottom: 1px dashed var(--border);">
-            <div style="font-size:30px; margin-bottom:8px;">🔔</div>
+            <svg class="bn-ico" width="38" height="38" aria-hidden="true" style="margin:0 auto 8px;"><use href="#bn-bell"/></svg>
             <div class="sos-choice-title" style="color:var(--text-m); font-size: 18px; font-weight: 900; margin-bottom: 6px;">알림 설정</div>
             <div class="sos-choice-desc" style="color:var(--text-s); font-size: 13px; font-weight: 600;">앱을 닫아 둬도 폰으로 알려 드려요</div>
         </div>
@@ -3330,7 +3370,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                  ⚠️ 숫자 칸에 '시간 · 0이면 끔' 이라고 적어 두고 3, 2.5 를 손으로 치게 했다. 누르기만 하면 되게 고르는 칸으로 (script.js paintIntervalChips).
                     값은 예전처럼 숨은 칸에 시간으로 — 저장 · 알림 쪽은 그대로 -->
             <div>
-                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:4px;">🍼 맘마 알림</label>
+                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-bottle"/></svg>맘마 알림</label>
                 <div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-bottom:10px;">마지막으로 먹은 때부터 이만큼 지나면 알려 드려요 (이유식 포함)</div>
                 <input type="hidden" id="set-feed-interval">
                 <div id="set-feed-chips" class="set-int-chips" role="radiogroup" aria-label="맘마 알림"></div>
@@ -3338,7 +3378,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
             <!-- 기저귀 텀 -->
             <div>
-                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:4px;">💩 기저귀 확인 알림</label>
+                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:4px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-poop"/></svg>기저귀 확인 알림</label>
                 <div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-bottom:10px;">마지막으로 간 때부터 이만큼 지나면 알려 드려요</div>
                 <input type="hidden" id="set-diaper-interval">
                 <div id="set-diaper-chips" class="set-int-chips" role="radiogroup" aria-label="기저귀 확인 알림"></div>
@@ -3346,7 +3386,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
             <!-- 졸릴 때 (누르면 바뀌고, 저장하기에서 적는다) -->
             <div>
-                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:8px;">😪 졸릴 때 미리 알림</label>
+                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:8px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-moon"/></svg>졸릴 때 미리 알림</label>
                 <div id="set-sleepy-row" role="switch" aria-checked="true" data-on="1" onclick="window.toggleSleepySetting()" style="display:flex; align-items:center; gap:12px; padding: 12px 14px 12px 16px; border-radius: 16px; border: 1.5px solid var(--border); cursor: pointer;">
                     <div style="flex:1; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-s); line-height:1.55; word-break:keep-all;">평소 잠들던 때 10분쯤 전에 알려 드려요<br>잠을 사흘 넘게 적으면 시작해요</div>
                     <div id="set-sleepy-knob" style="width:46px; height:27px; border-radius:14px; flex-shrink:0; background:#7F77DD; position:relative; transition:0.2s;">
@@ -3357,7 +3397,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
             <!-- 바꿀 때 (nextstep.js · 누르면 바뀌고, 저장하기에서 적는다) -->
             <div>
-                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:8px;">🌱 바꿀 때 알림</label>
+                <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:8px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-leaf"/></svg>바꿀 때 알림</label>
                 <div id="set-next-row" role="switch" aria-checked="true" data-on="1" onclick="window.toggleNextSetting()" style="display:flex; align-items:center; gap:12px; padding: 12px 14px 12px 16px; border-radius: 16px; border: 1.5px solid var(--border); cursor: pointer;">
                     <div style="flex:1; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-s); line-height:1.55; word-break:keep-all;">이유식 단계 · 젖꼭지 · 카시트처럼<br>바꿀 때가 된 날 아침 10시에 알려 드려요</div>
                     <div id="set-next-knob" style="width:46px; height:27px; border-radius:14px; flex-shrink:0; background:#7F77DD; position:relative; transition:0.2s;">
@@ -4006,7 +4046,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-2"></script>
+<script src="script.js?v=20261130-3"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -4034,7 +4074,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./baton.js?v=1"></script>        <!-- 바통터치: 부탁 단위로 합치기 · 끝낸 부탁은 안 살아난다 -->
 <script src="playdata.js"></script>
 <script src="receiptData.js?v=3"></script>
-<script src="./emotion.js?v=8"></script>
+<script src="./emotion.js?v=9"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
 <script src="./widget.js?v=2"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
 <script src="./memorybox.js?v=12"></script>
@@ -4045,18 +4085,18 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./expiryalert.js?v=2"></script>
 <script src="./toolbrief.js"></script> 
 <script src="./placefilter.js?v=2"></script> 
-<script src="./nursing.js?v=3"></script>
+<script src="./nursing.js?v=4"></script>
 <script src="./openhours.js?v=1"></script>
 <script src="./outingsmart.js?v=5"></script>
 <script src="./photos.js"></script>
 <script src="./babyphoto.js"></script>
-<script src="./voice.js?v=6"></script>
+<script src="./voice.js?v=7"></script>
 <script src="./waveform.js?v=2"></script>
 <script src="./voicereel.js?v=2"></script> 
 <script src="./milestonebook.js"></script>
 <script src="./milestonesync.js"></script>
 <script src="./data.js?v=4"></script>
-<script src="./notes.js?v=2"></script>
+<script src="./notes.js?v=3"></script>
 <script src="./sealed.js?v=4"></script>
 <script src="./firstfill.js?v=5"></script>
 <!-- 우리의 문답 — 저장 · 알림 · 코인을 문답 화면과 같이 쓴다 (홈에서 바로 쓰기) -->
@@ -4086,7 +4126,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./sleepguard.js?v=1"></script>
 <script src="./sleepwindow.js?v=3"></script>
 <!-- 재우기 소리 — 백색소음 · 빗소리 · 엄마 배 속 · 오르골 자장가. 폰이 직접 만든다 (소리 파일 없음). 까만 밤 화면 · 잠들었어요 -->
-<script src="./sleepsound.js?v=2"></script>
+<script src="./sleepsound.js?v=3"></script>
 <!-- 방금 기록 되돌리기 — 저장 뒤 5초 동안 '되돌리기' (저장을 제일 바깥에서 감싼다) -->
 <script src="./recundo.js?v=2"></script>
 <!-- 이유식 달력(식단 · 새 재료 · 알레르기)을 부부 폰에 같이 -->
@@ -4107,7 +4147,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
     <script src="./inapp.js?v=1"></script>
 <script src="./memories.js"></script>    
-<script src="./firstwords.js?v=5"></script>
+<script src="./firstwords.js?v=6"></script>
 <script src="./babytab.js"></script> 
 <script src="./homelayout.js?v=4"></script>
 <script src="./settingscards.js?v=6"></script>
@@ -4262,7 +4302,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div style="display: flex; gap: 12px; width: 100%;">
             <!-- 닫기 · 저장 버튼의 함수 이름은 script.js 와 같아야 한다 -->
             <button onclick="document.getElementById('receipt-modal').style.display='none'" style="flex: 1; padding: 14px; background: var(--bg-sub); color: var(--text-m); border: 1px solid var(--border); border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;">닫기</button>
-            <button onclick="downloadReceipt()" style="flex: 2; padding: 14px; background: #7F77DD; color: #FFF; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(127, 119, 221,0.2);">📸 이미지 저장</button>
+            <button onclick="downloadReceipt()" style="flex: 2; padding: 14px; background: #7F77DD; color: #FFF; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(127, 119, 221,0.2);"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-photo"/></svg>이미지 저장</button>
         </div>
 
     </div>

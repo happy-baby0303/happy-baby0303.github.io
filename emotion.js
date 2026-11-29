@@ -1430,7 +1430,7 @@
                     var writeAct = (typeof window.openNoteSheet === "function")
                         ? "window.openNoteSheet('" + k + "')" : "window.editReply('" + k + "')";
                     replyHtml +=
-                    '<div onclick="' + writeAct + '" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); font-size:12.5px; font-weight:700; color:#7F77DD; cursor:pointer;">✍️ ' + esc(me) + '도 한 줄 남기기</div>';
+                    '<div onclick="' + writeAct + '" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); font-size:12.5px; font-weight:700; color:#7F77DD; cursor:pointer;"><svg class="bn-ico bn-in" width="16" height="16" aria-hidden="true"><use href="#bn-pencil"/></svg>' + esc(me) + '도 한 줄 남기기</div>';
                 }
                 body +=
                 '<div style="background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:26px 22px 22px; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,0.03); position:relative;">' +

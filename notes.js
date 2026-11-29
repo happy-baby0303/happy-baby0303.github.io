@@ -246,7 +246,7 @@
         '<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(28px + env(safe-area-inset-bottom, 0px));">' +
 
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
-                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">✍️ ' + esc(myTitle()) + '의 한 줄</span>' +
+                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;"><svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true"><use href="#bn-pencil"/></svg>' + esc(myTitle()) + '의 한 줄</span>' +   // ⚠️ 예전엔 ✍️ 이모지
                 '<span onclick="window.closeNoteSheet()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1; padding:0 4px;">×</span>' +
             '</div>' +
             '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:16px;">' +
@@ -302,7 +302,7 @@
         window.syncNotesToFirebase();
         window.closeNoteSheet();
         repaint();
-        toast("✍️ 배냇함에 남겼어요");
+        toast("배냇함에 남겼어요");
     };
 
     window.deleteNote = function () {
@@ -356,7 +356,7 @@
         var key = todayKey();
         var n = window.getDayNotes(key).length;
         return '<div onclick="window.openNoteSheet(\'' + key + '\')" style="display:flex; justify-content:space-between; align-items:center; padding:17px 18px; border:1px dashed var(--border); border-radius:18px; margin-bottom:14px; cursor:pointer;">' +
-            '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);">✍️ ' + (n ? "오늘 한 줄 더 남기기" : "오늘 한 줄 남기기") + '</span>' +
+            '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-pencil"/></svg>' + (n ? "오늘 한 줄 더 남기기" : "오늘 한 줄 남기기") + '</span>' +
             '<span style="font-size:11.5px; font-weight:600; color:var(--text-sub);">' +
                 (n ? n + "줄 남겼어요" : "사진이 없어도 괜찮아요") + '</span>' +
         '</div>';
