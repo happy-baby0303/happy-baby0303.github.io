@@ -347,6 +347,8 @@
         </div>
     </div>
 
+    <!-- 🧽 서버에서 받는 문서를 들어오는 자리에서 한 번 닦는다 — 짝꿍 답 · 이름에 적힌 코드가 이 폰에서 실행되지 않게 (index.html 과 같은 파일) -->
+    <script src="safesync.js?v=1"></script>
     <script src="anniversaries.js"></script>   <!-- 특별한 날의 질문 (백일 · 생일) 날짜 셈 -->
     <script src="data.js?v=4"></script>
     <!-- 「기다리며」 권 — 열 달의 문답 질문을 여기서도 읽는다 -->
@@ -727,8 +729,23 @@
         window.httpsCallable = httpsCallable;
         /* ⚠️ 종이책 알림 신청(paperbook.js)이 window.db · setDoc 을 찾았는데 이 페이지는 안 열어 줬다.
               그래서 '신청해 두었어요' 라고 해 놓고 서버엔 한 건도 안 올라갔다. qacore.js 도 이걸 쓴다. */
-        window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDoc;
-        window.onSnapshot = onSnapshot; window.collection = collection; window.getDocs = getDocs;
+        /* 🧽 받는 문서는 들어오는 자리에서 한 번 닦는다 (safesync.js — index.html 과 같은 방식).
+           ⚠️ 이 페이지는 서버를 따로 열어서, 앱 버전 218 에서 index.html 만 막았을 때 빠졌다 */
+        const safeSnap = typeof window.__safeSnap === 'function' ? window.__safeSnap : (s) => s;
+        const getDocS = (ref, ...a) => getDoc(ref, ...a).then(safeSnap);
+        const getDocsS = (q, ...a) => getDocs(q, ...a).then(safeSnap);
+        const onSnapshotS = (ref, ...a) => {
+            let done = false;   // 첫 번째 콜백(받기)만 감싼다. 뒤의 콜백은 오류 받기다
+            a = a.map((f) => {
+                if (done) return f;
+                if (typeof f === 'function') { done = true; return (s) => f(safeSnap(s)); }
+                if (f && typeof f.next === 'function') { done = true; const o = f; return Object.assign({}, o, { next: (s) => o.next(safeSnap(s)) }); }
+                return f;
+            });
+            return onSnapshot(ref, ...a);
+        };
+        window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDocS;
+        window.onSnapshot = onSnapshotS; window.collection = collection; window.getDocs = getDocsS;
         window.auth = auth;
 
         // index.html 에서 로그인한 세션을 이 페이지가 물려받는다.
@@ -755,7 +772,7 @@
             const myRole = localStorage.getItem("tosil_userRole");
             const ref = doc(db, "settings_" + code, "family_names");
             if (myName && myRole) setDoc(ref, { [myRole]: myName }, { merge: true }).catch(() => {});
-            onSnapshot(ref, (snap) => {
+            onSnapshotS(ref, (snap) => {
                 if (!snap.exists()) return;
                 const d = snap.data();
                 const keep = (k, v) => { if (v && v !== FAKE) localStorage.setItem(k, v); else localStorage.removeItem(k); };
@@ -774,7 +791,7 @@
             if (unsubscribe && watching === day) return;
             if (unsubscribe) unsubscribe();
             watching = day;
-            unsubscribe = onSnapshot(doc(db, "diary_" + code, "day_" + day), (snap) => {
+            unsubscribe = onSnapshotS(doc(db, "diary_" + code, "day_" + day), (snap) => {
                 if (!snap.exists()) return;
                 /* ⚠️ 서버 사본으로 통째로 덮었다. 아직 못 올라간 내 답이 있으면 다시 여는 순간 지워졌다.
                       칸마다 합친다 (qacore.js mergeDay). */
@@ -796,7 +813,7 @@
             if (!force && has && Date.now() - last < 24 * 3600000) return 0;
             let changed = 0;
             try {
-                const snap = await getDocs(collection(db, "diary_" + code));
+                const snap = await getDocsS(collection(db, "diary_" + code));
                 snap.forEach(function (d) {
                     const m = /^day_(\d+)$/.exec(d.id);
                     if (!m) return;
