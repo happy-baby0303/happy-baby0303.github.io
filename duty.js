@@ -118,10 +118,14 @@
         var feeds = R.filter(function (r) { return r.type === "feed" && r.subType !== "이유식"; });
         var foods = R.filter(function (r) { return r.type === "feed" && r.subType === "이유식"; });
         var diapers = R.filter(function (r) { return r.type === "diaper"; });
-        var all = records();
-        var lastFeed = all.filter(function (r) { return r.type === "feed" && r.subType !== "이유식"; }).sort(function (a, b) { return b.timestamp - a.timestamp; })[0];
-        var lastDiaper = all.filter(function (r) { return r.type === "diaper"; }).sort(function (a, b) { return b.timestamp - a.timestamp; })[0];
-        return { feeds: feeds, foods: foods, diapers: diapers, lastFeed: lastFeed, lastDiaper: lastDiaper };
+        var all = records(), byNew = function (a, b) { return b.timestamp - a.timestamp; };
+        /* ⚠️ 맘마 줄이 분유 · 모유만 봤다. 이유식을 남겨도 '맘마 3시간 전' 그대로라 기록이 안 된 줄 알았다.
+              홈 '지금 꿈이' 칸(script.js latestMeal)처럼 이유식까지 '마지막으로 먹은 것' 으로 센다 */
+        var lastMilk = all.filter(function (r) { return r.type === "feed" && r.subType !== "이유식"; }).sort(byNew)[0];
+        var lastFood = all.filter(function (r) { return r.type === "feed" && r.subType === "이유식"; }).sort(byNew)[0];
+        var lastFeed = (lastFood && (!lastMilk || Number(lastFood.timestamp) > Number(lastMilk.timestamp))) ? lastFood : lastMilk;
+        var lastDiaper = all.filter(function (r) { return r.type === "diaper"; }).sort(byNew)[0];
+        return { feeds: feeds, foods: foods, diapers: diapers, lastFeed: lastFeed, lastMilk: lastMilk, lastDiaper: lastDiaper };
     }
 
     /* 잠 — 맘마 · 기저귀처럼 늘 보인다.
@@ -162,7 +166,21 @@
               기록이 하나도 없을 때만 '남긴 기록이 없어요' 라고 쓴다. */
         var NONE = '<span style="font-size:13.5px;font-weight:700;color:' + SUB + ';">남긴 기록이 없어요</span>';
         function joinSub(a) { return a.filter(Boolean).join(" · "); }
-        var feedWhat = lf ? ((lf.subType || "") + (lf.amount ? " " + lf.amount + (lf.subType === "모유" ? "분" : "ml") : "")).trim() : "";      // '분유 120ml'
+        function meal(r) {      // '분유 120ml' · '모유 15분' · '이유식 80g'
+            if (!r) return "";
+            var u = r.subType === "이유식" ? "g" : r.subType === "모유" ? "분" : "ml";
+            return ((r.subType || "") + (r.amount ? " " + r.amount + u : "")).trim();
+        }
+        function eunNeun(w) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? "은" : "는"); }
+        var feedWhat = meal(lf);
+        /* 마지막이 이유식이면 '젖병은 언제였나' 도 붙인다 — 밖에서 다음 수유를 가늠하려면 그게 필요하다 (홈 칸처럼 12시간 안만) */
+        var lm = s.lastMilk;
+        var milkAgo = (lf && lm && lf !== lm && Date.now() - Number(lm.timestamp) < 12 * 60 * MIN) ? eunNeun(lm.subType || "수유") + " " + ago(lm.timestamp) : "";
+        var cnt = [];
+        if (s.feeds.length) cnt.push((s.foods.length ? "수유 " : "") + s.feeds.length + "번");
+        if (s.foods.length) cnt.push("이유식 " + s.foods.length + "번");
+        var awayCnt = cnt.length ? "나간 뒤로 " + cnt.join(" · ") : "";
+        var feedSub = milkAgo ? joinSub([feedWhat, milkAgo]) + (awayCnt ? "<br>" + awayCnt : "") : joinSub([feedWhat, awayCnt]);
         var dpWhat = ld ? (ld.subType === "소변+대변" ? "소변 · 대변" : (ld.subType || "")) : "";
         /* 받은 부탁 — 아래쪽 바통 카드까지 내려가지 않아도 보이게, 맨 위에서 몇 개인지와 첫 부탁을 */
         var myId = myUid(), bat = [];
@@ -172,8 +190,7 @@
             '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">' +
                 '<span style="font-size:16px;font-weight:900;color:' + INK + ';">지금 ' + callBaby("") + '</span>' +
                 '<span style="font-size:12.5px;font-weight:700;color:' + SUB + ';">' + hhmm(since) + '에 나왔어요</span></div>' +
-            row("맘마", lf ? ago(lf.timestamp) : NONE, joinSub([feedWhat, s.feeds.length ? "나간 뒤로 " + s.feeds.length + "번" : ""])) +
-            (s.foods.length ? row("이유식", "나간 뒤로 " + s.foods.length + "번", "") : "") +
+            row("맘마", lf ? ago(lf.timestamp) : NONE, feedSub) +
             row("기저귀", ld ? ago(ld.timestamp) : NONE, joinSub([dpWhat, s.diapers.length ? "나간 뒤로 " + s.diapers.length + "번" : ""])) +
             row("잠", sleepTxt || NONE, sl ? sleepyTxt() : "") +
             (bat.length ? '<div onclick="var t=document.getElementById(\'home-dad-baton-list\'); if(t) t.scrollIntoView({behavior:\'smooth\', block:\'center\'});" ' +
