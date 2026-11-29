@@ -4989,7 +4989,7 @@ window.startSleepTimer = function(sleepType) {
     // ✨ 타이머를 켰으니 시트를 닫고 홈 화면 배너를 띄웁니다!
     window.closeTrackerSheet(); 
     if (typeof window.updateTrackerDashboard === 'function') window.updateTrackerDashboard();
-    window.showToast("🌙 잠든 시각을 남겼어요");
+    window.showToast("잠든 시각을 남겼어요");
 };
 
 window.stopSleepTimer = function() {
@@ -5785,11 +5785,12 @@ window.updateTrackerDashboard = function() {
         const mins = sleepMins % 60;
         
         const currentSleepType = localStorage.getItem('tosil_sleep_type') || '낮잠';
-        const sleepIcon = currentSleepType === '밤잠' ? '🌙' : '☀️';
+        // ⚠️ 🌙 · ☀️ 이모지였다 — 달 · 해 그림 (기록 창 · 홈 버튼과 같은 그림)
+        const sleepIcon = bnIco(currentSleepType === '밤잠' ? 'moon' : 'sun', 22);
 
         wakeTimeHtml = `<div class="sleep-banner-box" style="background:linear-gradient(135deg, #F3F0FF, #EDE9FE); padding:14px 18px; border-radius:16px; margin-bottom:14px; border:1px solid #D8C6FE; display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:20px;">${sleepIcon}</span>
+                ${sleepIcon}
                 <div class="sleep-banner-text2" style="font-size:15px; font-weight:900; color:#6C31F6;">${hours}시간 ${mins}분째 자는 중</div>
             </div>
         </div>`;
@@ -6895,13 +6896,14 @@ window.saveTrackerRecord = async function() {
         });
     }
 
+    /* ⚠️ 🥄 💊 💧 💩 🌙 🍼 이모지를 앞에 붙였다 — 글자만 (소변 · 대변은 이모지 대신 말로 가른다) */
     if (record.type === 'feed' && record.subType === '이유식') {
-        window.showToast("🥄 이유식 기록을 남겼어요");
+        window.showToast("이유식 기록을 남겼어요");
     } else if (record.type === 'med') {
-        window.showToast(`💊 ${record.subType} 기록을 남겼어요`);
+        window.showToast(`${window.escapeHTML(String(record.subType || '약').replace(/^[^가-힣A-Za-z0-9]+/, ''))} 기록을 남겼어요`);
     } else {
-        const kindTxt = record.type === 'diaper' ? (record.subType === '소변' ? '💧 기저귀' : '💩 기저귀')
-            : record.type === 'sleep' ? '🌙 잠' : record.type === 'feed' ? (record.subType === '유축' ? '🍼 유축' : '🍼 맘마') : '';
+        const kindTxt = record.type === 'diaper' ? (record.subType === '소변' ? '소변 기저귀' : record.subType === '대변' ? '대변 기저귀' : '기저귀')
+            : record.type === 'sleep' ? '잠' : record.type === 'feed' ? (record.subType === '유축' ? '유축' : '맘마') : '';
         window.showToast(kindTxt ? kindTxt + ' 기록을 남겼어요' : '기록을 남겼어요');
     }
 
@@ -8368,17 +8370,17 @@ window.renderBabyInfo = function() {
     if(ddayEl) ddayEl.innerText = ddayText;
 
     // ✨ 뱃지 상태 동적 계산 (도약기 vs 평온기)
-    /* ⚠️ 🚀 는 emoji.js 가 장식이라 지운다. 평온기는 '☀️ 원더윅스 평온기' 인데 도약기만 글자뿐이었다. 크는 때라 🌱 */
-    let badgeText = "🌱 원더윅스 도약기"; // 기본값
+    /* ⚠️ 🚀 는 emoji.js 가 장식이라 지운다. 평온기는 '☀️ 원더윅스 평온기' 인데 도약기만 글자뿐이었다. 크는 때라 🌱
+       ⚠️ 그 🌱 · ☀️ 도 이모지였다 — 새싹(잎) · 해 그림으로. 선 색은 글자를 따른다 (사진 위 흰 글자 · 빈 사진 칸의 회갈색) */
+    let leap = true; // 기본값 — 도약기
     if (typeof wwList !== 'undefined') {
         let currentWeek = Math.floor(devDays / 7); 
-        let isWonderWeek = wwList.some(x => currentWeek >= (x.w - 1) && currentWeek <= (x.w + 1));
-        badgeText = isWonderWeek ? "🌱 원더윅스 도약기" : "☀️ 원더윅스 평온기";
+        leap = wwList.some(x => currentWeek >= (x.w - 1) && currentWeek <= (x.w + 1));
     }
 
     const wwBadgeEl = document.getElementById('wonderweek-badge');
     if(wwBadgeEl) {
-        wwBadgeEl.innerText = badgeText;
+        wwBadgeEl.innerHTML = bnIco(leap ? 'leaf' : 'sun', 13, 1) + (leap ? '원더윅스 도약기' : '원더윅스 평온기');
         /* ⚠️ 예정일을 넣은 배 속 아기(D-51)에게도 '원더윅스 평온기' 가 떴다. 태어난 뒤부터 센다 */
         wwBadgeEl.style.display = diffDays < 0 ? 'none' : 'inline-block';
     }
@@ -14253,7 +14255,7 @@ window.quickSaveSenior = async function(actionType) {
         
         record.type = 'sleep'; record.subType = kind; record.amount = 0; 
         if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
-        window.showToast(kind === '밤잠' ? "🌙 밤잠 들었다고 남겼어요" : "💤 잠들었다고 남겼어요");
+        window.showToast(kind === '밤잠' ? "밤잠 들었다고 남겼어요" : "잠들었다고 남겼어요");
     } 
     else if (actionType === 'sleep_end') {
         const startStr = localStorage.getItem('tosil_sleep_start');
@@ -14279,7 +14281,7 @@ window.quickSaveSenior = async function(actionType) {
         record.endTs = timestamp;
         const sd = new Date(startTs);
         record.time = `${String(sd.getHours()).padStart(2,'0')}:${String(sd.getMinutes()).padStart(2,'0')}`;
-        window.showToast(`${record.subType === '밤잠' ? '🌙' : '☀️'} ${hm(duration)} 자고 일어났다고 남겼어요`);
+        window.showToast(`${record.subType === '밤잠' ? '밤잠' : '낮잠'} ${hm(duration)} 자고 일어났다고 남겼어요`);
     }
     const idx = records.findIndex(r => r.id === record.id); 
     if(idx !== -1) records[idx] = record;
@@ -16176,7 +16178,7 @@ window.renderNightDuty = function() {
             <div style="background:linear-gradient(135deg,#4A403A,#3B322C); border-radius:20px; padding:20px; margin-bottom:20px; box-shadow:0 8px 20px rgba(15,23,42,0.2);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <span style="font-size:24px;">🌙</span>
+                        <svg class="bn-ico" width="30" height="30" aria-hidden="true" style="color:#FFF8EA;"><use href="#bn-moon"/></svg>
                         <div>
                             <div style="font-size:11.5px; font-weight:800; color:#A79FE8; margin-bottom:3px;">야간 당번 진행 중</div>
                             <div style="font-size:16px; font-weight:900; color:#FFF;">${duty.byName} · ${h}시간 ${m}분째</div>
@@ -16197,7 +16199,7 @@ window.renderNightDuty = function() {
         box.innerHTML = `
             <div onclick="window.startNightDuty()" style="background:linear-gradient(135deg,#4A403A,#3B322C); border-radius:20px; padding:20px; margin-bottom:20px; cursor:pointer; box-shadow:0 8px 20px rgba(15,23,42,0.2); display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:14px;">
-                    <span style="font-size:28px;">🌙</span>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="color:#FFF8EA;"><use href="#bn-moon"/></svg>
                     <div>
                         <div style="font-size:11.5px; font-weight:800; color:#A79FE8; margin-bottom:4px;">오늘 밤, 아빠 차례</div>
                         <div style="font-size:16.5px; font-weight:900; color:#FFF; letter-spacing:-0.5px;">야간 당번 시작하기</div>

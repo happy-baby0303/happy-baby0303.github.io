@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="219">
+    <meta name="baenaet-build" content="220">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1277,6 +1277,26 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
   <symbol id="bn-word" viewBox="0 0 48 48">
     <path d="M15 8.5 H33 Q41 8.5 41 16.5 V25 Q41 33 33 33 H22.5 L14 40.5 L15.5 33 Q7 33 7 25 V16.5 Q7 8.5 15 8.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 26.5 C21.8 24.8 18.8 22.9 19.3 20.2 C19.7 18.2 22.6 17.8 24 19.7 C25.4 17.8 28.3 18.2 28.7 20.2 C29.2 22.9 26.2 24.8 24 26.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <!-- 나들이 검색 돋보기 · 육아정보 위급 카드 (사이렌 · 손 · 하트) — index.html · emergency119.js -->
+  <symbol id="bn-search" viewBox="0 0 48 48">
+    <path d="M29.6 29.6 L39.5 39.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="21" cy="21" r="11.5" fill="#D6E4F2" stroke="currentColor" stroke-width="3"/>
+    <path d="M15.2 19.8 Q16 15.6 20.2 14.8" fill="none" stroke="#FFF8EA" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-siren" viewBox="0 0 48 48">
+    <path d="M24 5 V9 M10.5 10.5 L13.3 13.3 M37.5 10.5 L34.7 13.3 M5.5 23 H9.5 M38.5 23 H42.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <path d="M14 34.5 V26 Q14 16 24 16 Q34 16 34 26 V34.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="9.5" y="34.5" width="29" height="7" rx="2.5" fill="#E3BE6A" stroke="currentColor" stroke-width="3"/>
+    <path d="M19.2 28.5 Q19.2 22.2 23.8 21.2" fill="none" stroke="#FFF8EA" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-hand" viewBox="0 0 48 48">
+    <path d="M15 26 V13.5 A2.75 2.75 0 0 1 20.5 13.5 V23 V10.5 A2.75 2.75 0 0 1 26 10.5 V23 V12 A2.75 2.75 0 0 1 31.5 12 V24 V16.5 A2.75 2.75 0 0 1 37 16.5 V30 Q37 42.5 25.5 42.5 Q18 42.5 14.5 36.5 L9.2 27.7 A2.9 2.9 0 0 1 13.8 24.3 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30.5 34 Q28 37 24.5 37" fill="none" stroke="#F6C9C4" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bn-heart" viewBox="0 0 48 48">
+    <path d="M24 41 C12 33 6.5 26 6.5 18.5 C6.5 12.5 11 8 16.5 8 C20 8 22.5 9.8 24 12.5 C25.5 9.8 28 8 31.5 8 C37 8 41.5 12.5 41.5 18.5 C41.5 26 36 33 24 41 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M11.5 23 H18 L20.5 18 L24.5 28.5 L27.5 21 L29.5 23 H36.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
   <!-- 설정 화면 (내 칸 사람 · 가족 알림 종 · PLUS 선물 · 바탕화면 위젯 폰) — script.js · remind.js · pushcheck.js · widget.js · plusfree.js -->
   <symbol id="bn-person" viewBox="0 0 48 48">
@@ -2537,7 +2557,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
             <!-- 🎒 2. 단독 액션 카드: 외출 준비물 체크리스트 -->
             <button class="btn-main checklist-main-btn" onclick="openChecklistModal()" style="width: 100%; background: #FFFFFF; border: 1px solid #F7F3ED; border-radius: 18px; padding: 18px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; justify-content: center; align-items: center; cursor: pointer;">
-                <span style="font-size: 20px; margin-right: 8px;">🎒</span>
+                <svg class="bn-ico" width="24" height="24" aria-hidden="true" style="margin-right: 8px;"><use href="#bn-bag"/></svg>
                 <span style="font-size: 15.5px; font-weight: 800; color: #4A413C;">외출 준비물 체크리스트 ›</span>
             </button>
 
@@ -2556,7 +2576,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
                 <!-- 검색창 -->
                 <div class="search-wrapper" style="margin-bottom: 16px; position: relative;">
-                    <span class="search-icon" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px;">🔍</span>
+                    <svg class="search-icon bn-ico" width="18" height="18" aria-hidden="true" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><use href="#bn-search"/></svg>
                     <input type="text" id="spot-search" class="search-input" placeholder="이름이나 동네로 찾아보세요" onkeyup="filterPlaces()" style="box-sizing: border-box; width: 100%; background: #FBF8F3; border: 1px solid #F7F3ED; border-radius: 12px; padding: 14px 14px 14px 40px; outline: none; font-size: 14px; font-weight: 800; color: var(--text-m);">
                 </div>
 
@@ -2608,14 +2628,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div style="display: flex; gap: 12px;">
                 <!-- 1. 한밤중 긴급 SOS 센터 (빨강) -->
                 <div class="box-tint-red" onclick="openSOSModal()" style="flex: 1; height: 110px; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: 0.2s; box-sizing: border-box;">
-                    <div style="font-size: 26px; margin-bottom: 4px;">🚨</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin: 0 auto 4px;"><use href="#bn-siren"/></svg>
                     <div style="font-size: 14px; font-weight: 900; color: var(--danger); margin-bottom: 2px; word-break: keep-all;">긴급 SOS 센터</div>
                     <div style="font-size: 11px; font-weight: 700; color: var(--danger); opacity: 0.8; word-break: keep-all;">오열 원인 체크</div>
                 </div>
 
                 <!-- 2. 열경련 대처법 (주황) -->
                 <div onclick="window.openEmergencyModal('seizure')" style="flex: 1; height: 110px; border-radius: 16px; padding: 12px 8px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: 0.2s; box-sizing: border-box;">
-                    <div style="font-size: 26px; margin-bottom: 4px;">🌡️</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin: 0 auto 4px;"><use href="#bn-thermo"/></svg>
                     <div style="font-size: 14px; font-weight: 900; color: #A07722; margin-bottom: 2px; word-break: keep-all;">열경련 대처법</div>
                     <div style="font-size: 11px; font-weight: 700; color: #A07722; opacity: 0.8; word-break: keep-all;">눈이 돌아갈 때</div>
                 </div>
@@ -2625,14 +2645,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div style="display: flex; gap: 12px;">
                 <!-- 3. 기도폐쇄 (보라색 계열로 독립!) -->
                 <div onclick="window.openEmergencyModal('heimlich')" style="flex: 1; height: 110px; border-radius: 16px; padding: 12px 8px; text-align: center; background: rgba(147,51,234,0.08); border: 1px solid rgba(147,51,234,0.2); cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;">
-                    <div style="font-size: 26px; margin-bottom: 4px;">🤲</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin: 0 auto 4px;"><use href="#bn-hand"/></svg>
                     <div style="font-size: 14px; font-weight: 900; color: #6A61CE; margin-bottom: 2px; word-break: keep-all;">등 두드리기</div>
                     <div style="font-size: 11px; font-weight: 700; color: #6A61CE; opacity: 0.8; word-break: keep-all;">이물질·기도 폐쇄</div>
                 </div>
                 
                 <!-- 4. 심폐소생술 (초록색 계열로 독립!) -->
                 <div onclick="window.openEmergencyModal('cpr')" style="flex: 1; height: 110px; border-radius: 16px; padding: 12px 8px; text-align: center; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;">
-                    <div style="font-size: 26px; margin-bottom: 4px;">🫀</div>
+                    <svg class="bn-ico" width="34" height="34" aria-hidden="true" style="margin: 0 auto 4px;"><use href="#bn-heart"/></svg>
                     <div style="font-size: 14px; font-weight: 900; color: #1F9D6B; margin-bottom: 2px; word-break: keep-all;">심폐소생술</div>
                     <div style="font-size: 11px; font-weight: 700; color: #1F9D6B; opacity: 0.8; word-break: keep-all;">의식·호흡 없을 때</div>
                 </div>
@@ -3986,7 +4006,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-1"></script>
+<script src="script.js?v=20261130-2"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>
@@ -4048,7 +4068,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./plusfree.js?v=7"></script>
 <script src="./anniversaries.js?v=2"></script>
 <script src="./home.js?v=6"></script>
- <script src="./homefix.js?v=11"></script>
+ <script src="./homefix.js?v=12"></script>
 <script src="./weekly.js?v=7"></script>
 <script src="./postcard.js?v=3"></script>
 <script src="./export.js?v=4"></script>
@@ -4095,9 +4115,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./feverguard.js?v=2"></script> 
 <script src="./mobile.js?v=3"></script>
 <script src="./fit.js"></script>
-<script src="./emergency119.js?v=4"></script>
+<script src="./emergency119.js?v=5"></script>
 <script src="./libraryplus.js?v=5"></script>
-<script src="./infopick.js?v=9"></script>
+<script src="./infopick.js?v=10"></script>
 <script src="./sosplus.js"></script>
 <!-- 🍎 아이폰은 홈 화면에 담아둔 앱에만 알림을 준다.
      그 안내를 띄운다. 안드로이드·PC 에서는 아무 일도 안 한다. -->
@@ -4422,7 +4442,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div style="flex: 1; position: relative;">
             <!-- 🚨 핵심: id="commSearchInput" 과 onkeyup="window.doCommSearch()" 마법 부여! -->
             <input type="text" id="commSearchInput" onkeyup="window.doCommSearch()" placeholder="궁금한 육아 정보나 핫딜 검색" style="width: 100%; box-sizing: border-box; padding: 12px 16px 12px 40px; border-radius: 12px; border: none; background: var(--bg-main); font-size: 15px; font-weight: 700; outline: none; color: var(--text-title);">
-            <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px;">🔍</span>
+            <svg class="bn-ico" width="18" height="18" aria-hidden="true" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><use href="#bn-search"/></svg>
         </div>
     </div>
     

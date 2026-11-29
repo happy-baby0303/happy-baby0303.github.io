@@ -318,7 +318,7 @@
 
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">' +
                 '<div style="font-size:15.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">' +
-                    '<span style="color:' + RED + ';">🚨</span> 119에 읽어줄 카드</div>' +
+                    '<svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true"><use href="#bn-siren"/></svg>119에 읽어줄 카드</div>' +   // ⚠️ 예전엔 🚨 이모지
                 '<span onclick="window.close119Card()" style="font-size:23px; font-weight:300; ' +
                     'color:var(--text-sub); cursor:pointer; line-height:1; padding:0 4px;">×</span>' +
             '</div>' +
@@ -377,7 +377,7 @@
             "display:flex; align-items:center; gap:12px; margin-bottom:14px; padding:15px 16px; cursor:pointer; " +
             "background:rgba(211,46,46,0.07); border:1px solid rgba(211,46,46,0.22); border-radius:16px;";
         el.innerHTML =
-            '<div style="font-size:20px; flex-shrink:0;">🚨</div>' +
+            '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-siren"/></svg>' +   // ⚠️ 예전엔 🚨 이모지
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:14px; font-weight:900; color:' + RED + '; letter-spacing:-0.3px;">' +
                     '119에 읽어줄 카드</div>' +
@@ -418,7 +418,7 @@
                 'style="display:flex; align-items:center; gap:12px; cursor:pointer; ' +
                 'background:rgba(211,46,46,0.07); border:1px solid rgba(211,46,46,0.22); ' +
                 'border-radius:18px; padding:14px 16px; margin-bottom:20px;">' +
-                '<div style="font-size:20px; flex-shrink:0;">🚨</div>' +
+                '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-siren"/></svg>' +   // ⚠️ 예전엔 🚨 이모지
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:13.5px; font-weight:900; color:' + RED + '; word-break:keep-all;">' +
                         (young

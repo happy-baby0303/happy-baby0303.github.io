@@ -646,7 +646,7 @@
             'border-radius:16px; padding:14px 16px; margin-bottom:16px;">' +
 
             '<div style="display:flex; align-items:center; gap:12px;">' +
-                '<div style="font-size:19px; flex-shrink:0;">🌙</div>' +
+                '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-moon"/></svg>' +   // ⚠️ 예전엔 🌙 이모지
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:13.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' +
                         n.month + '월 밤중 수유 ' + n.now + '번</div>' +
