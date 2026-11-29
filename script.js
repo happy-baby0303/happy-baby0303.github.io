@@ -5622,11 +5622,13 @@ window.updateTrackerDashboard = function() {
                         else txt = `${r.subType} ${r.amount}ml`;
                     }
                     else if(r.type === 'diaper') {
+                        /* '소변+대변' 이 더하기 기호째 그대로 적혔다 — 오늘 하루 칸과 같게 '소변 · 대변' */
+                        const dw = (r.subType === '소변+대변' || r.subType === '둘 다') ? '소변 · 대변' : (r.subType || '기저귀');
                         if (r.status) {
                             const sColor = getStatusColor(r.status);
-                            txt = `${r.subType} / <span style="color:${sColor}; font-weight:900;">${r.status}</span>`;
+                            txt = `${dw} / <span style="color:${sColor}; font-weight:900;">${r.status}</span>`;
                         } else {
-                            txt = `${r.subType}`;
+                            txt = `${dw}`;
                         }
                     }
                     else if(r.type === 'sleep') {
@@ -5911,7 +5913,8 @@ window.updateTrackerDashboard = function() {
                 const unit = r.subType === '모유' ? '분' : (r.subType === '이유식' ? 'g' : 'ml');
                 return { id: r.id, t: r.timestamp, html: `<b>${hhmm(r.timestamp)}</b> ${r.subType || '맘마'}${r.amount ? ' ' + r.amount + unit : ''}` };
             }
-            return { id: r.id, t: r.timestamp, html: `<b>${hhmm(r.timestamp)}</b> ${r.subType === '대변' ? '응가' : (r.subType || '기저귀')}` };
+            /* ⚠️ '대변' 을 여기서만 '응가' 로 바꿔 적었다. 옆 칸은 '소변' 이고, 기록 창 · 기록 목록은 '대변' 이라 한 줄에 말이 섞였다 */
+            return { id: r.id, t: r.timestamp, html: `<b>${hhmm(r.timestamp)}</b> ${(r.subType === '소변+대변' || r.subType === '둘 다') ? '소변 · 대변' : (r.subType || '기저귀')}` };
         }).filter(Boolean).sort((x, y) => y.t - x.t).slice(0, 6);
     /* ⚠️ 시간표 칸은 글자뿐이었다. 방금 적은 양이 틀렸으면 '기록 · 통계' 를 열고 목록을 밀어서 고쳐야 했다.
           칸을 누르면 바로 그 기록을 고치는 창 (editTrackerRecord — 목록에서 고칠 때와 같은 창).
@@ -10194,11 +10197,14 @@ window.showComingSoon = function(feature) {
       그대로 저장을 누르면 "먹은 양을 입력해주세요" 가 떠서
       "160 이라고 적혀 있는데 왜?" 가 된다.
       안내 글자는 안내 글자처럼 보이게 연하게 깔아둔다. */
+/* ⚠️ 양 칸은 130px 로 넓게 잡아 둬서 '150' 과 'ml' 사이가 한 뼘씩 떨어져 보였다 (가운데 정렬이라 빈칸이 양옆에).
+      숫자 길이만큼만 칸을 잡는다. 못 쓰는 브라우저(예전 사파리)는 지금처럼 130px 그대로 */
 (function () {
     var st = document.createElement('style');
     st.textContent =
         '.feed-amt-input::placeholder{color:var(--text-sub);opacity:.42;font-weight:700;}' +
-        '.feed-amt-input::-webkit-input-placeholder{color:var(--text-sub);opacity:.42;font-weight:700;}';
+        '.feed-amt-input::-webkit-input-placeholder{color:var(--text-sub);opacity:.42;font-weight:700;}' +
+        '@supports (field-sizing: content){#v-feed-amount,#v-breast-amount,#v-food-amount{field-sizing:content;width:auto !important;min-width:1ch;}}';
     if (document.head) document.head.appendChild(st);
     else document.addEventListener('DOMContentLoaded', function () { document.head.appendChild(st); });
 })();
