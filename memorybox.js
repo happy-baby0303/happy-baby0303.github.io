@@ -347,10 +347,16 @@
        사진·소리·한 줄이 각자 점선 바를 하나씩 차지하고 있었다.
        똑같이 생긴 줄이 세 개면 눈이 셋 다 안 읽는다. 한 칸에 모은다. -------- */
 
+    /* 그림 (index.html 의 <symbol id="bn-…">) — 첫 담기 그림(firstfill.js)과 같은 결.
+       ⚠️ 예전엔 📷 🎙️ ✍️ · 💌 🎙️ 💬 🏅 📖 🌙 이모지였다. 배냇함 탭이 앱의 얼굴인데 어느 앱에나 있는 그림이었다 */
+    function ico(id, s) {
+        return '<svg width="' + s + '" height="' + s + '" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-' + id + '"/></svg>';
+    }
+
     function tile(icon, label, action, locked) {
         return '<div onclick="' + action + '" style="flex:1; padding:13px 6px; border-radius:14px; ' +
             'border:1px dashed var(--border); text-align:center; cursor:pointer;">' +
-            '<div style="font-size:17px; margin-bottom:5px; line-height:1;">' + icon + '</div>' +
+            '<div style="margin-bottom:5px; line-height:1;">' + icon + '</div>' +
             '<div style="font-size:11.5px; font-weight:800; color:var(--text-s); letter-spacing:-0.2px;">' +
                 esc(label) + (locked ? ' 🔒' : '') + '</div>' +
         '</div>';
@@ -400,13 +406,13 @@
 
         var cells = "";
         if (typeof window.addDayPhoto === "function") {
-            cells += tile("📷", "사진", "window.addDayPhoto('" + key + "')", !pro && photos >= cap);
+            cells += tile(ico("photo", 26), "사진", "window.addDayPhoto('" + key + "')", !pro && photos >= cap);
         }
         if (typeof window.openVoiceSheet === "function") {
-            cells += tile("🎙️", "소리", "window.openVoiceSheet('" + key + "')", false);
+            cells += tile(ico("tape", 26), "소리", "window.openVoiceSheet('" + key + "')", false);
         }
         if (typeof window.openNoteSheet === "function") {
-            cells += tile("✍️", "한 줄", "window.openNoteSheet('" + key + "')", false);
+            cells += tile(ico("pencil", 26), "한 줄", "window.openNoteSheet('" + key + "')", false);
         }
         if (!cells) return "";
 
@@ -471,17 +477,17 @@
 
         var items = [
             // ⚠️ 편지가 0통이어도 '쌓인 편지 읽기' 였다. 소리함 · 문답함처럼 개수를 말한다
-            { icon: "💌", label: "편지함", sub: s.letters ? s.letters + "통 쌓였어요" : "아직 비어 있어요",
+            { icon: ico("mail", 30), label: "편지함", sub: s.letters ? s.letters + "통 쌓였어요" : "아직 비어 있어요",
               act: "window.openLetterBox()" },
-            { icon: "🎙️", label: "소리함", sub: vN ? vN + "개 담겼어요" : "아직 비어 있어요",
+            { icon: ico("tape", 30), label: "소리함", sub: vN ? vN + "개 담겼어요" : "아직 비어 있어요",
               act: vN ? "window.openVoiceBox()" : "window.openVoiceSheet()" },
-            { icon: "💬", label: "문답함", sub: dN ? "문답 " + dN + "개" : "아직 비어 있어요",
+            { icon: ico("qa", 30), label: "문답함", sub: dN ? "문답 " + dN + "개" : "아직 비어 있어요",
               act: "window.openDiaryBox && window.openDiaryBox()" },
-            { icon: "🏅", label: "첫 도감", sub: milestoneSub(s),
+            { icon: ico("medal", 30), label: "첫 도감", sub: milestoneSub(s),
               act: "window.openMilestoneModal && window.openMilestoneModal()" },
-            { icon: "📖", label: "포토북", sub: pro ? "한 권으로 내보내기" : null,
+            { icon: ico("book", 30), label: "포토북", sub: pro ? "한 권으로 내보내기" : null,
               act: "window.exportMemoryBook && window.exportMemoryBook()" },
-            { icon: "🌙", label: "잠 무늬", sub: "일주일 동안 잔 모양",
+            { icon: ico("moon", 30), label: "잠 무늬", sub: "일주일 동안 잔 모양",
               act: "window.openSleepMap && window.openSleepMap()" }
         ];
 
@@ -489,7 +495,7 @@
             items.map(function (it) {
                 return '<div onclick="' + it.act + '" style="background:var(--bg-card); border:1px solid var(--border); ' +
                     'border-radius:18px; padding:15px 8px; text-align:center; cursor:pointer;">' +
-                    '<div style="font-size:20px; margin-bottom:7px; line-height:1;">' + it.icon + '</div>' +
+                    '<div style="margin-bottom:7px; line-height:1;">' + it.icon + '</div>' +
                     '<div style="font-size:12px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px; margin-bottom:4px;">' +
                         esc(it.label) + '</div>' +
                     (it.sub === null ? lock

@@ -384,7 +384,7 @@
         wrap.innerHTML =
         '<div style="width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(28px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
-                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">🕯️ 미래의 ' + esc(callName("에게")) + '</span>' +
+                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' + '<svg width="21" height="21" aria-hidden="true" style="display:inline-block; vertical-align:-5px; margin-right:5px; color:#5B4636;"><use href="#bn-seal"/></svg>' + '미래의 ' + esc(callName("에게")) + '</span>' +
                 '<span onclick="window.closeSealSheet()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1; padding:0 4px;">×</span>' +
             '</div>' +
             '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:16px;">' + esc(myTitle()) + '가 쓰는 편지</div>' +
@@ -425,7 +425,7 @@
                     'style="font-size:24px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1;">×</span>' +
             '</div>' +
             '<div style="text-align:center; margin-bottom:30px;">' +
-                '<div style="font-size:34px; margin-bottom:14px;">🕯️</div>' +
+                '<div style="margin-bottom:14px;"><svg width="54" height="54" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-seal"/></svg></div>' +
                 '<div style="font-size:11px; font-weight:800; color:' + GOLD + '; letter-spacing:3px; margin-bottom:10px;">' + esc(l.label) + '</div>' +
                 '<div class="serif-display" style="font-size:21px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' +
                     esc(l.to) + ' ' + esc(callName("에게")) + '</div>' +
@@ -435,7 +435,8 @@
             '<div style="font-family:\'Nanum Pen Script\',cursive; font-size:26px; line-height:1.8; color:var(--text-m); white-space:pre-wrap; word-break:keep-all;">' +
                 esc(unwrapText(l.body)) + '</div>' +
             '<div style="text-align:center; font-size:11.5px; font-weight:600; color:var(--text-sub); margin-top:44px; line-height:1.7;">' +
-                comma(Math.round((Date.now() - l.ts) / DAY)) + '일 동안 봉인되어 있었어요' + '</div>' +
+                /* ⚠️ 쓴 날부터 '오늘' 까지를 셌다 — 열어 본 편지를 일 년 뒤에 다시 읽으면 '400일 동안 봉인' 이 됐다. 연 날까지만 */
+                comma(Math.round(((Number(l.openedAt) || Date.now()) - l.ts) / DAY)) + '일 동안 봉인되어 있었어요' + '</div>' +
         '</div>';
         document.body.appendChild(w);
         document.body.style.overflow = "hidden";
@@ -467,7 +468,9 @@
             '<div onclick="window.openSealedLetter(\'' + esc(l.id) + '\')" style="display:flex; align-items:center; gap:15px; cursor:pointer;">' +
                 '<div style="width:52px; height:52px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; ' +
                     'background:' + (done ? "var(--bg-sub)" : "linear-gradient(145deg,#D9AE55,#A87C22)") + '; ' +
-                    'font-size:22px;' + (done ? " opacity:0.6;" : "") + '">' + (done ? "📜" : "🕯️") + '</div>' +
+                    (done ? " opacity:0.6;" : "") + '">' +
+                    /* ⚠️ 🕯️ · 📜 이모지였다 — 봉인 중은 봉인 편지, 열어 본 건 열린 편지 그림 (index.html 의 bn-seal · bn-mail) */
+                    '<svg width="30" height="30" aria-hidden="true" style="color:#5B4636;"><use href="#bn-' + (done ? 'mail' : 'seal') + '"/></svg></div>' +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:10px; font-weight:800; color:' + GOLD + '; letter-spacing:1.8px; margin-bottom:4px;">' + esc(l.label) + '</div>' +
                     '<div style="font-size:14.5px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px;">' +
@@ -515,7 +518,7 @@
 
             '<div onclick="window.closeSealedBox(); window.openSealSheet();" style="display:flex; justify-content:space-between; align-items:center; ' +
                 'padding:16px 18px; border:1px dashed var(--border); border-radius:18px; margin-bottom:14px; cursor:pointer;">' +
-                '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);">🕯️ 새 편지 봉인하기</span>' +
+                '<span style="font-size:13.5px; font-weight:800; color:var(--text-m);"><svg width="19" height="19" aria-hidden="true" style="display:inline-block; vertical-align:-5px; margin-right:6px; color:#5B4636;"><use href="#bn-seal"/></svg>새 편지 봉인하기</span>' +
                 '<span style="font-size:11.5px; font-weight:600; color:var(--text-sub);">첫 생일 · 입학 · 스무 살</span>' +
             '</div>' +
 
@@ -561,7 +564,8 @@
             'style="display:flex; justify-content:space-between; align-items:center; padding:15px 17px; ' +
             'background:' + GOLD_BG + '; border-radius:16px; margin-bottom:14px; cursor:pointer;' +
             (ready ? ' border:1px solid ' + GOLD + ';' : '') + '">' +
-            '<span style="font-size:12.5px; font-weight:800; color:' + GOLD + ';">🕯️ ' +
+            /* ⚠️ 🕯️ 이모지였다 — 첫 담기 · 배냇함 탭과 같은 봉인 편지 그림 (index.html 의 bn-seal) */
+            '<span style="font-size:12.5px; font-weight:800; color:' + GOLD + ';">' + '<svg width="19" height="19" aria-hidden="true" style="display:inline-block; vertical-align:-5px; margin-right:5px; color:#5B4636;"><use href="#bn-seal"/></svg>' +
                 (list.length ? '봉인된 편지 ' + list.length + '통' : '미래의 ' + esc(callName("에게"))) + '</span>' +
             '<span style="font-size:11.5px; font-weight:700; color:' + GOLD + '; opacity:0.8; white-space:nowrap;">' + right + '</span>' +
         '</div>';

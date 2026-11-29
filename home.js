@@ -304,7 +304,9 @@
             grid.appendChild(card);
         }
         card.innerHTML =
-            '<div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">🖼️</div>' +
+            /* ⚠️ 🖼️ 이모지였다 — 옆 칸들(도감 · 봉인 편지 · 편지함)과 같은 그림으로 (index.html 의 bn-photo) */
+            '<div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;">' +
+                '<svg width="26" height="26" aria-hidden="true"><use href="#bn-photo"/></svg></div>' +
             '<div style="font-size:15px; font-weight:800; color:var(--text-m); margin-bottom:3px; letter-spacing:-0.3px;">추억 엽서</div>' +
             '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub);">' +
                 (n ? n + "장 만들 수 있어요" : "사진부터 담아 주세요") + '</div>';

@@ -160,7 +160,7 @@
             'border:1px solid rgba(185,138,46,0.32); border-radius:22px; ' +
             'padding:16px; margin-bottom:24px; cursor:pointer;">' +
 
-            '<div style="font-size:26px; flex-shrink:0;">🕯️</div>' +
+            '<div style="flex-shrink:0; color:#5B4636;"><svg width="34" height="34" aria-hidden="true" style="display:block;"><use href="#bn-seal"/></svg></div>' +
 
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:10px; font-weight:900; color:' + GOLD + '; ' +

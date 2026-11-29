@@ -68,7 +68,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="206">
+    <meta name="baenaet-build" content="207">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1024,6 +1024,62 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <ellipse cx="13.5" cy="36.5" rx="6" ry="4.8" transform="rotate(-20 13.5 36.5)" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
     <ellipse cx="33" cy="32" rx="6" ry="4.8" transform="rotate(-20 33 32)" fill="#CFC8F2" stroke="currentColor" stroke-width="3"/>
   </symbol>
+  <!-- 배냇함 탭 (오늘 담기 · 보관함 여섯 칸 · 미래의 아기에게) — 첫 담기 그림(firstfill.js)과 같은 것: 붙인 사진 · 카세트 · 봉인 편지 -->
+  <symbol id="bn-photo" viewBox="0 0 48 48">
+    <g transform="rotate(-6 24 25)">
+      <rect x="9" y="7.5" width="30" height="35" rx="2" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="13" y="11.5" width="22" height="20" fill="#DCD6F7"/>
+      <circle cx="29" cy="17" r="3" fill="#E3BE6A"/>
+      <path d="M13 31.5 V26 Q19 21 24 25.5 Q28.5 22.5 35 26 V31.5 Z" fill="#CFE2C6"/>
+      <rect x="13" y="11.5" width="22" height="20" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <rect x="18.5" y="3.5" width="11" height="5.5" rx="1" fill="#E3BE6A" fill-opacity=".9" transform="rotate(4 24 6)"/>
+    </g>
+  </symbol>
+  <symbol id="bn-tape" viewBox="0 0 48 48">
+    <rect x="4.5" y="11" width="39" height="27" rx="4" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="10" y="15.5" width="28" height="11" rx="2.5" fill="#DCD6F7" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="17.5" cy="21" r="3.2" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="30.5" cy="21" r="3.2" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M14.5 38 L17 31.5 H31 L33.5 38" fill="#E3BE6A" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-pencil" viewBox="0 0 48 48">
+    <g transform="rotate(45 24 24)">
+      <rect x="18" y="4" width="12" height="28" rx="1.5" fill="#F3D98B" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="18" y="4" width="12" height="6.5" rx="1.5" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M18 32 L24 43 L30 32 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M22.2 39.7 L24 43 L25.8 39.7 Z" fill="currentColor"/>
+    </g>
+  </symbol>
+  <symbol id="bn-mail" viewBox="0 0 48 48">
+    <rect x="5.5" y="11.5" width="37" height="26" rx="3" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M7 13 L24 25.5 L41 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 35.5 C22.4 34.2 19.6 32.6 20 30.3 C20.4 28.6 22.8 28.3 24 29.9 C25.2 28.3 27.6 28.6 28 30.3 C28.4 32.6 25.6 34.2 24 35.5 Z" fill="#E3BE6A" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-seal" viewBox="0 0 48 48">
+    <rect x="5" y="12.5" width="38" height="26" rx="3" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M6.5 14 L24 26.5 L41.5 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="28" r="6.4" fill="#D99A3D" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M24 30.9 c-1.6 -1.2 -3.6 -2.4 -3.6 -4 c0 -1.2 1.2 -2 2 -2 c0.8 0 1.2 0.4 1.6 1.2 c0.4 -0.8 0.8 -1.2 1.6 -1.2 c0.8 0 2 0.8 2 2 c0 1.6 -2 2.8 -3.6 4 z" fill="#FFF3DA"/>
+    <path d="M38.5 3.5 L39.5 7 L43 8 L39.5 9 L38.5 12.5 L37.5 9 L34 8 L37.5 7 Z" fill="#E3BE6A"/>
+  </symbol>
+  <symbol id="bn-qa" viewBox="0 0 48 48">
+    <path d="M7 11 Q7 8.4 9.6 8.4 H27.8 Q30.4 8.4 30.4 11 V22.8 Q30.4 25.4 27.8 25.4 H15.8 L11 29.8 L11.5 25.4 H9.6 Q7 25.4 7 22.8 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M17.5 23 Q17.5 20.4 20.1 20.4 H38.3 Q40.9 20.4 40.9 23 V34.1 Q40.9 36.7 38.3 36.7 H36.6 L37.1 41 L32.3 36.7 H20.1 Q17.5 36.7 17.5 34.1 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="24.8" cy="28.6" r="1.6" fill="currentColor"/><circle cx="29.2" cy="28.6" r="1.6" fill="currentColor"/><circle cx="33.6" cy="28.6" r="1.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="bn-medal" viewBox="0 0 48 48">
+    <path d="M12.5 4.5 H20.5 L27 18 H19 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M35.5 4.5 H27.5 L21 18 H29 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="24" cy="30.5" r="11.5" fill="#E3BE6A" stroke="currentColor" stroke-width="3"/>
+    <path d="M24 23.7 L25.9 28.1 L30.6 28.5 L27 31.6 L28.1 36.2 L24 33.7 L19.9 36.2 L21 31.6 L17.4 28.5 L22.1 28.1 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bn-book" viewBox="0 0 48 48">
+    <path d="M11 6.5 H36.5 Q39.5 6.5 39.5 9.5 V36 H14 Q11 36 11 39 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M11 39 Q11 42 14 42 H39.5 V36" fill="#FFF8EA" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="17.5" y="12" width="16" height="14" rx="1.5" fill="#FFF8EA" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="29.2" cy="16.3" r="1.9" fill="#E3BE6A"/>
+    <path d="M18.6 25 L22.6 20.8 L25.6 23.4 L28 21.4 L32.4 25 Z" fill="#CFE2C6"/>
+  </symbol>
 </svg>
 <!-- 🚀 온보딩 오버레이 — 시작(카카오) · 이름 · 생일 · 단계 · 기다리는 화면
      ⚠️ 이름 · 생일 · 단계 화면 머리에 👋 🎂 🥄 큰 이모지가 있었고, 생일 뒤 3.5초 동안 '성장 구간 분석 중…' 이 지나갔다.
@@ -1519,25 +1575,25 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                  ⚠️ 예전엔 칸마다 다른 파스텔색에 💌 가 두 번, '우리아기' 처럼 띄어쓰기도 빠져 있었다. 같은 모양 네 칸으로. -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px;">
                 <div onclick="openMilestoneModal()" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">🏅</div>
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-medal"/></svg></div>
                     <div style="font-size: 15px; font-weight: 800; color: var(--text-m); margin-bottom: 3px; letter-spacing: -0.3px;">첫 순간 도감</div>
                     <div style="font-size: 12.5px; font-weight: 600; color: var(--text-sub);"><span id="milestone-counter">0/100</span> 모았어요</div>
                 </div>
                 <div onclick="location.href='./toy/index.html'" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">🧸</div>
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;"><svg width="26" height="26" aria-hidden="true"><use href="./shared/bn.svg#bn-bear"/></svg></div>
                     <div style="font-size: 15px; font-weight: 800; color: var(--text-m); margin-bottom: 3px; letter-spacing: -0.3px;">이번 주 놀이</div>
                     <div style="font-size: 12.5px; font-weight: 600; color: var(--text-sub);">D+<span id="play-dday-badge">0</span> 맞춤</div>
                 </div>
                 <!-- ⚠️ 여기 '부부 문답' 칸이 있었다. 위 '우리의 문답' 카드와 같은 곳으로 가는데 이름만 달라서 헷갈렸다.
                      그 자리에 봉인 편지를 둔다. 홈에서 바로 갈 길이 없던 '미래의 아이에게' 편지다. (sealed.js 가 아래 글자를 채운다) -->
                 <div id="home-seal-tile" onclick="window.openSealedBox()" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">🕯️</div>
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-seal"/></svg></div>
                     <div style="font-size: 15px; font-weight: 800; color: var(--text-m); margin-bottom: 3px; letter-spacing: -0.3px;">봉인 편지</div>
                     <div id="home-seal-sub" style="font-size: 12.5px; font-weight: 600; color: var(--text-sub);">미래로 보내는 편지</div>
                 </div>
                 <!-- 새 편지 · 짝꿍의 한 줄이 오면 newbadge.js 가 아래 글자를 바꾸고 점을 단다 -->
                 <div id="home-letter-tile" onclick="window.openLetterBox()" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">✉️</div>
+                    <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-mail"/></svg></div>
                     <div style="font-size: 15px; font-weight: 800; color: var(--text-m); margin-bottom: 3px; letter-spacing: -0.3px;">편지함</div>
                     <div id="home-letter-sub" style="font-size: 12.5px; font-weight: 600; color: var(--text-sub);">아기가 보낸 하루들</div>
                 </div>
@@ -3675,7 +3731,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./emotion.js?v=8"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
 <script src="./widget.js?v=1"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
-<script src="./memorybox.js?v=11"></script>
+<script src="./memorybox.js?v=12"></script>
 <script src="./boxfill.js?v=4"></script>
 <script src="./newbadge.js?v=2"></script>
 <script src="./monthcard.js?v=5"></script> 
@@ -3695,7 +3751,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./milestonesync.js"></script>
 <script src="./data.js?v=4"></script>
 <script src="./notes.js?v=2"></script>
-<script src="./sealed.js?v=3"></script>
+<script src="./sealed.js?v=4"></script>
 <script src="./firstfill.js?v=5"></script>
 <!-- 우리의 문답 — 저장 · 알림 · 코인을 문답 화면과 같이 쓴다 (홈에서 바로 쓰기) -->
 <script src="./qacore.js?v=8"></script>
@@ -3705,7 +3761,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- 🎁 출시 기념 무료 개방 (구글 결제 붙이기 전까지) -->
     <script src="./plusfree.js?v=6"></script>
 <script src="./anniversaries.js?v=2"></script>
-<script src="./home.js?v=5"></script>
+<script src="./home.js?v=6"></script>
  <script src="./homefix.js?v=11"></script>
 <script src="./weekly.js?v=7"></script>
 <script src="./postcard.js?v=3"></script>
@@ -3771,7 +3827,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 💉 예방접종 일정 (질병관리청 표준일정) -->
 <script src="./vaccine.js?v=2"></script>
 <!-- 🕯️ 가까운 날에 열리는 봉인 편지 -->
-<script src="./sealsoon.js?v=2"></script>
+<script src="./sealsoon.js?v=3"></script>
 <!-- 🎨 하단 탭 아이콘(icons.js)은 탭 줄(</nav>) 바로 다음으로 옮겼다 -->
 
 <!-- 💩 기저귀 바텀시트 모달 -->
