@@ -8453,7 +8453,7 @@ window.renderOpenRecords = function() {
     if (records.length === 0) {
         container.innerHTML = `
             <div style="text-align:center; padding:30px; background:var(--bg-sub); border-radius:16px; border:1px dashed var(--border);">
-                <div style="font-size:24px; margin-bottom:10px;">✨</div>
+                <div style="color:#5B4636; opacity:0.5; margin-bottom:8px;"><svg width="34" height="34" aria-hidden="true"><use href="#bn-cal"/></svg></div>
                 <div style="font-size:13.5px; font-weight:800; color:var(--text-s); line-height:1.6;">아직 적어 둔 게 없어요<br>분유나 연고를 뜯으면 여기에 남겨 두세요</div>
             </div>`;
         return;
@@ -8466,10 +8466,14 @@ window.renderOpenRecords = function() {
         'wipe': 'hygiene'
     };
     const catGroupNames = {
-        'food': '🍼 수유/식품', 'med': '💊 약/영양제', 'skin': '🧴 연고/스킨케어', 'hygiene': '🧻 위생용품',
+        'food': '수유 · 식품', 'med': '약 · 영양제', 'skin': '연고 · 스킨케어', 'hygiene': '위생용품',
         // ⚠️ 이 칸이 없어서 젖병·유모차 큐레이터가 넣은 품목의 칸 이름이 'undefined' 로 떴다
-        'etc': '🧺 육아용품'
+        'etc': '육아용품'
     };
+    /* 종류별 그림 (index.html 의 bn-…). ⚠️ 예전엔 기록에 든 이모지(r.emoji)를 그대로 그렸다.
+       젖병 큐레이터가 넣는 bottle_part 는 젖병, 직접 적은 것 · 모르는 종류는 상자 */
+    const OPEN_ICO = { formula: 'can', puree: 'bowl', rx_syrup: 'syrup', fever: 'syrup', eye_drop: 'drop',
+        tub_oint: 'jar', tube_oint: 'tube', cream: 'lotion', wipe: 'wipes', bottle_part: 'bottle' };
 
     let existingGroups = new Set();
     records.forEach(r => existingGroups.add(catGroupMap[r.type] || 'etc'));
@@ -8512,17 +8516,18 @@ window.renderOpenRecords = function() {
         let statusHtml = '';
         let borderColor = 'var(--border)';
 
+        /* ⚠️ 예전엔 🚨 기한 만료 · ⚠️ D-3 · ✅ D-20 (여유) · 🗓️ 주기 정보 없음 — 색이 이미 말해 준다 */
         if (remainDays < 0) {
-            statusHtml = `<span style="color:#D32F2F; font-weight:900; font-size:12.5px; white-space:nowrap;">🚨 기한 만료</span>`;
+            statusHtml = `<span style="color:#D32F2F; font-weight:900; font-size:12.5px; white-space:nowrap;">기한 지남</span>`;
             borderColor = '#FCA5A5';
             expiredCount++; 
         } else if (remainDays <= 5) {
-            statusHtml = `<span style="color:#FF823A; font-weight:800; font-size:12.5px; white-space:nowrap;">⚠️ D-${remainDays}</span>`;
+            statusHtml = `<span style="color:#FF823A; font-weight:800; font-size:12.5px; white-space:nowrap;">${remainDays === 0 ? '오늘까지' : 'D-' + remainDays}</span>`;
             borderColor = '#FDBA74';
         } else {
             statusHtml = isFinite(remainDays)
-                ? `<span style="color:#B98A2E; font-weight:800; font-size:12.5px; white-space:nowrap;">✅ D-${remainDays} (여유)</span>`
-                : `<span style="color:var(--text-sub); font-weight:800; font-size:12.5px; white-space:nowrap;">🗓️ 주기 정보 없음</span>`;
+                ? `<span style="color:#B98A2E; font-weight:800; font-size:12.5px; white-space:nowrap;">D-${remainDays} · 여유</span>`
+                : `<span style="color:var(--text-sub); font-weight:800; font-size:12.5px; white-space:nowrap;">주기 정보 없음</span>`;
         }
 
                // 뱃지 줄을 아래 단으로 내린다.
@@ -8532,12 +8537,12 @@ window.renderOpenRecords = function() {
         <div style="padding:14px 16px; background:#FFFFFF; border:1px solid ${borderColor}; border-radius:16px; margin-bottom:8px; box-shadow:0 2px 6px rgba(0,0,0,0.02);">
 
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="font-size:22px; background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${openEsc(r.emoji || r.icon || '📦')}</div>
+                <div style="color:#5B4636; background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-${OPEN_ICO[r.type] || 'parcel'}"/></svg></div>
 
                 <div style="flex:1; min-width:0; font-size:15px; font-weight:900; color:var(--text-m); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${openEsc(r.name || r.title || r.item || '이름 없는 물건')}</div>
 
                 <div style="display:flex; gap:6px; flex-shrink:0;">
-                    <button onclick="window.renewOpenRecord('${r.id}')" style="background:#F0EEFB; border:1px solid #D5D1F4; border-radius:10px; width:38px; height:38px; color:#7F77DD; cursor:pointer; font-size:15px; display:flex; justify-content:center; align-items:center; transition:0.2s;" title="오늘 새로 뜯음">🔄</button>
+                    <button onclick="window.renewOpenRecord('${r.id}')" style="background:#F0EEFB; border:1px solid #D5D1F4; border-radius:10px; width:38px; height:38px; color:#7F77DD; cursor:pointer; font-size:15px; display:flex; justify-content:center; align-items:center; transition:0.2s;" title="오늘 새로 뜯음" aria-label="오늘 새로 뜯음"><svg width="18" height="18" aria-hidden="true"><use href="#bn-renew"/></svg></button>
                     <button onclick="window.deleteOpenRecord('${r.id}')" style="background:#F7F3ED; border:none; border-radius:10px; width:38px; height:38px; color:#A3958A; cursor:pointer; font-size:15px; font-weight:800; display:flex; justify-content:center; align-items:center; transition:0.2s;" title="지우기" aria-label="이 기록 지우기">✕</button>
                 </div>
             </div>
@@ -8553,7 +8558,7 @@ window.renderOpenRecords = function() {
     if (expiredCount > 0) {
         html += `
         <button onclick="window.clearExpiredRecords()" style="width:100%; padding:14px; margin-top:12px; background:#FFF0F1; color:#D32F2F; border:1px dashed #D32F2F; border-radius:14px; font-size:13.5px; font-weight:900; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:6px;">
-            🧹 기한 지난 ${expiredCount}개 한 번에 비우기
+            기한 지난 ${expiredCount}개 한 번에 비우기
         </button>`;
     }
 
@@ -8573,16 +8578,16 @@ window.updateOpenItemGuide = function() {
     const guideEl = document.getElementById('open-item-guide');
     
     const guides = {
-        'formula': '💡 습기에 약해요. 열고 나서 <strong>3주(21일) 안에</strong> 다 쓰는 게 좋아요.',
+        'formula': '습기에 약해요. 열고 나서 <strong>3주(21일) 안에</strong> 다 쓰는 게 좋아요.',
         /* ⚠️ 예전엔 '시럽약' 하나로 묶어 말은 '처방 1주 · 병 1달' 인데 기한은 둘 다 30일로 셌다 */
-        'rx_syrup': '💡 약국에서 받은 물약은 <strong>1주(7일) 안에</strong> 먹이고, 남으면 버려요. 항생제 시럽은 냉장 보관해요.',
-        'fever': '💡 사서 연 시럽 병은 <strong>1달(30일) 안에</strong> 쓰는 게 좋아요.',
-        'tub_oint': '💡 약국에서 덜어 준 둥근 통 연고는 <strong>1달(30일) 안에</strong> 써요.',
-        'tube_oint': '💡 튜브형 연고(비판텐 등)는 연 뒤 <strong>6개월(180일)</strong>까지 써요.',
-        'eye_drop': '💡 세균이 들어가기 쉬워요. 열고 나서 <strong>1달(30일) 안에</strong> 다 써요.',
-        'cream': '💡 피부에 바르는 건 연 뒤 <strong>6개월 안에</strong> 쓰는 게 좋아요.',
-        'puree': '💡 침이 닿지 않게 덜어서 냉장 보관하면 <strong>2일 안에</strong> 먹여요.',
-        'wipe': '💡 마르면서 세균이 생기기 쉬워서 <strong>1달 안에</strong> 쓰는 게 좋아요.'
+        'rx_syrup': '약국에서 받은 물약은 <strong>1주(7일) 안에</strong> 먹이고, 남으면 버려요. 항생제 시럽은 냉장 보관해요.',
+        'fever': '사서 연 시럽 병은 <strong>1달(30일) 안에</strong> 쓰는 게 좋아요.',
+        'tub_oint': '약국에서 덜어 준 둥근 통 연고는 <strong>1달(30일) 안에</strong> 써요.',
+        'tube_oint': '튜브형 연고(비판텐 등)는 연 뒤 <strong>6개월(180일)</strong>까지 써요.',
+        'eye_drop': '세균이 들어가기 쉬워요. 열고 나서 <strong>1달(30일) 안에</strong> 다 써요.',
+        'cream': '피부에 바르는 건 연 뒤 <strong>6개월 안에</strong> 쓰는 게 좋아요.',
+        'puree': '침이 닿지 않게 덜어서 냉장 보관하면 <strong>2일 안에</strong> 먹여요.',
+        'wipe': '마르면서 세균이 생기기 쉬워서 <strong>1달 안에</strong> 쓰는 게 좋아요.'
     };
 
     if(guideEl && guides[val]) {

@@ -69,40 +69,48 @@
     /* ---------- 여섯 가지 ---------- */
 
     var RULES = [
-        { icon: "🎒", t: "손잡이에 가방을 걸지 마세요",
+        { t: "손잡이에 가방을 걸지 마세요",
           d: "유모차가 <b>뒤로 넘어가는 흔한 원인</b>이에요. 특히 아기를 안아 올린 순간, 앞쪽 무게가 사라지면서 그대로 넘어가요. " +
              "짐은 <b>아래 바구니</b>에 넣으세요. 거기가 무게 중심이 제일 낮아요.",
           tone: "--sg-red" },
-        { icon: "🅿️", t: "손을 뗄 때는 반드시 브레이크",
+        { t: "손을 뗄 때는 반드시 브레이크",
           d: "지하철 승강장, 경사진 주차장, 카페 앞 턱. <b>몇 초면 굴러가요.</b> " +
              "브레이크를 밟았는지 <b>발로 확인</b>하고 손을 떼는 습관을 들이세요.",
           tone: "--sg-red" },
-        { icon: "✋", t: "아기를 태운 채로 접거나 펴지 마세요",
+        { t: "아기를 태운 채로 접거나 펴지 마세요",
           d: "접히는 관절에 <b>손가락이 끼여요.</b> 아이가 옆에 서 있을 때도 마찬가지예요. " +
              "펼 때는 딸깍 소리가 나고 잠금이 걸렸는지 꼭 확인하세요.",
           tone: "--sg-gold" },
-        { icon: "🔒", t: "안전벨트는 매번, 어깨까지",
+        { t: "안전벨트는 매번, 어깨까지",
           d: "허리만 채우면 아기가 <b>서다가 앞으로 미끄러져요.</b> 5점식이면 어깨끈까지 채우세요. " +
              "잠깐 태우는 거라도요. 사고는 늘 그 잠깐에 나요.",
           tone: "--sg-gold" },
-        { icon: "🚫", t: "에스컬레이터는 타지 마세요",
+        { t: "에스컬레이터는 타지 마세요",
           d: "유모차를 실은 채 에스컬레이터를 타다 넘어지면 <b>크게 다쳐요.</b> " +
              "돌아가더라도 엘리베이터를 쓰세요. 이건 예외를 두지 마시길 권해요.",
           tone: "--sg-red" },
-        { icon: "🌡️", t: "여름에 담요로 덮지 마세요",
+        { t: "여름에 담요로 덮지 마세요",
           d: "햇빛 가린다고 유모차 위에 담요나 손수건을 덮으면 <b>안쪽 온도가 빠르게 올라가요.</b> 바람도 막히고요. " +
              "차양을 펴고 그늘로 다니시는 편이 훨씬 안전해요.",
           tone: "--sg-gold" }
     ];
+
+    /* 번호 딱지 — 인스타 정보 카드(유모차 안전)와 같은 모양 · 색. ⚠️ 예전엔 🎒 🅿️ ✋ 🔒 🚫 🌡️ 이모지 */
+    function badge(n, tone, size) {
+        var c = tone === "--sg-red" ? ["#F9E3E3", "#C9454F"] : ["#F6ECD6", "#A9812E"];
+        return '<div style="flex-shrink:0; width:' + size + 'px; height:' + size + 'px; border-radius:' + Math.round(size * 0.32) + 'px; ' +
+            'background:' + c[0] + '; color:' + c[1] + '; font-size:' + Math.round(size * 0.52) + 'px; font-weight:900; ' +
+            'display:flex; align-items:center; justify-content:center;">' + n + '</div>';
+    }
 
     var open = false;
     window.toggleStrollerSafety = function () { open = !open; paint(); };
 
     function safetyHTML() {
         var head = RULES[0];
-        var rest = RULES.slice(1).map(function (r) {
+        var rest = RULES.slice(1).map(function (r, i) {
             return '<div style="display:flex; gap:11px; padding:13px 0; border-bottom:1px solid #F6F2EC;">' +
-                '<div style="font-size:18px; flex-shrink:0; width:24px; text-align:center;">' + r.icon + '</div>' +
+                badge(i + 2, r.tone, 22) +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:13.5px; font-weight:900; color:var(' + r.tone + '); margin-bottom:5px;">' +
                         esc(r.t) + '</div>' +
@@ -115,7 +123,7 @@
         return '<div class="matrix-panel" style="margin-bottom:20px;">' +
 
             '<div style="display:flex; gap:12px; align-items:flex-start;">' +
-                '<div style="font-size:22px; flex-shrink:0;">' + head.icon + '</div>' +
+                badge(1, head.tone, 26) +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:15px; font-weight:900; color:var(' + head.tone + '); margin-bottom:6px;">' +
                         esc(head.t) + '</div>' +

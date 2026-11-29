@@ -17,6 +17,8 @@
     'use strict';
     var KEY = 'tosil_open_records', META = 'tosil_open_meta', TOMB_TTL = 180 * 86400000;
     var LIMITS = { formula: 21, rx_syrup: 7, fever: 30, tub_oint: 30, tube_oint: 180, eye_drop: 30, cream: 180, puree: 2, wipe: 30 };
+    /* 기록에 남기는 이모지 — 화면은 이제 종류별 그림(script.js OPEN_ICO)을 그리지만, 옛 앱은 이걸 그린다 */
+    var OLD_EMOJI = { formula: '🍼', rx_syrup: '💊', fever: '💊', tub_oint: '🧴', tube_oint: '🩹', eye_drop: '👁️', cream: '🧴', puree: '🥣', wipe: '🧼' };
 
     function num(v) { return Number(v) || 0; }
     function $(id) { return document.getElementById(id); }
@@ -138,9 +140,12 @@
             if (!(limit >= 1 && limit <= 730)) return toast('며칠 안에 쓰는지 적어 주세요 (1~730일)');
             emoji = '🏷️';
         } else {
-            var parts = sel.options[sel.selectedIndex].text.split(' ');
-            emoji = parts[0];
-            name = parts.slice(1).join(' ').split('/')[0].split('(')[0].trim();
+            /* 고르는 칸은 이제 글자만 ('분유', '튜브형 연고 (비판텐 등)').
+               ⚠️ 예전엔 '🍼 분유' 처럼 이모지가 앞에 있어 첫 칸을 떼어 이모지로 썼다.
+               이름은 예전과 같게 ('/' · '(' 앞까지), 이모지는 아직 옛 앱을 쓰는 짝꿍 폰을 위해 표에서 채운다 */
+            var text = sel.options[sel.selectedIndex].text.replace(/^[^가-힣A-Za-z0-9]+/, '');
+            name = text.split('/')[0].split('(')[0].trim();
+            emoji = OLD_EMOJI[type] || '🧺';
             limit = LIMITS[type] || 30;
         }
         var rec = { id: 'open_' + Date.now() + Math.random().toString(36).slice(2, 5), type: type, name: name, emoji: emoji, openDate: dateVal, limitDays: limit, at: Date.now() };
