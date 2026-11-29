@@ -3,6 +3,7 @@
  * ------------------------------------------------------------------
  * 📍 리전 배치
  *  - kakaoCustomAuth  : us-central1     (앱의 getFunctions(app) 와 짝)
+ *  - reviewCustomAuth : us-central1     ← 구글 플레이 심사원 전용 로그인 (카카오를 거치지 않음)
  *  - sendFamilyPush   : asia-northeast3 (서울)
  *  - deleteUserAccount: asia-northeast3 (서울)  ← 이번에 제대로 다시 씀
  *  - bedtimeReminder  : asia-northeast3 (서울 / 15분마다)   ← 육퇴 알림
@@ -28,6 +29,8 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
 const axios = require("axios");
+const crypto = require("crypto");
+const { defineSecret } = require("firebase-functions/params");
 
 admin.initializeApp();
 
@@ -74,6 +77,41 @@ exports.kakaoCustomAuth = onCall(US, async (request) => {
     logger.error("카카오 로그인 에러", error);
     throw new HttpsError("internal", "카카오 로그인 처리 중 서버 에러가 발생했습니다.");
   }
+});
+
+/* ==================================================================
+ * 🧪 1-2. 심사용 로그인 (2세대 / us-central1) — 구글 플레이 심사원 전용
+ *
+ *   카카오는 해외 · 새 폰에서 들어오는 로그인을 '의심스러운 로그인' 으로 보고,
+ *   계정의 2단계 인증을 꺼 둬도 카카오톡이 깔린 원래 폰에서 확인하라고 한다.
+ *   심사원은 그 폰이 없어서 시작 화면에서 막혔다
+ *   (플레이 콘솔 반려: '기기 인증으로 제한된 로그인 사용자 인증 정보').
+ *   카카오를 거치지 않고, 아이디 · 비밀번호를 여기서 확인해 심사용 계정 하나로만 들여보낸다.
+ *
+ *   - 비밀번호는 코드에 두지 않는다 (이 저장소는 공개다). 비밀 저장소에 둔다. 처음 한 번:
+ *       firebase functions:secrets:set REVIEW_PASS     ← 물으면 비밀번호를 직접 친다 (10자 이상)
+ *       firebase deploy --only functions:reviewCustomAuth
+ *   - 아이디는 'review' 하나, 계정도 늘 하나 (kakao:review).
+ *     카카오로 들어온 계정과 같은 모양이라 보안 규칙 · 다른 함수가 똑같이 대한다.
+ *   - 앱에서 여는 곳: 시작 화면의 상자 그림을 다섯 번 빠르게 (reviewlogin.js)
+ * ================================================================== */
+const REVIEW_PASS = defineSecret("REVIEW_PASS");
+const REVIEW_ID = "review";
+const REVIEW_UID = "kakao:review";
+
+exports.reviewCustomAuth = onCall({ ...US, secrets: [REVIEW_PASS] }, async (request) => {
+  const id = String((request.data && request.data.id) || "").trim().toLowerCase();
+  const pass = String((request.data && request.data.pass) || "");
+  const want = String(REVIEW_PASS.value() || "");
+  const hash = (s) => crypto.createHash("sha256").update(s, "utf8").digest();
+  const ok = want.length >= 10 && id === REVIEW_ID && crypto.timingSafeEqual(hash(pass), hash(want));
+  if (!ok) {
+    logger.warn("심사용 로그인 실패", { id: id.slice(0, 40) });
+    await new Promise((r) => setTimeout(r, 800));   // 마구 넣어 보는 걸 늦춘다
+    throw new HttpsError("permission-denied", "ID or password is incorrect.");
+  }
+  const customToken = await admin.auth().createCustomToken(REVIEW_UID);
+  return { customToken, nickname: "Reviewer", thumbnail: "" };
 });
 
 /* ==================================================================
