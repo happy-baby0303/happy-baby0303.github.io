@@ -36,7 +36,9 @@
     <!-- 📱 플레이 앱에서만 의료 기능을 숨긴다(웹은 그대로). 화면이 그려지기 전에 켜져야 해서 여기 둔다 -->
       <script src="./playlite.js?v=10"></script>
       <!-- 📱 앱 껍데기(크롬 없이 뜨는 플레이 앱) 안에서만: 카카오 로그인·푸시·저장·공유를 앱으로 잇는다. 웹에서는 아무것도 안 한다 -->
-      <script src="./native.js?v=3"></script>
+      <script src="./native.js?v=4"></script>
+      <!-- 🧽 서버에서 받는 문서를 들어오는 자리에서 한 번 닦는다 (가족이 남긴 글자가 다른 폰에서 코드로 그려지지 않게). Firebase 모듈보다 먼저 -->
+      <script src="./safesync.js?v=1"></script>
       <script src="./familyhome.js?v=1"></script>
       <!-- 🔁 이 폰에서 다른 카카오 계정으로 바꿔 들어왔을 때 묻는다 (이어서 쓰기 · 비우고 새로 시작). 로그인보다 먼저 읽혀야 한다 -->
       <script src="./accountswitch.js?v=1"></script>
@@ -68,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="217">
+    <meta name="baenaet-build" content="218">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3398,8 +3400,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         // ✅ [추가] 앱을 켜두고 있을 때 오는 알림 처리
         //    이게 없으면 앱을 보고 있는 동안엔 알림이 아예 안 뜹니다!
         onMessage(window.messaging, (payload) => {
-            const t = payload?.notification?.title || '배냇함';
-            const b = payload?.notification?.body || '';
+            /* ⚠️ 제목 · 내용은 가족이 쓴 글자다 (바통 부탁 등). 화면 위 안내(showToast)는 HTML 로 그리므로 꺾쇠 · 따옴표 · & 를 바꿔 넣는다 */
+            const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const t = esc(payload?.notification?.title || '배냇함');
+            const b = esc(payload?.notification?.body || '');
             /* ⚠️ 앱을 보고 있을 때 수유 시각이 되면 앱이 먼저 화면에 알려 주고(carealarm.js),
                   몇 분 뒤 서버 알림이 와서 같은 말이 한 번 더 떴다. 10분 안에 같은 제목이면 건너뛴다 */
             const seen = window.__pushSeen || (window.__pushSeen = {});
@@ -3554,8 +3558,20 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
     window.doc = doc;
     window.setDoc = setDoc;
-    window.getDoc = getDoc;
-    window.onSnapshot = onSnapshot;
+    /* 🧽 받는 문서는 들어오는 자리에서 한 번 닦는다 (safesync.js).
+       ⚠️ 가족이 남긴 이름 · 메모 · 부탁을 화면 여러 곳이 확인 없이 HTML 로 그렸다 — 코드를 적어 두면 다른 가족 폰에서 실행될 수 있었다 */
+    const safeSnap = typeof window.__safeSnap === 'function' ? window.__safeSnap : (s) => s;
+    window.getDoc = (ref, ...a) => getDoc(ref, ...a).then(safeSnap);
+    window.onSnapshot = (ref, ...a) => {
+        let done = false;   // 첫 번째 콜백(받기)만 감싼다. 뒤의 콜백은 오류 받기다
+        a = a.map((f) => {
+            if (done) return f;
+            if (typeof f === 'function') { done = true; return (s) => f(safeSnap(s)); }
+            if (f && typeof f.next === 'function') { done = true; const o = f; return Object.assign({}, o, { next: (s) => o.next(safeSnap(s)) }); }
+            return f;
+        });
+        return onSnapshot(ref, ...a);
+    };
     window.updateDoc = updateDoc;
     window.arrayUnion = arrayUnion;
     window.arrayRemove = arrayRemove;   // 로그아웃할 때 이 폰의 알림 주소를 뺀다 (accountswitch.js)
@@ -3714,7 +3730,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         if (currentCode) {
             try {
                 const roomRef = doc(window.db, "families", currentCode);
-                const roomSnap = await getDoc(roomRef);
+                const roomSnap = await window.getDoc(roomRef);   // 닦아서 받는다 (safesync.js)
                 
                               // members 는 이제 { uid: "master" } 형태의 객체다.
                 // 옛 배열 구조도 당분간 받아준다.
@@ -3846,7 +3862,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         if (typeof window.showJoinScreen === 'function') window.showJoinScreen('loading');
         else alert("가족 코드를 확인하고 있어요");
         try {
-            const docSnap = await getDoc(doc(window.db, "families", inputCode));
+            const docSnap = await window.getDoc(doc(window.db, "families", inputCode));   // 닦아서 받는다 (safesync.js)
             if (docSnap.exists()) {
                 const data = docSnap.data();
                 const myUid = auth.currentUser ? auth.currentUser.uid : localStorage.getItem('firebase_uid');
@@ -3910,7 +3926,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 ];
                 for (const [prefix, key, field] of buckets) {
                     try {
-                        const s = await getDoc(doc(window.db, prefix + inputCode, "status"));
+                        const s = await window.getDoc(doc(window.db, prefix + inputCode, "status"));   // 닦아서 받는다
                         if (s.exists()) {
                             const v = field ? (s.data()[field] || []) : s.data();
                             localStorage.setItem(key, JSON.stringify(v));
@@ -3970,7 +3986,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261129-7"></script>
+<script src="script.js?v=20261130-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=2"></script>
     <script src="./preterm.js?v=2"></script>

@@ -3069,11 +3069,14 @@ function renderCubeQuicks() {
         /* ⚠️ 종류 그림이 🥩 🥦 🍎 🍲 🧊 이었다 — 채소는 다 🥦 라서 '🥦 애호박' 처럼 브로콜리 그림이 애호박에 붙었다.
               고기 · 잎 · 사과 · 그릇 · 얼음 그림 (index.html 의 bn-…) */
         const icon = bnIco(({ meat: 'meat', veg: 'leaf', fruit: 'apple', soup: 'bowl', etc: 'cube' })[q.cat] || 'leaf', 17, 1);
+        /* ⚠️ 직접 적은 재료 이름을 그대로 단추 안(onclick 따옴표 · 글자)에 넣었다 — 이름에 따옴표가 있으면 단추가 깨졌다.
+              이름은 바꿔 넣고, 누를 때는 data- 칸에서 읽는다 */
+        const nm = window.escapeHTML(String(q.name || ''));
 
         if (isCubeQuickEditMode) {
-            html += `<button onclick="deleteCubeQuick(${index})" style="flex-shrink:0; padding:8px 14px; background:#F6F2EC; color:#A3958A; border:1px dashed #D1D6DB; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${q.name} <span style="font-weight:900; margin-left:2px;">×</span></button>`;
+            html += `<button onclick="deleteCubeQuick(${index})" style="flex-shrink:0; padding:8px 14px; background:#F6F2EC; color:#A3958A; border:1px dashed #D1D6DB; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${nm} <span style="font-weight:900; margin-left:2px;">×</span></button>`;
         } else {
-            html += `<button onclick="setCubeQuick('${q.cat}', '${q.name}')" style="flex-shrink:0; padding:8px 14px; background:${bg}; color:${color}; border:1px solid ${border}; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${icon}${q.name}</button>`;
+            html += `<button onclick="setCubeQuick(this.dataset.cat, this.dataset.name)" data-cat="${window.escapeHTML(String(q.cat || ''))}" data-name="${nm}" style="flex-shrink:0; padding:8px 14px; background:${bg}; color:${color}; border:1px solid ${border}; border-radius:20px; font-size:13px; font-weight:800; cursor:pointer; transition:0.2s;">${icon}${nm}</button>`;
         }
     });
 
@@ -3419,7 +3422,9 @@ function renderBatonTasks() {
         
         // 보상 텍스트에서 이모지 제거 (✨, 🎁 등 제거)
         let cleanReward = r.reward ? r.reward.replace(/[✨🎁]/g, '').trim() : '';
-        let rewardHtml = (cleanReward && cleanReward !== "없음") ? `<div style="display:inline-block; margin-top:8px; background:rgb(255, 249, 230) !important; color:rgb(183, 129, 3) !important; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:8px; border:1px solid rgb(255, 229, 143) !important;">보상: ${cleanReward}</div>` : '';
+        /* ⚠️ 보상 칸이 짧다고 보고 폭을 안 막았다 — 띄어쓰기 없는 긴 글(주소 등)이면 오른쪽 단추 밑으로 삐져나갔다. 칸 폭 안에서 줄을 바꾼다.
+              보상 · 시각은 짝꿍 폰이 적은 글자라 바꿔 넣는다 (safesync.js 가 받을 때 한 번 닦지만, 그리는 곳도 막는다) */
+        let rewardHtml = (cleanReward && cleanReward !== "없음") ? `<div style="display:inline-block; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; margin-top:8px; background:rgb(255, 249, 230) !important; color:rgb(183, 129, 3) !important; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:8px; border:1px solid rgb(255, 229, 143) !important;">보상: ${window.escapeHTML(cleanReward)}</div>` : '';
 
         // 🚨 글자 잘림 방지 (word-break:keep-all, line-height 조절)
         html += `
@@ -3428,7 +3433,7 @@ function renderBatonTasks() {
                 <div style="flex:1; min-width:0;">
                     <div style="font-size:15px; font-weight:900; color:var(--text-m); margin-bottom:6px; line-height:1.4; word-break:keep-all;">${window.escapeHTML(String(r.text || ''))}</div>
                     <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-s); font-weight:600;">
-                        ${statusHtml} <span style="margin-left:2px;">${r.time}</span>
+                        ${statusHtml} <span style="margin-left:2px;">${window.escapeHTML(String(r.time || ''))}</span>
                     </div>
                     ${rewardHtml}
                 </div>
@@ -3853,12 +3858,12 @@ window.openPediatricianReport = function() {
             <div style="display: flex; gap: 10px;">
                 <div style="flex: 1; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px;">
                     <span style="font-size: 12px; color: var(--text-s); font-weight: 700; width: 40px;">몸무게</span>
-                    <input type="number" id="report-weight-input" value="${weight}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
+                    <input type="number" id="report-weight-input" value="${window.escapeHTML(String(weight))}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
                     <span style="font-size: 13px; font-weight: 800; color: var(--text-m); margin-left: 4px;">kg</span>
                 </div>
                 <div style="flex: 1; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px;">
                     <span style="font-size: 12px; color: var(--text-s); font-weight: 700; width: 30px;">키</span>
-                    <input type="number" id="report-height-input" value="${height}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
+                    <input type="number" id="report-height-input" value="${window.escapeHTML(String(height))}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
                     <span style="font-size: 13px; font-weight: 800; color: var(--text-m); margin-left: 4px;">cm</span>
                 </div>
             </div>
@@ -5941,7 +5946,7 @@ window.updateTrackerDashboard = function() {
     const timeListHtml = timeline.length
         ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;">${timeline.map(x =>
               /^[A-Za-z0-9_\-.:]+$/.test(String(x.id || ''))
-                  ? `<button type="button" class="tl-chip" onclick="window.editTrackerRecord('${x.id}')" aria-label="${x.html.replace(/<[^>]+>/g, '')} 고치기" style="${chipStyle} border:none; font-family:inherit; line-height:inherit; cursor:pointer;">${x.html}</button>`
+                  ? `<button type="button" class="tl-chip" onclick="window.editTrackerRecord('${x.id}')" aria-label="${window.escapeHTML(x.html.replace(/<[^>]+>/g, ''))} 고치기" style="${chipStyle} border:none; font-family:inherit; line-height:inherit; cursor:pointer;">${x.html}</button>`
                   : `<span style="${chipStyle}">${x.html}</span>`).join('')}</div>`
         : '';
 
@@ -15054,7 +15059,7 @@ window.editBabyProfile = function(targetId) {
                 ${lab('', '이름')}
                 <input type="text" id="edit-name" value="${window.escapeHTML(name)}" style="${field} margin-bottom:14px;" placeholder="이름 또는 태명">
                 ${lab('edit-date-label', dateLabel(date))}
-                <input type="date" id="edit-date" value="${date}" style="${field} margin-bottom:14px;">
+                <input type="date" id="edit-date" value="${window.escapeHTML(date)}" style="${field} margin-bottom:14px;">
                 <div id="edit-stage-wrap" style="display:${isFuture(date) ? 'none' : 'block'};">
                 ${lab('', '지금 먹는 것')}
                 <select id="edit-stage" style="${field} margin-bottom:${ptRow ? '14px' : '20px'};">

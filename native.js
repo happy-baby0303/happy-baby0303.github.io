@@ -34,6 +34,10 @@
         return C && C.Plugins ? C.Plugins[name] : null;
     }
     function toast(msg) {
+        /* ⚠️ 푸시 제목 · 내용은 가족이 쓴 글자다 (바통 부탁 등). showToast 는 HTML 로 그리므로 꺾쇠 · 따옴표 · & 를 바꿔 넣는다 */
+        msg = String(msg == null ? '' : msg).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
         try {
             if (typeof window.showToast === 'function') window.showToast(msg);
             else console.log('[앱]', msg);
