@@ -1482,7 +1482,7 @@ wrap.innerHTML =
             body +
             (keys.length ? '<div style="text-align:center; font-size:11.5px; font-weight:600; color:var(--text-sub); margin-top:34px; line-height:1.7;">' +
                 (cloudReady() ? "편지와 한 줄은 가족 보관함에도 함께 보관돼요" : "편지는 이 기기에만 저장돼요") +
-                '<br>하루에 한 통씩, 기록을 남기면 도착합니다</div>' : "") +
+                '<br>기록을 남기면 하루에 한 통씩 도착해요</div>' : "") +
         '</div>';
         document.body.style.overflow = "hidden";
         if (fromSync && keepTop) wrap.scrollTop = keepTop;

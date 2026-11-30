@@ -278,7 +278,7 @@ function cardHTML() {
                 '꼭 써야 한다면 <b>2~3시간</b>을 띄웁니다.<br>' +
                 '• <b>덱시부프로펜(맥시부펜·파랑 챔프)은 이부프로펜과 같은 계열</b>이라 서로 번갈아 주면 안 됩니다.<br>' +
                 '<div style="margin-top:8px; color:var(--danger); font-weight:800;">※ 투약 전, 약 상자의 몸무게별 권장 용량을 꼭 확인하세요</div>' +
-                '<div style="margin-top:6px; font-size:11px; font-weight:700; opacity:0.75;">식품의약품안전처 어린이 해열제 안내(2025.12.)를 따랐습니다</div>' +
+                '<div style="margin-top:6px; font-size:11px; font-weight:700; opacity:0.75;">식품의약품안전처 어린이 해열제 안내(2025.12.)를 따랐어요</div>' +
             '</div>';
     }
 

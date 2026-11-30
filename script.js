@@ -7137,12 +7137,12 @@ window.openEmergencyModal = function(type) {
                  그리고 119는 전화로 방법을 불러준다. 그게 우리 글보다 정확하다. -->
             <a href="tel:119" style="display:block; text-decoration:none; background:var(--danger); color:#FFF; padding:15px 12px; border-radius:12px; font-weight:900; font-size:15px; text-align:center; margin-bottom:16px; box-shadow: 0 4px 12px rgba(240,68,82,0.3); animation: pulseSOS 1.5s infinite;">
                 <svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true" style="color:#FFFFFF;"><use href="#bn-call"/></svg>먼저 119에 전화하세요 (눌러서 걸기)
-                <div style="font-size:12px; font-weight:700; margin-top:5px; opacity:0.95;">스피커폰을 켜면 전화로 방법을 알려줍니다</div>
+                <div style="font-size:12px; font-weight:700; margin-top:5px; opacity:0.95;">스피커폰을 켜면 전화로 방법을 알려 줘요</div>
             </a>
             
             <div class="box-sub" style="padding: 16px; border-radius: 16px; border-left: 4px solid var(--danger); margin-bottom: 8px;">
                 <div style="font-size: 14.5px; font-weight: 900; color: var(--text-m); margin-bottom: 6px;"><span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:50%; background:var(--text-m); color:var(--bg-card); font-size:11.5px; font-weight:900; margin-right:7px; vertical-align:1px;">1</span>등 두드리기 5회</div>
-                <div style="font-size: 13.5px; color: var(--text-s); line-height: 1.5; word-break: keep-all;">아기 얼굴을 <b>아래로 향하게</b> 허벅지 위에 엎드려 눕힌 후, 손바닥 밑부분으로 양쪽 날개뼈 사이를 <b>강하게 5회</b> 두드립니다.</div>
+                <div style="font-size: 13.5px; color: var(--text-s); line-height: 1.5; word-break: keep-all;">아기 얼굴을 <b>아래로 향하게</b> 허벅지 위에 엎드려 눕힌 후, 손바닥 밑부분으로 양쪽 날개뼈 사이를 <b>강하게 5회</b> 두드려요.</div>
             </div>
             <div class="box-sub" style="padding: 16px; border-radius: 16px; border-left: 4px solid var(--danger); margin-bottom: 8px;">
                 <div style="font-size: 14.5px; font-weight: 900; color: var(--text-m); margin-bottom: 6px;"><span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:50%; background:var(--text-m); color:var(--bg-card); font-size:11.5px; font-weight:900; margin-right:7px; vertical-align:1px;">2</span>가슴 압박 5회</div>
@@ -7167,7 +7167,7 @@ window.openEmergencyModal = function(type) {
         content.innerHTML = `
             <a href="tel:119" style="display:block; text-decoration:none; background:var(--danger); color:#FFF; padding:15px 12px; border-radius:12px; font-weight:900; font-size:15px; text-align:center; margin-bottom:16px; box-shadow: 0 4px 12px rgba(240,68,82,0.3); animation: pulseSOS 1.5s infinite;">
                 <svg class="bn-ico bn-in" width="18" height="18" aria-hidden="true" style="color:#FFFFFF;"><use href="#bn-call"/></svg>먼저 119에 전화하세요 (눌러서 걸기)
-                <div style="font-size:12px; font-weight:700; margin-top:5px; opacity:0.95;">스피커폰을 켜면 전화로 방법을 알려줍니다</div>
+                <div style="font-size:12px; font-weight:700; margin-top:5px; opacity:0.95;">스피커폰을 켜면 전화로 방법을 알려 줘요</div>
             </a>
             
             <div class="box-sub" style="padding: 16px; border-radius: 16px; border-left: 4px solid var(--primary); margin-bottom: 8px;">
@@ -7180,7 +7180,7 @@ window.openEmergencyModal = function(type) {
             </div>
             <div class="box-sub" style="padding: 16px; border-radius: 16px; border-left: 4px solid var(--primary); margin-bottom: 16px;">
                 <div style="font-size: 14.5px; font-weight: 900; color: var(--text-m); margin-bottom: 6px;"><span style="display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:50%; background:var(--text-m); color:var(--bg-card); font-size:11.5px; font-weight:900; margin-right:7px; vertical-align:1px;">3</span>인공호흡 2회</div>
-                <div style="font-size: 13.5px; color: var(--text-s); line-height: 1.5; word-break: keep-all;">아기의 <b>입과 코를 한 번에 내 입으로 덮고</b> 가슴이 살짝 부풀어 오를 정도로 1초씩 2회 숨을 불어넣습니다.</div>
+                <div style="font-size: 13.5px; color: var(--text-s); line-height: 1.5; word-break: keep-all;">아기의 <b>입과 코를 한 번에 내 입으로 덮고</b> 가슴이 살짝 부풀어 오를 정도로 1초씩 2회 숨을 불어넣어요.</div>
             </div>
 
             <a href="https://www.youtube.com/results?search_query=영아+심폐소생술+소방청" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; background:#4A413C; color:#FFF; padding:14px; border-radius:12px; font-weight:900; font-size:14px; text-decoration:none;">
@@ -10978,6 +10978,9 @@ window.startCommunityRealtimeSync = function() {
         window.renderCommunityFeed();
     }
 
+    /* ⚠️ 맘수다(커뮤니티) 탭은 아래 탭 줄에서 빠졌는데, 앱을 열 때마다 글 100개를 서버에서 읽어 왔다 (읽은 만큼 요금).
+          탭이 다시 생기면(nav-community) 그때부터 읽는다 */
+    if (!document.getElementById('nav-community')) return;
     // 🚨 수술 완료: 통짜 배열이 아니라 community_posts 폴더의 최신 글 100개 긁어오기
     if (typeof window.collection === 'undefined' || typeof window.db === 'undefined') return;
     
