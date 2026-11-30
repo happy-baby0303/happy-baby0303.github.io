@@ -8,9 +8,9 @@
  *  - deleteUserAccount: asia-northeast3 (서울)  ← 이번에 제대로 다시 씀
  *  - bedtimeReminder  : asia-northeast3 (서울 / 15분마다)   ← 육퇴 알림
  *  - countWaitlist    : asia-northeast3 (대기명단 카운터)
- *  - stageDaily       : asia-northeast3 (서울 / 매일 아침 9시) ← 임신 주차 · 신청 마감
+ *  - stageDaily       : asia-northeast3 (서울 / 매일 아침 9:05 · 10:05) ← 9시: 임신 주차 · 신청 마감, 10시: 바꿀 때 알림
  *  - careReminder     : asia-northeast3 (서울 / 5분마다)    ← 수유 · 기저귀 · 졸릴 때 알림
- *  - nextStepDaily    : asia-northeast3 (서울 / 매일 아침 10시) ← 바꿀 때 알림 (이유식 단계 · 컵 · 젖꼭지 · 카시트)
+ *  - (nextStepDaily 는 stageDaily 에 합쳤다 — 예약 작업은 결제 계정마다 3개까지 무료, 넷째부터 하나에 한 달 $0.10)
  *  - pushCheck        : asia-northeast3 (서울)              ← 앱의 '알림 점검'
  *  - sendFeedback     : asia-northeast3 (서울)              ← 앱의 '의견 보내기'
  *  - myFeedback       : asia-northeast3 (서울)              ← 의견 보내기 창 아래 '보낸 의견과 답장'
@@ -823,9 +823,14 @@ function dayNumOf(key) {
   return p.length === 3 ? Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000) : NaN;
 }
 
+/* 아침 예약 작업 하나로 두 가지 (9:05 단계 알림 · 10:05 바꿀 때 알림)
+   ⚠️ 예전엔 stageDaily(9:00) · nextStepDaily(10:00) 가 따로 있어서 예약 작업이 4개였다 (careReminder · bedtimeReminder 포함).
+      Cloud Scheduler 는 결제 계정마다 3개까지 무료, 넷째부터 하나에 한 달 $0.10 → 하나로 합쳐 3개.
+      5분을 늦춘 건, 옛 nextStepDaily 가 아직 서버에 남아 10:00 에 보냈으면 10:05 에 그걸 보고 건너뛰려고 (두 번 안 보내게) */
 exports.stageDaily = onSchedule(
-  { schedule: "0 9 * * *", timeZone: "Asia/Seoul", region: "asia-northeast3", maxInstances: 1 },
+  { schedule: "5 9,10 * * *", timeZone: "Asia/Seoul", region: "asia-northeast3", maxInstances: 1 },
   async () => {
+    if (kstOf(Date.now()).getUTCHours() >= 10) return nextStepRun();
     const db = admin.firestore();
     const today = kstDayNum(Date.now());
     const md = (key) => { const p = String(key).split("-").map(Number); return p[1] + "월 " + p[2] + "일"; };
@@ -1195,11 +1200,16 @@ function nextPlan(d, now) {
   return { pick, updates };
 }
 
-exports.nextStepDaily = onSchedule(
-  { schedule: "0 10 * * *", timeZone: "Asia/Seoul", region: "asia-northeast3", maxInstances: 1 },
-  async () => {
+/* 바꿀 때 알림 — stageDaily 가 매일 10:05 에 부른다 (예전 nextStepDaily) */
+async function nextStepRun() {
     const db = admin.firestore();
     const now = Date.now();
+    // 옛 nextStepDaily(10:00)가 아직 서버에 남아 있으면 그쪽이 방금 보냈다 → 두 번 보내지 않는다
+    try {
+      const hb = await db.collection("ops").doc("heartbeat").get();
+      const last = Number((hb.exists && hb.data().next) || 0);
+      if (now - last < 30 * 60 * 1000) { logger.info("바꿀 때 알림: 옛 nextStepDaily 가 이미 돌았다 — 건너뜀"); return; }
+    } catch (e) { /* 못 읽으면 그냥 보낸다 */ }
     await beat(db, "next", now);
     const snap = await db.collection("reminders").where("nextAt", "<=", now).get();
     let sent = 0, families = 0;
@@ -1223,12 +1233,11 @@ exports.nextStepDaily = onSchedule(
         }
         await docSnap.ref.update(updates);
       } catch (e) {
-        logger.error("[nextStepDaily] 실패", code, e);
+        logger.error("[nextStepRun] 실패", code, e);
       }
     }
     if (snap.size) logger.info("바꿀 때 알림", { checked: snap.size, families, sent });
-  }
-);
+}
 
 /* ==================================================================
  * 🩺 알림 점검 (앱 설정 → '알림이 안 오나요?')
