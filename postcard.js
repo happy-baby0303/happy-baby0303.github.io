@@ -228,7 +228,7 @@
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    toast("💌 저장했어요");
+                    toast("저장했어요");
                 };
 
                 if (!canvas.toBlob) { fallback(); stage.remove(); return; }

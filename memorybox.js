@@ -186,7 +186,7 @@
         if (typeof window.showToast === "function") {
             var d = parseKey(key);
             var dd = b ? " (D+" + Math.floor((t - b) / DAY) + "일)" : "";
-            window.showToast("🗓️ " + (d.getMonth() + 1) + "월 " + d.getDate() + "일로 기록했어요" + dd);
+            window.showToast((d.getMonth() + 1) + "월 " + d.getDate() + "일로 기록했어요" + dd);
         }
     };
 

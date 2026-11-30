@@ -213,7 +213,7 @@
         if (!had) nudge(wk, both);
         ui().closeSheet();
         if (typeof window.refreshStageHome === "function") window.refreshStageHome();
-        if (both) { toast("💌 서로의 답이 열렸어요"); setTimeout(function () { window.openQA(wk); }, 350); }
+        if (both) { toast("서로의 답이 열렸어요"); setTimeout(function () { window.openQA(wk); }, 350); }
         else toast(word(other(me)) + "가 답하면 열려요");
     };
 

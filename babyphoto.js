@@ -89,7 +89,7 @@
             // 내가 바꾼 게 아니면 살짝 알려준다
                         if (d.by && d.by !== myUid() && typeof window.showToast === "function") {
                 var who = localStorage.getItem("user_role") === "dad" ? "엄마" : "아빠";
-                window.showToast("📸 " + who + "가 아기 사진을 바꿨어요");
+                window.showToast(who + "가 아기 사진을 바꿨어요");
             }
         }, function (e) {
             console.warn("[아기 사진] 실시간 연동 에러", e);

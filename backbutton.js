@@ -296,7 +296,7 @@
         }
 
         lastAsk = Date.now();
-        say("👋 한 번 더 누르면 배냇함이 닫혀요");
+        say("한 번 더 누르면 배냇함이 닫혀요");
         return "handled";
     }
 

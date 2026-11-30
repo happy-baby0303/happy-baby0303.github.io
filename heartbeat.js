@@ -241,7 +241,7 @@
                 if (v && v.url) window.publishNewsHeart({ id: saved.id, url: v.url, key: st.dateKey, week: wk ? wk.weeks : 0, line: st.note });
             }
             u.closeSheet();
-            toast("💛 심장 소리를 배냇함에 담았어요");
+            toast("심장 소리를 배냇함에 담았어요");
             if (peaks) makeCard(peaks, st.dateKey, st.note, first);
             if (typeof window.refreshStageHome === "function") window.refreshStageHome();
         } catch (e) {

@@ -145,7 +145,7 @@
         save(list);
         window.syncWordsToFirebase();
         repaint();
-        toast("💬 " + w + "  —  담았어요");
+        toast(w + "  —  담았어요");
     };
 
     window.removeFirstWord = function (id) {

@@ -189,7 +189,7 @@
             ? window.getDayVoices(key).filter(function (x) { return x.id === id; })[0] : null;
         if (!v) return toast("소리를 찾지 못했어요");
 
-        toast("파형을 그리는 중이에요… 🎨");
+        toast("파형을 그리는 중이에요…");
         var peaks = await window.voicePeaks(key, id);
         if (!peaks) return toast("파형을 만들지 못했어요");
 
@@ -274,7 +274,7 @@
                         document.body.appendChild(a); 
                         a.click(); 
                         document.body.removeChild(a);
-                        toast("🎵 갤러리에 저장했어요");
+                        toast("갤러리에 저장했어요");
                     }
                     stage.remove(); // 다 썼으면 청소
                 });

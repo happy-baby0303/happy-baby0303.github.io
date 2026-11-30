@@ -176,7 +176,7 @@ function togglePlayFavorite(id, btn, event) {
     } else {
         favs.push(id);
         btn.innerHTML = '❤️';
-        window.showToast('❤️ 찜했어요. 위의 \'찜한 놀이\'에서 모아 볼 수 있어요');
+        window.showToast('찜했어요. 위의 \'찜한 놀이\'에서 모아 볼 수 있어요');
     }
     localStorage.setItem('favPlays', JSON.stringify(favs));
     

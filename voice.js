@@ -389,7 +389,7 @@
         if (!blob) return;
 
         var uid = window.auth && window.auth.currentUser && window.auth.currentUser.uid;
-        if (!uid) return toast("🔐 로그인 후 담을 수 있어요");
+        if (!uid) return toast("로그인한 뒤에 담을 수 있어요");
         if (!window.storage || !window.uploadString || !window.getDownloadURL || !window.storageRef) {
             return toast("스토리지를 불러오지 못했어요. 새로고침해 주세요");
         }
@@ -442,11 +442,11 @@
             var code = (e && e.code) || "";
             if (code === "storage/unauthorized") {
                 draw("review");
-                return toast("⚠️ 저장 권한에 막혔어요 (storage/unauthorized)");
+                return toast("저장 권한에 막혔어요 (storage/unauthorized)");
             }
             if (code === "storage/quota-exceeded") {
                 draw("review");
-                return toast("⚠️ 저장 공간이 가득 찼어요");
+                return toast("저장 공간이 가득 찼어요");
             }
             if (window.queueUpload) {
                 // 사진은 다시 찍으면 되지만 옹알이는 다시 안 난다. 반드시 붙잡는다.
@@ -469,7 +469,7 @@
        담기는 자리 · 동기화 · 파형은 녹음과 똑같다. extra 로 표시(kind 등)를 덧붙일 수 있다. */
     window.saveVoiceBlob = async function (key, b, sec, note, extra) {
         var uid = window.auth && window.auth.currentUser && window.auth.currentUser.uid;
-        if (!uid) { toast("🔐 로그인 후 담을 수 있어요"); return null; }
+        if (!uid) { toast("로그인한 뒤에 담을 수 있어요"); return null; }
         if (!window.storage || !window.uploadString || !window.getDownloadURL || !window.storageRef) {
             toast("스토리지를 불러오지 못했어요. 새로고침해 주세요"); return null;
         }
@@ -497,7 +497,7 @@
             return { key: key, id: id };
         } catch (e) {
             console.error("[목소리] 바로 담기 실패", e);
-            toast((e && e.code === "storage/unauthorized") ? "⚠️ 저장 권한에 막혔어요" : "담지 못했어요. 연결을 확인해 주세요");
+            toast((e && e.code === "storage/unauthorized") ? "저장 권한에 막혔어요" : "담지 못했어요. 연결을 확인해 주세요");
             return null;
         }
     };
@@ -1008,7 +1008,7 @@ window.downloadVoiceAudio = async function(key, id) {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             const doShare = function () {
                 navigator.share({ files: [file], title: bName + ' 목소리', text: '배냇함에 보관된 ' + bName + ' 목소리예요 🤍' })
-                    .then(function () { window.showToast("✅ 목소리 파일을 보냈어요"); })
+                    .then(function () { window.showToast("목소리 파일을 보냈어요"); })
                     .catch(function (se) { if (se && se.name !== "AbortError") console.warn("[음성 공유]", se); });
             };
             if (typeof window.showConfirm === "function") {
@@ -1030,7 +1030,7 @@ window.downloadVoiceAudio = async function(key, id) {
                 document.body.removeChild(a);
                 window.URL.revokeObjectURL(blobUrl);
             }, 100);
-            window.showToast("💾 목소리 파일을 저장했어요");
+            window.showToast("목소리 파일을 저장했어요");
         }
     } catch (e) {
         console.error("[음성 다운로드 에러]", e);

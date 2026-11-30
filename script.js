@@ -1794,8 +1794,8 @@ window.resetMoneyAll = async function() {
     window.updateLedgerUI();
     window.analyzeMoney(); // 0원으로 초기화된 차트 강제 적용
     
-    if(typeof showToast === 'function') showToast("기록을 정리했어요 🌿");
-    else alert("기록을 정리했어요. 다시 모아봐요 🌿");
+    if(typeof showToast === 'function') showToast("기록을 정리했어요");
+    else alert("기록을 정리했어요. 다시 모아 봐요");
     
     if(typeof updateHomeDashboard === 'function') updateHomeDashboard();
 };
@@ -1965,7 +1965,7 @@ function selectPill(type) {
           버튼은 눌리게 두고 경고는 크게 띄운다. 저장할 때 한 번 더 묻는다. */
     const lockStatus = checkPillLock(type);
     if (lockStatus.locked) {
-        showToast('🚨 ' + lockStatus.reason.replace(/\n/g, '<br>') +
+        showToast((typeof bnIco === 'function' ? bnIco('siren', 15, 1) : '') + lockStatus.reason.replace(/\n/g, '<br>') +
                   '<br><span style="font-size:12.5px; opacity:0.8;">이미 먹였다면 그대로 기록하세요. 저장할 때 한 번 더 물어요</span>');
     }
     
@@ -2058,7 +2058,7 @@ async function addFeverRecord() {
 
     // 연령 경고 — 막지 않고 알리기만 한다
     const aw = window.ageWarning(selectedPillType);
-    if (aw) window.showToast('⚠️ ' + aw.split('\n')[0]);
+    if (aw) window.showToast((typeof bnIco === 'function' ? bnIco('siren', 15, 1) : '') + aw.split('\n')[0]);
     
     const symptoms = [
         /* ⚠️ 예전엔 '🤧기침' 처럼 이모지를 붙여 저장했다. 옛 기록은 보여 줄 때 window.feverSym 이 뗀다 */
@@ -2342,7 +2342,7 @@ function downloadFeverReport() {
     if(typeof html2canvas === 'undefined') return alert("그림 만들 준비가 아직 안 됐어요. 잠시 뒤 다시 해 주세요.");
     html2canvas(target, { backgroundColor: '#ffffff', scale: 2, useCORS: true }).then(canvas => {
         const link = document.createElement('a'); link.download = '해열제_기록.png'; link.href = canvas.toDataURL("image/png"); link.click();
-        alert("📸 사진으로 저장했어요");
+        alert("사진으로 저장했어요");
     });
 }
 window.downloadFeverReport = downloadFeverReport;
@@ -2854,7 +2854,7 @@ window.uploadPhoto = function(input) {
                         // 🚨 1. 로그인 검증 (안 되어있으면 칼같이 차단!)
                         const uid = window.auth?.currentUser?.uid;
                         if (!uid) {
-                            if(typeof window.showToast === 'function') window.showToast("🔐 사진 저장은 로그인 후 이용할 수 있어요");
+                            if(typeof window.showToast === 'function') window.showToast("사진은 로그인한 뒤에 담을 수 있어요");
                             return;
                         }
 
@@ -2879,7 +2879,7 @@ window.uploadPhoto = function(input) {
                         // 짝꿍 폰에도 같은 얼굴이 뜨게 가족방에 주소를 적어둔다
                         if(typeof window.shareBabyPhoto === 'function') window.shareBabyPhoto(downloadUrl);
                         if(typeof window.loadBabyPhoto === 'function') window.loadBabyPhoto(); 
-                        if(typeof window.showToast === 'function') window.showToast("📷 아기 사진을 넣었어요");
+                        if(typeof window.showToast === 'function') window.showToast("아기 사진을 넣었어요");
                     } catch(err) {
                         console.error("아기 사진 업로드 실패", err);
                         alert("사진을 올리지 못했어요. 인터넷 연결을 확인해 주세요.");
@@ -3212,7 +3212,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, 300);
                 // 사진 고르는 창은 손으로 눌러야만 열린다 (바로가기로는 못 연다). 자리만 알려준다.
                 if (go === 'photo') setTimeout(function () {
-                    if (typeof window.showToast === 'function') window.showToast('📷 맨 위 오늘 칸에서 사진을 담아주세요');
+                    if (typeof window.showToast === 'function') window.showToast('맨 위 오늘 칸에서 사진을 담아 주세요');
                 }, 700);
                 return true;
             }
@@ -3313,7 +3313,7 @@ async function createBatonTask(text, reward) {
         by: myUid, byRole: myRole
     });
     await saveBatonToFirebase(records);
-    showToast("💌 부탁을 보냈어요"); 
+    showToast("부탁을 보냈어요"); 
 
     // 아빠한테 진짜 푸시 알림 쏘기!
     const syncCode = window.getSyncCode ? window.getSyncCode() : localStorage.getItem('family_sync_code');
@@ -5186,7 +5186,7 @@ window.isHistoryView = false;
 window.toggleTrackerHistory = function() {
     const records = JSON.parse(localStorage.getItem('tosil_tracker_records')) || [];
     if (records.length === 0) {
-        window.showToast("아직 기록이 없어요. 위에서 첫 기록을 남겨보세요 🍼");
+        window.showToast("아직 기록이 없어요. 위에서 첫 기록을 남겨 보세요");
         return;
     }
 
@@ -6638,7 +6638,7 @@ window.flushOfflineQueue = async function() {
     }
     
     if (isRecovered && typeof window.showToast === 'function') {
-        window.showToast("☁️ 인터넷이 끊겼을 때 남긴 기록도 올려 두었어요");
+        window.showToast("인터넷이 끊겼을 때 남긴 기록도 올려 두었어요");
     }
 
     // 🚨 업로드가 완전히 끝나고 2초 뒤에 무적 모드 해제! (레이스 컨디션 완벽 차단)
@@ -6687,7 +6687,7 @@ window.stopSleepTimer = async function() {
     localStorage.removeItem('tosil_sleep_start');
     localStorage.removeItem('tosil_sleep_type'); 
     window.closeTrackerSheet();
-    window.showToast(`✅ ${durationMins}분 동안 자고 일어났어요`);
+    window.showToast(`${durationMins}분 동안 자고 일어났어요`);
 };
 
 // 수면 강제 종료 버그 (무한수면) 킬스위치!
@@ -7467,9 +7467,9 @@ window.downloadReceipt = function() {
         document.body.removeChild(link);
 
         if (typeof window.showToast === 'function') {
-            window.showToast("📸 영수증을 앨범에 저장했어요");
+            window.showToast("영수증을 앨범에 저장했어요");
         } else {
-            alert("📸 영수증을 앨범에 저장했어요");
+            alert("영수증을 앨범에 저장했어요");
         }
     }).catch(err => {
         shot.remove();
@@ -10024,7 +10024,7 @@ window.exportToExcel = function() {
     link.click();
     document.body.removeChild(link);
 
-    window.showToast("📥 엑셀 파일로 저장했어요");
+    window.showToast("엑셀 파일로 저장했어요");
 };
 
 // ==========================================
@@ -11685,7 +11685,7 @@ window.saveUserInfoToFirebase = async function() {
                     const freeNow = typeof window.isFreeOpen === 'function' && window.isFreeOpen();
                     const fp = String(founderUntil).split('-');
                     if (!freeNow && fp.length === 3) setTimeout(() => {
-                        window.showToast(`🎁 처음 오신 선물로 한 달 동안 PLUS를 열어 드려요<br>${Number(fp[1])}월 ${Number(fp[2])}일까지`);
+                        window.showToast(`처음 오신 선물로 한 달 동안 PLUS를 열어 드려요<br>${Number(fp[1])}월 ${Number(fp[2])}일까지`);
                         if(typeof window.renderSettingsTab === 'function') window.renderSettingsTab();
                     }, 1500);
                 }
@@ -14139,7 +14139,7 @@ window.showSyncCode = function() {
 window.copySyncCode = function(code) {
     if (typeof window.openFamilyInvite === 'function') window.openFamilyInvite('master');
     navigator.clipboard.writeText(code).then(() => {
-        window.showToast("📋 가족 코드를 복사했어요");
+        window.showToast("가족 코드를 복사했어요");
     });
 };
 
@@ -14231,7 +14231,7 @@ window.quickSaveSenior = async function(actionType) {
         let feedAmount = parseInt(lastFormula.amount);
 
         record.type = 'feed'; record.subType = '분유'; record.amount = feedAmount;
-        window.showToast(`🍼 분유 ${feedAmount}ml 남겼어요`);
+        window.showToast(`분유 ${feedAmount}ml 남겼어요`);
     } 
     else if (actionType === 'babyfood') {
         let lastFood = records.find(r => r.type === 'feed' && r.subType === '이유식' && Number(r.amount) > 0);
@@ -14242,15 +14242,15 @@ window.quickSaveSenior = async function(actionType) {
         let foodAmount = parseInt(lastFood.amount);
 
         record.type = 'feed'; record.subType = '이유식'; record.amount = foodAmount;
-        window.showToast(`🥄 이유식 ${foodAmount}g 남겼어요`);
+        window.showToast(`이유식 ${foodAmount}g 남겼어요`);
     } 
     else if (actionType === 'pee') {
         record.type = 'diaper'; record.subType = '소변'; record.status = '';
-        window.showToast("💧 소변 기저귀 남겼어요");
+        window.showToast("소변 기저귀 남겼어요");
     } 
     else if (actionType === 'poop') {
         record.type = 'diaper'; record.subType = '대변'; record.status = '';
-        window.showToast("💩 응가 기저귀 남겼어요");
+        window.showToast("응가 기저귀 남겼어요");
     } 
     else if (actionType === 'sleep_start') {
         const kind = sleepKind(timestamp);
@@ -14324,7 +14324,7 @@ window.handleSeniorPhotoUpload = async function(input) {
     const file = input.files[0];
     
     // 어르신들이 기다리지 않게 즉각적인 피드백
-    window.showToast("⏳ 사진을 예쁘게 다듬어서 보내는 중이에요...");
+    window.showToast("사진을 예쁘게 다듬어서 보내는 중이에요…");
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -14371,7 +14371,7 @@ window.handleSeniorPhotoUpload = async function(input) {
                         buttons: [{ title: '앱 열고 확인하기', link: { mobileWebUrl: 'https://happy-baby0303.github.io/' } }]
                     });
                     
-                    window.showToast("📷 엄마 아빠에게 사진을 보냈어요");
+                    window.showToast("엄마 · 아빠에게 사진을 보냈어요");
                 } catch(err) {
                     console.error(err);
                     window.showToast("인터넷이 불안정해서 보내지 못했어요. 잠시 뒤 다시 해 주세요.");
@@ -14395,7 +14395,7 @@ window.toggleSeniorRoutine = async function() {
     if (isChecked) {
         btn.innerText = '먹였어요'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E';
         if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
-        window.showToast("💊 먹였다고 남겼어요");
+        window.showToast("먹였다고 남겼어요");
     } else {
         btn.innerText = '먹였으면 눌러 주세요'; btn.style.background = '#F7F3ED'; btn.style.color = '#7A6F68'; btn.style.border = '1px solid #EDE6DE';
     }
@@ -15116,7 +15116,7 @@ window.saveBabyProfile = async function(targetId) {
     if (modal) modal.style.pointerEvents = 'none';
     try { if (typeof window.syncBabySettingsToFirebase === 'function') await window.syncBabySettingsToFirebase(targetId); } catch (e) {}
 
-    window.showToast("✅ 고쳤어요");
+    window.showToast("고쳤어요");
     if (modal) modal.remove();
     location.reload();
 };
@@ -15243,7 +15243,7 @@ window.startBreastTimer = function() {
     localStorage.setItem('tosil_breast_dir', window.trackerState.status);
     window.closeTrackerSheet();
     window.updateTrackerDashboard();
-    window.showToast("🤱 수유 시작을 남겼어요<br>창을 닫아도 시간은 계속 재요");
+    window.showToast("수유 시작을 남겼어요<br>창을 닫아도 시간은 계속 재요");
 };
 
 window.stopBreastTimer = function() {
@@ -15281,7 +15281,7 @@ window.cancelBreastTimer = function() {
     localStorage.removeItem('tosil_breast_dir');
     window.closeTrackerSheet();
     window.updateTrackerDashboard();
-    window.showToast("🗑️ 수유 기록을 취소했어요");
+    window.showToast("수유 기록을 취소했어요");
 };
 
 // ==========================================
@@ -15834,7 +15834,7 @@ window.downloadMonthlyGrowthCard = function() {
             link.click();
             document.body.removeChild(link);
             cardDiv.remove();
-            window.showToast("🎉 이달의 성장 카드를 저장했어요");
+            window.showToast("이달의 성장 카드를 저장했어요");
         }).catch(e => {
             cardDiv.remove();
             window.showToast("카드를 만들지 못했어요. 잠시 뒤 다시 해 주세요");

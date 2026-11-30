@@ -138,7 +138,7 @@
         var now = Date.now();
         localStorage.setItem(SHIFT_KEY, String(now));
         mountSitterCard();
-        toast("👋 " + clock(now) + "에 오셨어요. 오늘도 잘 부탁드려요");
+        toast(clock(now) + "에 오셨어요. 오늘도 잘 부탁드려요");
         await saveShift({ id: "shift_" + now + "_" + uid().slice(0, 6), by: uid(), start: now, end: null, summary: "" });
     };
 
@@ -169,7 +169,7 @@
                 });
             } catch (e) { console.warn("[돌봄 요약] 알림 실패", e); }
         }
-        toast("🌙 고생 많으셨어요. 엄마·아빠에게 오늘 요약을 보냈어요");
+        toast("고생 많으셨어요. 엄마 · 아빠에게 오늘 요약을 보냈어요");
     };
 
     function sitterCardHTML() {

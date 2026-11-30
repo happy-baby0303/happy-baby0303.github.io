@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="224">
+    <meta name="baenaet-build" content="225">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -93,8 +93,12 @@
     <meta name="description" content="아기 기록을 가족이 같이 쓰는 앱이에요. 수유, 잠, 기저귀를 적으면 가족 모두의 폰에 바로 떠요.">
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- 📊 차트(가계부 도넛 · 체온 그래프)는 그 도구를 열 때 그린다 → defer (문서를 다 읽은 뒤에 켠다. 첫 화면을 붙잡지 않는다)
+         ⚠️ 판 번호 없이(npm/chart.js) 부르면 jsDelivr 가 늘 최신판을 준다. 큰 판(5.x)이 나오면 말없이 바뀌어 그래프가 깨질 수 있어 4.6.2 로 묶는다
+            (지금 받고 있던 것과 같은 파일 — npm/chart.js 의 기본 파일이 4.6.2 의 dist/chart.umd.min.js). sw.js 의 VENDOR 도 같은 주소 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+    <!-- 🖼️ 사진 · 카드 저장 도구는 누를 때만 쓴다 (아직 안 받아졌으면 '잠시 뒤 다시' 안내가 뜬다) → async (받는 동안 화면을 막지 않는다) -->
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
         var userAgent = navigator.userAgent.toLowerCase();
         var targetUrl = window.location.href;
@@ -4058,12 +4062,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-6"></script>
+<script src="script.js?v=20261130-7"></script>
     <script src="./statweek.js?v=2"></script>
-    <script src="./stage.js?v=3"></script>
+    <script src="./stage.js?v=4"></script>
     <script src="./preterm.js?v=2"></script>
-    <script src="./heartbeat.js"></script>
-    <script src="./tenmonths.js?v=2"></script>
+    <script src="./heartbeat.js?v=2"></script>
+    <script src="./tenmonths.js?v=3"></script>
     <script src="./familynews.js?v=2"></script>
     <script src="./applycal.js"></script>
     <script src="./readylist.js"></script>
@@ -4071,7 +4075,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./outingreturn.js?v=2"></script>
 <script src="./rolelock.js?v=9"></script>
 <script src="./grandhome.js?v=2"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
-    <script src="./sitterplus.js?v=4"></script>
+    <script src="./sitterplus.js?v=5"></script>
     <script src="./duty.js?v=7"></script>
 <script src="./graveyard.js"></script>
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
@@ -4089,7 +4093,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./emotion.js?v=10"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
 <script src="./widget.js?v=2"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
-<script src="./memorybox.js?v=13"></script>
+<script src="./memorybox.js?v=14"></script>
 <script src="./boxfill.js?v=4"></script>
 <script src="./newbadge.js?v=2"></script>
 <script src="./monthcard.js?v=5"></script> 
@@ -4100,19 +4104,19 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./nursing.js?v=5"></script>
 <script src="./openhours.js?v=1"></script>
 <script src="./outingsmart.js?v=6"></script>
-<script src="./photos.js"></script>
-<script src="./babyphoto.js"></script>
-<script src="./voice.js?v=8"></script>
-<script src="./waveform.js?v=2"></script>
+<script src="./photos.js?v=2"></script>
+<script src="./babyphoto.js?v=2"></script>
+<script src="./voice.js?v=9"></script>
+<script src="./waveform.js?v=3"></script>
 <script src="./voicereel.js?v=3"></script> 
 <script src="./milestonebook.js"></script>
 <script src="./milestonesync.js"></script>
 <script src="./data.js?v=4"></script>
 <script src="./notes.js?v=3"></script>
-<script src="./sealed.js?v=5"></script>
+<script src="./sealed.js?v=6"></script>
 <script src="./firstfill.js?v=5"></script>
 <!-- 우리의 문답 — 저장 · 알림 · 코인을 문답 화면과 같이 쓴다 (홈에서 바로 쓰기) -->
-<script src="./qacore.js?v=9"></script>
+<script src="./qacore.js?v=10"></script>
 <script src="./diary.js?v=10"></script>
 <script src="./photobook.js?v=7"></script>
 <script src="./premium.js?v=4"></script>
@@ -4122,8 +4126,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./home.js?v=6"></script>
  <script src="./homefix.js?v=12"></script>
 <script src="./weekly.js?v=7"></script>
-<script src="./postcard.js?v=3"></script>
-<script src="./export.js?v=5"></script>
+<script src="./postcard.js?v=4"></script>
+<script src="./export.js?v=6"></script>
 <!-- 🕰 시간 바퀴 — 손가락을 직접 따라간다 (아이폰에서 바퀴가 잘 안 돌던 것) -->
 <script src="./timewheel.js?v=1"></script>
 <script src="./sleeppicker.js?v=3"></script>
@@ -4133,7 +4137,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 저장할 때 날짜가 오늘과 많이 다르면 한 번 묻기 (바퀴가 넓어져 날짜 쪽을 스칠 수 있어서) -->
 <script src="./recordguard.js?v=1"></script>
 <!-- 기록 한 번에 — 기록 창을 열면 지난번 그대로 골라 두고, 저장 버튼에 무엇이 남는지 적는다 -->
-<script src="./quickrec.js?v=6"></script>
+<script src="./quickrec.js?v=7"></script>
 <!-- 잊은 잠 타이머 — 낮잠 4시간 반 · 밤잠 14시간이 넘게 켜져 있으면 홈과 수면 창에서 알려 주고, 그대로 남기기 전에 한 번 묻기 -->
 <script src="./sleepguard.js?v=2"></script>
 <script src="./sleepwindow.js?v=4"></script>
@@ -4143,7 +4147,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./recundo.js?v=2"></script>
 <!-- 이유식 달력(식단 · 새 재료 · 알레르기)을 부부 폰에 같이 -->
 <script src="./foodcalsync.js?v=1"></script>
-<script src="./bedtime.js"></script>
+<script src="./bedtime.js?v=2"></script>
 <script src="./daysend.js?v=1"></script>
 <script src="./carelog.js?v=1"></script>
 <script src="./recap.js?v=2"></script>
@@ -4154,12 +4158,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./carealarm.js?v=5"></script>
     <!-- 바꿀 때 알림 — 이유식 단계 · 컵 · 젖꼭지 · 카시트 어깨끈을 그날 아침 폰으로 (서버 nextStepDaily 가 보낸다) -->
     <script src="./nextstep.js?v=1"></script>
-    <script src="./pushcheck.js?v=8"></script>
+    <script src="./pushcheck.js?v=9"></script>
     <script src="./feedback.js?v=6"></script>
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
     <script src="./inapp.js?v=1"></script>
 <script src="./memories.js"></script>    
-<script src="./firstwords.js?v=6"></script>
+<script src="./firstwords.js?v=7"></script>
 <script src="./babytab.js"></script> 
 <script src="./homelayout.js?v=4"></script>
 <script src="./settingscards.js?v=6"></script>
@@ -4177,7 +4181,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 💩 기저귀 시트 — 옛 이름을 진짜 기록 시트로 보내준다 -->
 <script src="./diapersheet.js?v=1"></script>
 <!-- ← 안드로이드 뒤로가기 — 덮은 화면을 닫는다. 앱이 꺼지지 않게 -->
-<script src="./backbutton.js?v=14"></script>
+<script src="./backbutton.js?v=15"></script>
 <!-- 🔄 새 판이 올라오면 한 번 새로 고침 — 플레이 앱은 나가도 꺼지지 않아 옛 판이 며칠씩 떠 있었다 -->
 <script src="./freshen.js?v=1"></script>
 <!-- 창이 화면보다 길어지면 창 안에서 스크롤되게 — 큰 글씨 폰 · 작은 폰 · 가로 화면의 마지막 안전망 -->

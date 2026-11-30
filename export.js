@@ -555,7 +555,7 @@
                 setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
             }
 
-            toast("🧺 배냇함을 꺼냈어요  ·  " + mb(out.size) +
+            toast("배냇함을 꺼냈어요  ·  " + mb(out.size) +
                   (failed.length ? "  (" + failed.length + "개는 못 담았어요)" : ""));
 
         } catch (e) {

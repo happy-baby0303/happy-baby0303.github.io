@@ -260,7 +260,7 @@
                 tx.objectStore(QSTORE).put(job, job.id);
                 tx.oncomplete = res; tx.onerror = res;
             });
-            toast("📡 연결이 돌아오면 자동으로 담을게요");
+            toast("연결이 돌아오면 자동으로 담을게요");
         } catch (e) { console.warn("[대기열] 저장 실패", e); }
     };
 
@@ -320,7 +320,7 @@
                     window.syncPhotosToFirebase();
                 }
                 await dropJob(j.id);
-                toast("📡 미뤄뒀던 " + (j.kind === "voice" ? "목소리" : "사진") + "를 담았어요");
+                toast("미뤄 둔 " + (j.kind === "voice" ? "목소리" : "사진") + "를 담았어요");
                 repaint();
             } catch (e) {
                 console.warn("[대기열] 재시도 실패", e);
@@ -482,13 +482,13 @@
         }
 
         var uidNow = window.auth && window.auth.currentUser && window.auth.currentUser.uid;
-        if (!uidNow) { toast("🔐 사진 저장은 로그인 후 이용할 수 있어요"); return; }
+        if (!uidNow) { toast("사진은 로그인한 뒤에 담을 수 있어요"); return; }
         if (!window.storage || !window.uploadString || !window.getDownloadURL || !window.storageRef) {
             toast("스토리지를 불러오지 못했어요. 새로고침해 주세요");
             return;
         }
 
-        toast("⏳ 배냇함에 담는 중이에요…");
+        toast("배냇함에 담는 중이에요…");
         /* ⚠️ 한 장이라도 실패하면(읽기 실패 · 업로드 실패) '다 끝났다' 가 안 와서
               잘 올라간 사진까지 가족 동기화가 안 됐고, '담겼어요' 도 안 떴다.
               성공이든 실패든 끝난 걸 센다. */
@@ -499,8 +499,8 @@
             if (finished < picked.length) return;
             if (ok) {
                 var t = msId ? milestoneTitle(msId) : "";
-                toast(t ? "🧺 '" + t + "'에 사진을 붙였어요"
-                        : "🧺 " + babyName() + "의 배냇함에 담겼어요");
+                toast(t ? "'" + t + "'에 사진을 붙였어요"
+                        : babyName() + "의 배냇함에 담겼어요");
                 window.syncPhotosToFirebase();
             }
             repaint();

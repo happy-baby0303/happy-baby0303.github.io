@@ -307,7 +307,7 @@
             window.syncSealedToFirebase();
             window.closeSealSheet();
             repaint();
-            toast("🕯️ 편지를 봉인했어요");
+            toast("편지를 봉인했어요");
         };
 
         var left = comma(daysLeft(draft.at));

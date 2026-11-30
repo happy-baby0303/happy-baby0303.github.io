@@ -397,7 +397,7 @@
             if (r.failed) { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요'); return 'failed'; }
             try { localStorage.setItem(K.nudge, today()); } catch (e) {}
             if (r.success === false && err.indexOf('토큰') > -1) { toast('짝꿍 폰 알림이 꺼져 있어요. 직접 한마디 건네 볼까요'); return 'notoken'; }
-            toast('💌 살짝 알려 드렸어요');
+            toast('살짝 알려 드렸어요');
             return 'sent';
         });
     }
@@ -999,9 +999,9 @@
             if (opened) markSeen(day);
             rerender(day, { reveal: opened, force: true, saved: r });
             if (r.editing) toast('고쳤어요');
-            else if (opened) toast('💌 서로의 답이 열렸어요' + (r.coin ? ' · 100코인이 쌓였어요' : ''));
+            else if (opened) toast('서로의 답이 열렸어요' + (r.coin ? ' · 100코인이 쌓였어요' : ''));
             else toast(r.coin ? '남겼어요 · 100코인이 쌓였어요' : '남겼어요');
-            if (r.queued) setTimeout(function () { toast('📶 연결되면 짝꿍에게 바로 보낼게요'); }, 2800);
+            if (r.queued) setTimeout(function () { toast('연결되면 짝꿍에게 바로 보낼게요'); }, 2800);
         }, function () {
             saving = false;
             if (btn) { btn.disabled = false; btn.textContent = label; }

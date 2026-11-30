@@ -435,7 +435,7 @@
             try { out = await run; }
             finally { setTimeout(refresh, 650); }                   // 모자라서 못 남겼으면 원래 코드가 '저장하기' 로 되돌린다 → 다시 적는다
             if (slept && localStorage.getItem('tosil_sleep_start') && typeof window.showToast === 'function') {
-                window.showToast('🌙 잠든 시각을 남겼어요');                 // 타이머 단추(startSleepTimer)와 같은 말
+                window.showToast('잠든 시각을 남겼어요');                 // 타이머 단추(startSleepTimer)와 같은 말
             }
             return out;
         };

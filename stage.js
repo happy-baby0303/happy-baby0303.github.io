@@ -617,7 +617,7 @@
             if (me) { me.name = name; Storage.prototype.setItem.call(localStorage, "tosil_baby_profiles", JSON.stringify(list)); }
         } catch (e) {}
         closeSheet();
-        toast("👶 " + name + ", 반가워");
+        toast(name + ", 반가워");
         /* 출생 카드 (familynews.js) — 가족 단톡방에 보낼 수 있게 만든 뒤 새 화면으로 */
         var after = function () { location.reload(); };
         if (typeof window.makeBirthCard === "function") {

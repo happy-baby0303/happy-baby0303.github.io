@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v224';
+const CACHE = 'baenaet-v225';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -272,7 +272,7 @@ const VENDOR = [
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js',
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js',
     'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css',
-    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js',   /* index.html 과 같은 주소 (판 번호를 묶었다) */
     'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
 ];
 

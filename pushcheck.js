@@ -169,7 +169,7 @@
     window.__pushAskTap = async function () {
         if (perm() === "denied") return window.openPushCheck();
         var ok = await window.askPush();
-        toast(ok ? "🔔 이제 알림이 와요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
+        toast(ok ? "이제 알림이 와요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
         mountAskCard();
     };
     window.__pushAskLater = function () {
@@ -206,7 +206,7 @@
         document.getElementById("pushask-yes").onclick = async function () {
             w.remove();
             var ok = await window.askPush();
-            toast(ok ? "🔔 " + when + "쯤 알려 드릴게요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
+            toast(ok ? when + "쯤 알려 드릴게요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
         };
         /* '괜찮아요' 라고 했으면 홈 카드도 사흘 쉰다 (방금 거절했는데 홈에 또 '알림이 꺼져 있어요' 가 떴다) */
         document.getElementById("pushask-no").onclick = function () { w.remove(); var a2 = readAsk(); a2.at = Date.now(); writeAsk(a2); mountAskCard(); };
