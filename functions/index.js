@@ -374,6 +374,74 @@ async function purgeMyPosts(db, uid) {
   }
 }
 
+/* ============================================================
+   가족 폰 위젯에 신호 (widgetPing) — 앱 1.1.5 의 바탕화면 위젯
+   ⚠️ 짝꿍 폰에서 남긴 기록은, 내 폰에서 앱을 열어야 위젯에 들어왔다. 그 사이 위젯은 틀린 시간을 보여 줬다.
+   기록 요약이 바뀐 폰(웹 · 아이폰 · 앱 누구든, widget.js)이 부른다 →
+   같은 방 사람 중 위젯을 놓은 폰(users.widget_tokens)에만 '화면에 안 뜨는 데이터 푸시' 를 보낸다.
+   받는 폰은 앱이 꺼져 있어도 위젯만 고친다 (WidgetMessagingService · 더 나중 기록만 받는다).
+   비용: 부를 때마다 함수 1번 + 읽기 2 ~ 3번 (가족방 1 · 사람 문서). FCM 은 무료.
+   ============================================================ */
+exports.widgetPing = onCall(SEOUL, async (request) => {
+  const uid = request.auth && request.auth.uid;
+  if (!uid) return { ok: false, error: "login" };
+  const { syncCode, w, excludeToken } = request.data || {};
+  if (typeof syncCode !== "string" || !/^[A-Za-z0-9_-]{4,40}$/.test(syncCode) || !w || typeof w !== "object") {
+    return { ok: false, error: "bad" };
+  }
+  // 시각은 숫자만 (2100년 앞), 이름 20자, 아기 꼬리표 30자
+  const t = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n < 4102444800000 ? Math.floor(n) : 0; };
+  const payload = {
+    baby: String(w.baby || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 30),
+    name: String(w.name || "").slice(0, 20),
+    birth: t(w.birth), feed: t(w.feed), diaper: t(w.diaper), sleep: t(w.sleep), wake: t(w.wake),
+    at: Date.now(),
+  };
+  try {
+    const db = admin.firestore();
+    const fam = await db.collection("families").doc(syncCode).get();
+    if (!fam.exists) return { ok: false, error: "no family" };
+    const raw = fam.data().members || {};
+    const all = Array.isArray(raw) ? raw : Object.keys(raw);
+    if (!all.includes(uid)) return { ok: false, error: "not member" };      // 이 방 사람만
+    const others = all.filter((u) => u !== uid);
+    if (!others.length) return { ok: true, sent: 0 };
+
+    const owner = new Map();   // 토큰 → users 문서
+    for (let i = 0; i < others.length; i += 10) {
+      const snap = await db.collection("users").where("firebase_uid", "in", others.slice(i, i + 10)).get();
+      snap.forEach((d) => {
+        const list = d.data().widget_tokens;
+        if (Array.isArray(list)) list.forEach((tk) => { if (tk) owner.set(tk, d.id); });
+      });
+    }
+    if (excludeToken) owner.delete(String(excludeToken));   // 보낸 폰 자신은 빼고
+    const tokens = [...owner.keys()].slice(0, 50);
+    if (!tokens.length) return { ok: true, sent: 0 };
+
+    const res = await admin.messaging().sendEachForMulticast({
+      tokens,
+      data: { w: JSON.stringify(payload) },               // notification 이 없다 → 화면에 안 뜬다
+      android: { priority: "high", ttl: 6 * 3600 * 1000 },  // 6시간 안에 못 닿으면 버린다 (그땐 앱을 열면 들어온다)
+    });
+    // 지워진 앱 · 바뀐 주소는 정리한다
+    const dead = [];
+    res.responses.forEach((r, i) => {
+      const code = r.error && r.error.code;
+      if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code || "")) dead.push(tokens[i]);
+    });
+    for (const tk of dead) {
+      await db.collection("users").doc(owner.get(tk)).update({
+        widget_tokens: admin.firestore.FieldValue.arrayRemove(tk),
+      }).catch(() => {});
+    }
+    return { ok: true, sent: res.successCount, dropped: dead.length };
+  } catch (e) {
+    logger.error("widgetPing 실패", { syncCode, err: String(e && e.message || e) });
+    return { ok: false, error: "server" };
+  }
+});
+
 exports.deleteUserAccount = onCall(SEOUL, async (request) => {
   const uid = request.auth && request.auth.uid;
   if (!uid) return { success: false, error: "권한이 없습니다." };

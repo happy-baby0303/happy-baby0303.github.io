@@ -216,6 +216,26 @@
         });
     }
 
+    /* 바탕화면 위젯이 놓인 폰만 '가족 기록 신호' (서버 widgetPing 의 데이터 푸시)를 받는다
+       users/{카카오 ID}.widget_tokens 에 이 폰 알림 주소를 넣거나 뺀다 — widget.js 가 위젯 수를 보고 부른다 (앱 1.1.5 부터) */
+    window.baenaetWidgetToken = function (on) {
+        var user = window.auth && window.auth.currentUser;
+        if (!user || !window.setDoc || !window.doc || !window.db || !window.arrayUnion || !window.arrayRemove) return Promise.resolve(false);
+        return nativeToken().then(function (token) {
+            var KEY = 'tosil_widget_token', had = '';
+            try { had = localStorage.getItem(KEY) || ''; } catch (e) {}
+            var want = on ? token : '';
+            if (had === want) return true;                     // 그대로면 안 쓴다
+            var kid = localStorage.getItem('kakao_id') || user.uid;
+            var upd = { firebase_uid: user.uid };
+            upd.widget_tokens = on ? window.arrayUnion(token) : window.arrayRemove(had || token);
+            return window.setDoc(window.doc(window.db, 'users', String(kid)), upd, { merge: true }).then(function () {
+                try { localStorage.setItem(KEY, want); } catch (e) {}
+                return true;
+            });
+        }).catch(function () { return false; });
+    };
+
     var impl = {
         requestPushPermission: function () {
             var P = plugin('PushNotifications');
