@@ -330,7 +330,7 @@
             '<span style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.88); color:#4A413C; ' +
             'font-size:13.5px; font-weight:800; padding:10px 16px; border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,0.08);">' +
             '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true" style="margin-right:0;"><use href="#bn-photo"/></svg>아기 사진 넣기</span>';   // ⚠️ 예전엔 📷 이모지
-        hint.style.cssText = "position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding-bottom:34px; pointer-events:none;";
+        hint.style.cssText = "position:absolute; top:0;right:0;bottom:0;left:0;inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding-bottom:34px; pointer-events:none;";
         card.appendChild(hint);
         var tipSeen = 0, tipCounted = false;
         try { tipSeen = Number(localStorage.getItem("tosil_hero_tip_seen")) || 0; } catch (e) {}

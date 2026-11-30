@@ -661,7 +661,7 @@
         if (!el) {
             el = document.createElement("div");
             el.id = "book-progress";
-            el.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:rgba(35,29,24,0.72); display:flex; align-items:center; justify-content:center;");
+            el.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(35,29,24,0.72); display:flex; align-items:center; justify-content:center;");
             document.body.appendChild(el);
         }
         var pct = total ? Math.round((now / total) * 100) : 0;
@@ -1116,7 +1116,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "book-preview";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:#241E19; " +
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:#241E19; " +
             "overflow-y:auto; -webkit-overflow-scrolling:touch;");
 
         wrap.innerHTML =

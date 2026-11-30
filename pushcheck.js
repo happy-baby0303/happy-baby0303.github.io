@@ -193,7 +193,7 @@
         var line = last.type === "feed" ? "다음 맘마는 " + when + "쯤이에요." : "다음 기저귀는 " + when + "쯤 보면 돼요.";
         var w = document.createElement("div");
         w.id = "pushask-sheet";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
         w.onclick = function (e) { if (e.target === w) w.remove(); };
         w.innerHTML =
             '<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:24px 24px 0 0; padding:24px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">' +
@@ -367,7 +367,7 @@
         if (old) old.remove();
         var w = document.createElement("div");
         w.id = "pushcheck-sheet";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;");
         w.onclick = function (e) { if (e.target === w) w.remove(); };
         w.innerHTML =
             '<div style="width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:var(--bg-card); border-radius:24px 24px 0 0; ' +

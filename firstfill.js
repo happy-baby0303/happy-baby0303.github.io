@@ -185,7 +185,7 @@
             el = document.createElement("div");
             el.id = "firstfill";
             // 시트(z-index 100002~3)보다 아래. 시트가 이 위에 떠야 한다.
-            el.setAttribute("style", "position:fixed; inset:0; z-index:99990; background:var(--bg-main); " +
+            el.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:99990; background:var(--bg-main); " +
                 "overflow-y:auto; -webkit-overflow-scrolling:touch;");
             document.body.appendChild(el);
             document.body.style.overflow = "hidden";

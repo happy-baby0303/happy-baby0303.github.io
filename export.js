@@ -287,7 +287,7 @@
 
         var el = document.createElement("div");
         el.id = "export-progress";
-        el.setAttribute("style", "position:fixed; inset:0; z-index:100005; background:rgba(35,29,24,0.62); display:flex; align-items:center; justify-content:center; padding:26px;");
+        el.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100005; background:rgba(35,29,24,0.62); display:flex; align-items:center; justify-content:center; padding:26px;");
         el.innerHTML =
             '<div style="width:100%; max-width:330px; background:var(--bg-card); border-radius:24px; padding:30px 24px 24px; text-align:center;">' +
                 '<svg class="bn-ico" width="46" height="46" aria-hidden="true" style="margin:0 auto 16px;"><use href="#bn-parcel"/></svg>' +   // ⚠️ 예전엔 🧺 이모지
@@ -591,7 +591,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "export-sheet";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
         wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
 
         var btn = function (act, title, sub, main) {

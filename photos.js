@@ -752,7 +752,7 @@
             w.id = "mb-photo-viewer";
             document.body.appendChild(w);
         }
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100000; background:#191512; overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100000; background:#191512; overflow-y:auto; -webkit-overflow-scrolling:touch;");
         w.onclick = function (e) { if (e.target === w) window.closePhotoViewer(); };
 
         var msTitle = p.msId ? milestoneTitle(p.msId) : "";

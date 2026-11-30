@@ -42,7 +42,7 @@
             'font-family:inherit;font-size:15px;font-weight:800;color:var(--text-m,#4A413C);cursor:pointer;}' +
         '.gh-toggle{margin-top:0;}' +
         '.gh-sub{font-size:13px;font-weight:600;color:#8A7F76;margin-top:10px;line-height:1.55;word-break:keep-all;text-align:center;}' +
-        '#gh-viewer{position:fixed;inset:0;z-index:99990;background:#111;display:flex;flex-direction:column;}' +
+        '#gh-viewer{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99990;background:#111;display:flex;flex-direction:column;}' +
         '#gh-viewer .gv-img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}' +
         '#gh-viewer img{max-width:100%;max-height:100%;object-fit:contain;}' +
         '#gh-viewer .gv-cap{color:#EDE6DE;font-size:16px;font-weight:700;text-align:center;padding:14px 20px 4px;line-height:1.5;word-break:keep-all;}' +
@@ -204,7 +204,7 @@
         if (w || !host) return;
         w = document.createElement('div');
         w.id = 'gh-helper-sheet';
-        w.style.cssText = 'position:fixed; inset:0; z-index:9500; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;';
+        w.style.cssText = 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:9500; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;';
         w.innerHTML = '<div id="gh-helper-body" style="width:100%; max-width:480px; max-height:88vh; overflow-y:auto; box-sizing:border-box; background:var(--bg-main,#FAF7F2); border-radius:24px 24px 0 0; padding:20px 16px calc(24px + env(safe-area-inset-bottom));">' +
             '<div style="display:flex; align-items:center; justify-content:space-between; margin:0 4px 14px;"><div style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.5px;">돌봄 도우미</div>' +
             '<button type="button" onclick="GrandHome.helperSheet(false)" aria-label="닫기" style="border:none; background:none; font-size:22px; color:var(--text-sub); padding:6px 10px; cursor:pointer;">✕</button></div>' +

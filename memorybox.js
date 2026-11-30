@@ -154,7 +154,7 @@
             wrap.id = "ms-date-sheet";
             document.body.appendChild(wrap);
         }
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.5); display:flex; align-items:flex-end;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:99999; background:rgba(0,0,0,0.5); display:flex; align-items:flex-end;");
         wrap.onclick = function (e) { if (e.target === wrap) window.closeMilestoneDate(); };
         wrap.innerHTML =
         '<div onclick="event.stopPropagation()" style="width:100%; max-width:520px; margin:0 auto; background:var(--bg-card); border-radius:26px 26px 0 0; padding:26px 22px 34px;">' +
@@ -843,7 +843,7 @@
                     '<img src="' + esc(thumbOf(p)) + '" loading="lazy" alt="" ' +
                         'style="width:100%; height:100%; object-fit:cover; display:block;">' +
                     (plus
-                        ? '<div style="position:absolute; inset:0; background:rgba(40,32,28,0.42); color:#FFF; ' +
+                        ? '<div style="position:absolute; top:0;right:0;bottom:0;left:0;inset:0; background:rgba(40,32,28,0.42); color:#FFF; ' +
                           'font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center;">+' + more + '</div>'
                         : '') +
                 '</div>';

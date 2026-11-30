@@ -552,7 +552,7 @@
         if (!wrap) {
             wrap = document.createElement("div");
             wrap.id = "voice-sheet";
-            wrap.setAttribute("style", "position:fixed; inset:0; z-index:100003; background:rgba(35,29,24,0.6); display:flex; align-items:flex-end; justify-content:center;");
+            wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100003; background:rgba(35,29,24,0.6); display:flex; align-items:flex-end; justify-content:center;");
             wrap.onclick = function (e) { if (e.target === wrap) window.closeVoiceSheet(); };
             document.body.appendChild(wrap);
             document.body.style.overflow = "hidden";
@@ -860,7 +860,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "voice-box";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
 
         var body = "";
         var playIcon = '<div style="width:0; height:0; border-top:7px solid transparent; border-bottom:7px solid transparent; border-left:12px solid #fff; margin-left:4px;"></div>';

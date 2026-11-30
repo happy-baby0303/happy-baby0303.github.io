@@ -76,7 +76,7 @@
         if (old) old.remove();
 
         var html =
-        '<div id="food-paywall" style="position:fixed; inset:0; background:rgba(0,0,0,0.55); ' +
+        '<div id="food-paywall" style="position:fixed; top:0;right:0;bottom:0;left:0;inset:0; background:rgba(0,0,0,0.55); ' +
             'z-index:100060; display:flex; align-items:flex-end; justify-content:center;">' +
           '<div id="food-paywall-card" style="background:#FFFFFF; width:100%; max-width:480px; ' +
               'border-radius:24px 24px 0 0; padding:26px 22px calc(30px + env(safe-area-inset-bottom,0px)); ' +

@@ -54,7 +54,7 @@
                     "color:var(--text-m); font-size:16px; font-weight:600; font-family:inherit; outline:none;";   // 16px 보다 작으면 아이폰이 확대한다
         var w = document.createElement("div");
         w.id = "fb-sheet";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100004; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;");
         w.onclick = function (e) { if (e.target === w) close(); };
         w.innerHTML =
             '<div style="width:100%; max-width:480px; max-height:90vh; overflow-y:auto; background:var(--bg-card); border-radius:24px 24px 0 0; ' +
@@ -176,7 +176,7 @@
         if (old) old.remove();
         var w = document.createElement("div");
         w.id = "fb-inbox";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:10000000; background:#18181B; overflow-y:auto; padding:22px 18px 40px; box-sizing:border-box;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:10000000; background:#18181B; overflow-y:auto; padding:22px 18px 40px; box-sizing:border-box;");
         w.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">' +
                 '<div style="font-size:20px; font-weight:900; color:#FFFFFF;">의견함</div>' +
                 '<div id="fb-inbox-x" style="font-size:22px; color:#FFFFFF; cursor:pointer; padding:4px 8px;">✕</div>' +

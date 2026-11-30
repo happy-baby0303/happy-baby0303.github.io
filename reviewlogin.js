@@ -35,7 +35,7 @@
     function sheet() {
         if (open) return;
         open = true;
-        var wrap = el('div', 'position:fixed; inset:0; z-index:10000001; background:rgba(40,32,28,0.45); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;');
+        var wrap = el('div', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:10000001; background:rgba(40,32,28,0.45); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;');
         wrap.id = 'review-login';
         var card = el('div', 'width:100%; max-width:340px; background:#FFFFFF; border-radius:22px; padding:24px 22px 20px; box-sizing:border-box; box-shadow:0 12px 36px rgba(0,0,0,0.18); text-align:left;');
         var title = el('div', 'font-size:18px; font-weight:900; color:#3B322C;', 'Reviewer sign-in');

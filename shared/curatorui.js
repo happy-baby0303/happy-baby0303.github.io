@@ -133,7 +133,7 @@
         current = { onNo: opts && opts.onNo };
         var w = document.createElement('div');
         w.id = 'cur-ask-sheet';
-        w.setAttribute('style', 'position:fixed; inset:0; z-index:100006; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;');
+        w.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100006; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;');
         w.onclick = function (e) { if (e.target === w) window.closeCurAsk(); };
         w.innerHTML = '<div style="width:100%; max-width:480px; background:#FFFFFF; border-radius:24px 24px 0 0; ' +
                 'padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box; font-family:inherit;">' +

@@ -252,7 +252,7 @@
                 esc(val ? ym(val) : empty) + '<span aria-hidden="true" style="font-size:11px; color:' + SUB + ';">▾</span>' +
                 '<input id="' + id + '" type="month" value="' + esc(val) + '"' + (max ? ' max="' + max + '"' : '') + ' aria-label="' + esc(empty) + '" ' +
                     'onchange="window.__ho(\'' + act + '\', this.value)" ' +
-                    'style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; margin:0; padding:0; font-size:16px;">' +
+                    'style="position:absolute; top:0;right:0;bottom:0;left:0;inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; margin:0; padding:0; font-size:16px;">' +
             '</div>' +
             (val ? '<span role="button" onclick="window.__ho(\'' + act + '\', \'\')" style="font-size:12px; font-weight:800; color:' + SUB + '; cursor:pointer; padding:6px 2px;">지우기</span>' : '') +
         '</div>';
@@ -499,7 +499,7 @@
         var w = document.createElement("div");
         w.id = ID;
         w.setAttribute("role", "dialog");
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100005; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100005; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
         w.onclick = function (e) { if (e.target === w) window.closeHandoff(); };
         var box = document.createElement("div");
         box.setAttribute("style", "width:100%; max-width:480px; max-height:92vh; max-height:92dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; " +

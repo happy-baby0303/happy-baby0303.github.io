@@ -191,7 +191,7 @@
         
         var wrap = document.createElement("div");
         wrap.id = SHEET_ID;
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100002; background:rgba(0,0,0,0.6); display:flex; flex-direction:column; justify-content:flex-end; opacity:0; transition:opacity 0.2s;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:rgba(0,0,0,0.6); display:flex; flex-direction:column; justify-content:flex-end; opacity:0; transition:opacity 0.2s;");
 
         wrap.innerHTML = `
         <div style="background:#FFFFFF; width:100%; border-radius:24px 24px 0 0; padding:24px 20px 40px; box-sizing:border-box; transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.1, 1, 0.2, 1); display:flex; flex-direction:column; max-height:85vh;">

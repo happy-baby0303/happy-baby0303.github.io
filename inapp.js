@@ -96,7 +96,7 @@
 
         var w = document.createElement('div');
         w.id = 'inapp-sheet';
-        w.setAttribute('style', 'position:fixed; inset:0; z-index:10000001; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center; font-family:inherit;');
+        w.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:10000001; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center; font-family:inherit;');
         w.innerHTML =
             '<div style="width:100%; max-width:480px; background:#FFFFFF; border-radius:24px 24px 0 0; padding:26px 20px calc(18px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">' +
                 '<div style="font-size:19px; font-weight:900; color:#4A413C; letter-spacing:-0.4px; margin-bottom:8px;">' + where + ' 안에서 열렸어요</div>' +

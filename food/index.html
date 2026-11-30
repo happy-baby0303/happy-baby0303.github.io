@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script src="../shared/curatorlite.js?v=b7"></script>
     <!-- 말풍선 · 묻는 창 — 브라우저 기본 창(alert · confirm · prompt) 대신 -->
-    <script src="../shared/curatorui.js?v=5"></script>
+    <script src="../shared/curatorui.js?v=6"></script>
     <script src="../native.js?v=2"></script>
     <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -359,7 +359,7 @@
         <div id="view-curation" style="display:none"></div>
         <div id="view-calendar" style="display:none"></div>
 
-<div id="meal-bottom-sheet" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
+<div id="meal-bottom-sheet" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
             <div style="background: #ffffff; border-radius: 24px 24px 0 0; padding: 24px 20px 40px; animation: slideUp 0.3s ease-out;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h3 id="meal-sheet-title" style="margin: 0; font-size: 18px; font-weight: 800; color: #4A413C;">오늘 식단 기록</h3>
@@ -388,7 +388,7 @@
                 </div>
                 <button onclick="triggerAutoDeduction()" style="width: 100%; padding: 16px; border-radius: 14px; background: #4A413C; color: #FFFFFF; font-weight: 900; font-size: 16px; border: none; cursor: pointer;">식단 저장하기</button>
             </div>
-        </div><div id="ai-deduction-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100000; flex-direction: column; justify-content: flex-end;">
+        </div><div id="ai-deduction-modal" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 100000; flex-direction: column; justify-content: flex-end;">
             <div style="background: #ffffff; border-radius: 24px 24px 0 0; padding: 24px 20px 40px; animation: slideUp 0.3s ease-out;">
                 <div style="text-align: center; margin-bottom: 20px;">
                     <div style="font-size: 32px; margin-bottom: 8px;">🧊</div>
@@ -404,7 +404,7 @@
                     <button onclick="confirmDeduction()" style="flex: 2; padding: 16px; border-radius: 14px; background: #7F77DD; color: #FFFFFF; font-weight: 900; font-size: 15px; border: none; cursor: pointer;">큐브 빼고 저장</button>
                 </div>
             </div>
-        </div><div id="test-bottom-sheet" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
+        </div><div id="test-bottom-sheet" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
             <div style="background: #ffffff; border-radius: 24px 24px 0 0; padding: 24px 20px 40px; animation: slideUp 0.3s ease-out;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #4A413C;">새 재료 먹여봤어요</h3>
@@ -423,7 +423,7 @@
                 </div>
                 <button onclick="saveTestRecord()" style="width: 100%; padding: 16px; border-radius: 14px; background: #4A413C; color: #FFFFFF; font-weight: 900; font-size: 16px; border: none; cursor: pointer;">기록하기</button>
             </div>
-        </div><div id="cooking-mode-modal" style="display: none; position: fixed; inset: 0; background: #FFFFFF; z-index: 99999; flex-direction: column; animation: slideUp 0.3s ease-out; transition: background-color 0.5s;">
+        </div><div id="cooking-mode-modal" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: #FFFFFF; z-index: 99999; flex-direction: column; animation: slideUp 0.3s ease-out; transition: background-color 0.5s;">
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #EDE6DE; background: transparent;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 24px;">👨‍🍳</span>
@@ -494,7 +494,7 @@
     <script src="../html2canvas.min.js"></script>
     <!-- 🧰 안전망 — 제일 먼저 -->
     <script src="../shared/safenet.js?v=b7"></script>
-    <script src="../shared/babyswitch.js"></script>
+    <script src="../shared/babyswitch.js?v=2"></script>
     <script src="../shared/babyage.js?v=1"></script>
     <script src="data.js?v=b9"></script>
     <script>try { document.getElementById('food-count-badge').textContent = '레시피 ' + babyFoodData.length + '종'; } catch (e) {}</script>
@@ -502,12 +502,12 @@
     <!-- 토핑 이유식: 재료마다 몇 g · 처음 먹인 재료 (홈 맘마 기록과 같은 칸) -->
     <script src="../shared/topping.js?v=1"></script>
     <script src="toppingmeal.js?v=2"></script>
-    <script src="passedfoods.js?v=b11"></script>
+    <script src="passedfoods.js?v=b12"></script>
     <script src="../shared/disclosure.js"></script>
     <script src="foodguide.js?v=b13"></script>
     <script src="cookmode.js?v=3"></script>
-    <script src="shoplist.js?v=b10"></script>
-    <script src="planlock.js?v=b8"></script>
+    <script src="shoplist.js?v=b11"></script>
+    <script src="planlock.js?v=b9"></script>
     <script src="nextfood.js?v=b10"></script>
     <script src="../shared/plusmark.js?v=b9"></script>
     <script src="../shared/plusgate.js?v=5"></script>

@@ -153,7 +153,7 @@
         var old = document.getElementById("pin-sheet"); if (old) old.remove();
         var w = document.createElement("div");
         w.id = "pin-sheet";
-        w.setAttribute("style", "position:fixed;inset:0;z-index:10000002;background:rgba(43,36,30,0.5);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;");
+        w.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10000002;background:rgba(43,36,30,0.5);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;");
         w.innerHTML = '<div style="width:100%;max-width:340px;background:var(--bg-card,#FFF);border-radius:22px;padding:26px 22px 20px;box-sizing:border-box;text-align:center;">' + inner + '</div>';
         document.body.appendChild(w);
         var inp = w.querySelector("input"); if (inp) setTimeout(function () { inp.focus(); }, 60);

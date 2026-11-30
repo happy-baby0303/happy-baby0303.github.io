@@ -274,11 +274,11 @@
 
     var css = document.createElement("style");
     css.textContent =
-    "#iospush-sheet{position:fixed;inset:0;z-index:99999;opacity:0;" +
+    "#iospush-sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99999;opacity:0;" +
       "transition:opacity .26s ease;pointer-events:none}" +
     "#iospush-sheet.on{opacity:1;pointer-events:auto}" +
 
-    "#iospush-sheet .iospush-dim{position:absolute;inset:0;" +
+    "#iospush-sheet .iospush-dim{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;" +
       "background:rgba(60,50,40,.34)}" +
 
     "#iospush-sheet .iospush-card{position:absolute;left:0;right:0;bottom:0;" +

@@ -539,7 +539,7 @@
         var w = document.createElement("div");
         w.id = "stage-sheet";
         /* ⚠️ 온보딩 덮개(z-index 9999999) 위에도 떠야 한다. 안 그러면 임신 첫 화면이 덮개 밑에 숨는다 */
-        w.setAttribute("style", "position:fixed;inset:0;z-index:10000001;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;");
+        w.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10000001;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;");
         w.onclick = function (e) { if (e.target === w) w.remove(); };
         w.innerHTML = '<div style="width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:' + PAPER + ';border-radius:24px 24px 0 0;' +
             'padding:12px 22px calc(26px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;">' +
@@ -777,8 +777,8 @@
         var w = sheet('<div class="pg-serif" style="font-size:20px;font-weight:700;color:' + INK2 + ';">태동 세기</div>' +
             '<div class="pg-meta" style="margin:6px 0 22px;line-height:1.6;word-break:keep-all;">아기가 잘 움직이는 시간에 편하게 누워서, 느낄 때마다 원을 눌러 주세요.</div>' +
             '<div onclick="window.__kickTap()" style="position:relative;width:190px;height:190px;margin:0 auto;cursor:pointer;user-select:none;-webkit-user-select:none;">' +
-                '<div id="kick-ring" style="position:absolute;inset:0;border-radius:50%;border:1.5px solid #CBBBA6;"></div>' +
-                '<div style="position:absolute;inset:14px;border-radius:50%;background:#FFFAF1;border:1px solid ' + LINE + ';display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+                '<div id="kick-ring" style="position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:50%;border:1.5px solid #CBBBA6;"></div>' +
+                '<div style="position:absolute;top:14px;right:14px;bottom:14px;left:14px;inset:14px;border-radius:50%;background:#FFFAF1;border:1px solid ' + LINE + ';display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
                     '<div id="kick-n" class="pg-serif" style="font-size:58px;font-weight:700;color:' + INK2 + ';line-height:1;">0</div>' +
                     '<div class="pg-meta" style="margin-top:8px;">느낄 때마다 눌러요</div></div></div>' +
             '<div id="kick-t" class="pg-meta" style="text-align:center;margin-top:16px;">0분째</div>' +
@@ -854,7 +854,7 @@
     function stageChooser() {
         var ov = document.createElement("div");
         ov.id = "stage-chooser";
-        ov.setAttribute("style", "position:fixed;inset:0;z-index:10000000;background:#F6F2EC;display:flex;justify-content:center;");
+        ov.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10000000;background:#F6F2EC;display:flex;justify-content:center;");
         var opt = function (icon, t, sub, act, soon) {
             return '<div onclick="' + act + '" style="display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:#FFF;' +
                 'border:1px solid #EDE6DE;margin-bottom:10px;cursor:pointer;' + (soon ? 'opacity:0.55;' : '') + '">' +

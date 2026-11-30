@@ -258,7 +258,7 @@
         if (old) old.remove();
         var wrap = document.createElement("div");
         wrap.id = "bs-volume";
-        wrap.setAttribute("style", "position:fixed;inset:0;z-index:9200;background:" + PAPER + ";" +
+        wrap.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9200;background:" + PAPER + ";" +
             "overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fade .25s ease-out;");
         wrap.innerHTML =
             '<div style="max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(50px + env(safe-area-inset-bottom,0px));">' +

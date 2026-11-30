@@ -242,7 +242,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "bedtime-sheet";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100003; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100003; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
         wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
 
         wrap.innerHTML =

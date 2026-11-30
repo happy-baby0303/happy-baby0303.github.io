@@ -174,7 +174,7 @@
             : "이번 주에 제일 급한 걸 하나만 골라주세요.<br>" + esc(nm("")) + " 개월수와 갖고 계신 장난감을 보고 짜요.";
 
         var html =
-        '<div id="curator-modal" style="position:fixed; inset:0; background:rgba(0,0,0,0.55); ' +
+        '<div id="curator-modal" style="position:fixed; top:0;right:0;bottom:0;left:0;inset:0; background:rgba(0,0,0,0.55); ' +
             'z-index:100050; display:flex; align-items:flex-end; justify-content:center;">' +
           '<div id="curator-modal-content" style="background: #FFFFFF; width:100%; max-width:480px; ' +
               'border-radius:24px 24px 0 0; padding:28px 22px calc(32px + env(safe-area-inset-bottom,0px)); ' +

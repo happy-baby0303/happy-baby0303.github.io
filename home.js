@@ -236,7 +236,7 @@
 
         wrap = document.createElement("div");
         wrap.id = "postcard-picker";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100001; background:rgba(25,21,18,0.55); display:flex; align-items:flex-end; justify-content:center;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100001; background:rgba(25,21,18,0.55); display:flex; align-items:flex-end; justify-content:center;");
         wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
 
         var rows = items.length

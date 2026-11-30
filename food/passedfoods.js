@@ -306,7 +306,7 @@
         var wrap = document.createElement("div");
         wrap.id = SHEET;
         wrap.setAttribute("style",
-            "position:fixed; inset:0; z-index:100030; background:#FFFFFF; " +
+            "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100030; background:#FFFFFF; " +
             "overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;");
         document.body.appendChild(wrap);
         paintSheet();

@@ -162,7 +162,7 @@
         if (old) old.remove();
         var w = document.createElement("div");
         w.id = "stroller-sheet";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100030; background: #FFFFFF; " +
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100030; background: #FFFFFF; " +
             "overflow-y:auto; -webkit-overflow-scrolling:touch;");
         document.body.appendChild(w);
         paintSheet();

@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="226">
+    <meta name="baenaet-build" content="227">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1667,7 +1667,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div class="home-hero" style="padding: 0; margin-bottom: 24px;">
              <input type="file" id="baby-photo-input" accept="image/*" style="display:none" onchange="window.uploadPhoto(this)">
             <div class="home-hero-card" id="baby-dashboard"  onclick="if (document.body.classList.contains('mode-senior')) return; var i=document.getElementById('baby-photo-input'); if(i) i.click();" style="position: relative; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: 220px; display: flex; flex-direction: column; cursor:pointer;">
-                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" class="home-hero-img" alt="아기 사진" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%;" onerror="this.style.display='none'; this.parentNode.style.background='#D1D6DB';">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" class="home-hero-img" alt="아기 사진" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%;" onerror="this.style.display='none'; this.parentNode.style.background='#D1D6DB';">
                 <script>
                 /* ⚡ 켜자마자 아기 사진: 900KB 넘는 script.js 를 다 읽을 때까지 기다리지 않는다.
                    이 폰에 둔 작은 사진(tosil_baby_photo_quick)을 지금 바로 그린다. 진짜 사진은 script.js 가 바꿔 끼운다. */
@@ -4063,10 +4063,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-8"></script>
+<script src="script.js?v=20261130-9"></script>
     <script src="./statweek.js?v=2"></script>
-    <script src="./stage.js?v=4"></script>
-    <script src="./preterm.js?v=2"></script>
+    <script src="./stage.js?v=5"></script>
+    <script src="./preterm.js?v=3"></script>
     <script src="./heartbeat.js?v=2"></script>
     <script src="./tenmonths.js?v=3"></script>
     <script src="./familynews.js?v=2"></script>
@@ -4074,27 +4074,27 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./readylist.js"></script>
     <script src="./prepstage.js?v=2"></script>
 <script src="./outingreturn.js?v=2"></script>
-<script src="./rolelock.js?v=9"></script>
-<script src="./grandhome.js?v=2"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
+<script src="./rolelock.js?v=10"></script>
+<script src="./grandhome.js?v=3"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
     <script src="./sitterplus.js?v=5"></script>
-    <script src="./duty.js?v=7"></script>
+    <script src="./duty.js?v=8"></script>
 <script src="./graveyard.js"></script>
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
 <script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
-<script src="./growth.js?v=3"></script>       <!-- 성장 화면 · 원더윅스 창 -->
+<script src="./growth.js?v=4"></script>       <!-- 성장 화면 · 원더윅스 창 -->
 <script src="./hotdeal.js?v=3"></script>      <!-- 핫딜: 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
-<script src="./reviewlogin.js?v=3"></script>  <!-- 심사용 로그인: 시작 화면 상자 그림 다섯 번 · 한국어가 아닌 폰엔 글씨도 (구글 플레이 심사원) -->
+<script src="./reviewlogin.js?v=4"></script>  <!-- 심사용 로그인: 시작 화면 상자 그림 다섯 번 · 한국어가 아닌 폰엔 글씨도 (구글 플레이 심사원) -->
 <script src="./cube.js?v=3"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
 <script src="./baton.js?v=1"></script>        <!-- 바통터치: 부탁 단위로 합치기 · 끝낸 부탁은 안 살아난다 -->
 <script src="playdata.js"></script>
 <script src="receiptData.js?v=3"></script>
-<script src="./emotion.js?v=10"></script>
+<script src="./emotion.js?v=11"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
 <script src="./widget.js?v=2"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
-<script src="./memorybox.js?v=14"></script>
+<script src="./memorybox.js?v=15"></script>
 <script src="./boxfill.js?v=4"></script>
 <script src="./newbadge.js?v=2"></script>
 <script src="./monthcard.js?v=5"></script> 
@@ -4102,33 +4102,33 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./expiryalert.js?v=2"></script>
 <script src="./toolbrief.js"></script> 
 <script src="./placefilter.js?v=2"></script> 
-<script src="./nursing.js?v=5"></script>
+<script src="./nursing.js?v=6"></script>
 <script src="./openhours.js?v=1"></script>
 <script src="./outingsmart.js?v=6"></script>
-<script src="./photos.js?v=2"></script>
+<script src="./photos.js?v=3"></script>
 <script src="./babyphoto.js?v=2"></script>
-<script src="./voice.js?v=9"></script>
+<script src="./voice.js?v=10"></script>
 <script src="./waveform.js?v=3"></script>
-<script src="./voicereel.js?v=3"></script> 
+<script src="./voicereel.js?v=4"></script> 
 <script src="./milestonebook.js"></script>
 <script src="./milestonesync.js"></script>
 <script src="./data.js?v=4"></script>
-<script src="./notes.js?v=3"></script>
-<script src="./sealed.js?v=6"></script>
-<script src="./firstfill.js?v=5"></script>
+<script src="./notes.js?v=4"></script>
+<script src="./sealed.js?v=7"></script>
+<script src="./firstfill.js?v=6"></script>
 <!-- 우리의 문답 — 저장 · 알림 · 코인을 문답 화면과 같이 쓴다 (홈에서 바로 쓰기) -->
 <script src="./qacore.js?v=10"></script>
-<script src="./diary.js?v=10"></script>
-<script src="./photobook.js?v=7"></script>
-<script src="./premium.js?v=4"></script>
+<script src="./diary.js?v=11"></script>
+<script src="./photobook.js?v=8"></script>
+<script src="./premium.js?v=5"></script>
     <!-- 🎁 출시 기념 무료 개방 (구글 결제 붙이기 전까지) -->
     <script src="./plusfree.js?v=7"></script>
 <script src="./anniversaries.js?v=2"></script>
-<script src="./home.js?v=6"></script>
- <script src="./homefix.js?v=12"></script>
-<script src="./weekly.js?v=7"></script>
+<script src="./home.js?v=7"></script>
+ <script src="./homefix.js?v=13"></script>
+<script src="./weekly.js?v=8"></script>
 <script src="./postcard.js?v=4"></script>
-<script src="./export.js?v=6"></script>
+<script src="./export.js?v=7"></script>
 <!-- 🕰 시간 바퀴 — 손가락을 직접 따라간다 (아이폰에서 바퀴가 잘 안 돌던 것) -->
 <script src="./timewheel.js?v=1"></script>
 <script src="./sleeppicker.js?v=3"></script>
@@ -4143,7 +4143,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./sleepguard.js?v=2"></script>
 <script src="./sleepwindow.js?v=4"></script>
 <!-- 재우기 소리 — 백색소음 · 빗소리 · 엄마 배 속 · 오르골 자장가. 폰이 직접 만든다 (소리 파일 없음). 까만 밤 화면 · 잠들었어요 -->
-<script src="./sleepsound.js?v=3"></script>
+<script src="./sleepsound.js?v=4"></script>
 <!-- 방금 기록 되돌리기 — 저장 뒤 5초 동안 '되돌리기' (저장을 제일 바깥에서 감싼다) -->
 <script src="./recundo.js?v=2"></script>
 <!-- 이유식 달력(식단 · 새 재료 · 알레르기)을 부부 폰에 같이 -->
@@ -4151,20 +4151,20 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./bedtime.js?v=2"></script>
 <script src="./daysend.js?v=1"></script>
 <script src="./carelog.js?v=1"></script>
-<script src="./recap.js?v=2"></script>
+<script src="./recap.js?v=3"></script>
 <script src="./joinhello.js?v=1"></script>
 <!-- 밤사이 — 아침에 홈 위쪽에 어젯밤 한 장 (기록마다 누가 남겼는지도 붙인다) -->
 <script src="./nightcard.js?v=2"></script>
-<script src="./remind.js?v=3"></script>
+<script src="./remind.js?v=4"></script>
     <script src="./carealarm.js?v=5"></script>
     <!-- 바꿀 때 알림 — 이유식 단계 · 컵 · 젖꼭지 · 카시트 어깨끈을 그날 아침 폰으로 (서버 nextStepDaily 가 보낸다) -->
     <script src="./nextstep.js?v=1"></script>
-    <script src="./pushcheck.js?v=9"></script>
-    <script src="./feedback.js?v=6"></script>
+    <script src="./pushcheck.js?v=10"></script>
+    <script src="./feedback.js?v=7"></script>
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
-    <script src="./inapp.js?v=1"></script>
+    <script src="./inapp.js?v=2"></script>
 <script src="./memories.js"></script>    
-<script src="./firstwords.js?v=7"></script>
+<script src="./firstwords.js?v=8"></script>
 <script src="./babytab.js"></script> 
 <script src="./homelayout.js?v=4"></script>
 <script src="./settingscards.js?v=6"></script>
@@ -4172,13 +4172,13 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./feverguard.js?v=3"></script> 
 <script src="./mobile.js?v=3"></script>
 <script src="./fit.js"></script>
-<script src="./emergency119.js?v=6"></script>
+<script src="./emergency119.js?v=7"></script>
 <script src="./libraryplus.js?v=5"></script>
 <script src="./infopick.js?v=11"></script>
 <script src="./sosplus.js?v=2"></script>
 <!-- 🍎 아이폰은 홈 화면에 담아둔 앱에만 알림을 준다.
      그 안내를 띄운다. 안드로이드·PC 에서는 아무 일도 안 한다. -->
-<script src="./iospush.js?v=1"></script>
+<script src="./iospush.js?v=2"></script>
 <!-- 💩 기저귀 시트 — 옛 이름을 진짜 기록 시트로 보내준다 -->
 <script src="./diapersheet.js?v=1"></script>
 <!-- ← 안드로이드 뒤로가기 — 덮은 화면을 닫는다. 앱이 꺼지지 않게 -->
@@ -4188,13 +4188,13 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 창이 화면보다 길어지면 창 안에서 스크롤되게 — 큰 글씨 폰 · 작은 폰 · 가로 화면의 마지막 안전망 -->
 <script src="./sheetfit.js?v=2"></script>
 <!-- 💉 예방접종 일정 (질병관리청 표준일정) -->
-<script src="./vaccine.js?v=4"></script>
+<script src="./vaccine.js?v=5"></script>
 <!-- 🕯️ 가까운 날에 열리는 봉인 편지 -->
 <script src="./sealsoon.js?v=3"></script>
 <!-- 🎨 하단 탭 아이콘(icons.js)은 탭 줄(</nav>) 바로 다음으로 옮겼다 -->
 
 <!-- 💩 기저귀 바텀시트 모달 -->
-<div id="diaper-bottom-sheet" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
+<div id="diaper-bottom-sheet" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 9999; flex-direction: column; justify-content: flex-end;">
     <div class="box-main" style="border-radius: 24px 24px 0 0; padding: 24px 20px 40px; animation: slideUp 0.3s ease-out;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <!-- 🌟 제목 부드럽게 변경! -->
@@ -4344,7 +4344,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 </div>
 
 <!-- 💌 1회성 남편 강제 소환 바텀시트 (온보딩 직후 딱 1번만 등장) -->
-<div id="invite-bottom-sheet" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999; justify-content: center; align-items: flex-end; backdrop-filter: blur(2px);">
+<div id="invite-bottom-sheet" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999; justify-content: center; align-items: flex-end; backdrop-filter: blur(2px);">
     <div style="background: #FFFFFF; width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 32px 24px 40px; box-sizing: border-box; animation: slideUp 0.4s cubic-bezier(0.1, 1, 0.2, 1); text-align: center; position: relative;">
         
         <h2 class="serif-display" style="font-size: 22px; font-weight: 700; color: #4A413C; margin: 6px 0 10px 0; line-height: 1.45;">
@@ -4587,7 +4587,7 @@ body { overflow-x: hidden !important; } /* 가로로 튀어나오는 모든 찌�
 <style>
 /* ✨ 바텀 시트 애니메이션 & 디자인 CSS */
 .bottom-sheet-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999;
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999;
     display: flex; align-items: flex-end; opacity: 0; pointer-events: none;
     transition: opacity 0.3s ease; backdrop-filter: blur(2px);
 }

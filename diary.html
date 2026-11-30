@@ -102,7 +102,7 @@
                      color: var(--sub); cursor: pointer; }
 
         /* 아래에서 올라오는 창 · 가운데 창 */
-        .sheet-wrap { position: fixed; inset: 0; z-index: 9000; background: rgba(43,36,30,0.45); display: none;
+        .sheet-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 9000; background: rgba(43,36,30,0.45); display: none;
                       align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .25s; }
         .sheet-wrap.on { display: flex; }
         .sheet-wrap.show { opacity: 1; }
@@ -145,7 +145,7 @@
         .ask-count { font-size: 12px; font-weight: 600; color: var(--mute); text-align: right; margin-top: 8px; }
         #ask-area:disabled { background: transparent; color: var(--mute); }
 
-        .pv-wrap { position: fixed; inset: 0; z-index: 9100; background: rgba(43,36,30,0.55); display: none; align-items: center;
+        .pv-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 9100; background: rgba(43,36,30,0.55); display: none; align-items: center;
                    justify-content: center; padding: 18px; opacity: 0; transition: opacity .25s; }
         .pv-wrap.on { display: flex; }
         .pv-wrap.show { opacity: 1; }
@@ -163,7 +163,7 @@
         .pv-foot { padding: 16px 22px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line);
                    text-align: center; background: var(--paper); flex-shrink: 0; }
 
-        .cf-wrap { position: fixed; inset: 0; z-index: 9300; background: rgba(43,36,30,0.45); display: flex; align-items: center;
+        .cf-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 9300; background: rgba(43,36,30,0.45); display: flex; align-items: center;
                    justify-content: center; padding: 24px; }
         .cf { width: 100%; max-width: 320px; background: var(--paper); border-radius: 20px; padding: 26px 20px 18px; text-align: center; }
         .cf-t { font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--ink); word-break: keep-all; }
@@ -173,7 +173,7 @@
         .cf-no { background: #FFF; border: 1px solid var(--line); color: var(--sub); }
         .cf-ok { background: var(--ink); border: none; color: #FFFDF9; }
 
-        .setup { position: fixed; inset: 0; z-index: 9500; background: rgba(43,36,30,0.5); display: none; align-items: center;
+        .setup { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 9500; background: rgba(43,36,30,0.5); display: none; align-items: center;
                  justify-content: center; padding: 24px; }
         .setup-card { width: 100%; max-width: 330px; background: var(--paper); border-radius: 24px; padding: 30px 22px 22px; text-align: center; }
         .setup-btns { display: flex; gap: 10px; margin-top: 24px; }
@@ -1139,7 +1139,7 @@
     </script>
 
     <!--        100쪽마다 책 한 권이 꽂히는 책장 -->
-    <script src="bookshelf.js?v=4"></script>
+    <script src="bookshelf.js?v=5"></script>
     <!-- 📖 종이책 알림 신청 — 진짜로 남긴다 -->
     <script src="paperbook.js?v=2"></script>
 </body>

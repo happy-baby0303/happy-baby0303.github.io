@@ -92,7 +92,7 @@
         var s = document.createElement('style');
         s.id = 'preterm-css';
         s.textContent =
-            '#pt-sheet{position:fixed;inset:0;z-index:10000001;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;}' +
+            '#pt-sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10000001;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;}' +
             '#pt-sheet .pt-box{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:' + PAPER + ';border-radius:24px 24px 0 0;' +
                 'padding:12px 22px calc(24px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;color:' + INK + ';text-align:left;}' +
             '#pt-sheet .pt-grab{width:36px;height:4px;border-radius:4px;background:#E5DDD2;margin:0 auto 18px;}' +

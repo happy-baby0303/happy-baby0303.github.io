@@ -159,7 +159,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "diary-box";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
 
         var body = list.length
             ? list.map(function (e) {
@@ -260,7 +260,7 @@
         '#home-qa-card .qa-card{background:#FFFDF9;border:1px solid #EFE7DC;border-radius:20px;padding:22px 20px 16px;margin-bottom:16px;}' +
         '#home-qa-card .qa-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}' +
         '#home-qa-card .qa-foot .qa-meta{padding:4px 0;}' +
-        '#qa-sheet{position:fixed;inset:0;z-index:100003;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;' +
+        '#qa-sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100003;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;' +
             'justify-content:center;opacity:0;transition:opacity .22s;}' +
         '#qa-sheet.show{opacity:1;}' +
         '#qa-sheet .qa-sheet-in{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;' +

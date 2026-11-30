@@ -7633,7 +7633,7 @@ window.showConfirm = function(message, onConfirm, icon = '🚨', confirmText = '
         const w = document.createElement('div');
         w.id = 'ask-sheet';
         // ⚠️ background: var(--bg-card) 로 적으면 공통 카드 규칙(테두리 · 누르면 줄어듦)에 걸린다 — background-color
-        w.setAttribute('style', 'position:fixed; inset:0; z-index:1000000; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;');
+        w.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:1000000; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;');
         w.innerHTML = '<div role="dialog" aria-modal="true" style="width:100%; max-width:340px; max-height:100%; overflow-y:auto; background-color:var(--bg-card); border-radius:22px; padding:24px 20px 16px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.15);">' + inner + '</div>';
         w.addEventListener('click', (e) => { if (e.target === w) finish(null); });
         document.body.appendChild(w);
@@ -7900,7 +7900,7 @@ window.openPrivacy = function () {
     if (document.getElementById('privacy-sheet')) return;
     const w = document.createElement('div');
     w.id = 'privacy-sheet';
-    w.style.cssText = 'position:fixed; inset:0; z-index:10000003; background:var(--bg-main, #FAF7F2); display:flex; flex-direction:column;';
+    w.style.cssText = 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:10000003; background:var(--bg-main, #FAF7F2); display:flex; flex-direction:column;';
     w.innerHTML = '<div style="display:flex; align-items:center; justify-content:space-between; padding:calc(14px + env(safe-area-inset-top, 0px)) 18px 12px; border-bottom:1px solid var(--border, #EDE6DE);">' +
         '<div style="font-size:16px; font-weight:800; color:var(--text-m, #4A413C);">개인정보처리방침</div>' +
         '<div onclick="document.getElementById(\'privacy-sheet\').remove()" style="padding:8px 4px 8px 16px; font-size:14.5px; font-weight:800; color:#7F77DD; cursor:pointer;">닫기</div></div>' +
@@ -8183,7 +8183,7 @@ window.sendKakaoInvite = function(role = 'master', label) {
                 <span style="font-size:24px;">${icon}</span><div style="flex:1; text-align:left;"><div style="font-size:15.5px; font-weight:800; color:var(--text-m);">${l}</div><div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px;">${sub}</div></div></div>`;
         const w = document.createElement('div');
         w.id = 'who-sheet';
-        w.style.cssText = 'position:fixed; inset:0; z-index:100005; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;';
+        w.style.cssText = 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100005; background:rgba(43,36,30,0.5); display:flex; align-items:flex-end; justify-content:center;';
         w.onclick = (e) => { if (e.target === w) w.remove(); };
         w.innerHTML = `<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:24px 24px 0 0; padding:24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">
             <div style="font-size:18px; font-weight:900; color:var(--text-m);">누구를 초대할까요?</div>
@@ -13329,7 +13329,7 @@ function msStageHead(st, si, done, total, open, isNow) {
                     <circle cx="21" cy="21" r="${R}" fill="none" stroke="#EDE6DE" stroke-width="4"></circle>
                     ${done ? `<circle cx="21" cy="21" r="${R}" fill="none" stroke="#B98A2E" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C * done / total).toFixed(2)} ${C.toFixed(2)}"></circle>` : ''}
                 </svg>
-                <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; letter-spacing: -0.5px; color: ${done ? '#8A6A2A' : '#A3958A'};">${done}<span style="font-size: 9px; font-weight: 800; opacity: 0.75;">/${total}</span></span>
+                <span style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; letter-spacing: -0.5px; color: ${done ? '#8A6A2A' : '#A3958A'};">${done}<span style="font-size: 9px; font-weight: 800; opacity: 0.75;">/${total}</span></span>
             </div>`;
     return `
         <div class="ms-stage" data-stage="${si}" role="button" aria-expanded="${open ? 'true' : 'false'}" onclick="window.msToggleStage(${si})" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; margin: 0 0 10px; border-radius: 18px; cursor: pointer; background: var(--bg-card); border: 1px solid ${isNow ? 'rgba(185, 138, 46, 0.5)' : 'var(--border)'};">

@@ -284,7 +284,7 @@
             if (peaks) {
                 wave.innerHTML =
                     waveSVG(peaks, "var(--border)") +
-                    '<div id="reel-fill" style="position:absolute; inset:0; clip-path:inset(0 100% 0 0); ' +
+                    '<div id="reel-fill" style="position:absolute; top:0;right:0;bottom:0;left:0;inset:0; clip-path:inset(0 100% 0 0); ' +
                         '-webkit-clip-path:inset(0 100% 0 0);">' + waveSVG(peaks, GOLD) + '</div>';
             } else {
                 wave.innerHTML = '<div style="height:' + BARS_H + 'px;"></div>';
@@ -330,7 +330,7 @@
         var wrap = document.createElement("div");
         wrap.id = SHEET;
         wrap.setAttribute("style",
-            "position:fixed; inset:0; z-index:100004; background:var(--bg-main); " +
+            "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:var(--bg-main); " +
             "overflow-y:auto; -webkit-overflow-scrolling:touch;");
 
         wrap.innerHTML =

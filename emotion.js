@@ -1464,7 +1464,7 @@
             wrap.id = "letterbox-modal";
             document.body.appendChild(wrap);
         }
-       wrap.setAttribute("style", "position:fixed; inset:0; z-index:9999; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+       wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:9999; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
 wrap.innerHTML =
 // 🚨 아이폰 상태표시줄 및 노치 영역만큼 알아서 띄워주는 안전장치(env) 장착!
 '<div style="max-width:520px; margin:0 auto; padding:calc(24px + env(safe-area-inset-top)) 20px 60px;">' +
@@ -1740,7 +1740,7 @@ wrap.innerHTML =
             wrap.id = "sleepmap-modal";
             document.body.appendChild(wrap);
         }
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:9999; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:9999; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
         wrap.innerHTML =
         '<div style="max-width:520px; margin:0 auto; padding:0 20px 60px;">' +
             // 붙어 다니던 속성은 지우고 배경색과 여백만 남긴다

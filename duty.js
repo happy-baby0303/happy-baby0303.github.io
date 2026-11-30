@@ -274,7 +274,7 @@
         var old = document.getElementById("duty-sheet"); if (old) old.remove();
         var w = document.createElement("div");
         w.id = "duty-sheet";
-        w.setAttribute("style", "position:fixed;inset:0;z-index:100006;background:rgba(43,36,30,0.5);display:flex;align-items:flex-end;justify-content:center;");
+        w.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100006;background:rgba(43,36,30,0.5);display:flex;align-items:flex-end;justify-content:center;");
         w.onclick = function (e) { if (e.target === w) w.remove(); };
         w.innerHTML = '<div style="width:100%;max-width:480px;background:var(--bg-card);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box;">' + inner + '</div>';
         document.body.appendChild(w);

@@ -324,7 +324,7 @@
         if (!wrap) {
             wrap = document.createElement("div");
             wrap.id = "seal-sheet";
-            wrap.setAttribute("style", "position:fixed; inset:0; z-index:100003; background:rgba(35,29,24,0.6); display:flex; align-items:flex-end; justify-content:center;");
+            wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100003; background:rgba(35,29,24,0.6); display:flex; align-items:flex-end; justify-content:center;");
             wrap.onclick = function (e) { if (e.target === wrap) window.closeSealSheet(); };
             document.body.appendChild(wrap);
             document.body.style.overflow = "hidden";
@@ -417,7 +417,7 @@
 
         var w = document.createElement("div");
         w.id = "sealed-view";
-        w.setAttribute("style", "position:fixed; inset:0; z-index:100003; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100003; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
         w.innerHTML =
         '<div style="max-width:520px; margin:0 auto; padding:0 22px 60px;">' +
             '<div style="display:flex; justify-content:flex-end; padding:20px 0 6px;">' +
@@ -494,7 +494,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "sealed-box";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:var(--bg-main); overflow-y:auto; -webkit-overflow-scrolling:touch;");
 
         var body = list.length
             ? list.map(sealCard).join("")

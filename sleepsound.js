@@ -586,7 +586,7 @@
     var old = $('sleepsound-sheet'); if (old) old.remove();
     var w = document.createElement('div');
     w.id = 'sleepsound-sheet';
-    w.setAttribute('style', 'position:fixed; inset:0; z-index:7100; background:rgba(0,0,0,0.45); display:flex; align-items:flex-end; justify-content:center;');
+    w.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:7100; background:rgba(0,0,0,0.45); display:flex; align-items:flex-end; justify-content:center;');
     w.innerHTML = sheetHTML();
     w.addEventListener('click', function (e) { if (e.target === w) window.closeSleepSounds(); });
     w.querySelector('[data-ss="close"]').onclick = window.closeSleepSounds;
@@ -635,7 +635,7 @@
     var n = document.createElement('div');
     n.id = 'sleepsound-night';
     n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true'); n.setAttribute('aria-label', '재우기 소리 밤 화면');
-    n.setAttribute('style', 'position:fixed; inset:0; z-index:10000005; background-color:#000; display:flex; align-items:center; justify-content:center; padding:24px; box-sizing:border-box; -webkit-user-select:none; user-select:none; touch-action:manipulation;');
+    n.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:10000005; background-color:#000; display:flex; align-items:center; justify-content:center; padding:24px; box-sizing:border-box; -webkit-user-select:none; user-select:none; touch-action:manipulation;');
     n.innerHTML = '<div data-ss="wrap" style="width:100%; max-width:320px; text-align:center; transition:opacity 1.2s ease;">' +
         '<div data-ss="name" style="font-size:15px; font-weight:800; color:#7D77A8;"></div>' +
         '<div data-ss="big" style="font-size:54px; font-weight:900; color:#B3ADDB; letter-spacing:-1px; margin-top:8px; font-variant-numeric:tabular-nums;"></div>' +

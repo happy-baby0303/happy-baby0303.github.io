@@ -604,7 +604,7 @@
             }).join('') + '</table>';
         var wrap = document.createElement('div');
         wrap.id = 'leap-sheet';
-        wrap.setAttribute('style', 'position:fixed; inset:0; z-index:100002; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;');
+        wrap.setAttribute('style', 'position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;');
         wrap.onclick = function (ev) { if (ev.target === wrap) wrap.remove(); };
         wrap.innerHTML =
             '<div style="width:100%; max-width:520px; max-height:86vh; overflow-y:auto; overscroll-behavior:contain; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(30px + env(safe-area-inset-bottom, 0px));">' +

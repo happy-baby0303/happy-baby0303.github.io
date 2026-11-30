@@ -273,7 +273,7 @@
 
         var wrap = document.createElement("div");
         wrap.id = "upsell-sheet";
-        wrap.setAttribute("style", "position:fixed; inset:0; z-index:100002; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
+        wrap.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100002; background:rgba(35,29,24,0.55); display:flex; align-items:flex-end; justify-content:center;");
         wrap.onclick = function (e) { if (e.target === wrap) window.closeUpsell(); };
 
         // 누른 기능을 맨 위에 — 열 줄 가운데 어디에 있는지 찾지 않게
