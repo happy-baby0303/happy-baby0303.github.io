@@ -314,13 +314,13 @@ function generateCardHTML(item, rank) {
 function runBottleEngine() {
     if (isFavViewMode) return; 
 
-    const age = document.getElementById('filter-age')?.value || 'all';
-    const rejection = document.getElementById('filter-rejection')?.value || 'all';
-    const material = document.getElementById('filter-material')?.value || 'all';
-    const antiColic = document.getElementById('filter-anticolic')?.value || 'all';
-    const compatible = document.getElementById('filter-compatible')?.value || 'all';
-    const price = document.getElementById('filter-price')?.value || 'all';
-    const sterilization = document.getElementById('filter-sterilization')?.value || 'all';
+    const age = (document.getElementById('filter-age') || {}).value || 'all';
+    const rejection = (document.getElementById('filter-rejection') || {}).value || 'all';
+    const material = (document.getElementById('filter-material') || {}).value || 'all';
+    const antiColic = (document.getElementById('filter-anticolic') || {}).value || 'all';
+    const compatible = (document.getElementById('filter-compatible') || {}).value || 'all';
+    const price = (document.getElementById('filter-price') || {}).value || 'all';
+    const sterilization = (document.getElementById('filter-sterilization') || {}).value || 'all';
     
     const resultArea = document.getElementById('bottle-result-area');
     const isFilterActive = (age !== 'all' || rejection !== 'all' || material !== 'all' || antiColic !== 'all' || compatible !== 'all' || price !== 'all' || sterilization !== 'all');

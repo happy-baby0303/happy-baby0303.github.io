@@ -1,3 +1,6 @@
+/* ⚠️ 이 파일에는 ?. (옵셔널 체이닝) · ?? 를 쓰지 않는다.
+      크롬 80 이전 웹뷰(안드로이드 10 이 처음 깔고 나오는 크롬 74 등)는 그 글자 하나 때문에 이 파일 전체를 못 읽어서,
+      앱이 빈 홈('지금 우리 아기 - - -')에서 멈췄다. (a && a.b) · (a || {}).b 로 풀어 쓴다 — tools/es2019.cjs 로 확인 */
 // 🛡️ XSS 방어막 (태그 무력화 엔진)
 window.escapeHTML = function(text) {
     if (!text) return '';
@@ -132,7 +135,7 @@ window.switchBabyProfile = function(suffixId) {
     window.currentBabySuffix = suffixId;
     if(navigator.vibrate) navigator.vibrate(15);    
     const profiles = window.getBabyProfiles();
-    const targetName = profiles.find(p => p.id === suffixId)?.name || '우리아기';
+    const targetName = (profiles.find(p => p.id === suffixId) || {}).name || '우리아기';
 
     // 🎬 화면을 스무스하게 덮는 암전 트랜지션
     const overlay = document.createElement('div');
@@ -2852,7 +2855,7 @@ window.uploadPhoto = function(input) {
                 if (window.storage && window.uploadString && window.getDownloadURL) {
                     try {
                         // 🚨 1. 로그인 검증 (안 되어있으면 칼같이 차단!)
-                        const uid = window.auth?.currentUser?.uid;
+                        const uid = ((window.auth && window.auth.currentUser) || {}).uid;
                         if (!uid) {
                             if(typeof window.showToast === 'function') window.showToast("사진은 로그인한 뒤에 담을 수 있어요");
                             return;
@@ -4694,7 +4697,7 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
             const pick = (id, def) => {
                 const el = document.getElementById(id);
                 if (el && el.__wheel && el.__wheel.value !== undefined) return String(el.__wheel.value).padStart(2, '0');
-                return document.querySelector('#' + id + ' .active')?.dataset.val || def;
+                return ((document.querySelector('#' + id + ' .active') || {}).dataset || {}).val || def;
             };
             const m = pick('picker-month', "01");
             const d = pick('picker-day', "01");
@@ -10388,7 +10391,7 @@ window.handleImageSelection = function(event) {
 if (window.storage && window.uploadString && window.getDownloadURL) {
     try {
         // 🚨 로그인 검증 (안 되어있으면 칼같이 차단!)
-        const uid = window.auth?.currentUser?.uid;
+        const uid = ((window.auth && window.auth.currentUser) || {}).uid;
         if (!uid) {
             window.showToast("🔐 사진 첨부는 로그인 후 이용할 수 있어요");
             return;
@@ -10596,7 +10599,7 @@ window.submitPost = function(btnElement) {
         window.closeWriteModal();
         window.renderCommunityFeed(); 
 
-        if (document.getElementById('postDetailPage')?.classList.contains('active')) {
+        if ((document.getElementById('postDetailPage') || document.createElement('i')).classList.contains('active')) {
             window.openPostDetail(window.currentActivePostId);
         }
     }, 500);
@@ -11021,7 +11024,7 @@ window.startCommentRealtimeSync = function() {
 
         localStorage.setItem('tosil_community_comments', JSON.stringify(allComments));
 
-        if (document.getElementById('postDetailPage')?.classList.contains('active')) {
+        if ((document.getElementById('postDetailPage') || document.createElement('i')).classList.contains('active')) {
             if (currentPostId && typeof window.renderComments === 'function') {
                 window.renderComments(currentPostId);
             }
@@ -11849,9 +11852,9 @@ window.unlinkKakao = function() {
 
 // 1. 임시저장 실행 & 알림 함수 (데이터를 실제로 저장하는 녀석)
 window.savePostDraft = function(showToast = false) {
-    const cat = document.getElementById('writeCategory')?.value || '';
-    const title = document.getElementById('writeTitle')?.value || '';
-    const content = document.getElementById('writeContent')?.value || '';
+    const cat = (document.getElementById('writeCategory') || {}).value || '';
+    const title = (document.getElementById('writeTitle') || {}).value || '';
+    const content = (document.getElementById('writeContent') || {}).value || '';
     const images = window.attachedImages || [];
     
     // 내용이 단 한 글자라도 있으면 로컬에 저장
@@ -11926,8 +11929,8 @@ window.openWriteModal = function() {
 // 4. 모달 닫기 (저장 및 알림)
 window.closeWriteModal = function() {
     if (!window.editingPostId) {
-        const title = document.getElementById('writeTitle')?.value || '';
-        const content = document.getElementById('writeContent')?.value || '';
+        const title = (document.getElementById('writeTitle') || {}).value || '';
+        const content = (document.getElementById('writeContent') || {}).value || '';
         const images = window.attachedImages || [];
         
         if (title.trim() || content.trim() || images.length > 0) {
@@ -12119,7 +12122,7 @@ window.applyNoticeToUI = function() {
     const mainWrapper = document.getElementById('home-main-banner-wrapper');
     const mainText = document.getElementById('home-main-banner-text');
     if (mainWrapper && mainText) {
-        if (window.appNotices?.main?.isActive && window.appNotices?.main?.text) {
+        if (((window.appNotices || {}).main || {}).isActive && ((window.appNotices || {}).main || {}).text) {
             mainText.innerText = window.appNotices.main.text;
             mainWrapper.style.display = 'flex';
         } else {
@@ -12130,7 +12133,7 @@ window.applyNoticeToUI = function() {
     const commWrapper = document.getElementById('community-notice-wrapper');
     const commText = document.getElementById('community-notice-text');
     if (commWrapper && commText) {
-        if (window.appNotices?.community?.isActive && window.appNotices?.community?.text) {
+        if (((window.appNotices || {}).community || {}).isActive && ((window.appNotices || {}).community || {}).text) {
             commText.innerText = window.appNotices.community.text;
             commWrapper.style.display = 'flex';
         } else {
@@ -12156,8 +12159,8 @@ let noticeRetryTimer = setInterval(() => {
 // 🛠️ 관리자 전용 공지사항 컨트롤러 (ON/OFF 스위치)
 // ==========================================
 window.openNoticeController = function() {
-    const mData = window.appNotices?.main || { text: "", isActive: false };
-    const cData = window.appNotices?.community || { text: "", isActive: false };
+    const mData = (window.appNotices || {}).main || { text: "", isActive: false };
+    const cData = (window.appNotices || {}).community || { text: "", isActive: false };
     
     const mBtnStyle = mData.isActive ? "background:#7F77DD; color:#3B322C;" : "background:#3F3F46; color:#B5A99E;";
     const mBtnText = mData.isActive ? "ON (켜짐)" : "OFF (꺼짐)";
@@ -12246,11 +12249,11 @@ window.saveNoticeToDB = async function() {
     }
 
     // 2. 입력값 가져오기
-    const mainText = document.getElementById('admin-input-main-notice')?.value.trim() || "";
-    const mainActive = document.getElementById('btn-toggle-main')?.getAttribute('data-active') === 'true';
+    const mainText = (document.getElementById('admin-input-main-notice') || { value: '' }).value.trim() || "";
+    const mainActive = (document.getElementById('btn-toggle-main') || document.createElement('i')).getAttribute('data-active') === 'true';
     
-    const commText = document.getElementById('admin-input-comm-notice')?.value.trim() || "";
-    const commActive = document.getElementById('btn-toggle-comm')?.getAttribute('data-active') === 'true';
+    const commText = (document.getElementById('admin-input-comm-notice') || { value: '' }).value.trim() || "";
+    const commActive = (document.getElementById('btn-toggle-comm') || document.createElement('i')).getAttribute('data-active') === 'true';
 
     if (mainActive && !mainText) return window.showToast("⚠️ 홈 배너에 띄울 내용이 비어있습니다.");
     if (commActive && !commText) return window.showToast("⚠️ 맘수다 공지에 띄울 내용이 비어있습니다.");
@@ -12411,8 +12414,8 @@ window.blockUser = function(id, type) {
         return window.showToast("🚨 최고 관리자는 차단할 수 없습니다.");
     }
     
-    document.getElementById('post-action-sheet')?.remove();
-    document.getElementById('comment-action-sheet')?.remove();
+    (document.getElementById('post-action-sheet') || document.createElement('i')).remove();
+    (document.getElementById('comment-action-sheet') || document.createElement('i')).remove();
     
     window.showConfirm(`정말 <b>${targetName}</b>님을 차단하시겠습니까?<br>앞으로 이 사용자의 글과 댓글이 더 이상 보이지 않습니다.`, function() {
         let blockedUsers = JSON.parse(localStorage.getItem('tosil_blocked_users')) || [];
@@ -13872,8 +13875,8 @@ window.calcSleepRange = function() {
     const totalText = document.getElementById('v-sleep-total-text');
     const amountHidden = document.getElementById('v-sleep-amount');
     
-    const sDateVal = document.getElementById('v-sleep-start-date')?.value;
-    const sTimeVal = document.getElementById('v-sleep-start-time')?.value;
+    const sDateVal = (document.getElementById('v-sleep-start-date') || {}).value;
+    const sTimeVal = (document.getElementById('v-sleep-start-time') || {}).value;
 
     if (!sDateVal || !sTimeVal) return;
 
@@ -13899,8 +13902,8 @@ window.calcSleepRange = function() {
     }
 
     // 2. "일어난 상태" (종료 시간이 입력된 상태)
-    const eDateVal = document.getElementById('v-sleep-end-date')?.value;
-    const eTimeVal = document.getElementById('v-sleep-end-time')?.value;
+    const eDateVal = (document.getElementById('v-sleep-end-date') || {}).value;
+    const eTimeVal = (document.getElementById('v-sleep-end-time') || {}).value;
 
     if (!eDateVal || !eTimeVal) return;
 
@@ -13992,7 +13995,7 @@ window.setWakeTimeNow = function() {
     /* ⚠️ 잠든 바로 그 분에 '방금 깼어요' 를 누르면 깬 시간 = 잠든 시간(0분)이라, 창이 '새로 재우기' 모습으로 돌아가고
           저장 단추도 '방금 잠들었어요' 가 되어 눌러도 계속 자는 중이었다. 그 저장의 되돌리기도 '자는 중' 으로 돌렸다 (CS).
           빠른 기록 단추(sleep_end · Math.max(1, …))처럼 1분 잔 걸로 맞추고, 깬 시간 칸은 펼쳐 둔다 */
-    const sDv = document.getElementById('v-sleep-start-date')?.value, sTv = document.getElementById('v-sleep-start-time')?.value;
+    const sDv = (document.getElementById('v-sleep-start-date') || {}).value, sTv = (document.getElementById('v-sleep-start-time') || {}).value;
     if (sDv && sTv) {
         const startMs = new Date(`${sDv}T${sTv}:00`).getTime();
         if (!isNaN(startMs) && now.getTime() - startMs < 60000) now = new Date(startMs + 60000);

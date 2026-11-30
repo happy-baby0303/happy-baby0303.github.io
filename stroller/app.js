@@ -171,7 +171,7 @@ function renderVS() {
                     <th style="color:#6B31F6; font-weight:900; padding:10px; width: 37%;">${i2.name}</th>
                 </tr>
                 <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">💰 공식가</td><td>${i1.price.toLocaleString()}원</td><td>${i2.price.toLocaleString()}원</td></tr>
-                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">💸 추가비용</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${(i1.hiddenTax?.cost || 0).toLocaleString()}원</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${(i2.hiddenTax?.cost || 0).toLocaleString()}원</td></tr>
+                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">💸 추가비용</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${((i1.hiddenTax || {}).cost || 0).toLocaleString()}원</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${((i2.hiddenTax || {}).cost || 0).toLocaleString()}원</td></tr>
                 <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">🪶 무게</td><td>${i1.specs.weight}kg</td><td>${i2.specs.weight}kg</td></tr>
                 <tr><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">👶 2인확장</td><td>${i1.expand.includes('⭕')?'가능':'불가'}</td><td>${i2.expand.includes('⭕')?'가능':'불가'}</td></tr>
             </table>
@@ -285,20 +285,20 @@ function generateCardHtml(item) {
     const tabsHtml = `<div class="card-tabs"><div id="btn-${cId}-spec" class="tab-btn active" onclick="forceSwitchTab(${cId}, 'spec')">기본 스펙</div><div id="btn-${cId}-fact" class="tab-btn" onclick="forceSwitchTab(${cId}, 'fact')">써보면</div><div id="btn-${cId}-sim" class="tab-btn sim-tab-btn" onclick="forceSwitchTab(${cId}, 'sim')">카시트 호환</div></div>`;
 
     // 5. 가격 영수증
-    const realPrice = item.price + (item.hiddenTax?.cost || 0);
+    const realPrice = item.price + ((item.hiddenTax || {}).cost || 0);
     let taxHtml = `<div class="receipt-box"><div class="receipt-row"><span>공식 출고가</span><span>${item.price.toLocaleString()}원</span></div>`;
-    if (item.hiddenTax?.cost > 0) {
+    if ((item.hiddenTax || {}).cost > 0) {
         taxHtml += `<div class="receipt-row" style="color:#E32636;"><span>+ 따로 사는 것</span><span>+${item.hiddenTax.cost.toLocaleString()}원</span></div><div class="receipt-desc">※ ${String(item.hiddenTax.items).replace(/\s*필수\s*$/, '')}</div>`;
     } else {
         taxHtml += `<div class="receipt-desc" style="color:#059669;">※ 따로 살 것 없음</div>`;
     }
     taxHtml += `<div class="receipt-total"><span>합치면</span><span style="color:#7F77DD;">${realPrice.toLocaleString()}원</span></div></div>`;
 
-    const asClass = item.asInfo?.status === 'good' ? 'as-good' : (item.asInfo?.status === 'warn' ? 'as-warn' : 'as-bad');
+    const asClass = (item.asInfo || {}).status === 'good' ? 'as-good' : ((item.asInfo || {}).status === 'warn' ? 'as-warn' : 'as-bad');
     /* 'A/S 무난한 편' 제목 밑에 '글로벌 4년 보증 우수' 가 붙어 제목과 내용이 따로 놀았다 */
-    const asTitle = item.asInfo?.status === 'good' ? 'A/S' : (item.asInfo?.status === 'warn' ? 'A/S 미리 볼 것' : 'A/S 주의');
-    const asText = String(item.asInfo?.text || '').trim();
-    const asIcon = item.asInfo?.status === 'good' ? '🛡️' : (item.asInfo?.status === 'warn' ? '👀' : '⚠️');
+    const asTitle = (item.asInfo || {}).status === 'good' ? 'A/S' : ((item.asInfo || {}).status === 'warn' ? 'A/S 미리 볼 것' : 'A/S 주의');
+    const asText = String((item.asInfo || {}).text || '').trim();
+    const asIcon = (item.asInfo || {}).status === 'good' ? '🛡️' : ((item.asInfo || {}).status === 'warn' ? '👀' : '⚠️');
 
     // 6. 구매 버튼 ('최저가' 는 입증할 수 없는 말이라 쓰지 않는다)
     const partnerCode = "AF9932454";
@@ -325,7 +325,7 @@ function generateCardHtml(item) {
 
     // 7. 한눈에 — 가격(따로 사는 것까지 합친 값) · 무게 · 접은 크기
     const dimsTxt = (item.foldedDims || []).length ? item.foldedDims.join('×') + 'cm' : '-';
-    const extraCost = item.hiddenTax?.cost > 0 ? item.hiddenTax.cost : 0;
+    const extraCost = (item.hiddenTax || {}).cost > 0 ? item.hiddenTax.cost : 0;
     const keyHtml = `
         <div class="receipt-box stroller-key">
             <div class="receipt-row"><span>가격</span><span class="key-val" style="color: #7F77DD;">${realPrice.toLocaleString()}원</span></div>
@@ -400,8 +400,8 @@ function generateCardHtml(item) {
                 <div class="adapter-container">
                     <div class="adapter-title">🔩 카시트 트래블 호환 부품</div>
                     <div class="adapter-list">
-                        ${renderAdapterCard('싸이벡스/뉴나 규격', item.adapter?.maxi)}
-                        ${renderAdapterCard('스토케 비세이프 규격', item.adapter?.stokke)}
+                        ${renderAdapterCard('싸이벡스/뉴나 규격', (item.adapter || {}).maxi)}
+                        ${renderAdapterCard('스토케 비세이프 규격', (item.adapter || {}).stokke)}
                     </div>
                 </div>
             </div>
@@ -471,8 +471,8 @@ function renderList(isUserAction = false) {
         let reasons = [];
 
        // 1. 💰 절대 조건: 예산 (자비 없는 칼각 컷팅! - 숨겨진 추가비용까지 합산해서 계산)
-        const realTotalPrice = item.price + (item.hiddenTax?.cost || 0);
-        const overWhy = `예산을 넘어요 (${(item.hiddenTax?.cost || 0) > 0 ? '따로 사야 하는 것까지 ' : ''}${(realTotalPrice/10000).toFixed(0)}만 원)`;
+        const realTotalPrice = item.price + ((item.hiddenTax || {}).cost || 0);
+        const overWhy = `예산을 넘어요 (${((item.hiddenTax || {}).cost || 0) > 0 ? '따로 사야 하는 것까지 ' : ''}${(realTotalPrice/10000).toFixed(0)}만 원)`;
         
         if (budget === 'under40' && realTotalPrice > 400000) {
             score -= 100; reasons.push(overWhy);
