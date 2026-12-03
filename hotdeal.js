@@ -1,5 +1,8 @@
 /* ============================================================
-   배냇함 — 핫딜 계산기 (hotdeal.js)
+   배냇함 — 얼마였지 · 한 장에 얼마 (hotdeal.js · 예전 이름 '핫딜 계산기', 도구 id 는 그대로 hotdeal)
+
+   ⚠️ 결과 밑에 '쿠팡에서 기저귀 값 보기' (쿠팡 파트너스 수수료 링크)가 있었다. 빌드 229 에서 뺐다.
+      이 도구는 어디서 사라고 하지 않는다 — 어디서 봤든 그 값이 싼지만 알려 준다.
 
    ⚠️ 예전 계산기
       · '전에 제일 싸게 산 값' 이 이 폰에만 있었다 (tosil_hd_best_*). 아빠가 기저귀를 살 땐 엄마가 산 값을 몰랐다
@@ -18,9 +21,9 @@
     'use strict';
     var KEY = 'tosil_hd_log', TOMB_TTL = 180 * 86400000, CAP = 600;
     var ITEMS = {
-        diaper: { name: '기저귀', unit: '장', pack: '팩', per: 1, perLabel: '1장', a: 60, b: 3, cat: 'diaper', link: 'https://link.coupang.com/a/fPSpeiTAD6' },
-        wipe:   { name: '물티슈', unit: '장', pack: '팩', per: 1, perLabel: '1장', a: 70, b: 10, cat: 'diaper', link: 'https://link.coupang.com/a/fPSk40HKOi' },
-        milk:   { name: '분유',   unit: 'g',  pack: '통', per: 100, perLabel: '100g', a: 800, b: 3, cat: 'food', link: 'https://link.coupang.com/a/fPSqFEMPcq' }
+        diaper: { name: '기저귀', unit: '장', pack: '팩', per: 1, perLabel: '1장', a: 60, b: 3, cat: 'diaper' },
+        wipe:   { name: '물티슈', unit: '장', pack: '팩', per: 1, perLabel: '1장', a: 70, b: 10, cat: 'diaper' },
+        milk:   { name: '분유',   unit: 'g',  pack: '통', per: 100, perLabel: '100g', a: 800, b: 3, cat: 'food' }
     };
     var STAGES = ['신생아', '1', '2', '3', '4', '5', '6'];
     var cur = { item: 'diaper', stage: '' }, last = null, toLedger = true;
@@ -79,7 +82,7 @@
     function push(g) {
         var r = ref();
         if (!r || typeof window.setDoc !== 'function') return Promise.resolve(false);
-        return window.setDoc(r, JSON.parse(JSON.stringify({ log: g.log, deleted: g.deleted }))).then(function () { return true; }, function (e) { console.warn('[핫딜] 올리기 실패', e); return false; });
+        return window.setDoc(r, JSON.parse(JSON.stringify({ log: g.log, deleted: g.deleted }))).then(function () { return true; }, function (e) { console.warn('[얼마였지] 올리기 실패', e); return false; });
     }
     function sync() {
         var r = ref();
@@ -101,7 +104,7 @@
             var m = merge(local, sv);
             if (sig(m) !== sig(local)) { write(m); paint(); }
             if (needsPush(m, sv)) { clearTimeout(pushT); pushT = setTimeout(function () { push(read()); }, 1500); }
-        }, function (e) { console.warn('핫딜 기록 실시간 연동 에러 (오프라인 모드)', e); });
+        }, function (e) { console.warn('[얼마였지] 실시간 연동 에러 (오프라인 모드)', e); });
         unsub = (typeof window.addLiveListener === 'function') ? window.addLiveListener(u) : u;
     }
     /* 예전 계산기가 이 폰에 남긴 '제일 싸게 산 값' — 버리지 않고 한 줄로 옮긴다.
@@ -261,8 +264,7 @@
             '<button type="button" id="hd-bought" class="btn-main" style="margin-top:6px; background:#4A413C !important; color:#FFF !important; border:none !important; box-shadow:none !important; padding:16px; font-size:15px; font-weight:800; border-radius:14px; width:100%; cursor:pointer;" onclick="window.Hotdeal.bought()">샀어요 · 값 남기기</button>' +
             '<label style="display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 0 4px; font-size:13px; font-weight:700; color:#7A6F68; cursor:pointer;">' +
                 '<input type="checkbox" id="hd-to-ledger"' + (toLedger ? ' checked' : '') + ' onchange="window.Hotdeal.ledger(this.checked)" style="width:18px; height:18px; accent-color:#4A413C;">' +
-                '가계부에도 ' + won(price) + ' 적기' + (cat.n ? ' (' + esc(cat.n) + ')' : '') + '</label>' +
-            '<button type="button" class="btn-main" style="margin-top:12px; background:#FAF7F2 !important; color:#4A413C !important; border:1px solid #EDE6DE !important; box-shadow:none !important; padding:15px; font-size:14px; font-weight:800; border-radius:14px; width:100%; cursor:pointer;" onclick="window.open(\'' + I.link + '\', \'_blank\')">쿠팡에서 ' + I.name + ' 값 보기</button>';
+                '가계부에도 ' + won(price) + ' 적기' + (cat.n ? ' (' + esc(cat.n) + ')' : '') + '</label>';
         if ($('hd-result')) $('hd-result').style.display = 'block';
     };
     /* 샀어요 — 값을 남기고 (두 폰 모두), 가계부에도 */

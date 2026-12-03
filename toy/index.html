@@ -11,7 +11,7 @@
     <!-- ⚠️ 폰트는 style.css 의 @import 가 아니라 여기서. 본 앱과 같은 v1.3.8 로 고정. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="style.css?v=b8">
+    <link rel="stylesheet" href="style.css?v=b9">
     <!-- 처음 그리는 화면을 마지막 화면과 같게 (shared/settle.js 맨 위 설명).
          두 탭은 카드가 다 그려지고 순서 정리(toyorder.js)가 끝날 때까지 자리 표시로 가린다. settle.js 를 못 받으면 바로, 무엇이 잘못돼도 8초 뒤엔 CSS 가 보여 준다.
          ⚠️ 예전엔 '조용해지면' 보여 줬는데, 카드들이 0.3 ~ 2.2초 타이머로 따로 붙어서 보여 준 뒤에도 '이번 주 놀이' · '우리 집 장난감' 이 위아래로 밀렸다 (CLS 0.70) -->
@@ -120,12 +120,11 @@
     </style>
 
     <div class="container">
-        <!-- 제휴 고지 — 처음 그리는 화면부터 맨 위에 (예전엔 shared/disclosure.js 가 스크립트가 돈 뒤에 끼워 넣어서
-             느린 폰에서 그 아래 전부가 106px 밀려 내려갔다. 문구는 disclosure.js 와 같아야 한다 — 시험 t_cls44) -->
-        <div id="coupang-disclosure" style="display:flex; align-items:flex-start; gap:8px; background:#FBF8F3; border:1px solid #EDE6DE; border-radius:12px; padding:12px 14px; margin:16px 0 20px; box-sizing:border-box;"><span style="flex-shrink:0; margin-top:2px; padding:2px 7px; border-radius:6px; background:#7A6F68; color:#FFFFFF; font-size:11px; font-weight:900; line-height:1.5;">제휴</span><span style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.65; word-break:keep-all; text-wrap:pretty;">이 페이지는 <b style="color:#4A413C;">쿠팡 파트너스 활동의 일환</b>으로, 구매가 일어나면 이에 따른 일정액의 수수료를 제공받습니다. 추천 순서와는 관계없습니다.</span></div>
+        <!-- ⚠️ 여기 '제휴 · 쿠팡 파트너스' 고지가 맨 위에 있었다. 고르는 걸 돕는 화면 첫 줄이 '수수료를 받습니다' 였다.
+             수수료 링크를 모두 걷어냈다 (가격 비교 · 후기만 잇는다) — 알릴 것이 없어서 고지도 뺐다 -->
 
         <!-- 타이틀 영역 -->
-        <!-- 제휴 안내 아래 · 탭 위 빈 곳을 이유식 큐레이터와 같게 줄인다 -->
+        <!-- 탭 위 빈 곳을 이유식 큐레이터와 같게 줄인다 -->
 <div class="hero-title" style="text-align: center; margin-bottom: 12px; padding-top: 14px; padding-bottom: 12px;">
             <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
                 <h2 style="margin: 0; font-size: 20px; font-weight: 900; color: #4A413C;">
@@ -183,7 +182,7 @@
                     <button class="play-filter-btn" onclick="filterPlays('zero', this)" style="flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 1px solid #EDE6DE; background: #FFF; color: #7A6F68; font-weight: 800; font-size: 13.5px; cursor: pointer;">🏠 집에 있는 걸로</button>
                     <button class="play-filter-btn" onclick="filterPlays('dad', this)" style="flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 1px solid #EDE6DE; background: #FFF; color: #7A6F68; font-weight: 800; font-size: 13.5px; cursor: pointer;">🏋️ 몸으로 크게</button>
                     <button class="play-filter-btn" onclick="filterPlays('toy', this)" style="flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 1px solid #EDE6DE; background: #FFF; color: #7A6F68; font-weight: 800; font-size: 13.5px; cursor: pointer;">🧸 장난감으로</button>
-<button class="play-filter-btn" onclick="filterPlays('fav', this)" style="flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 1px solid #EDE6DE; background: #FFF; color: #7A6F68; font-weight: 800; font-size: 13.5px; cursor: pointer;">❤️ 찜한 놀이</button>
+<button class="play-filter-btn" onclick="filterPlays('fav', this)" style="flex-shrink: 0; padding: 10px 16px; border-radius: 12px; border: 1px solid #EDE6DE; background: #FFF; color: #7A6F68; font-weight: 800; font-size: 13.5px; cursor: pointer;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 놀이</button>
                 </div>
             </div>
             
@@ -241,7 +240,7 @@
             <!-- 찜한 장난감 — 빨간 알약이던 것을 이유식 큐레이터처럼 흰 바탕으로 (하트만 빨강) -->
             <div style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
                 <button id="btn-show-fav" onclick="toggleFavView()" style="background: #FFFFFF; color: #4A413C; border: 1px solid #EDE6DE; padding: 10px 16px; border-radius: 20px; font-weight: 800; font-size: 13.5px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: 0.2s;">
-                    ❤️ 찜한 장난감 모아보기
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 장난감 모아보기
                 </button>
             </div>
 
@@ -265,8 +264,7 @@
 
             <div id="toy-result-area"></div>
             
-            <!-- 맨 아래 안내 — '※ 장난감 안전 면책 조항 · 본 큐레이션은 … 바랍니다' 를 앱 말투로 (뜻은 그대로).
-                 쿠팡 파트너스 안내는 화면 맨 위(disclosure.js)에 이미 있어서 여기서는 뺐다 (젖병 · 카시트와 같게) -->
+            <!-- 맨 아래 안내 — '※ 장난감 안전 면책 조항 · 본 큐레이션은 … 바랍니다' 를 앱 말투로 (뜻은 그대로) -->
             <div style="background: #FAF7F2; border: 1px solid #EDE6DE; border-radius: 12px; padding: 24px 20px; margin-top: 40px; margin-bottom: 20px; color: #A3958A; font-size: 12.5px; line-height: 1.6; word-break: keep-all;">
                 <div style="font-weight: 700; color: #7A6F68; margin-bottom: 4px;">배냇함 안내</div>
                 <div>놀이와 장난감은 일반적인 발달 단계를 기준으로 고른 참고용이에요. 사기 전에 제조사의 사용 연령과 주의사항(작은 부품 · 질식 위험)을 꼭 확인해 주세요. 놀 때는 늘 곁에서 지켜봐 주세요. 부주의나 제품 결함으로 생긴 사고는 배냇함이 법적 책임을 지지 않아요.</div>
@@ -278,16 +276,15 @@
     <script src="../shared/safenet.js?v=b7"></script>
      <script src="../shared/babyswitch.js?v=2"></script>
      <script src="../shared/babyage.js?v=1"></script>
-    <script src="data.js?v=b12"></script>
+    <script src="data.js?v=b13"></script>
     <!-- ⚠️ '장난감 93종' 으로 박아 두었는데 목록은 99종이었다. 이유식 큐레이터처럼 데이터에서 센다 -->
     <script>try { document.getElementById('toy-count-badge').textContent = '장난감 ' + toyData.length + '종'; } catch (e) {}</script>
-    <script src="app.js?v=b17"></script>
-    <script src="../shared/disclosure.js"></script>
+    <script src="app.js?v=b18"></script>
     <script src="myshelf.js?v=b11"></script>
     <script src="playweek.js?v=b13"></script>
     <script src="playlike.js?v=b9"></script>
     <!-- ⏱️ 지금 몇 분 있으세요 — PLUS -->
-    <script src="playnow.js?v=b11"></script>
+    <script src="playnow.js?v=b12"></script>
     <!-- 🎯 개월수 말고 도감 도장으로 단계 판단 — PLUS -->
     <script src="playstage.js?v=b12"></script>
     <script src="playlog.js?v=b12"></script>

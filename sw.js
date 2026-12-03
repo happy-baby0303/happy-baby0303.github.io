@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v228';
+const CACHE = 'baenaet-v229';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -123,6 +123,7 @@ const ASSETS = [
     './anniversaries.js',
     './babyphoto.js',
     './backbutton.js',
+    './tour.js',            /* 로그인 없이 둘러보기 — 그림(tour/*.webp)은 열 때 받는다 */
     './freshen.js',
     './babytab.js',
     './bedtime.js',
@@ -181,7 +182,7 @@ const ASSETS = [
     './growthref.js',       /* 성장: WHO 또래 기준 */
     './growthsync.js',      /* 성장: 두 폰이 같은 기록 */
     './growth.js',          /* 성장 화면 */
-    './hotdeal.js',         /* 핫딜 계산기 */
+    './hotdeal.js',         /* 얼마였지 (예전 핫딜 계산기) */
     './formula.js',         /* 퐁당맘마 */
     './opened.js',          /* 언제깠지 같이 보기 */
     './reviewlogin.js',     /* 심사용 로그인 창 */
@@ -251,7 +252,7 @@ const ASSETS = [
     './carseat/index.html',   './carseat/data.js',   './carseat/app.js',   './carseat/style.css',   './carseat/carseatcrash.js',
     './food/index.html',      './food/data.js',      './food/app.js',      './food/style.css',
     './toy/index.html',       './toy/data.js',       './toy/app.js',       './toy/style.css',       './toy/toysafety.js',       './toy/playnow.js',       './toy/playstage.js',       './toy/toyorder.js',       './toy/toygift.js',
-    './shared/babyswitch.js', './shared/disclosure.js', './shared/plusmark.js',
+    './shared/babyswitch.js', './shared/plusmark.js',
     './shared/plusgate.js',
     './shared/settle.js',
     './shared/favsync.js',

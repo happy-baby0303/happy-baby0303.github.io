@@ -94,11 +94,11 @@ a { text-decoration: none; color: inherit; }
 /* ✨ 수익화 제휴 버튼 (프리미엄 블랙톤 고급화) */
 .buy-btn { display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 900; padding: 18px; border-radius: 14px; text-decoration: none; font-size: 15px; margin-top: 24px; transition: 0.2s; }
 .buy-btn:active { transform: scale(0.97); }
-.buy-btn.coupang { background: #4A413C; color: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.1); } 
+.buy-btn.shop { background: #4A413C; color: #FFFFFF; box-shadow: 0 4px 14px rgba(0,0,0,0.1); } 
 .buy-btn.official { background: #FFFFFF; color: #4A413C; border: 1.5px solid #4A413C; } 
 .buy-btn.naver { background: #F7F3ED; color: #7A6F68; border: 1px solid #EDE6DE; } 
-.coupang-safety-guard { font-size: 12px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 10px; line-height: 1.4; word-break: keep-all; }
-.coupang-safety-guard b { color: #7F77DD; font-weight: 800; }
+.buy-note { font-size: 12px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 10px; line-height: 1.4; word-break: keep-all; }
+.buy-note b { color: #7F77DD; font-weight: 800; }
 
 /* 🛡️ 법적 고지 푸터 */
 .legal-footer { margin-top: 40px; padding: 24px 20px; background: #FBF8F3; border-top: 1px solid #EDE6DE; border-radius: 16px; text-align: left; }
@@ -218,7 +218,7 @@ body.dark-mode [style*="background:#FFF2F2"] {
 
 /* 7. 버튼류 */
 body.dark-mode .btn-reset,
-body.dark-mode .buy-btn.coupang,
+body.dark-mode .buy-btn.shop,
 body.dark-mode .buy-btn.naver,
 body.dark-mode [style*="background: #4A413C"],
 body.dark-mode [style*="background:#4A413C"] {

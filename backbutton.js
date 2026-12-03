@@ -45,6 +45,7 @@
         { id: "week-sheet",             close: null },              // 이번 주 한 장
         { id: "recap-sheet",            close: null },              // 50일 · 백일 · 돌 한 장
         { id: "privacy-sheet",          close: null },              // 개인정보처리방침 (시작 화면에서 연다)
+        { id: "ob-tour",                close: "closeTour" },       // 로그인 없이 둘러보기 (시작 화면에서 연다 · tour.js)
         { id: "letterbox-modal",        close: "closeLetterBox" },
         { id: "sleepmap-modal",         close: "closeSleepMap" },
         { id: "tracker-sheet-overlay",  close: "closeTrackerSheet" },   // 기록 입력

@@ -384,7 +384,7 @@
         /* ⚠️ tools 는 목록으로 적지 않는다.
               모듈을 하나 더 만들 때마다 이 파일을 고쳐야 하면 언젠가 빠뜨린다.
               '고르기' 로 지정한 것과 머리·꼬리를 뺀 나머지가 전부 여기로 온다. */
-        var KEEP = ["coupang-disclosure", "baby-switch", "auto-sync-banner", BAR,
+        var KEEP = ["baby-switch", "auto-sync-banner", BAR,
                     PANE.pick, PANE.tools];
         var tools = [];
         for (var k = 0; k < host.children.length; k++) {

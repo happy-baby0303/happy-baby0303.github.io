@@ -171,11 +171,11 @@ function togglePlayFavorite(id, btn, event) {
     
     if (favs.includes(id)) {
         favs = favs.filter(f => f !== id);
-        btn.innerHTML = '🤍';
+        btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
         window.showToast('찜을 풀었어요');
     } else {
         favs.push(id);
-        btn.innerHTML = '❤️';
+        btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>';
         window.showToast('찜했어요. 위의 \'찜한 놀이\'에서 모아 볼 수 있어요');
     }
     localStorage.setItem('favPlays', JSON.stringify(favs));
@@ -284,7 +284,7 @@ function renderPlays() {
         <div id="play-card-${p.id}" style="background: #FFFFFF; border-radius: 20px; padding: 22px 22px 18px; border: 1px solid #EDE6DE; box-shadow: 0 4px 12px rgba(0,0,0,0.02); margin-bottom: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                 <div style="display: inline-block; padding: 6px 10px; border-radius: 8px; background: ${badgeBg}; color: ${badgeColor}; font-size: 12px; font-weight: 800;">${badgeText}</div>
-                <button onclick="togglePlayFavorite('${p.id}', this, event)" style="background:none; border:none; font-size:24px; cursor:pointer; padding:0;">${isFav ? '❤️' : '🤍'}</button>
+                <button onclick="togglePlayFavorite('${p.id}', this, event)" style="background:none; border:none; font-size:24px; cursor:pointer; padding:0; color:#B5A99E;" aria-label="찜하기">${isFav ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'}</button>
             </div>
 
             <h3 style="margin: 0 0 6px 0; font-size: 17.5px; font-weight: 900; color: #4A413C; word-break: keep-all;">${p.title}</h3>
@@ -480,7 +480,7 @@ function toggleFavView() {
         btn.style.background = '#F6F2EC'; btn.style.color = '#7A6F68'; btn.style.borderColor = '#DCD3C8';
         renderFavorites();
     } else {
-        btn.innerHTML = '❤️ 찜한 장난감 모아보기';
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 장난감 모아보기';
         btn.style.background = '#FFFFFF'; btn.style.color = '#4A413C'; btn.style.borderColor = '#EDE6DE';
         updateToyView(); // ✨ 에러가 나던 renderList(false)를 올바른 함수로 수정
     }
@@ -504,7 +504,7 @@ function toggleFavorite(id) {
         const btn = document.getElementById(`fav-btn-${numericId}`);
         if (btn) {
             const isFav = favs.includes(numericId);
-            btn.innerHTML = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+            btn.innerHTML = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
             btn.style.background = isFav ? '#FFF2F2' : '#F6F2EC';
             btn.style.color = isFav ? '#E32636' : '#7A6F68';
             btn.style.borderColor = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -522,13 +522,13 @@ function renderFavorites() {
                 <div class="empty-icon" style="font-size:40px; margin-bottom:12px;">💔</div>
                 <div class="empty-text">
                     <b style="font-size:16px; color:#4A413C; font-weight:800; display:block; margin-bottom:6px;">아직 찜한 장난감이 없어요</b>
-                    <span style="font-size:13px; color:#A3958A;">마음에 드는 장난감에 하트(❤️)를 눌러보세요.</span>
+                    <span style="font-size:13px; color:#A3958A;">마음에 드는 장난감의 '찜하기' 를 눌러 보세요.</span>
                 </div>
             </div>`;
         return;
     }
     const favItems = toyData.filter(item => favs.includes(item.id));
-    resultArea.innerHTML = `<div style="font-weight:800; color:#4A413C; margin-bottom:16px; margin-top:16px; font-size:16px;">❤️ 찜한 장난감 ${favItems.length}개</div>` 
+    resultArea.innerHTML = `<div style="font-weight:800; color:#4A413C; margin-bottom:16px; margin-top:16px; font-size:16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 장난감 ${favItems.length}개</div>` 
                            + favItems.map(item => generateToyHTML(item, favs)).join('');
 }
 
@@ -582,12 +582,11 @@ window.toyPlayTime = toyPlayTime;
 // ==========================================
 function generateToyHTML(toy, favs) {
     const isFav = favs ? favs.includes(toy.id) : false;
-    const hIcon = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+    const hIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
     const hBg = isFav ? '#FFF2F2' : '#F6F2EC';
     const hCol = isFav ? '#E32636' : '#7A6F68';
     const hBor = isFav ? '#FCA5A5' : '#EDE6DE';
 
-    const partnerCode = "AF9932454"; 
 
     // ⚡ 한눈에 — 혼자 노는 시간 · 건전지 (큰 상자 두 개였던 것을 이름 밑 한 줄로)
     /* ⚠️ 여기 '쿠팡에서 건전지 보기' 가 있었다. 장난감 하나에 쿠팡 링크가 둘이었다 — 상품마다 가격 링크 하나만 둔다.
@@ -613,11 +612,10 @@ function generateToyHTML(toy, favs) {
         `;
     }
 
-    // 🛒 장난감 쿠팡 링크
-    const autoSearchLink = `https://www.coupang.com/np/search?q=${encodeURIComponent(toy.name)}&lptag=${partnerCode}`;
-    const isFallback = (!toy.coupangLink || toy.coupangLink.trim() === '');
-    const finalLink = isFallback ? autoSearchLink : toy.coupangLink;
-    const btnText = (isFallback ? '쿠팡에서 찾아보기' : '쿠팡에서 보기') + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-left:2px;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';   // '최저가' 는 입증할 수 없는 말이라 쓰지 않는다
+    /* ⚠️ 여기 쿠팡 파트너스 링크(수수료)가 있었다 — data.js 의 쿠팡 딥링크, 없으면 파트너스 코드를 붙인 쿠팡 검색.
+          배냇함은 어디서 사라고 하지 않는다. 값을 견주는 곳(네이버 쇼핑 가격비교)만 잇는다. 수수료 없음 */
+    const finalLink = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(toy.name)}`;
+    const btnText = '가격 비교해 보기' + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-left:2px;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';   // '최저가' 는 입증할 수 없는 말이라 쓰지 않는다
 
     return `
         <div id="toy-card-${toy.id}" class="stroller-card" style="border-top: 4px solid transparent; margin-bottom: 24px; padding: 28px 24px; background:#FFF; border-radius:24px; box-shadow:0 4px 16px rgba(0,0,0,0.04); border:1px solid #F7F3ED;">
@@ -648,7 +646,7 @@ function generateToyHTML(toy, favs) {
             <div class="toy-more" hidden>
             ${linkToPlayHtml}
 
-            <a href="${finalLink}" target="_blank" style="display:flex; justify-content:center; align-items:center; gap:8px; width:100%; background:#4A413C; color:#FFFFFF; border:none; padding:18px 16px; border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.1); margin-bottom: 12px; text-decoration: none; transition: 0.2s;">
+            <a href="${finalLink}" target="_blank" rel="noopener" style="display:flex; justify-content:center; align-items:center; gap:8px; width:100%; background:#4A413C; color:#FFFFFF; border:none; padding:18px 16px; border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.1); margin-bottom: 12px; text-decoration: none; transition: 0.2s;">
                 ${btnText}
             </a>
 

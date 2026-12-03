@@ -9,7 +9,7 @@
 
 const carseatData = [
     // --------------------------------------------------------
-    // 쿠팡에서 파는 제품 (쿠팡 파트너스 링크)
+    // 온라인에서 흔히 사는 제품 — 앱은 가격비교(네이버 쇼핑)만 잇는다. 예전 쿠팡 파트너스 링크(linkUrl)는 비웠다
     // --------------------------------------------------------
     {
         id: "cs01", brand: "조이", name: "아이스핀 360",
@@ -19,7 +19,7 @@ const carseatData = [
         bodySpec: "📏 40~105cm / ⚖️ 최대 19kg",
         specs: { adacScore: "1.8 (좋음)", reboundStopper: "컴팩트 베이스" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음')
         desc: "회전형 중에 많이 팔리는 제품이에요. 하단 베이스가 슬림해서 아반떼, K3 같은 준중형 차량 뒷좌석에 장착해도 앞좌석 공간이 꽤 확보돼요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/eGfNlAgYqi", searchKeyword: "조이 아이스핀 360"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "조이 아이스핀 360"
     },
     {
         id: "cs02", brand: "순성", name: "아크 올인원 아이사이즈",
@@ -28,7 +28,7 @@ const carseatData = [
         bodySpec: "📏 40~145cm / ⚖️ 12세까지",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "성장 맞춤형 이너시트" },
         desc: "예산이 빠듯하면 좋은 선택이에요. 다만 단계별 제품만큼 각 시기에 꼭 맞지는 않아요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/eGf7TZOCC4", searchKeyword: "순성 아크 올인원"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "순성 아크 올인원"
     },
     {
         id: "cs03", brand: "폴레드", name: "올에이지 360",
@@ -39,7 +39,7 @@ const carseatData = [
         bodySpec: "📏 신생아~160cm / ⚖️ 체중: ~36kg",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "락킹벨트 (안전벨트로도 장착)" },
         desc: "ISOFIX가 없는 구형 차량에도 안전벨트로 달 수 있어요. 탑테더 방식이라 카니발이나 팰리세이드 3열에도 설치하기 좋아요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/eGf9ELqdaK", searchKeyword: "폴레드 올에이지 360" 
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "폴레드 올에이지 360" 
     },
     {
         id: "cs04", brand: "브라이텍스", name: "베르사픽스",
@@ -48,7 +48,7 @@ const carseatData = [
         bodySpec: "📏 15개월~12세 / ⚖️ 9~36kg",
         specs: { adacScore: "미참여 · 유럽 인증", reboundStopper: "V-Tether (탑테더)" },
         desc: "바닥 지지대(레그)가 없는 탑테더 방식이라, 바닥에 수납함이 있는 카니발이나 대형 SUV 뒷좌석에 맞아요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/eGgKssx7dY", searchKeyword: "브라이텍스 베르사픽스"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "브라이텍스 베르사픽스"
     },
     {
         id: "cs05", brand: "맥시코시", name: "코어 프로 주니어 리클라이닝",
@@ -57,7 +57,7 @@ const carseatData = [
         bodySpec: "📏 100~150cm",
         specs: { adacScore: "2.1 (좋음)", reboundStopper: "Click Assist 라이트 시스템" },
         desc: "버클 쪽에 불이 들어와서 어두운 지하주차장에서도 아이가 혼자 안전벨트를 매기 쉬워요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/eGgISmBuSG", searchKeyword: "맥시코시 코어 프로"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "맥시코시 코어 프로"
     },
     {
         id: "cs06", brand: "에어보스", name: "신생아 다기능 인펀트 카시트",
@@ -66,7 +66,7 @@ const carseatData = [
         bodySpec: "📏 신생아 전용 / ⚖️ 최대 13kg",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "3점식 안전벨트 장착" },
         desc: "신생아용 바구니 카시트예요. 퇴원할 때 아기를 안고 타면 안 돼서, 오래 쓸 카시트를 아직 못 골랐다면 바구니형을 먼저 준비하는 집이 많아요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/gbI2WnHhcG", searchKeyword: "에어보스 바구니 카시트"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "에어보스 바구니 카시트"
     },
     {
         id: "cs07", brand: "다이치", name: "브이가드 토들러/주니어",
@@ -75,7 +75,7 @@ const carseatData = [
         bodySpec: "📏 9개월~12세 / ⚖️ 9~36kg",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "확장형 V자 프레임" },
         desc: "국내에서 오래 팔린 주니어 카시트예요. 아이가 클수록 어깨 골격에 맞춰 프레임이 V자로 넓어져요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/gbJfStdujQ", searchKeyword: "다이치 브이가드"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "다이치 브이가드"
     },
     {
         id: "cs08", brand: "다이치", name: "이지캐리2 (휴대용)",
@@ -84,7 +84,7 @@ const carseatData = [
         bodySpec: "📏 12개월~5세 / ⚖️ 9~18kg",
         specs: { adacScore: 	"미참여", reboundStopper: "백팩 폴딩 시스템" },
         desc: "접어서 가방처럼 메고 다닐 수 있는 휴대용 카시트예요. 여행지 렌터카나 택시를 탈 때 쓰기 좋아요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/gbI7uY934C", searchKeyword: "다이치 이지캐리2"
+        purchasePlatform: "coupang", linkUrl: "", searchKeyword: "다이치 이지캐리2"
     },
     {
         id: "cs09", brand: "다이치", name: "블리바 360",
@@ -93,7 +93,7 @@ const carseatData = [
         bodySpec: "📏 신생아~105cm / ⚖️ 18kg",
         specs: { adacScore: "미참여", reboundStopper: "친환경 밤부 모달 소재" },
         desc: "다이치의 회전형 카시트예요. 땀이 많은 아기를 생각해 통기성 있는 밤부 소재를 썼어요.",
-        purchasePlatform: "coupang", linkUrl: "https://link.coupang.com/a/gbJmzhQHqC",
+        purchasePlatform: "coupang", linkUrl: "",
         searchKeyword: "다이치 블리바 360"
     },
 

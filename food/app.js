@@ -72,7 +72,7 @@ function toggleFavorite(id) {
     } else {
         const btn = document.getElementById(`fav-btn-${id}`);
         if (btn) {
-            btn.innerHTML = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+            btn.innerHTML = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
             btn.style.background = isFav ? '#FFF2F2' : '#F6F2EC';
             btn.style.color = isFav ? '#E32636' : '#7A6F68';
             btn.style.borderColor = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -99,7 +99,7 @@ function toggleFavView() {
         if(searchBox) searchBox.style.display = 'none';
         renderFavorites();
     } else {
-        btn.innerHTML = '❤️ 찜한 식단 모아보기';
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 식단 모아보기';
         btn.style.background = '#FFFFFF';
         btn.style.color = '#4A413C';
         btn.style.borderColor = '#EDE6DE';
@@ -114,14 +114,14 @@ function renderFavorites() {
     const favorites = JSON.parse(localStorage.getItem('favFoods')) || [];
 
     if (favorites.length === 0) {
-        resultArea.innerHTML = `<div class="premium-empty-state"><div class="empty-icon">🤍</div><div class="empty-text"><b>아직 찜한 식단이 없어요</b><span>마음에 드는 레시피에서 찜하기를 눌러 보세요.</span></div></div>`;
+        resultArea.innerHTML = `<div class="premium-empty-state"><div class="empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="display:block; margin:0 auto; color:#C9BFB4;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></div><div class="empty-text"><b>아직 찜한 식단이 없어요</b><span>마음에 드는 레시피에서 찜하기를 눌러 보세요.</span></div></div>`;
         return;
     }
 
     // 이유식은 데이터에 고유 id가 없을 수 있으므로 name을 고유 식별자로 사용합니다.
     let favItems = babyFoodData.filter(item => favorites.includes(item.name));
     
-    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">❤️ 찜한 식단 ${favItems.length}개</div>`;
+    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 식단 ${favItems.length}개</div>`;
     htmlOutput += favItems.map(item => generateCardHTML(item)).join('');
     resultArea.innerHTML = htmlOutput;
 }
@@ -371,7 +371,7 @@ function generateCardHTML(item) {
     const itemId = item.name;
     const favorites = JSON.parse(localStorage.getItem('favFoods')) || [];
     const isFav = favorites.includes(itemId);
-    const heartIcon = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+    const heartIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
     const heartColor = isFav ? '#FFF2F2' : '#F6F2EC';
     const heartText = isFav ? '#E32636' : '#7A6F68';
     const heartBorder = isFav ? '#FCA5A5' : '#EDE6DE';

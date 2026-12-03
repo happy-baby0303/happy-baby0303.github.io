@@ -268,7 +268,7 @@
             (list.length
                 ? '<div style="margin-top:10px;">' + list.map(rowHTML).join("") + '</div>'
                 : '<div style="margin-top:14px; font-size:12.5px; font-weight:700; color:' + GREEN + '; ' +
-                  'line-height:1.7;">오늘 이 시간대 놀이는 다 하셨어요. 충분해요 🤍</div>') +
+                  'line-height:1.7;">오늘 이 시간대 놀이는 다 하셨어요. 충분해요</div>') +
         '</div>';
     }
 

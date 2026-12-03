@@ -100,7 +100,7 @@ function toggleFavorite(id) {
     } else {
         const btn = document.getElementById(`fav-btn-${id}`);
         if (btn) {
-            btn.innerHTML = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+            btn.innerHTML = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
             btn.style.background = isFav ? '#FFF2F2' : '#F6F2EC';
             btn.style.color = isFav ? '#E32636' : '#7A6F68';
             btn.style.borderColor = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -119,7 +119,7 @@ function toggleFavView() {
         btn.style.borderColor = '#DCD3C8';
         renderFavorites();
     } else {
-        btn.innerHTML = '❤️ 찜한 젖병 모아보기';
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 젖병 모아보기';
         btn.style.background = '#FFFFFF';
         btn.style.color = '#4A413C';
         btn.style.borderColor = '#EDE6DE';
@@ -167,19 +167,19 @@ function renderFavorites() {
         </div>
     `;
 
-    let htmlOutput = `<div style="font-size: 16px; font-weight: 900; color: #4A413C; margin-bottom: 16px;">❤️ 찜한 젖병 ${favItems.length}개</div>`;
+    let htmlOutput = `<div style="font-size: 16px; font-weight: 900; color: #4A413C; margin-bottom: 16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 젖병 ${favItems.length}개</div>`;
     htmlOutput += summaryTable;
-    // 찜한 화면에서는 쿠팡 링크 무조건 보여주기 (rank = 1 부여)
+    // 찜한 화면에서는 진한 가격 버튼 (rank = 1 부여)
     htmlOutput += favItems.map(item => generateCardHTML({ ...item, matchRate: null }, 1)).join('');
     
     resultArea.innerHTML = htmlOutput;
 }
 
-// rank: 1~3등과 찜 목록 카드에만 쿠팡 링크를 붙인다 (아래 purchaseBtn)
+// rank: 1~3등과 찜 목록 카드는 진한 가격 버튼 (아래 purchaseBtn)
 function generateCardHTML(item, rank) {
     const favorites = JSON.parse(localStorage.getItem('favBottles')) || [];
     const isFav = favorites.includes(item.id);
-    const heartIcon = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+    const heartIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
     const heartColor = isFav ? '#FFF2F2' : '#F6F2EC';
     const heartText = isFav ? '#E32636' : '#7A6F68';
     const heartBorder = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -218,45 +218,33 @@ function generateCardHTML(item, rank) {
 
     if (isFavViewMode) cardBorderColor = '#E32636';
 
-    // 💰 [핵심 패치] data.js에 넣은 딥링크(coupangLink)를 최우선으로 가져오게 수정!
-    let myCoupangLink = "";
-    if (item.coupangLink && item.coupangLink.trim() !== "") {
-        myCoupangLink = item.coupangLink;
-    } else {
-        const searchKeyword = `${item.brand} ${item.name}`; 
-        const partnerCode = "AF9932454"; // 쿠팡 파트너스 코드
-        myCoupangLink = `https://www.coupang.com/np/search?q=${encodeURIComponent(searchKeyword)}&lptag=${partnerCode}`;
-    }
-    
-  // 딥링크는 상품 하나로, 검색 링크는 목록으로 간다.
-    // 가는 곳이 다른데 버튼 글씨가 같으면 "최저가라더니 하나만 뜨네"가 된다.
-    const isDeepLink = (item.coupangLink && item.coupangLink.trim() !== "");
-    const buyLabel = (isDeepLink ? "쿠팡에서 이 제품 보기" : "쿠팡에서 가격 비교하기") + BOTTLE_CHEVRON;
+    /* ⚠️ 여기 쿠팡 파트너스 링크(수수료)가 있었다 — data.js 의 쿠팡 딥링크, 없으면 파트너스 코드를 붙인 쿠팡 검색.
+          배냇함은 어디서 사라고 하지 않는다. 값을 견주는 곳(네이버 쇼핑 가격비교)만 잇는다. 수수료 없음 */
+    const searchKeyword = `${item.brand} ${item.name}`;
+    const priceUrl = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(searchKeyword)}`;
+    const buyLabel = "가격 비교해 보기" + BOTTLE_CHEVRON;
 
     let purchaseBtn = '';
     
-    // 쿠팡 링크는 1~3등과 찜 목록에만 붙인다. 4등부터는 네이버 스펙 검색.
+    // 1~3등과 찜 목록은 진한 버튼, 4등부터는 옅은 버튼 (가는 곳은 같다)
     if (rank <= 3 || isFavViewMode) {
         purchaseBtn = `
             <div style="margin-top: 24px;">
-                <a href="${myCoupangLink}" target="_blank" class="buy-btn" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
+                <a href="${priceUrl}" target="_blank" rel="noopener" class="buy-btn" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
                    ${buyLabel}
                 </a>
             </div>
             
             ${/^(MAM|누비|누크|닥터브라운|란시노|스와비넥스|아벤트|치코|코모토모|토미티피|트위스트쉐이크|헤겐|비박스)/.test(String(item.brand || '')) ? `
-            <div class="coupang-safety-guard" style="font-size: 11px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 12px; line-height: 1.5; word-break: keep-all;">
+            <div class="buy-note" style="font-size: 11px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 12px; line-height: 1.5; word-break: keep-all;">
                 ※ 해외 직구 상품은 교환·환불이 까다로울 수 있어요. 주문 전에 판매자를 확인하세요.
             </div>` : ''}
         `;
     } else {
-        // 4등 이하는 정보성 버튼만 노출 (네이버 검색)
-        const searchKeyword = `${item.brand} ${item.name}`; 
-        let naverSearchLink = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(searchKeyword)}`;
         purchaseBtn = `
             <div style="margin-top: 24px;">
-                <a href="${naverSearchLink}" target="_blank" class="buy-btn" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #F7F3ED; color: #7A6F68; border: 1px solid #EDE6DE; font-size: 14px; padding: 14px 0; border-radius: 14px; font-weight: 800; text-decoration: none; transition: 0.2s;">
-                    네이버에서 스펙 찾아보기${BOTTLE_CHEVRON}
+                <a href="${priceUrl}" target="_blank" rel="noopener" class="buy-btn" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #F7F3ED; color: #7A6F68; border: 1px solid #EDE6DE; font-size: 14px; padding: 14px 0; border-radius: 14px; font-weight: 800; text-decoration: none; transition: 0.2s;">
+                    가격 · 스펙 찾아보기${BOTTLE_CHEVRON}
                 </a>
             </div>
         `;
@@ -411,7 +399,7 @@ function runBottleEngine() {
     let top3Results = processedData.slice(0, 3); 
     let otherResults = processedData.slice(3); 
     
-    // 🚨 1~3등까지 랭크(rank) 정보 넘겨서 쿠팡 링크 달기!
+    // 1~3등까지 랭크(rank) 정보 넘겨서 진한 가격 버튼 달기
     htmlOutput += top3Results.map((item, index) => generateCardHTML(item, index + 1)).join('');
 
     if (otherResults.length > 0) {

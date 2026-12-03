@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="228">
+    <meta name="baenaet-build" content="229">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1456,7 +1456,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 <button onclick="window.loginWithKakao()" style="width: 100%; padding: 18px; border-radius: 16px; background: #FEE500; color: #3B322C; font-weight: 900; font-size: 16.5px; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(254,229,0,0.2); font-family: inherit;">
                     카카오로 시작하기
                 </button>
-                <div style="margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--text-sub, #A3958A); text-align: center; line-height: 1.6;">
+                <!-- ⚠️ 무엇을 하는 앱인지 보려면 먼저 가입해야 했다. 로그인 전에 실제 화면을 넘겨 본다 (tour.js · 기록은 만들지 않는다) -->
+                <button type="button" onclick="window.openTour && window.openTour()" style="display: block; width: 100%; margin-top: 6px; padding: 13px; border: none; background: transparent; font-family: inherit; font-size: 14.5px; font-weight: 800; color: var(--text-s, #7A6F68); cursor: pointer;">먼저 둘러볼게요 ›</button>
+                <div style="margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--text-sub, #A3958A); text-align: center; line-height: 1.6;">
                     시작하면 <span onclick="window.openPrivacy()" style="text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">개인정보처리방침</span>에 동의하게 돼요
                 </div>
             </div>
@@ -1981,7 +1983,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                           <div id="btn-tool-money" class="tool-chip" onclick="switchTool('money', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-receipt"/></svg></span><span class="t-label">가계부</span></div>
                 <div id="btn-tool-fever" class="tool-chip" onclick="switchTool('fever', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-thermo"/></svg></span><span class="t-label">해열제</span></div>
                 <div id="btn-tool-growth" class="tool-chip" onclick="switchTool('growth', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-ruler"/></svg></span><span class="t-label">성장</span></div>
-                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-tag"/></svg></span><span class="t-label">핫딜</span></div>
+                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-tag"/></svg></span><span class="t-label">얼마였지</span></div>
                 <div id="btn-tool-formula" class="tool-chip" onclick="switchTool('formula', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-bottle"/></svg></span><span class="t-label">퐁당맘마</span></div>
                 <div id="btn-tool-tracker" class="tool-chip" onclick="switchTool('tracker', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cal"/></svg></span><span class="t-label">언제깠지</span></div>
                 <div id="btn-tool-cube" class="tool-chip" onclick="switchTool('cube', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cube"/></svg></span><span class="t-label">냉장고</span></div>
@@ -2309,12 +2311,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 </div> <!-- panel-growth 닫기 -->
 
             <div id="panel-hotdeal" class="panel-block" style="display:none; padding-top: 0; padding-bottom: 24px;">
-<!-- ⚠️ 핫딜 계산기를 다시 짰다 (hotdeal.js 머리말) — 1장 · 100g 값으로 견주고, 산 값은 두 폰이 같이 본다 -->
+<!-- ⚠️ 핫딜 계산기를 다시 짰다 (hotdeal.js 머리말) — 1장 · 100g 값으로 견주고, 산 값은 두 폰이 같이 본다
+     ⚠️ 이름이 '핫딜' 이고 제목 밑 첫 줄이 '쿠팡 파트너스 … 수수료를 제공받습니다' 였다. 육아 기록 앱이 할인 앱처럼 보였다.
+        하는 일(낸 돈 ÷ 장수, 지난번 산 값과 견주기)대로 '얼마였지' (언제깠지와 같은 결) 로 바꾸고, 수수료 링크는 걷어냈다 -->
 <div style="background: #FFFFFF; border-radius: 20px; padding: 24px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-    <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 8px 0; color: #4A413C; letter-spacing: -0.5px;">핫딜 계산기</h2>
-    <div style="font-size: 12.5px; font-weight: 600; color: #7A6F68; margin: 0 0 14px 0; line-height: 1.4; word-break: keep-all;">
-        본 서비스는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-    </div>
+    <h2 style="font-size: 20px; font-weight: 900; margin: 0 0 8px 0; color: #4A413C; letter-spacing: -0.5px;">한 장에 얼마</h2>
     <p style="font-size: 13.5px; font-weight: 700; color: #7A6F68; line-height: 1.6; word-break: keep-all; margin: 0 0 20px 0;">
         묶음마다 장수가 달라도 1장 값(분유는 100g 값)으로 비교해요. 산 값을 남겨 두면 다음에 이번이 싼지 알려 드려요.
     </p>
@@ -2461,7 +2462,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                         <select id="baton-reward" class="box-sub" onchange="var customInput = document.getElementById('baton-reward-custom'); if(this.value === 'custom') { customInput.style.display = 'block'; customInput.focus(); } else { customInput.style.display = 'none'; customInput.value = ''; }" style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13.5px; margin-bottom:8px; outline:none; border:1px solid var(--border); font-family: 'Pretendard', sans-serif; color: var(--text-m);">
                             <option value="없음">없어요 · 그냥 부탁할게요</option>
                             <option value="진한 뽀뽀 1회">진한 뽀뽀 1회</option>
-                            <option value="게임 2시간 자유이용권">게임 2시간 자유이용권</option>
+                            <option value="혼자 쉬는 2시간">혼자 쉬는 2시간</option>
                             <option value="좋아하는 야식 시켜 주기">좋아하는 야식 시켜 주기</option><!-- ⚠️ '시원한 맥주 & 안주 세팅' 이었다. 아기 앱 안의 술 이야기는 뺀다 (나들이 목록도 술 축제를 거른다) -->
                             <option value="전신 안마 15분">전신 안마 15분</option>
                             <option value="자유 용돈 1만원 적립">자유 용돈 1만원 적립</option>
@@ -2657,16 +2658,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div id="sub-filter-row"></div>
             <div id="hotplace-container"></div>
 
-            <!-- 📢 4. 하단 제보 박스 & 버튼 합체 -->
-            <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-top: 32px;">
-                <div id="section-report" style="margin-bottom: 16px;">
-                    <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #4A413C;">아기랑 가 본 곳, 알려 주세요</div>
-                    <div style="font-size: 13px; line-height: 1.55; word-break: keep-all; color: #A3958A;">가 보니 좋았던 곳, 노키즈존으로 바뀐 곳을 알려 주시면 확인하고 반영할게요.<br><span style="display:inline-block; margin-top:6px; font-size:12px; color:#B5A99E;">광고나 홍보 글은 반영하지 않아요.</span></div>
-                </div>
-                
-                <button class="btn-main" onclick="openGoogleForm()" style="width: 100%; background: #FBF8F3; border: 1px solid #EDE6DE; color: #5A4D44; font-weight: 700; padding: 14px; border-radius: 12px; font-size: 14px; cursor: pointer;">
-                    장소 알려 주기 ›
-                </button>
+            <!-- ⚠️ 여기 '아기랑 가 본 곳, 알려 주세요' 상자와 '장소 알려 주기' 큰 단추(설문)가 있었다.
+                 목록 맨 아래 큰 상자가 '아직 덜 만든 곳' 처럼 읽혔다. 바뀐 곳 · 틀린 곳을 알리는 길만 한 줄로 남긴다 -->
+            <div id="section-report" style="text-align: center; margin-top: 28px;">
+                <span onclick="openGoogleForm()" role="link" style="font-size: 12.5px; font-weight: 700; color: var(--text-sub); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">바뀐 곳 · 틀린 곳 알려 주기</span>
             </div>
 
         </div>
@@ -3138,7 +3133,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div class="category-chip" onclick="window.switchCommTab(this, 'qna')">💡 육아질문</div>
         <div class="category-chip" onclick="window.switchCommTab(this, 'talk')">☕ 일상수다</div>
         <div class="category-chip" onclick="window.switchCommTab(this, 'market')">🥕 나눔/중고</div>
-        <div class="category-chip" onclick="window.switchCommTab(this, 'hotdeal')">🛒 핫딜정보</div>
+        <div class="category-chip" onclick="window.switchCommTab(this, 'hotdeal')">🛒 알뜰정보</div>
     </div>
     -->
     <!-- 🚨 오픈 전 주석 끝 🚨 -->
@@ -3346,7 +3341,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
               할머니 · 시터도 이 코드로 들어온다. 칸마다 언제 누르는지 한 줄씩 -->
         <div style="text-align:center; margin-bottom: 22px;">
             <div style="font-size:20px; font-weight:900; color:var(--text-m); margin-bottom:6px;">가족 코드</div>
-            <div style="font-size:13px; font-weight:600; color:var(--text-sub); line-height:1.6; word-break:keep-all;">같은 코드로 들어온 폰끼리 기록을 같이 보고 남겨요</div>
+            <div style="font-size:13px; font-weight:600; color:var(--text-sub); line-height:1.6; word-break:keep-all;">같은 코드로 들어온 폰끼리 기록을 같이 보고 남겨요<br><b style="color:var(--text-s);">할머니 · 할아버지 · 시터까지 다섯 명, 무료예요</b></div>
         </div>
         <div class="box-sub" style="border-radius:16px; padding:18px 20px 20px; margin-bottom:12px; text-align:center;">
             <div style="font-size:12.5px; font-weight:800; color:var(--text-s); margin-bottom:10px;">우리 가족에서 처음이면</div>
@@ -4068,7 +4063,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261130-9"></script>
+<script src="script.js?v=20261203-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4081,14 +4076,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./outingreturn.js?v=2"></script>
 <script src="./rolelock.js?v=10"></script>
 <script src="./grandhome.js?v=3"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
-    <script src="./sitterplus.js?v=5"></script>
+    <script src="./sitterplus.js?v=6"></script>
     <script src="./duty.js?v=8"></script>
 <script src="./graveyard.js"></script>
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
 <script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
 <script src="./growth.js?v=4"></script>       <!-- 성장 화면 · 원더윅스 창 -->
-<script src="./hotdeal.js?v=3"></script>      <!-- 핫딜: 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
+<script src="./hotdeal.js?v=4"></script>      <!-- 얼마였지 (예전 핫딜): 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
 <script src="./reviewlogin.js?v=4"></script>  <!-- 심사용 로그인: 시작 화면 상자 그림 다섯 번 · 한국어가 아닌 폰엔 글씨도 (구글 플레이 심사원) -->
@@ -4109,7 +4104,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./placefilter.js?v=2"></script> 
 <script src="./nursing.js?v=6"></script>
 <script src="./openhours.js?v=1"></script>
-<script src="./outingsmart.js?v=6"></script>
+<script src="./outingsmart.js?v=7"></script>
 <script src="./photos.js?v=3"></script>
 <script src="./babyphoto.js?v=2"></script>
 <script src="./voice.js?v=10"></script>
@@ -4125,12 +4120,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./qacore.js?v=10"></script>
 <script src="./diary.js?v=11"></script>
 <script src="./photobook.js?v=8"></script>
-<script src="./premium.js?v=5"></script>
+<script src="./premium.js?v=6"></script>
     <!-- 🎁 출시 기념 무료 개방 (구글 결제 붙이기 전까지) -->
-    <script src="./plusfree.js?v=7"></script>
+    <script src="./plusfree.js?v=8"></script>
 <script src="./anniversaries.js?v=2"></script>
 <script src="./home.js?v=7"></script>
- <script src="./homefix.js?v=13"></script>
+ <script src="./homefix.js?v=14"></script>
 <script src="./weekly.js?v=8"></script>
 <script src="./postcard.js?v=4"></script>
 <script src="./export.js?v=7"></script>
@@ -4187,7 +4182,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 💩 기저귀 시트 — 옛 이름을 진짜 기록 시트로 보내준다 -->
 <script src="./diapersheet.js?v=1"></script>
 <!-- ← 안드로이드 뒤로가기 — 덮은 화면을 닫는다. 앱이 꺼지지 않게 -->
-<script src="./backbutton.js?v=15"></script>
+<script src="./backbutton.js?v=16"></script>
+<script src="./tour.js?v=1"></script>   <!-- 로그인 없이 둘러보기 (시작 화면의 '먼저 둘러볼게요') -->
 <!-- 🔄 새 판이 올라오면 한 번 새로 고침 — 플레이 앱은 나가도 꺼지지 않아 옛 판이 며칠씩 떠 있었다 -->
 <script src="./freshen.js?v=1"></script>
 <!-- 창이 화면보다 길어지면 창 안에서 스크롤되게 — 큰 글씨 폰 · 작은 폰 · 가로 화면의 마지막 안전망 -->
@@ -4400,7 +4396,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <option value="qna">💡 육아질문</option>
             <option value="talk">☕ 일상수다</option>
             <option value="market">🥕 나눔/중고</option>
-            <option value="hotdeal">🛒 핫딜정보</option>
+            <option value="hotdeal">🛒 알뜰정보</option>
         </select>
 
         <!-- 제목 입력 -->
@@ -4503,7 +4499,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <svg onclick="this.closest('#commSearchOverlay').classList.remove('active')" style="cursor:pointer; flex-shrink: 0;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-title)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         <div style="flex: 1; position: relative;">
             <!-- 🚨 핵심: id="commSearchInput" 과 onkeyup="window.doCommSearch()" 마법 부여! -->
-            <input type="text" id="commSearchInput" onkeyup="window.doCommSearch()" placeholder="궁금한 육아 정보나 핫딜 검색" style="width: 100%; box-sizing: border-box; padding: 12px 16px 12px 40px; border-radius: 12px; border: none; background: var(--bg-main); font-size: 15px; font-weight: 700; outline: none; color: var(--text-title);">
+            <input type="text" id="commSearchInput" onkeyup="window.doCommSearch()" placeholder="궁금한 육아 정보 검색" style="width: 100%; box-sizing: border-box; padding: 12px 16px 12px 40px; border-radius: 12px; border: none; background: var(--bg-main); font-size: 15px; font-weight: 700; outline: none; color: var(--text-title);">
             <svg class="bn-ico" width="18" height="18" aria-hidden="true" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><use href="#bn-search"/></svg>
         </div>
     </div>
@@ -4513,9 +4509,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
     <!-- 텅 빈 화면 (Empty State) -->
     <div id="commSearchEmptyState" style="flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 100px;">
-        <div style="font-size: 48px; margin-bottom: 16px;">💭</div>
+        <svg width="40" height="40" aria-hidden="true" style="display:block; margin-bottom: 16px; color: var(--text-sub);"><use href="#bn-search"/></svg>
         <div style="font-size: 16px; font-weight: 800; color: var(--text-body); margin-bottom: 8px;">무엇을 찾고 계신가요?</div>
-        <div style="font-size: 13.5px; color: var(--text-sub);">'원더윅스', '기저귀 핫딜' 등을 검색해보세요.</div>
+        <div style="font-size: 13.5px; color: var(--text-sub);">'원더윅스', '이앓이' 처럼 찾아보세요.</div>
     </div>
 </div>
 

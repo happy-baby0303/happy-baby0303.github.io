@@ -537,7 +537,7 @@
             byId("carseat-result-area")                          // 카시트 14종
         ];
 
-        var KEEP = ["coupang-disclosure", "baby-switch", "auto-sync-banner",
+        var KEEP = ["baby-switch", "auto-sync-banner",
                     "install-guide-modal", BAR, PANE.pick, PANE.use];
         var use = [];
         for (var k = 0; k < host.children.length; k++) {

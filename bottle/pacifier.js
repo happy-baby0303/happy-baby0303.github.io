@@ -26,7 +26,6 @@
 (function () {
     'use strict';
 
-    var PARTNER = "AF9932454";
     var TRY_KEY = "tosil_paci_tried";     // 써보고 안 된 모양
     var SYM_KEY = "tosil_paci_symptom";   // 마지막에 고른 증상
 
@@ -70,8 +69,9 @@
         if (p.length !== 3) return null;
         return Math.floor((Date.now() - new Date(p[0], p[1] - 1, p[2]).getTime()) / 86400000);
     }
+    /* ⚠️ 쿠팡 파트너스 검색(수수료)이었다. 모양을 고르는 곳이라 값을 견주는 곳만 잇는다 — 수수료 없음 */
     function link(q) {
-        return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q) + "&lptag=" + PARTNER;
+        return "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(q);
     }
 
     /* ==========================================================
@@ -254,7 +254,7 @@
                     '<a href="' + link(sh.q) + '" target="_blank" rel="noopener" ' +
                         'style="flex:1; text-align:center; padding:11px; background:' + DARK + '; ' +
                         'color:#FFFFFF; border-radius:11px; font-size:12.5px; font-weight:800; ' +
-                        'text-decoration:none;">쿠팡에서 찾아보기</a>' +
+                        'text-decoration:none;">가격 비교해 보기</a>' +
                     '<div onclick="window.togglePaciTried(\'' + sh.id + '\')" ' +
                         'style="flex:1; text-align:center; padding:11px; background: #FFFFFF; ' +
                         'color:#7A6F68; border:1px solid #DCD3C8; border-radius:11px; ' +

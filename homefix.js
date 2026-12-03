@@ -372,6 +372,31 @@
 
     var TODO = [];
 
+    /* ⚠️ 줄마다 이모지(🍼 🧊 🚘 🧸 🥄 …)를 그대로 그렸다. 앱의 다른 칸은 모두 배냇함 그림(bn-…)인데 여기만
+          폰마다 모양이 다른 원색 이모지였다 (평가에서 짚은 것). 자료(TODO · SOON · PLUS_LIST)는 그대로 두고, 그릴 때 그림으로 바꾼다.
+          🚘 카시트 · 👶 유모차 · 🥦 이유식은 큐레이터 그림(shared/bn.svg)에만 있다. 모르는 이모지는 그대로 둔다 (빠지는 줄이 없게) */
+    var ICO = {
+        "\uD83C\uDF7C": "#bn-bottle",                    // 🍼 젖병 · 쪽쪽이 소모품
+        "\uD83E\uDDCA": "#bn-cube",                      // 🧊 얼린 모유
+        "\uD83D\uDE98": "./shared/bn.svg#bn-car",        // 🚘 카시트
+        "\uD83E\uDDE5": "#bn-onesie",                    // 🧥 겨울 패딩
+        "\uD83D\uDC76": "./shared/bn.svg#bn-stroller",   // 👶 유모차
+        "\uD83E\uDDF8": "#bn-bear",                      // 🧸 놀이
+        "\uD83E\uDD5B": "#bn-bottle",                    // 🥛 생우유
+        "\uD83E\uDD64": "#bn-bottle",                    // 🥤 컵 · 빨대컵
+        "\uD83E\uDD44": "#bn-spoon",                     // 🥄 이유식 시작
+        "\uD83E\uDD63": "#bn-bowl",                      // 🥣 중기
+        "\uD83C\uDF5A": "#bn-bowl",                      // 🍚 후기
+        "\uD83C\uDF7D": "#bn-bowl",                      // 🍽️ 완료기
+        "\uD83E\uDD66": "./shared/bn.svg#bn-bowl"        // 🥦 이유식 (PLUS 한눈에)
+    };
+    function icoHTML(e, size, color) {
+        var href = ICO[String(e || "").replace(/\uFE0F/g, "")];
+        if (!href) return '<span style="font-size:' + Math.round(size * 0.78) + 'px;">' + esc(e) + '</span>';
+        return '<svg width="' + size + '" height="' + size + '" aria-hidden="true" style="display:block; color:' + color + ';">' +
+            '<use href="' + href + '"/></svg>';
+    }
+
     function push(icon, text, sub, href, urgent, seenId) {
         TODO.push({ icon: icon, text: text, sub: sub || "", href: href, urgent: !!urgent, seen: seenId || "" });
     }
@@ -586,7 +611,7 @@
                 return '<div onclick="window.__homeTodoGo(' + i + ')" ' +
                     'style="display:flex; align-items:center; gap:11px; padding:12px 0; ' +
                     line + 'cursor:pointer;">' +
-                    '<div style="flex-shrink:0; font-size:17px;">' + x.icon + '</div>' +
+                    '<div style="flex-shrink:0; width:24px;">' + icoHTML(x.icon, 24, "#5B4636") + '</div>' +
                     '<div style="flex:1; min-width:0;">' +
                         '<div style="font-size:13.5px; font-weight:800; color:' +
                             (x.urgent ? RED : DARK) + '; word-break:keep-all;">' + esc(x.text) + '</div>' +
@@ -646,7 +671,7 @@
             PLUS_LIST.map(function (x) {
                 return '<div style="display:flex; gap:10px; padding:9px 0; ' +
                     'border-bottom:1px solid rgba(255,255,255,0.08);">' +
-                    '<div style="flex-shrink:0; font-size:14px;">' + x[0] + '</div>' +
+                    '<div style="flex-shrink:0; width:20px;">' + icoHTML(x[0], 20, "#EFE6DA") + '</div>' +
                     '<div style="flex:1; min-width:0;">' +
                         '<div style="font-size:12.5px; font-weight:900; color:#FFFFFF;">' + x[1] + '</div>' +
                         '<div style="margin-top:1px; font-size:11px; font-weight:600; ' +

@@ -87,7 +87,7 @@ function toggleFavorite(id) {
     else {
         const btn = document.getElementById(`fav-btn-${id}`);
         if (btn) {
-            btn.innerHTML = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+            btn.innerHTML = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
             btn.style.background = isFav ? '#FFF2F2' : '#F6F2EC';
             btn.style.color = isFav ? '#E32636' : '#7A6F68';
             btn.style.borderColor = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -106,7 +106,7 @@ function toggleFavView() {
         btn.style.borderColor = '#DCD3C8';
         renderFavorites();
     } else {
-        btn.innerHTML = '❤️ 찜한 카시트 모아보기';   // 빨간 알약 → 흰 바탕 (다른 큐레이터와 같게)
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 카시트 모아보기';   // 빨간 알약 → 흰 바탕 (다른 큐레이터와 같게)
         btn.style.background = '#FFFFFF';
         btn.style.color = '#4A413C';
         btn.style.borderColor = '#EDE6DE';
@@ -126,7 +126,7 @@ function renderFavorites() {
         return;
     }
 
-    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">❤️ 찜한 카시트 ${favItems.length}개</div>`;
+    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 카시트 ${favItems.length}개</div>`;
     htmlOutput += favItems.map(item => generateReportHTML({ ...item, matchRate: null })).join('');
     resultArea.innerHTML = htmlOutput;
 }
@@ -135,7 +135,7 @@ function renderFavorites() {
 function generateReportHTML(item) {
     const favorites = JSON.parse(localStorage.getItem('favCarseats')) || [];
     const isFav = favorites.includes(item.id);
-    const heartIcon = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+    const heartIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
     const heartColor = isFav ? '#FFF2F2' : '#F6F2EC';
     const heartText = isFav ? '#E32636' : '#7A6F68';
     const heartBorder = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -187,28 +187,23 @@ function generateReportHTML(item) {
     // 시험을 안 받은 제품에 '결과 찾아보기' 를 달면 없는 결과를 찾게 된다
     const reportBtn = adacJoined ? `<a href="${targetUrl}" target="_blank" style="display:inline-block; margin-top:8px; font-size:12px; color:#7F77DD; text-decoration:underline; font-weight:700;">${labelText}</a>` : '';
         
-    // 쿠팡 검색 링크 (파트너스 코드 포함)
-    const partnerCode = "AF9932454";
-    const coupangSearchUrl = `https://www.coupang.com/np/search?q=${encodeURIComponent(item.brand + ' ' + item.name)}&lptag=${partnerCode}`;
-
-    // data.js 에 쿠팡 딥링크가 있으면 그걸, 없으면 검색 링크
-    const buyUrl = (item.linkUrl && item.linkUrl.startsWith('https://link.coupang.com/a/') && !item.linkUrl.includes('여기에'))
-        ? item.linkUrl
-        : coupangSearchUrl;
+    /* ⚠️ 여기 쿠팡 파트너스 링크(수수료)가 있었다 — data.js 의 쿠팡 딥링크, 없으면 파트너스 코드를 붙인 쿠팡 검색.
+          배냇함은 어디서 사라고 하지 않는다. 값을 견주는 곳(네이버 쇼핑 가격비교)만 잇는다. 수수료 없음 */
+    const buyUrl = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(item.brand + ' ' + item.name)}`;
 
     /* '해외 직구' 안내는 해외 브랜드에만 단다. ⚠️ 순성 · 다이치 같은 국내 브랜드 카드에도 매번 붙어서
           열네 장에 같은 말이 열네 번 나왔다. */
     const csAbroad = /^(조이|뉴나|맥시코시|브라이텍스|스토케|싸이벡스)/.test(String(item.brand || ''));
     const csGuard = csAbroad ? `
-           <div class="coupang-safety-guard" style="font-size: 11.5px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 10px; line-height: 1.5; word-break: keep-all;">
+           <div class="buy-note" style="font-size: 11.5px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 10px; line-height: 1.5; word-break: keep-all;">
                ※ 해외 직구 카시트는 KC 인증 표시가 없을 수 있어요. 국내 정식 수입품인지 확인하세요.
            </div>` : '';
 
     // 구매 버튼. '최저가' 는 입증할 수 없는 말이라 쓰지 않는다.
     let purchaseBtn = item.purchasePlatform === 'coupang' 
         ? `<div style="margin-top: 24px;">
-               <a href="${buyUrl}" target="_blank" class="buy-btn coupang" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
-                   ${buyUrl === item.linkUrl ? '쿠팡에서 이 제품 보기' : '쿠팡에서 가격 비교하기'}${CS_CHEVRON}
+               <a href="${buyUrl}" target="_blank" rel="noopener" class="buy-btn shop" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
+                   가격 비교해 보기${CS_CHEVRON}
                </a>
            </div>${csGuard}`
         : `<div style="margin-top: 24px;">

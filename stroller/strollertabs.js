@@ -552,7 +552,7 @@
             byId("result-other-area")                            // 나머지 50종
         ];
 
-        var KEEP = ["coupang-disclosure", "baby-switch", "auto-sync-banner",
+        var KEEP = ["baby-switch", "auto-sync-banner",
                     "install-guide-modal", BAR, PANE.pick, PANE.use];
         var use = [];
         for (var k = 0; k < host.children.length; k++) {

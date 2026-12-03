@@ -593,29 +593,13 @@
         window.openShopSend("이번 주 식단 " + strs.length + "끼", strs, "이번 주 이유식 식단이에요.");
     };
 
-    window.openShopCoupang = function () {
-        var r = build();
-        if (!r || !r.buy.length) return;
-        var q = encodeURIComponent(r.buy.slice(0, 3).map(function (i) { return i.name; }).join(" "));
-        window.open("https://www.coupang.com/np/search?q=" + q, "_blank");
-    };
 
     /* ---------- 화면 ---------- */
 
-    /* ⚠️ 쿠팡은 여러 상품을 밖에서 한 번에 담는 길을 열어두지 않았다.
-          '모두 담기' 는 만들 수가 없다. 그래서 할 수 있는 건 두 가지다.
-            · 검색어를 사람이 치지 않게 한다 (재료마다 버튼)
-            · 웹이 아니라 앱이 열리게 한다 (파트너스 딥링크)
-          앱이 열리면 로그인이 이미 돼 있어서 담기까지 두 번이면 끝난다. */
-
-    var ING_LINK = {};      // "두부": "https://link.coupang.com/a/..." 를 여기 채우면 앱이 열린다
-
+    /* 재료마다 검색어를 사람이 치지 않게 한다 (재료 옆 장바구니 단추).
+       ⚠️ 쿠팡 검색 · 파트너스 딥링크 자리(ING_LINK)였다. 어디서 사라고 하지 않는다 — 값을 견주는 곳만 잇는다 */
     function ingLink(name) {
-        var keys = Object.keys(ING_LINK);
-        for (var i = 0; i < keys.length; i++) {
-            if (name.indexOf(keys[i]) > -1) return ING_LINK[keys[i]];
-        }
-        return "https://www.coupang.com/np/search?q=" + encodeURIComponent(name + " 이유식");
+        return "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(name + " 이유식");
     }
 
     window.buyOneIng = function (name) {
@@ -673,7 +657,10 @@
                 '<div onclick="window.buyOneIng(\'' + q + '\')" ' +
                     'style="flex-shrink:0; width:34px; height:34px; border-radius:10px; ' +
                     'background:#F6F2EC; color:#7A6F68; display:flex; align-items:center; ' +
-                    'justify-content:center; font-size:13px; font-weight:900; cursor:pointer;">🛒</div>') +
+                    'justify-content:center; font-size:13px; font-weight:900; cursor:pointer;" aria-label="가격 비교해 보기">' +
+                    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+                        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"/>' +
+                        '<circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/></svg></div>') +
             '</div>' +
         '</div>';
     }

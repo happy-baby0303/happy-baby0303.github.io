@@ -24,7 +24,7 @@
     <!-- ⚠️ 폰트는 style.css 의 @import 가 아니라 여기서. 본 앱과 같은 v1.3.8 로 고정. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="style.css?v=b14">
+    <link rel="stylesheet" href="style.css?v=b15">
     <!-- 처음 그리는 화면을 마지막 화면과 같게 (shared/settle.js 맨 위 설명).
          · 지난번에 보던 탭(?tab=use 로 오면 그 탭)을 스크립트가 돌기 전에 정한다 — 예전엔 '고르기' 가 먼저 그려졌다가 '쓰면서' 로 통째로 바뀌었다
          · 두 탭은 카드가 다 그려지고 탭 정리(strollertabs.js)가 끝날 때까지 자리 표시로 가린다.
@@ -104,11 +104,10 @@
          이제 제품 카드마다 '보내기' 가 있고, 받은 링크를 열면 그 유모차 카드로 바로 간다 (app.js shareStroller). -->
 
     <main class="container">
-        <!-- 제휴 고지 — 처음 그리는 화면부터 맨 위에 (예전엔 shared/disclosure.js 가 스크립트가 돈 뒤에 끼워 넣어서
-             느린 폰에서 그 아래 전부가 106px 밀려 내려갔다. 문구는 disclosure.js 와 같아야 한다 — 시험 t_cls44) -->
-        <div id="coupang-disclosure" style="display:flex; align-items:flex-start; gap:8px; background:#FBF8F3; border:1px solid #EDE6DE; border-radius:12px; padding:12px 14px; margin:16px 0 20px; box-sizing:border-box;"><span style="flex-shrink:0; margin-top:2px; padding:2px 7px; border-radius:6px; background:#7A6F68; color:#FFFFFF; font-size:11px; font-weight:900; line-height:1.5;">제휴</span><span style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.65; word-break:keep-all; text-wrap:pretty;">이 페이지는 <b style="color:#4A413C;">쿠팡 파트너스 활동의 일환</b>으로, 구매가 일어나면 이에 따른 일정액의 수수료를 제공받습니다. 추천 순서와는 관계없습니다.</span></div>
+        <!-- ⚠️ 여기 '제휴 · 쿠팡 파트너스' 고지가 맨 위에 있었다. 고르는 걸 돕는 화면 첫 줄이 '수수료를 받습니다' 였다.
+             수수료 링크를 모두 걷어냈다 (가격 비교 · 후기만 잇는다) — 알릴 것이 없어서 고지도 뺐다 -->
 
-        <!-- 제휴 안내 아래 · 탭 위 빈 곳을 이유식 · 놀이 · 젖병 큐레이터와 같게 줄인다 -->
+        <!-- 탭 위 빈 곳을 이유식 · 놀이 · 젖병 큐레이터와 같게 줄인다 -->
         <div class="hero-title" style="text-align: center; margin-bottom: 12px; padding-top: 14px; padding-bottom: 12px;">
     <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
         <h2 style="margin: 0; font-size: 20px; font-weight: 900; color: #4A413C;">
@@ -239,7 +238,7 @@
         <div style="display: flex; justify-content: flex-end; margin-bottom: 16px; margin-top: 16px;">
             <!-- 찜한 유모차 — 빨간 알약이던 것을 이유식 · 젖병 · 장난감처럼 흰 바탕으로 (하트만 빨강) -->
             <button id="btn-show-fav" onclick="toggleFavView()" style="background: #FFFFFF; color: #4A413C; border: 1px solid #EDE6DE; padding: 10px 16px; border-radius: 20px; font-weight: 800; font-size: 13.5px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: 0.2s;">
-                ❤️ 찜한 유모차 모아보기
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 유모차 모아보기
             </button>
         </div>
 
@@ -276,9 +275,8 @@
     <script src="../shared/safenet.js?v=b7"></script>
     <script src="../shared/babyswitch.js?v=2"></script>
     <script src="../shared/babyage.js?v=1"></script>
-    <script src="data.js?v=b8"></script>
-    <script src="app.js?v=b19"></script>
-    <script src="../shared/disclosure.js"></script>
+    <script src="data.js?v=b9"></script>
+    <script src="app.js?v=b20"></script>
     <script src="strollerguide.js?v=b11"></script>
     <script src="strollerown.js?v=b15"></script>
     <!-- ⚠️ strollerused.js 가 폴더에 있는데 이 줄이 없어서
@@ -292,7 +290,7 @@
     <script src="strollertrunk.js?v=b10"></script>
     <!-- 🧭 오늘 어디 가세요 — 나가기 전에 보는 것. PLUS 의 중심 -->
     <script src="strollergo.js?v=b11"></script>
-    <script src="strollertabs.js?v=b12"></script>
+    <script src="strollertabs.js?v=b13"></script>
     <script src="../shared/plusmark.js?v=b9"></script>
     <script src="../shared/plusgate.js?v=5"></script>
     <script src="../shared/favsync.js"></script>

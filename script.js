@@ -731,7 +731,36 @@ function filterPlaces() {
             return matchesRegion && (currentSubRegion === 'all' || R.key === currentSubRegion) && `${title} ${addr}`.toLowerCase().includes(keyword);
         });
         
-        if(filteredEvents.length === 0) { container.innerHTML = `<p style="text-align:center; padding:50px 0; color:var(--text-sub); font-size:14px; font-weight:700;">이번 달에 열리는 행사가 없어요.</p>`; return; }
+        /* ⚠️ '이번 달에 열리는 행사가 없어요.' 한 줄로 끝났다. 강원 · 제주처럼 행사가 적은 곳을 누르면 빈 화면에서 멈췄다.
+              왜 비었는지(검색어 · 지역) 말하고, 다음에 누를 곳(전국 행사 · 가볼 만한 곳)을 같이 둔다 */
+        if (filteredEvents.length === 0) {
+            const escT = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const regBtn = document.querySelector('.filter-wrap .filter-btn.active');
+            const regName = currentRegion !== 'all' && regBtn ? regBtn.textContent.trim() : '';
+            const btn = (label, js, main) => `<button type="button" onclick="${js}" style="flex:1; min-width:0; padding:13px 8px; border-radius:12px; font-family:inherit; font-size:13.5px; font-weight:800; cursor:pointer; ` +
+                (main ? 'background:#4A413C; color:#FFFFFF; border:none;' : 'background:var(--bg-sub); color:var(--text-m); border:1px solid var(--border);') + `">${label}</button>`;
+            let msg, sub, btns = [];
+            if (keyword) {
+                msg = `'${escT(keyword)}' 로 찾은 행사가 없어요`;
+                sub = '이름의 한 부분이나 동네 이름으로 찾아보세요';
+                btns.push(btn('검색어 지우기', "var s=document.getElementById('spot-search'); if(s){s.value='';} filterPlaces();", true));
+            } else if (regName) {
+                msg = `이번 달 ${escT(regName)} 행사는 아직 없어요`;
+                sub = '행사는 매주 새로 모아요. 가까운 곳은 언제 가도 좋아요';
+                btns.push(btn('전국 행사 보기', "setRegion('all', document.querySelector('.filter-wrap .filter-btn'))", true));
+                btns.push(btn('가볼 만한 곳', "switchOutingSubTab('list')", false));
+            } else {
+                msg = '이번 달 행사를 모으고 있어요';
+                sub = '행사는 매주 새로 모아요. 그동안 가볼 만한 곳을 먼저 보세요';
+                btns.push(btn('가볼 만한 곳 보기', "switchOutingSubTab('list')", true));
+            }
+            container.innerHTML = `<div style="background:var(--bg-card); border:1px solid var(--border); border-radius:18px; padding:26px 20px 20px; text-align:center;">` +
+                `<svg width="40" height="40" aria-hidden="true" style="display:block; margin:0 auto 12px; color:#5B4636;"><use href="#bn-cal"/></svg>` +
+                `<div style="font-size:15px; font-weight:900; color:var(--text-m); word-break:keep-all;">${msg}</div>` +
+                `<div style="margin-top:6px; font-size:12.5px; font-weight:700; color:var(--text-sub); line-height:1.6; word-break:keep-all;">${sub}</div>` +
+                `<div style="display:flex; gap:8px; margin-top:16px;">${btns.join('')}</div></div>`;
+            return;
+        }
 
         /* ⚠️ 행사가 가나다순으로만 나왔고, 카드에 날짜가 없었다. '주말 행사' 인데 언제 하는지 알려면 하나씩 눌러 봐야 했다.
               지금 하는 행사를 먼저(곧 끝나는 순), 그다음 곧 시작하는 행사(가까운 순). 카드에 기간과 '진행 중 · D-3' 을 붙인다. */
@@ -10624,7 +10653,7 @@ window.openPostDetail = function(postId) {
         let catName = '☕ 일상수다';
         if (post.category === 'qna') catName = '💡 육아질문';
         else if (post.category === 'market') catName = '🥕 나눔/중고';
-        else if (post.category === 'hotdeal') catName = '🛒 핫딜정보';
+        else if (post.category === 'hotdeal') catName = '🛒 알뜰정보';
         headerTitle.innerText = catName;
     }
 
@@ -10883,7 +10912,7 @@ window.doCommSearch = function() {
         let catName = '☕ 일상수다'; let catColor = '#7F77DD'; let catBg = '#F0EEFB';
         if (post.category === 'qna') { catName = '💡 육아질문'; catColor = 'var(--brand-primary)'; catBg = 'var(--brand-light)'; }
         else if (post.category === 'market') { catName = '🥕 나눔/중고'; catColor = '#B98A2E'; catBg = '#FAF4E6'; }
-        else if (post.category === 'hotdeal') { catName = '🛒 핫딜정보'; catColor = '#FF823A'; catBg = '#FFF4ED'; }
+        else if (post.category === 'hotdeal') { catName = '🛒 알뜰정보'; catColor = '#FF823A'; catBg = '#FFF4ED'; }
 
         html += `
             <div class="feed-card" onclick="window.closeSearchAndOpenPost('${post.id}')" style="cursor: pointer; margin-bottom: 16px;">
@@ -11282,7 +11311,7 @@ window.unblockUser = function(name) {
 
 // 🎁 친구 초대
 window.inviteMamsudaFriend = function() {
-    const text = "동네 엄빠들과의 육아 꿀팁, 나눔, 핫딜 정보까지! 맘수다에서 우리 같이 수다 떨어요 ☕🤍";
+    const text = "동네 엄빠들과 육아 꿀팁 · 나눔 · 알뜰 정보까지, 맘수다에서 같이 이야기해요";
     const url = "https://happy-baby0303.github.io/"; 
     
     if (typeof Kakao !== 'undefined' && Kakao.isInitialized()) {

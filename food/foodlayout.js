@@ -36,8 +36,8 @@
     ];
 
     var RULES = [
-        { tab: "always", ids: ["coupang-disclosure"],
-                         texts: ["의학적 면책", "쿠팡 파트너스 안내", "안심 이유식 식단"] },
+        { tab: "always", ids: [],
+                         texts: ["의학적 면책", "안심 이유식 식단"] },
 
         { tab: "week",   ids: ["autopilot-master-container", "autopilot-result-container",
                                "passed-foods", "shop-list"],

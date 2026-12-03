@@ -66,7 +66,7 @@ function toggleFavorite(id) {
     } else {
         const btn = document.getElementById(`fav-btn-${id}`);
         if (btn) {
-            btn.innerHTML = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+            btn.innerHTML = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
             btn.style.background = isFav ? '#FFF2F2' : '#F6F2EC';
             btn.style.color = isFav ? '#E32636' : '#7A6F68';
             btn.style.borderColor = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -106,7 +106,7 @@ function toggleFavView() {
         favHide(filterSection);
         renderFavorites();
     } else {
-        btn.innerHTML = '❤️ 찜한 유모차 모아보기';   // 빨간 알약 → 흰 바탕 (이유식 · 젖병 · 장난감과 같게)
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 유모차 모아보기';   // 빨간 알약 → 흰 바탕 (이유식 · 젖병 · 장난감과 같게)
         btn.style.background = '#FFFFFF';
         btn.style.color = '#4A413C';
         btn.style.borderColor = '#EDE6DE';
@@ -129,13 +129,13 @@ function renderFavorites() {
     if(otherArea) otherArea.style.display = 'none';
 
     if (favorites.length === 0) {
-        topArea.innerHTML = `<div class="premium-empty-state" style="justify-content:center; padding: 40px;"><div class="empty-icon">🤍</div><div class="empty-text" style="text-align:center;"><b>아직 찜한 유모차가 없어요</b><span>마음에 드는 유모차에서 찜하기를 눌러 보세요.</span></div></div>`;
+        topArea.innerHTML = `<div class="premium-empty-state" style="justify-content:center; padding: 40px;"><div class="empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="display:block; margin:0 auto; color:#C9BFB4;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></div><div class="empty-text" style="text-align:center;"><b>아직 찜한 유모차가 없어요</b><span>마음에 드는 유모차에서 찜하기를 눌러 보세요.</span></div></div>`;
         return;
     }
 
     let favItems = strollerData.filter(item => favorites.includes(item.id || item.name));
 
-    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">❤️ 찜한 유모차 ${favItems.length}개</div>`;
+    let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 유모차 ${favItems.length}개</div>`;
     htmlOutput += favItems.map(item => generateCardHtml(item)).join('');
     topArea.innerHTML = htmlOutput;
 
@@ -217,7 +217,7 @@ function generateCardHtml(item) {
 
     const favorites = JSON.parse(localStorage.getItem('favStrollers')) || [];
     const isFav = favorites.includes(itemId);
-    const heartIcon = isFav ? '❤️ 찜 해제' : '🤍 찜하기';
+    const heartIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
     const heartColor = isFav ? '#FFF2F2' : '#F6F2EC';
     const heartText = isFav ? '#E32636' : '#7A6F68';
     const heartBorder = isFav ? '#FCA5A5' : '#EDE6DE';
@@ -300,24 +300,24 @@ function generateCardHtml(item) {
     const asText = String((item.asInfo || {}).text || '').trim();
     const asIcon = (item.asInfo || {}).status === 'good' ? '🛡️' : ((item.asInfo || {}).status === 'warn' ? '👀' : '⚠️');
 
-    // 6. 구매 버튼 ('최저가' 는 입증할 수 없는 말이라 쓰지 않는다)
-    const partnerCode = "AF9932454";
+    // 6. 가격 · 후기 보기 ('최저가' 는 입증할 수 없는 말이라 쓰지 않는다)
+    /* ⚠️ 여기 '쿠팡에서 가격 보기' (쿠팡 파트너스 수수료 링크)가 맨 위 버튼이었다. 고르는 걸 돕는 화면이 파는 화면처럼 보였다.
+          배냇함은 어디서 사라고 하지 않는다 — 값을 견주는 곳(네이버 쇼핑 가격비교)과 써 본 사람 후기만 잇는다. 수수료 없음 */
     const searchKeyword = `${item.name} 유모차`;
-    
-    const coupangSearchUrl = `https://www.coupang.com/np/search?q=${encodeURIComponent(searchKeyword)}&lptag=${partnerCode}`;
-    const naverSearchUrl = `https://search.naver.com/search.naver?query=${encodeURIComponent(searchKeyword)}`;
+    const priceUrl = `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(searchKeyword)}`;
+    const reviewUrl = `https://search.naver.com/search.naver?query=${encodeURIComponent(searchKeyword + ' 후기')}`;
 
     let purchaseAreaHtml = `
         <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 8px;">
-            <a href="${coupangSearchUrl}" target="_blank" style="display: flex; justify-content: center; align-items: center; width: 100%; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
-                쿠팡에서 가격 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px; flex-shrink:0;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            <a href="${priceUrl}" target="_blank" rel="noopener" style="display: flex; justify-content: center; align-items: center; width: 100%; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
+                가격 비교해 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px; flex-shrink:0;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </a>
-            <a href="${naverSearchUrl}" target="_blank" style="display: flex; justify-content: center; align-items: center; width: 100%; background: #F7F3ED; color: #7A6F68; border: 1px solid #EDE6DE; font-size: 14px; padding: 14px 0; border-radius: 14px; font-weight: 800; text-decoration: none; transition: 0.2s;">
-                네이버 쇼핑에서 찾아보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px; flex-shrink:0;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            <a href="${reviewUrl}" target="_blank" rel="noopener" style="display: flex; justify-content: center; align-items: center; width: 100%; background: #F7F3ED; color: #7A6F68; border: 1px solid #EDE6DE; font-size: 14px; padding: 14px 0; border-radius: 14px; font-weight: 800; text-decoration: none; transition: 0.2s;">
+                써 본 사람 후기 보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px; flex-shrink:0;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </a>
         </div>
         ${/^(스토케|부가부|싸이벡스|어파베이비|에그|오이스터|뉴나|줄즈|잉글레시나|실버크로스|베이비젠|마이크라라이트|베이비조거|마운틴버기|퀴니|조이)/.test(String(item.name || '')) ? `
-        <div class="coupang-safety-guard" style="font-size: 11.5px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 12px; line-height: 1.5; word-break: keep-all;">
+        <div class="buy-note" style="font-size: 11.5px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 12px; line-height: 1.5; word-break: keep-all;">
             ※ 해외 직구 유모차는 국내 A/S가 안 될 수 있어요. 정식 수입품인지 확인하세요.
         </div>` : ''}
     `;

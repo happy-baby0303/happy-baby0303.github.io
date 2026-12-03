@@ -1,6 +1,6 @@
 // ==========================================
 // 🍼 배냇함 젖병 목록 (bottle/data.js)
-// (총 40종: 열탕/UV 소독 정보 및 쿠팡 파트너스 딥링크 내장)
+// (총 40종: 열탕/UV 소독 정보. 예전 쿠팡 파트너스 링크 칸(coupangLink)은 비웠다 — 배냇함은 수수료 링크를 걸지 않는다)
 //
 // ⚠️ 소독 방법은 제조사가 정한 것을 그대로 옮긴다. 우리가 판단하지 않는다.
 //
@@ -27,7 +27,7 @@ const bottleData = [
         sterilization: "열탕(권장) / UV(제조사 비권장)",
         desc: "국내에서 오래 팔린 제품이라 젖꼭지 거부가 적다는 후기가 많아요. 제조사는 열탕 소독만 권장해요.",
         searchKeyword: "더블하트 3세대 젖병 트윈팩",
-        coupangLink: "https://link.coupang.com/a/gB3IhV0bsW"
+        coupangLink: ""
     },
     { 
         id: "b02", brand: "헤겐", name: "사각 젖병 PPSU", 
@@ -36,7 +36,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O) / UV(변색주의)",
         desc: "입구가 넓어 손이 들어가서 세척이 수월해요. 뚜껑을 바꿔 이유식 용기로도 쓸 수 있어요.",
         searchKeyword: "헤겐 신생아 젖병 스타터 세트",
-        coupangLink: "https://link.coupang.com/a/gB5YIbpDvE"
+        coupangLink: ""
     },
     { 
         id: "b03", brand: "닥터브라운", name: "옵션스플러스 내열유리", 
@@ -45,7 +45,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
         desc: "통기 부품이 들어 있어 공기를 덜 삼키게 만든 젖병이에요. 부품이 많아서 세척에 손이 더 가요.",
         searchKeyword: "닥터브라운 유리 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB34zzE06K"
+        coupangLink: ""
     },
     { 
         id: "b04", brand: "코모토모", name: "실리콘 젖병", 
@@ -54,7 +54,7 @@ const bottleData = [
         sterilization: "열탕(O) / 전자레인지(O) / UV(오래 돌리면 끈적해짐)",
         desc: "젖꼭지가 말랑해 혼합수유나 젖병 거부에 많이 찾는 제품이에요. 제조사는 UV 소독을 권하지 않아요.",
         searchKeyword: "코모토모 실리콘 젖병 2팩",
-        coupangLink: "https://link.coupang.com/a/gB4byGHwf6"
+        coupangLink: ""
     },
     { 
         id: "b05", brand: "모윰", name: "리얼핏 PPSU 젖병", 
@@ -63,7 +63,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(가능하나 변색 올 수 있음)",
         desc: "더블하트 모유실감 젖꼭지와 호환돼요. 디자인이 깔끔한 편이에요.",
         searchKeyword: "모윰 리얼핏 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4c9LyIai"
+        coupangLink: ""
     },
     { 
         id: "b06", brand: "스펙트라", name: "PA 젖병", 
@@ -72,7 +72,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(특화-변색 거의 없음)",
         desc: "유리처럼 투명하면서 가볍고, 흠집이 잘 안 나는 편인 PA 소재예요. 제조사는 UV 소독에도 변색이 거의 없다고 밝혀요.",
         searchKeyword: "스펙트라 pa 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4fvRSfim"
+        coupangLink: ""
     },
     { 
         id: "b07", brand: "그로미미", name: "PPSU 와이드넥 젖병", 
@@ -81,7 +81,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(변색주의)",
         desc: "6개월 이후 아기가 쥐고 먹기 편한 모양이에요. 같은 브랜드 빨대를 꽂아 빨대컵으로 이어 쓸 수 있어요.",
         searchKeyword: "그로미미 젖병 트윈팩",
-        coupangLink: "https://link.coupang.com/a/gB4kuzQ8hE"
+        coupangLink: ""
     },
     { 
         id: "b08", brand: "스와비넥스", name: "제로제로 실리콘 젖병", 
@@ -90,7 +90,7 @@ const bottleData = [
         sterilization: "열탕(O)",
         desc: "안에 실리콘 백이 들어 있어 공기가 거의 안 들어가게 만든 구조예요.",
         searchKeyword: "스와비넥스 제로제로 스타터",
-        coupangLink: "https://link.coupang.com/a/gB4o0VMNR6"
+        coupangLink: ""
     },
     { 
         id: "b09", brand: "마더케이", name: "베이직 PPSU 젖병", 
@@ -99,7 +99,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(O)",
         desc: "가격이 낮은 편이고, 모유실감 계열 젖꼭지와 호환돼 부담 없이 쓰기 좋아요.",
         searchKeyword: "마더케이 ppsu 젖병 더블팩",
-        coupangLink: "https://link.coupang.com/a/gB4qL8IWaW"
+        coupangLink: ""
     },
     { 
         id: "b10", brand: "베베그로우", name: "PPSU 젖병", 
@@ -108,7 +108,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(O)",
         desc: "유한킴벌리(더블하트 수입사였던 곳)에서 만든 젖병이에요. 양쪽에 공기 밸브가 있어 공기를 덜 삼키게 만들었어요.",
         searchKeyword: "베베그로우 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4sFm81g4"
+        coupangLink: ""
     },
     { 
         id: "b11", brand: "유미", name: "유미(Umee) 배앓이방지 PPSU", 
@@ -126,7 +126,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
         desc: "모유실감과 비슷한 느낌의 젖꼭지로 알려진 유리 젖병이에요. 해외 직구로 많이 찾던 제품이에요.",
         searchKeyword: "란시노 유리 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4znK36GW"
+        coupangLink: ""
     },
     { 
         id: "b13", brand: "아벤트", name: "내추럴 유리 젖병", 
@@ -135,7 +135,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(O)",
         desc: "여러 나라에서 오래 팔린 제품이에요. 꽃잎 모양 젖꼭지가 함몰을 줄이도록 설계돼 있어요.",
         searchKeyword: "아벤트 내추럴 유리젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4EFMKPJc"
+        coupangLink: ""
     },
     { 
         id: "b14", brand: "닥터브라운", name: "옵션스플러스 PP 젖병", 
@@ -144,7 +144,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(소재 특성상 비권장)",
         desc: "닥터브라운 통기 구조를 가벼운 PP 소재로 만든 제품이에요. PP는 긁히기 쉬워서, 뿌옇게 되거나 흠집이 나면 바로 바꾸세요.",
         searchKeyword: "닥터브라운 pp 젖병 더블팩",
-        coupangLink: "https://link.coupang.com/a/gB4F867ZYq"
+        coupangLink: ""
     },
     { 
         id: "b15", brand: "엠마요", name: "프리미엄 실리콘 젖병", 
@@ -162,7 +162,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
         desc: "젖꼭지에 유출공이 여러 개라 모유가 나오는 방식에 가깝게 설계돼 있어요.",
         searchKeyword: "누크 네이처센스 유리 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4LP4K2Wi"
+        coupangLink: ""
     },
     { 
         id: "b17", brand: "마마치", name: "100% 실리콘 젖병", 
@@ -189,7 +189,7 @@ const bottleData = [
         sterilization: "열탕(O)",
         desc: "안에 분유 섞는 망이 들어 있어 덩어리가 덜 지고, 입구가 넓어 씻기 편해요.",
         searchKeyword: "트위스트쉐이크 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB4QNEofue"
+        coupangLink: ""
     },
     { 
         id: "b20", brand: "더블하트", name: "내열유리 젖병", 
@@ -209,7 +209,7 @@ const bottleData = [
         sterilization: "열탕(권장) / UV(변색주의)",
         desc: "기존 모유실감과 같은 제품에 곰돌이 푸 같은 캐릭터가 그려져 있어요.",
         searchKeyword: "더블하트 디즈니 젖병",
-        coupangLink: "https://link.coupang.com/a/gB4WclfS1Y"
+        coupangLink: ""
     },
     { 
         id: "b22", brand: "헤겐", name: "트리플 세트 (150+240ml)", 
@@ -218,7 +218,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O)",
         desc: "신생아부터 영아기까지 쓸 수 있는 용량별 세트예요. 출산 준비물이나 선물로 많이 찾아요.",
         searchKeyword: "헤겐 젖병 150 240 세트",
-        coupangLink: "https://link.coupang.com/a/gB4ZRsUkOy"
+        coupangLink: ""
     },
     { 
         id: "b23", brand: "토미티피", name: "클로저투네이쳐 배앓이 젖병", 
@@ -245,7 +245,7 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
         desc: "와이드넥보다 입구가 좁아 분유를 넣고 씻기는 불편하지만, 입이 작은 신생아나 이른둥이가 물기에는 편한 편이에요.",
         searchKeyword: "닥터브라운 내로우넥 유리젖병",
-        coupangLink: "https://link.coupang.com/a/gB42fMNi5k"
+        coupangLink: ""
     },
     { 
         id: "b26", brand: "유피스 (Upis)", name: "소프트크린 PPSU", 
@@ -317,7 +317,7 @@ const bottleData = [
         sterilization: "열탕(O) / UV(O)",
         desc: "뜨거우면 겉면 색이 하얗게 바뀌어 온도를 눈으로 가늠할 수 있어요. 먹이기 전에 손목에 한 방울 떨어뜨려 보는 건 그대로 하세요.",
         searchKeyword: "에브리데이베이비 유리젖병",
-        coupangLink: "https://link.coupang.com/a/gB5diAePJI"
+        coupangLink: ""
     },
     { 
         id: "b34", brand: "쁘띠아띠", name: "소프트 실리콘 젖병", 
@@ -326,7 +326,7 @@ const bottleData = [
         sterilization: "열탕(O)",
         desc: "국산 실리콘 젖병이에요. 이음부도 실리콘 이중 구조라, 실리콘 젖병에서 흔한 새는 문제를 줄이도록 만들었어요.",
         searchKeyword: "쁘띠아띠 실리콘 젖병",
-        coupangLink: "https://link.coupang.com/a/gB5fuQ2oNM"
+        coupangLink: ""
     },
     { 
         id: "b35", brand: "베베리쉬", name: "PPSU 와이드 젖병", 
@@ -371,7 +371,7 @@ const bottleData = [
         sterilization: "열탕(권장) / UV(제조사 비권장)",
         desc: "작은 160ml 병과 SS 젖꼭지가 들어 있는 신생아용 세트예요.",
         searchKeyword: "더블하트 160 젖병 세트",
-        coupangLink: "https://link.coupang.com/a/gB5kMCp7oO"
+        coupangLink: ""
     },
     { 
         id: "b40", brand: "헤겐", name: "330ml 대용량 젖병", 
@@ -380,6 +380,6 @@ const bottleData = [
         sterilization: "열탕(O) / 식세기(O)",
         desc: "240ml로 모자랄 때 쓰는 큰 용량이에요. 나중에 간식 통이나 물통으로도 쓸 수 있어요.",
         searchKeyword: "헤겐 330 젖병",
-        coupangLink: "https://link.coupang.com/a/gB5mYuObhk"
+        coupangLink: ""
     }
 ];
