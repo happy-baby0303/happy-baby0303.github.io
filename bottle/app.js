@@ -176,6 +176,15 @@ function renderFavorites() {
 }
 
 // rank: 1~3등과 찜 목록 카드는 진한 가격 버튼 (아래 purchaseBtn)
+/* '사진 보기' — 이 제품 사진을 네이버 이미지 검색에서 본다.
+   ⚠️ 큐레이터에 사진이 없어서 이름만 보고는 무엇인지 몰랐다. 그렇다고 쇼핑몰 · 제조사 사진을 가져오면 저작권 문제다.
+      사진은 앱에 올리지 않고, 사진이 있는 곳으로 보내기만 한다 (링크) */
+function photoLinkHtml(q) {
+    const url = 'https://search.naver.com/search.naver?where=image&query=' + encodeURIComponent(q);
+    return `<a href="${url}" target="_blank" rel="noopener" class="photo-link" style="display:inline-flex; align-items:center; gap:5px; margin-top:10px; padding:7px 12px 7px 10px; border-radius:999px; background:#F2F0FC; color:#6A61CE; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap;">` +
+        `<svg width="16" height="16" aria-hidden="true" style="display:block; color:#6A61CE;"><use href="../shared/bn.svg#bn-photo"/></svg>사진 보기</a>`;
+}
+
 function generateCardHTML(item, rank) {
     const favorites = JSON.parse(localStorage.getItem('favBottles')) || [];
     const isFav = favorites.includes(item.id);
@@ -261,6 +270,7 @@ function generateCardHTML(item, rank) {
                     <div style="font-size:22px; font-weight:900; letter-spacing:-0.5px; color:#4A413C; word-break:keep-all; line-height:1.4;">
                         ${item.name}
                     </div>
+                    ${photoLinkHtml(item.brand + ' ' + item.name)}
                 </div>
                 <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0;">
                     <button id="fav-btn-${item.id}" onclick="toggleFavorite('${item.id}')" style="background:${heartColor}; color:${heartText}; border:1px solid ${heartBorder}; padding:8px 12px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; transition:0.2s; white-space:nowrap;">

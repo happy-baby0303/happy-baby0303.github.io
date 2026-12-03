@@ -211,6 +211,15 @@ function toggleOthers() {
 }
 
 // 카드 한 장 그리기
+/* '사진 보기' — 이 제품 사진을 네이버 이미지 검색에서 본다.
+   ⚠️ 큐레이터에 사진이 없어서 이름만 보고는 무엇인지 몰랐다. 그렇다고 쇼핑몰 · 제조사 사진을 가져오면 저작권 문제다.
+      사진은 앱에 올리지 않고, 사진이 있는 곳으로 보내기만 한다 (링크) */
+function photoLinkHtml(q) {
+    const url = 'https://search.naver.com/search.naver?where=image&query=' + encodeURIComponent(q);
+    return `<a href="${url}" target="_blank" rel="noopener" class="photo-link" style="display:inline-flex; align-items:center; gap:5px; margin-top:10px; padding:7px 12px 7px 10px; border-radius:999px; background:#F2F0FC; color:#6A61CE; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap;">` +
+        `<svg width="16" height="16" aria-hidden="true" style="display:block; color:#6A61CE;"><use href="../shared/bn.svg#bn-photo"/></svg>사진 보기</a>`;
+}
+
 function generateCardHtml(item) {
     const cId = item.originalIndex !== undefined ? item.originalIndex : Math.floor(Math.random() * 10000);
     const itemId = item.id || item.name; 
@@ -352,6 +361,7 @@ function generateCardHtml(item) {
                 <div style="font-size:22px; font-weight:900; letter-spacing:-0.5px; color:#4A413C; word-break:keep-all; line-height:1.3;">
                     ${item.name}
                 </div>
+                ${photoLinkHtml(item.name + ' 유모차')}
             </div>
 
         ${verdictHtml}

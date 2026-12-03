@@ -581,11 +581,34 @@ window.toyPlayTime = toyPlayTime;
 // 🛒 장난감 카드 렌더링 (장난감 -> 놀이 연결 추가)
 // ==========================================
 /* ⚠️ 장난감 카드 그림 자리에 장난감마다 이모지(🧩 🐸 🦆 🎹 …)를 그렸다 — 카드마다 원색 이모지가 하나씩 (외부 평가에서 짚은 것).
-      쓰는 때(테마)에 맞는 배냇함 그림 하나로 그린다: 목욕·위생 · 잠 · 밥 · 외출 · 씻기 */
+      빌드 230 에서 테마 그림(밥 · 잠 · 외출 · 씻기 · 목욕)으로 바꿨더니 '이게 뭔지' 는 여전히 몰랐다.
+   → 장난감 '종류' 그림으로 그린다 (모빌 · 공 · 블록 · 오리 …). 종류만 그리고 특정 제품을 닮게 그리지 않는다 (저작권).
+      생김새는 이름 밑 '사진 보기' 로 본다. 표에 없는 새 장난감은 테마 그림으로 */
+const TOY_KIND = {
+    1: 'spinner', 2: 'mobile', 3: 'activity', 4: 'spinner', 5: 'ring', 6: 'book', 7: 'activity', 8: 'book', 9: 'seat', 10: 'seat',
+    11: 'ball', 12: 'bear', 13: 'car', 14: 'pencil', 15: 'moon', 16: 'seat', 17: 'bear', 18: 'ball', 19: 'book', 20: 'phone',
+    21: 'pencil', 22: 'car', 23: 'book', 24: 'book', 26: 'ring', 27: 'duck', 28: 'drop', 29: 'bubble', 30: 'pencil', 31: 'drop',
+    32: 'drop', 33: 'activity', 34: 'ball', 35: 'note', 36: 'slide', 37: 'blocks', 38: 'spinner', 39: 'pencil', 40: 'tub', 41: 'bear',
+    42: 'bubble', 43: 'drop', 44: 'bear', 45: 'activity', 46: 'car', 47: 'bubble', 48: 'drop', 49: 'tub', 50: 'seat', 51: 'drop',
+    52: 'drop', 53: 'thermo', 54: 'tub', 55: 'onesie', 56: 'hand', 57: 'medkit', 58: 'medkit', 59: 'lotion', 60: 'poop', 61: 'seat',
+    62: 'seat', 63: 'activity', 64: 'duck', 65: 'seat', 66: 'bowl', 67: 'activity', 68: 'activity', 69: 'note', 70: 'slide', 71: 'ball',
+    72: 'activity', 73: 'car', 74: 'seat', 76: 'bag', 77: 'car', 78: 'ring', 79: 'pencil', 80: 'word', 81: 'blocks', 82: 'activity',
+    83: 'car', 84: 'bear', 85: 'blocks', 86: 'note', 87: 'medkit', 88: 'thermo', 89: 'bottle', 90: 'drop', 91: 'lotion', 92: 'activity',
+    93: 'blocks', 94: 'note', 95: 'bear', 96: 'book', 98: 'ring', 99: 'bottle', 100: 'car'
+};
 const TOY_THEME_ICON = { 'bath-care': 'lotion', 'sos-sleep': 'moon', 'sos-meal': 'spoon', 'sos-out': 'bag', 'sos-shower': 'drop' };
 function toyIcon(toy) {
-    const id = TOY_THEME_ICON[toy && toy.theme] || 'bear';
+    const id = TOY_KIND[toy && toy.id] || TOY_THEME_ICON[toy && toy.theme] || 'bear';
     return `<svg width="30" height="30" aria-hidden="true" style="display:block; color:#5B4636;"><use href="../shared/bn.svg#bn-${id}"/></svg>`;
+}
+
+/* '사진 보기' — 이 제품 사진을 네이버 이미지 검색에서 본다.
+   ⚠️ 큐레이터에 사진이 없어서 이름만 보고는 무엇인지 몰랐다. 그렇다고 쇼핑몰 · 제조사 사진을 가져오면 저작권 문제다.
+      사진은 앱에 올리지 않고, 사진이 있는 곳으로 보내기만 한다 (링크) */
+function photoLinkHtml(q) {
+    const url = 'https://search.naver.com/search.naver?where=image&query=' + encodeURIComponent(q);
+    return `<a href="${url}" target="_blank" rel="noopener" class="photo-link" style="display:inline-flex; align-items:center; gap:5px; margin-top:10px; padding:7px 12px 7px 10px; border-radius:999px; background:#F2F0FC; color:#6A61CE; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap;">` +
+        `<svg width="16" height="16" aria-hidden="true" style="display:block; color:#6A61CE;"><use href="../shared/bn.svg#bn-photo"/></svg>사진 보기</a>`;
 }
 
 function generateToyHTML(toy, favs) {
@@ -640,6 +663,7 @@ function generateToyHTML(toy, favs) {
                     </div>
                 </div>
                 <div style="font-size:21px; font-weight:900; letter-spacing:-0.5px; color:#4A413C; word-break:keep-all; line-height:1.35;">${toy.name}</div>
+                ${photoLinkHtml(toy.name)}
                 <!-- 태그 하나씩 묶는다 — '#스마트폰도둑 #' 다음 줄에 '안전대체재' 로 '#' 만 떨어져 남았다 -->
                 <div style="color: #7F77DD; font-size: 13px; font-weight: 700; margin-top: 6px; word-break:keep-all;">${String(toy.tags || '').split(/\s+/).filter(Boolean).map(t => `<span style="white-space:nowrap;">${t}</span>`).join(' ')}</div>
             </div>
