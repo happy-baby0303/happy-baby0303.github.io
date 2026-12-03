@@ -43,6 +43,8 @@
               t = localStorage.getItem("tosil_bottle_tab") === "tools" ? "tools" : "pick"; } catch (e) {}
         d.setAttribute("data-tab", t); d.classList.add("cur-settle"); d.setAttribute("data-settle", "view-bottle-pick,view-bottle-tools"); })();</script>
     <script src="../shared/settle.js?v=3" onerror="document.documentElement.classList.remove('cur-settle')"></script>
+    <!-- 원색 이모지 → 배냇함 표시 · 그림 (shared/marks.js). 머리에 둬야 처음 그리는 화면부터 바뀐다 -->
+    <script src="../shared/marks.js?v=1"></script>
 </head>
 <body>
 

@@ -580,6 +580,14 @@ window.toyPlayTime = toyPlayTime;
 // ==========================================
 // 🛒 장난감 카드 렌더링 (장난감 -> 놀이 연결 추가)
 // ==========================================
+/* ⚠️ 장난감 카드 그림 자리에 장난감마다 이모지(🧩 🐸 🦆 🎹 …)를 그렸다 — 카드마다 원색 이모지가 하나씩 (외부 평가에서 짚은 것).
+      쓰는 때(테마)에 맞는 배냇함 그림 하나로 그린다: 목욕·위생 · 잠 · 밥 · 외출 · 씻기 */
+const TOY_THEME_ICON = { 'bath-care': 'lotion', 'sos-sleep': 'moon', 'sos-meal': 'spoon', 'sos-out': 'bag', 'sos-shower': 'drop' };
+function toyIcon(toy) {
+    const id = TOY_THEME_ICON[toy && toy.theme] || 'bear';
+    return `<svg width="30" height="30" aria-hidden="true" style="display:block; color:#5B4636;"><use href="../shared/bn.svg#bn-${id}"/></svg>`;
+}
+
 function generateToyHTML(toy, favs) {
     const isFav = favs ? favs.includes(toy.id) : false;
     const hIcon = isFav ? '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜 해제' : '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>찜하기';
@@ -623,7 +631,7 @@ function generateToyHTML(toy, favs) {
                  ⚠️ 예전엔 이름 오른쪽에 찜하기 · 보내기를 위아래로 쌓아서, 폰에서 이름이 '브이텍 / 기어다니는 / 곰돌이' 세 줄로 깨졌다 -->
             <div class="toy-head" style="margin-bottom: 16px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-                    <div class="toy-img-placeholder" style="flex-shrink:0; width:46px; height:46px; border-radius:14px; background:#F7F3ED; display:flex; align-items:center; justify-content:center; font-size:27px; line-height:1;">${toy.imgIcon}</div>
+                    <div class="toy-img-placeholder" style="flex-shrink:0; width:46px; height:46px; border-radius:14px; background:#F7F3ED; display:flex; align-items:center; justify-content:center; font-size:27px; line-height:1;">${toyIcon(toy)}</div>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
                         <button id="fav-btn-${toy.id}" onclick="toggleFavorite('${toy.id}')" style="background:${hBg}; color:${hCol}; border:1px solid ${hBor}; padding:8px 12px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap;">
                     ${hIcon}

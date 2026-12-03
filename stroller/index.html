@@ -55,6 +55,8 @@
               t = localStorage.getItem("tosil_stroller_tab") === "use" ? "use" : "pick"; } catch (e) {}
         d.setAttribute("data-tab", t); d.classList.add("cur-settle"); d.setAttribute("data-settle", "view-stroller-pick,view-stroller-use"); })();</script>
     <script src="../shared/settle.js?v=3" onerror="document.documentElement.classList.remove('cur-settle')"></script>
+    <!-- 원색 이모지 → 배냇함 표시 · 그림 (shared/marks.js). 머리에 둬야 처음 그리는 화면부터 바뀐다 -->
+    <script src="../shared/marks.js?v=1"></script>
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N8RVVNWZ"
@@ -275,7 +277,7 @@
     <script src="../shared/safenet.js?v=b7"></script>
     <script src="../shared/babyswitch.js?v=2"></script>
     <script src="../shared/babyage.js?v=1"></script>
-    <script src="data.js?v=b9"></script>
+    <script src="data.js?v=b10"></script>
     <script src="app.js?v=b20"></script>
     <script src="strollerguide.js?v=b11"></script>
     <script src="strollerown.js?v=b15"></script>
