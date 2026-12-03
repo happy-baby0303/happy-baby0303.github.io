@@ -193,21 +193,27 @@
           카페 설명에 "호수공원 조망" 이 있어서 베이커리가 공원이 됐었다.
        -------- */
 
+    /* ⚠️ 빌드 232: 칸 그림이 종류마다 이모지(🐠 🦌 ☕ 🎠 …)였다. 나들이 첫 칸을 '가볼 만한 곳' 으로 바꾸자
+          첫 화면에 원색 이모지가 줄줄이 떴다 → 배냇함 그림(shared/bn.svg)으로. 셋째 칸은 그림 이름이다 */
     var CATS = [
-        [/아쿠아|수족관|씨라이프|SEA ?LIFE/i, "🐠", "아쿠아리움"],
-        [/동물원|목장|버드파크|생태원|나비|팜랜드|고래/, "🦌", "동물·자연"],
-        [/과학관/,                              "🔬", "과학관"],
-        [/도서관/,                              "📚", "도서관"],
-        [/항공|우주/,                           "✈️", "항공·우주"],
-        [/해양/,                                "🌊", "해양"],
-        [/박물관|기념관|문화전당|공예|문자/,       "🏛️", "박물관"],
-        [/미술관|갤러리|아트센터|아트앤|뮤지엄산|복합문화|문화공간|제조창|공예품/, "🎨", "미술·문화"],
-        [/카페|베이커리|커피|제과|디저트|어반리|아스타나|라크드미엘|밀도|어로프|포레스트 아웃팅스/, "☕", "카페"],
-        [/백화점|아울렛|스타필드|타임빌라스|앨리웨이|센텀|롯데몰|파미어스|리빙파워|아이파크몰|타임스퀘어|프리미엄|현대|이케아|파라다이스시티/, "🛍️", "쇼핑몰"],
-        [/키즈|놀이|테마파크|워터파크|피코|챔피언|상상나라|어린이|엑스포대공원|로봇랜드|버드파크/, "🎠", "키즈·놀이"],
-        [/리조트|호텔|인스파이어|신화월드|켄싱턴/, "🏨", "리조트"],
-        [/수목원|식물원|화목원|국가정원|공원|숲|호수|해변|안목|섬|한옥마을|산책/, "🌳", "공원·자연"]
+        [/아쿠아|수족관|씨라이프|SEA ?LIFE/i, "wave", "아쿠아리움"],
+        [/동물원|목장|버드파크|생태원|나비|팜랜드|고래/, "bear", "동물·자연"],
+        [/과학관/,                              "search", "과학관"],
+        [/도서관/,                              "book", "도서관"],
+        [/항공|우주/,                           "cloud", "항공·우주"],
+        [/해양/,                                "wave", "해양"],
+        [/박물관|기념관|문화전당|공예|문자/,       "medal", "박물관"],
+        [/미술관|갤러리|아트센터|아트앤|뮤지엄산|복합문화|문화공간|제조창|공예품/, "pencil", "미술·문화"],
+        [/카페|베이커리|커피|제과|디저트|어반리|아스타나|라크드미엘|밀도|어로프|포레스트 아웃팅스/, "cup", "카페"],
+        [/백화점|아울렛|스타필드|타임빌라스|앨리웨이|센텀|롯데몰|파미어스|리빙파워|아이파크몰|타임스퀘어|프리미엄|현대|이케아|파라다이스시티/, "bag", "쇼핑몰"],
+        [/키즈|놀이|테마파크|워터파크|피코|챔피언|상상나라|어린이|엑스포대공원|로봇랜드|버드파크/, "slide", "키즈·놀이"],
+        [/리조트|호텔|인스파이어|신화월드|켄싱턴/, "moon", "리조트"],
+        [/수목원|식물원|화목원|국가정원|공원|숲|호수|해변|안목|섬|한옥마을|산책/, "leaf", "공원·자연"]
     ];
+
+    function catIco(id, px) {
+        return '<svg width="' + px + '" height="' + px + '" aria-hidden="true" style="display:block; color:#5B4636;"><use href="./shared/bn.svg#bn-' + id + '"/></svg>';
+    }
 
     function matchCat(t) {
         for (var i = 0; i < CATS.length; i++) {
@@ -217,7 +223,7 @@
     }
 
     function catOf(p) {
-        return matchCat(p.title || "") || matchCat(p.desc || "") || { icon: "📍", name: "나들이" };
+        return matchCat(p.title || "") || matchCat(p.desc || "") || { icon: "sun", name: "나들이" };
     }
 
     function ageBadge(p) {
@@ -320,7 +326,7 @@
 
             '<div style="width:46px; height:46px; border-radius:14px; background:' + tint + '; ' +
                 'display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0;">' +
-                cat.icon + '</div>' +
+                catIco(cat.icon, 28) + '</div>' +
 
             '<div style="flex:1; min-width:0;">' +
                 '<div style="display:flex; align-items:center; gap:6px;">' +
@@ -410,16 +416,16 @@
     };
 
     function wxText(c) {
-        if (c === 0) return { i: "☀️", t: "맑음", rain: false };
-        if (c <= 3)  return { i: "⛅", t: "구름", rain: false };
-        if (c === 45 || c === 48) return { i: "🌫️", t: "안개", rain: false };
-        if (c >= 51 && c <= 57) return { i: "🌦️", t: "이슬비", rain: true };
-        if (c >= 61 && c <= 67) return { i: "🌧️", t: "비", rain: true };
-        if (c >= 71 && c <= 77) return { i: "🌨️", t: "눈", rain: true };
-        if (c >= 80 && c <= 82) return { i: "🌧️", t: "소나기", rain: true };
-        if (c >= 85 && c <= 86) return { i: "🌨️", t: "눈", rain: true };
-        if (c >= 95) return { i: "⛈️", t: "천둥번개", rain: true };
-        return { i: "🌤️", t: "", rain: false };
+        if (c === 0) return { i: "sun", t: "맑음", rain: false };
+        if (c <= 3)  return { i: "cloud", t: "구름", rain: false };
+        if (c === 45 || c === 48) return { i: "cloud", t: "안개", rain: false };
+        if (c >= 51 && c <= 57) return { i: "rain", t: "이슬비", rain: true };
+        if (c >= 61 && c <= 67) return { i: "rain", t: "비", rain: true };
+        if (c >= 71 && c <= 77) return { i: "cloud", t: "눈", rain: true };
+        if (c >= 80 && c <= 82) return { i: "rain", t: "소나기", rain: true };
+        if (c >= 85 && c <= 86) return { i: "cloud", t: "눈", rain: true };
+        if (c >= 95) return { i: "rain", t: "천둥번개", rain: true };
+        return { i: "sun", t: "", rain: false };
     }
 
     var wx = null, wxCache = {};
@@ -528,7 +534,7 @@
 
         return '<div style="display:flex; align-items:center; gap:11px; background:var(--bg-card); ' +
             'border:1px solid var(--border); border-radius:16px; padding:13px 15px; margin-bottom:12px;">' +
-            '<div style="font-size:22px; flex-shrink:0;">' + s.i + '</div>' +
+            '<div style="flex-shrink:0;">' + catIco(s.i, 28) + '</div>' +   // ⚠️ 날씨 이모지(☀️ ⛅ 🌧️ …) → 배냇함 그림 (빌드 232)
             '<div style="flex:1; min-width:0;">' +
                 '<div style="font-size:13px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' +
                     esc(when + " " + wx.name + " " + s.t) +
@@ -643,7 +649,7 @@
                 '<div onclick="openFestivalModal(' + args + ')" style="display:flex; gap:12px; cursor:pointer;">' +
                     '<div style="width:44px; height:44px; border-radius:13px; background:var(--bg-sub); ' +
                         'display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">' +
-                        catOf(p).icon + '</div>' +
+                        catIco(catOf(p).icon, 27) + '</div>' +
                     '<div style="flex:1; min-width:0;">' +
                         '<div style="font-size:15.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px; ' +
                             'word-break:keep-all; line-height:1.3;">' + esc(p.title) + '</div>' +
@@ -668,7 +674,7 @@
                     : '') +
 
                 (nap ? '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:10px; ' +
-                       'line-height:1.55; word-break:keep-all;">🕐 ' + nap + '</div>' : '') +
+                       'line-height:1.55; word-break:keep-all;">' + nap + '</div>' : '') +
 
                 '<div style="display:flex; gap:8px; margin-top:14px;">' +
                     // padding 으로 세로를 맞추면 한글 글꼴 높이 때문에 글자가 위로 뜬다.
@@ -809,13 +815,13 @@
                 '-webkit-overflow-scrolling:touch; scrollbar-width:none;">' +
                 // 개월수 칩은 그림 없이 글자만 — 아기 그림(👶)은 유모차 칩이 쓴다
                 (m !== null && !tooEarly ? chip("age", m + "개월 갈 수 있는 곳", F.age) : "") +
-                chip("open",     "🕘 지금 열린 곳", F.open) +
-                chip("indoor",   "🏠 실내",      F.indoor) +
-                chip("park",     "🅿️ 주차",     F.park) +
+                chip("open",     "지금 열린 곳", F.open) +   // ⚠️ 칩마다 이모지(🕘 🏠 👶 📍)가 있었다 — 나들이 첫 칸이 되면서 첫 화면에 떴다 (빌드 232)
+                chip("indoor",   "실내",      F.indoor) +
+                chip("park",     "주차",     F.park) +
                 // ⚠️ 유모차 칩 그림이 🦼(전동 휠체어)였다. 유모차 그림 글자는 없어서 아기(👶)로.
                 //    아기 표지(🚼)는 표지판 모양이라 칩 안에서 어색했다
-                chip("stroller", "👶 유모차",    F.stroller) +
-                chip("near", "📍 가까운 순", F.near) +
+                chip("stroller", "유모차",    F.stroller) +
+                chip("near", "가까운 순", F.near) +
             '</div>' +
             (F.near && myPos
                 ? '<div style="font-size:11px; font-weight:700; color:var(--text-sub); margin:-3px 0 9px;">' +

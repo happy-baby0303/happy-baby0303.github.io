@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="231">
+    <meta name="baenaet-build" content="232">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1900,8 +1900,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             </div>
 
             <!-- 📦 기록 더 보기 — 네 칸
-                 ⚠️ 예전엔 칸마다 다른 파스텔색에 💌 가 두 번, '우리아기' 처럼 띄어쓰기도 빠져 있었다. 같은 모양 네 칸으로. -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px;">
+                 ⚠️ 예전엔 칸마다 다른 파스텔색에 💌 가 두 번, '우리아기' 처럼 띄어쓰기도 빠져 있었다. 같은 모양 네 칸으로.
+                 ⚠️ 빌드 232: 홈에서 숨긴다. 첫 도감 · 편지함은 배냇함 탭 격자에 똑같이 있고, 봉인 편지는 그 격자로 옮겼다(memorybox.js),
+                    이번 주 놀이는 육아정보 탭에 있다. 홈이 열 덩어리가 넘게 길었다 (외부 평가). 숫자를 채우는 스크립트가 찾으니 지우지는 않는다 -->
+            <div id="home-more-tiles" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px;">
                 <div onclick="openMilestoneModal()" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                     <div style="width: 38px; height: 38px; border-radius: 12px; background: #F5F1EA; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: #5B4636;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-medal"/></svg></div>
                     <div style="font-size: 15px; font-weight: 800; color: var(--text-m); margin-bottom: 3px; letter-spacing: -0.3px;">첫 순간 도감</div>
@@ -2623,8 +2625,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 
               <!-- 탭 버튼: 3분할 (행사 / 리스트 / 맵) -->
                 <div style="display: flex; background: var(--bg-sub); border-radius: 16px; padding: 4px; margin-bottom: 16px;">
-                    <button id="seg-event" onclick="switchOutingSubTab('event')" style="flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: #FFF; color: var(--text-m); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: 0.2s; cursor: pointer; white-space: nowrap;">주말 행사</button>
-                    <button id="seg-list" onclick="switchOutingSubTab('list')" style="flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: transparent; color: var(--text-s); transition: 0.2s; cursor: pointer; white-space: nowrap;">가볼 만한 곳</button>
+                    <!-- ⚠️ 첫 칸이 '주말 행사' 였다. 행사는 주마다 바뀌고 지역마다 비는데(제주 · 강원) 포스터 색이 크림 화면을 깼다.
+                         '가볼 만한 곳'(날씨 · 가까운 순)은 언제 열어도 쓸 데가 있다 — 그쪽을 첫 칸 · 처음 여는 칸으로 (외부 평가, 빌드 232) -->
+                    <button id="seg-list" onclick="switchOutingSubTab('list')" style="flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: #FFF; color: var(--text-m); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: 0.2s; cursor: pointer; white-space: nowrap;">가볼 만한 곳</button>
+                    <button id="seg-event" onclick="switchOutingSubTab('event')" style="flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: transparent; color: var(--text-s); transition: 0.2s; cursor: pointer; white-space: nowrap;">주말 행사</button>
                     <button id="seg-map" onclick="switchOutingSubTab('map')" style="flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: transparent; color: var(--text-s); transition: 0.2s; cursor: pointer; white-space: nowrap;">수유실 지도</button>
                 </div>
 
@@ -4063,7 +4067,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261203-1"></script>
+<script src="script.js?v=20261203-2"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4094,17 +4098,17 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./emotion.js?v=11"></script>
 <script src="./review.js?v=1"></script>      <!-- 플레이 별점 창: 편지를 읽고 닫았을 때 (앱 1.1.4 부터) -->
 <script src="./widget.js?v=3"></script>      <!-- 바탕화면 위젯: 기록이 바뀔 때 시각을 넘긴다 · 설정에 '바탕화면 위젯' 칸 (앱 1.1.4 부터) -->
-<script src="./memorybox.js?v=15"></script>
+<script src="./memorybox.js?v=16"></script>
 <script src="./boxfill.js?v=4"></script>
 <script src="./newbadge.js?v=2"></script>
 <script src="./monthcard.js?v=5"></script> 
 <script src="./monthgift.js?v=3"></script>
 <script src="./expiryalert.js?v=2"></script>
 <script src="./toolbrief.js"></script> 
-<script src="./placefilter.js?v=2"></script> 
+<script src="./placefilter.js?v=3"></script> 
 <script src="./nursing.js?v=6"></script>
 <script src="./openhours.js?v=1"></script>
-<script src="./outingsmart.js?v=7"></script>
+<script src="./outingsmart.js?v=8"></script>
 <script src="./photos.js?v=3"></script>
 <script src="./babyphoto.js?v=2"></script>
 <script src="./voice.js?v=10"></script>
@@ -4166,7 +4170,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./memories.js"></script>    
 <script src="./firstwords.js?v=8"></script>
 <script src="./babytab.js"></script> 
-<script src="./homelayout.js?v=4"></script>
+<script src="./homelayout.js?v=5"></script>
 <script src="./settingscards.js?v=6"></script>
 <script src="./emoji.js"></script>
 <script src="./feverguard.js?v=3"></script> 
@@ -4183,7 +4187,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./diapersheet.js?v=1"></script>
 <!-- ← 안드로이드 뒤로가기 — 덮은 화면을 닫는다. 앱이 꺼지지 않게 -->
 <script src="./backbutton.js?v=16"></script>
-<script src="./tour.js?v=1"></script>   <!-- 로그인 없이 둘러보기 (시작 화면의 '먼저 둘러볼게요') -->
+<script src="./tour.js?v=2"></script>   <!-- 로그인 없이 둘러보기 (시작 화면의 '먼저 둘러볼게요') -->
 <!-- 🔄 새 판이 올라오면 한 번 새로 고침 — 플레이 앱은 나가도 꺼지지 않아 옛 판이 며칠씩 떠 있었다 -->
 <script src="./freshen.js?v=1"></script>
 <!-- 창이 화면보다 길어지면 창 안에서 스크롤되게 — 큰 글씨 폰 · 작은 폰 · 가로 화면의 마지막 안전망 -->

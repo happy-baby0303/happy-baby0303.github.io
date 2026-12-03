@@ -60,8 +60,9 @@
         { find: "home-vaccine-card",        note: "예방접종 D-7 (일주일 안쪽일 때만)" },
         { find: "home-apply-cal",           note: "태어난 뒤 신청할 것 (임신 단계에서 넘어온 집, 출생 후 120일까지)" },
         { find: "home-week-card",           note: "이번 주 한 장 (일요일 저녁 ~ 화요일 · weekly.js)" },
-        { find: "home-todo",                note: "오늘 챙길 것" },
-        { find: "em-letter",                note: "오늘의 편지 한 줄" },
+        /* ⚠️ 여기 '오늘 챙길 것' · '오늘의 편지' 가 있어서 사진 카드(321) + 알림 켜기(125) + 챙길 것(161) + 편지(256) 아래,
+              화면 맨 아래(860px)에서야 기록 버튼이 나왔다 — 하루 열 번 누르는 단추를 매번 내려서 찾았다 (외부 평가 '홈이 너무 길다').
+              기록 → 오늘 숫자 → 문답 → 배냇함 다음으로 내린다 (빌드 232) */
         { find: "now-status-card",          note: "지금 상태 + 기록 버튼" },
         /* 밤사이는 기록 버튼 '아래' 에 둔다. 위에 두면 아침마다 기록 버튼이 화면 밖으로 밀려서 늘 누르던 자리가 바뀐다 */
         { find: "home-night-card",          note: "밤사이 — 어젯밤 잠 · 깬 때 · 맘마 · 기저귀 (아침 5시 ~ 낮 12시 · nightcard.js)" },
@@ -70,6 +71,8 @@
         { find: "em-count",                 note: "오늘의 우리" },
         { find: "home-qa-card",             note: "우리의 문답 — 지금 질문 · 누가 답했는지 (diary.js)" },
         { find: "home-memorybox-card",      note: "배냇함" },
+        { find: "em-letter",                note: "오늘의 편지 한 줄 (빌드 232 — 기록 버튼 위에서 여기로)" },
+        { find: "home-todo",                note: "오늘 챙길 것 (빌드 232 — 기록 버튼 위에서 여기로 · 급한 건 아니에요)" },
         { find: "home-memory-card",         note: "그날의 오늘" },
         { find: "home-words-card",          note: "첫 단어 사전" },
         { find: "home-month-gift",          note: "이달의 배냇함" },

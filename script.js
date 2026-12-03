@@ -201,7 +201,7 @@ window.stopAllListeners = function() {
 // ==========================================
 let trendChart = null;
 let currentRegion = 'all'; 
-let currentSubTab = 'event'; 
+let currentSubTab = 'list';    // ⚠️ 'event' 였다 — 나들이를 열면 '가볼 만한 곳' 부터 (빌드 232)
 let apiFestivals = []; 
 let hotplacesData = []; 
 let currentSubRegion = 'all'; 
@@ -908,8 +908,24 @@ function festIsFree(fi) { return !!(fi && /^\s*무료/.test(String(fi.usetimefes
       로봇(update_events.py)의 나이 거르기가 '13세(중학생) 이상' 처럼 괄호가 끼면 못 알아봤다.
       '우리술 대축제' 같은 술 축제도 '주류 · 막걸리 · 맥주' 만 거르고 있어서 들어왔다.
       로봇도 고쳤지만 이미 받아 둔 목록(festivals.json)에도 바로 적용되게 화면에서 한 번 더 거른다. */
+/* ⚠️ 빌드 232 (외부 평가): '《소장품, 시대의 장면들》(아르코미술관)' · '청춘마이크' · 뷰티페어 · AI 페스티벌 · 영재 교육 축제 · 달리기 대회가
+      아기랑 갈 행사로 떴다. 나이 제한이 '전 연령' 이라 위 거르기를 다 통과했다.
+      → 이름 · 장소에 어른 행사 말(페어 · 박람회 · 미술관 · 거장전 · 마라톤 …)이 있으면 빼고,
+        전시 · 박람 · 공연 갈래(관광공사 분류 EV0301 · EV0302 · EV02)는 이름이나 소개에 아이 · 가족 신호가 있을 때만 둔다.
+        축제 · 마켓 · 빛 축제 · 기념 행사(EV01 · EV0304)는 그대로 — 아기랑 걷기 좋은 바깥 행사가 많다. 온라인 행사는 나들이가 아니다 */
+const FEST_KID = /어린이|아이(와|랑|들|가|를|에게)?\s|가족|키즈|유아|아기|베이비|영유아|육아|체험|놀이|동물|인형|마술|매직|서커스|동화|산타|크리스마스|뮤지컬|눈썰매|썰매|얼음/;   // ⚠️ '빛' 을 넣었더니 '사진 거장전 - 빛, 시간을 멈추다' 가 들어왔다. 빛 축제는 축제 갈래(EV01)라 원래 통과한다
+const FEST_ADULT = /페어|fair|박람회|컨퍼런스|포럼|세미나|심포지엄|채용|창업|그랜드세일|세일\b|AI\s*페스티벌|영재|마라톤|\bRUN\b|러닝|레이스|비엔날레|미술관|사진전|거장전|기획\s*전시|청춘|버스킹|재즈|와인|칵테일/i;
+function festKidOk(p) {
+    const t = String(p.title || ''), place = String(p.eventplace || '') + ' ' + String(p.addr1 || '');
+    const cat = String(p.lclsSystm3 || '');
+    if (/온라인/.test(place) || /온라인\s*행사/.test(t)) return false;
+    if (FEST_ADULT.test(t + ' ' + place) && !FEST_KID.test(t)) return false;
+    if (/^EV030[12]/.test(cat) || /^EV02/.test(cat)) return FEST_KID.test(t + ' ' + String(p.overview || '').slice(0, 600));
+    return true;
+}
 function festBabyOk(p) {
     if (!p || p.isEvent) return true;                 // 직접 고른 행사(places.json)는 그대로
+    if (!festKidOk(p)) return false;
     // '술 축제' 는 미술 · 예술 · 기술 축제에 걸려서 안 쓴다
     if (/우리술|전통주|주류|막걸리|맥주|치맥|와인|소주|양조|위스키|칵테일|하이볼/.test(String(p.title || ''))) return false;
     const age = String(p.agelimit || '');

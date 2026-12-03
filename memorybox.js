@@ -487,8 +487,11 @@
               act: "window.openMilestoneModal && window.openMilestoneModal()" },
             { icon: ico("book", 30), label: "포토북", sub: pro ? "한 권으로 내보내기" : null,
               act: "window.exportMemoryBook && window.exportMemoryBook()" },
-            { icon: ico("moon", 30), label: "잠 무늬", sub: "일주일 동안 잔 모양",
-              act: "window.openSleepMap && window.openSleepMap()" }
+            /* ⚠️ 여기 '잠 무늬' 가 있었다 — 홈 '오늘 하루' 의 '일주일 잠 보기' 와 같은 화면이고 추억이 아니다.
+                  홈에만 있던 봉인 편지를 이 자리로 (빌드 232 · 홈 네 칸을 숨기면서) */
+            { icon: ico("seal", 30), label: "봉인 편지",
+              sub: (typeof window.sealedCount === "function" && window.sealedCount()) ? window.sealedCount() + "통 잠가 뒀어요" : "미래로 보내는 편지",
+              act: "window.openSealedBox && window.openSealedBox()" }
         ];
 
         return '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:8px;">' +

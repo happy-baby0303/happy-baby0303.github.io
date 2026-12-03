@@ -200,7 +200,7 @@
             'font-size:12px; font-weight:900; white-space:nowrap; ' +
             (on ? 'background:' + PURPLE + '; color:#FFF;'
                 : 'background:var(--bg-card); color:var(--text-sub); border:1px solid var(--border);') +
-            '">' + r.icon + ' ' + r.label + '</span>';
+            '">' + r.label + '</span>';   // ⚠️ 칩 앞 이모지(🍼 🦼 🛒 🪑 🎠 …) 뺐다 — 글자만 (빌드 232)
     }
 
     function ageChip() {
@@ -213,7 +213,7 @@
             'font-size:12px; font-weight:900; white-space:nowrap; ' +
             (ageOn ? 'background:' + GOLD + '; color:#FFF;'
                    : 'background:rgba(185,138,46,0.12); color:' + GOLD + '; border:1px solid rgba(185,138,46,0.3);') +
-            '">👶 ' + m + '개월 ' + esc(callName("가")) + ' 갈 만한</span>';   // "서준(8개월)가" → "8개월 서준이가"
+            '">' + m + '개월 ' + esc(callName("가")) + ' 갈 만한</span>';   // "서준(8개월)가" → "8개월 서준이가"
     }
 
     function paintBar() {
