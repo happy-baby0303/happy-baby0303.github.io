@@ -63,10 +63,13 @@
     }
 
     // 그리기 전 바탕 — body 가 생기기 전의 한 장면
+    // + 아래 탭 막대: 손질 CSS 는 DOMContentLoaded 에 붙는데, 그 전엔 index.html 의 예전 다크 규칙(#4A413C)이 이겨서
+    //   느린 인터넷에선 먹색 화면 맨 아래에 갈색 띠가 떴다 (앱 1.1.6 에뮬레이터 · 다시 켠 지 12초). 선택자를 더 세게 해서 처음부터 이긴다
     (function bootCss() {
         var s = document.createElement('style');
         s.id = 'night-boot-css';
-        s.textContent = 'html.night, html.night body { background: #16130F !important; color-scheme: dark; }';
+        s.textContent = 'html.night, html.night body { background: #16130F !important; color-scheme: dark; }' +
+            ' html.night body.dark-mode .bottom-nav { background: rgba(22,19,15,0.96) !important; border-top: 1px solid #2B2621 !important; }';
         (document.head || document.documentElement).appendChild(s);
     })();
 
