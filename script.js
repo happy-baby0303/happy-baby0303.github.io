@@ -1070,7 +1070,7 @@ function openFestivalModal(title, dateText, addr, tel, review, query, image, isE
                     이제 창은 화면의 88% 까지만 크고 안에서 스크롤된다. 전화 · 닫기 단추는 늘 보인다. -->
             <div data-fest-foot style="position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin: 16px -22px 0; padding: 12px 22px calc(14px + env(safe-area-inset-bottom, 0px)); background-color: var(--bg-card); border-top: 1px solid var(--border);">
                 ${telBtn}
-                <button onclick="closeFestivalModalForce()" style="flex: 1.5; padding: 14px 0; background: var(--text-m); color: var(--bg-card); border-radius: 12px; font-weight: 800; font-size: 14.5px; border: none; cursor: pointer;">닫기</button>
+                <button onclick="closeFestivalModalForce()" style="flex: 1.5; padding: 14px 0; background: var(--btn-main, #4A413C); color: #FFFFFF; border-radius: 12px; font-weight: 800; font-size: 14.5px; border: none; cursor: pointer;">닫기</button>
             </div>
         </div>
     `;
@@ -8953,6 +8953,10 @@ window.renderSettingsTab = function() {
     }
 
     const currentRole = localStorage.getItem('user_role') || 'mom';
+    // 밤 화면 (night.js) — 밝게 · 어둡게 · 밤에만
+    const nightNow = typeof window.nightMode === 'function' ? window.nightMode() : 'off';
+    const nightSub = nightNow === 'auto' ? '저녁 9시 ~ 아침 7시에만 어둡게' : nightNow === 'on' ? '늘 어둡게' : '새벽 수유 때 눈이 덜 부셔요';
+    const nightBtn = (k, w) => `<button onclick="window.setNightMode('${k}')" style="padding: 6px 10px; border: none; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; transition: 0.2s; white-space: nowrap; ${nightNow === k ? 'background:var(--bg-card); color:#7F77DD; box-shadow:0 2px 6px rgba(0,0,0,0.05);' : 'background:transparent; color:#A3958A;'}">${w}</button>`;
 
     // 🌟 3. 전체 화면 조립하기
     /* 묶음 일곱 — 우리 아기 · 가족 · 알림 · PLUS · 기록 보관 · 도움 · 계정.
@@ -9003,6 +9007,24 @@ window.renderSettingsTab = function() {
             <div class="st-sec" data-sec="st-alarm" style="margin-bottom: 20px;">
                 <div style="font-size: 13.5px; font-weight: 900; color: var(--text-s); margin-bottom: 12px;">알림</div>
                 <div id="st-alarm">
+                </div>
+            </div>
+
+            <!-- 화면 — 밤 화면 (빌드 236 · night.js). 다크모드 코드는 있었는데 켜는 길이 없었다 -->
+            <div class="st-sec" data-sec="st-screen" style="margin-bottom: 20px;">
+                <div style="font-size: 13.5px; font-weight: 900; color: var(--text-s); margin-bottom: 12px;">화면</div>
+                <div id="st-screen">
+            <div id="st-night-card" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); box-sizing: border-box; width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 12px 16px 20px;">
+                    <div style="min-width: 0; margin-right: auto;">
+                        <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m); white-space: nowrap;">밤 화면</div>
+                        <div style="font-size: 12px; font-weight: 600; color: var(--text-s); margin-top: 3px; word-break: keep-all;">${nightSub}</div>
+                    </div>
+                    <div style="display: flex; background: var(--bg-sub); border-radius: 10px; padding: 3px; border: 1px solid var(--border); flex-shrink: 0;">
+                        ${nightBtn('off', '밝게')}${nightBtn('on', '어둡게')}${nightBtn('auto', '밤에만')}
+                    </div>
+                </div>
+            </div>
                 </div>
             </div>
 

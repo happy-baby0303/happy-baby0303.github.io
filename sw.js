@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v235';
+const CACHE = 'baenaet-v236';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -211,6 +211,7 @@ const ASSETS = [
     './sleepsync.js',
     './sosplus.js',
     './theme.js',
+    './night.js',           /* 밤 화면 (설정 '화면') */
     './shared/safenet.js',
     './playlite.js',
     './native.js',

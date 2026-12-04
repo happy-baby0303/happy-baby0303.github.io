@@ -30,11 +30,13 @@
     </script>
     <!-- 🎨 색 덧칠은 문서 맨 위에서 시작한다.
          맨 끝에서 불렀더니 그 전까지 화면이 파랗게 그려졌다가 보라로 바뀌었다. -->
-    <script src="./theme.js?v=4"></script>
+    <script src="./theme.js?v=5"></script>
+    <!-- 🌙 밤 화면 — theme.js 바로 다음 (body 가 생기는 순간, 그리기 전에 어둡게 칠한다) -->
+    <script src="./night.js?v=1"></script>
     <!-- 🧰 안전망: 한 곳이 죽어도 나머지 화면은 살게. 제일 먼저 켜져 있어야 한다 -->
       <script src="./shared/safenet.js?v=3"></script>
     <!-- 📱 플레이 앱에서만 의료 기능을 숨긴다(웹은 그대로). 화면이 그려지기 전에 켜져야 해서 여기 둔다 -->
-      <script src="./playlite.js?v=11"></script>
+      <script src="./playlite.js?v=12"></script>
       <!-- 📱 앱 껍데기(크롬 없이 뜨는 플레이 앱) 안에서만: 카카오 로그인·푸시·저장·공유를 앱으로 잇는다. 웹에서는 아무것도 안 한다 -->
       <script src="./native.js?v=5"></script>
       <!-- 🧽 서버에서 받는 문서를 들어오는 자리에서 한 번 닦는다 (가족이 남긴 글자가 다른 폰에서 코드로 그려지지 않게). Firebase 모듈보다 먼저 -->
@@ -70,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="235">
+    <meta name="baenaet-build" content="236">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,7 +115,7 @@
                   이제 시작 화면에서 inapp.js 가 안내 창(주소 복사 포함)을 띄운다. */
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=20261121">
+    <link rel="stylesheet" href="style.css?v=20261204">
     <link rel="stylesheet" href="tune.css?v=3">
 
 <style>
@@ -1993,16 +1995,18 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
             
             <!-- ⚠️ 가계부가 💰(달러 표시 돈주머니), 성장이 📈(주식 그래프) 였다. 원화 가계부엔 🧾 영수증,
-                    키 · 몸무게엔 📏 자 (홈 '성장 기록' 카드는 이미 📏) -->
+                    키 · 몸무게엔 📏 자 (홈 '성장 기록' 카드는 이미 📏)
+                 ⚠️ 이름만 있었다 — 얼마였지 · 퐁당맘마 · 언제깠지 · 바통터치는 그림만 보고 뭘 하는지 짐작이 안 됐다 (빌드 236 · 중간 점검).
+                    이름은 배냇함 말투라 두고, 밑에 한 줄로 무엇을 하는지 (.t-sub) -->
             <div class="toolbox-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 30px;">
-                          <div id="btn-tool-money" class="tool-chip" onclick="switchTool('money', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-receipt"/></svg></span><span class="t-label">가계부</span></div>
-                <div id="btn-tool-fever" class="tool-chip" onclick="switchTool('fever', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-thermo"/></svg></span><span class="t-label">해열제</span></div>
-                <div id="btn-tool-growth" class="tool-chip" onclick="switchTool('growth', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-ruler"/></svg></span><span class="t-label">성장</span></div>
-                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-tag"/></svg></span><span class="t-label">얼마였지</span></div>
-                <div id="btn-tool-formula" class="tool-chip" onclick="switchTool('formula', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-bottle"/></svg></span><span class="t-label">퐁당맘마</span></div>
-                <div id="btn-tool-tracker" class="tool-chip" onclick="switchTool('tracker', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cal"/></svg></span><span class="t-label">언제깠지</span></div>
-                <div id="btn-tool-cube" class="tool-chip" onclick="switchTool('cube', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cube"/></svg></span><span class="t-label">냉장고</span></div>
-                <div id="btn-tool-baton" class="tool-chip" onclick="switchTool('baton', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-baton"/></svg></span><span class="t-label">바통터치</span></div>
+                          <div id="btn-tool-money" class="tool-chip" onclick="switchTool('money', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-receipt"/></svg></span><span class="t-label">가계부</span><span class="t-sub">육아 지출</span></div>
+                <div id="btn-tool-fever" class="tool-chip" onclick="switchTool('fever', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-thermo"/></svg></span><span class="t-label">해열제</span><span class="t-sub">먹인 간격</span></div>
+                <div id="btn-tool-growth" class="tool-chip" onclick="switchTool('growth', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-ruler"/></svg></span><span class="t-label">성장</span><span class="t-sub">키 · 몸무게</span></div>
+                <div id="btn-tool-hotdeal" class="tool-chip" onclick="switchTool('hotdeal', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-tag"/></svg></span><span class="t-label">얼마였지</span><span class="t-sub">단가 비교</span></div>
+                <div id="btn-tool-formula" class="tool-chip" onclick="switchTool('formula', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-bottle"/></svg></span><span class="t-label">퐁당맘마</span><span class="t-sub">하루 분유 양</span></div>
+                <div id="btn-tool-tracker" class="tool-chip" onclick="switchTool('tracker', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cal"/></svg></span><span class="t-label">언제깠지</span><span class="t-sub">뜯은 날 기록</span></div>
+                <div id="btn-tool-cube" class="tool-chip" onclick="switchTool('cube', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-cube"/></svg></span><span class="t-label">냉장고</span><span class="t-sub">이유식 큐브</span></div>
+                <div id="btn-tool-baton" class="tool-chip" onclick="switchTool('baton', this)"><span class="t-icon"><svg width="28" height="28" aria-hidden="true" style="display:block; margin:0 auto; color:#5B4636;"><use href="#bn-baton"/></svg></span><span class="t-label">바통터치</span><span class="t-sub">교대 · 부탁</span></div>
             </div>
           
 
@@ -2687,8 +2691,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
     <div id="tab-info" class="tab-content">
     <div style="padding-top:24px; padding-bottom: 4px;">
-        <h2 class="app-title" style="font-size: 24px; font-weight: 900; color: #4A413C; margin: 0 0 6px 0; letter-spacing: -0.5px;">육아 백과사전</h2>
-        <p class="app-desc" style="font-size: 14px; font-weight: 600; color: #A3958A; margin-bottom: 24px; letter-spacing: -0.3px;">위급 상황 대처 및 맞춤형 육아 정보</p>
+        <h2 class="app-title" style="font-size: 24px; font-weight: 900; color: #4A413C; margin: 0 0 6px 0; letter-spacing: -0.5px;">육아 정보</h2>
+        <!-- ⚠️ 탭은 '육아정보' 인데 제목은 '육아 백과사전' 이었다 (빌드 236 · 중간 점검). 글 열네 개에 백과사전은 큰 말이기도 했다 -->
+        <p class="app-desc" style="font-size: 14px; font-weight: 600; color: #A3958A; margin-bottom: 24px; letter-spacing: -0.3px;">위급할 때 대처법과 개월에 맞는 글</p>
 
    <!-- 🚨 위급 상황 대처 (4개 모두 각각 다른 고유 색상 분리) -->
         <div style="background: #FFFFFF; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); padding: 16px; margin-bottom: 32px; display: flex; flex-direction: column; gap: 12px;">
@@ -3372,7 +3377,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div style="font-size:12.5px; font-weight:800; color:var(--text-s); margin-bottom:10px;">가족에게 코드를 받았으면</div>
             <div style="display:flex; gap:8px;">
                 <input type="text" id="partner-sync-code" class="box-main" placeholder="예: TS-7A9B" style="flex:1; min-width: 0; padding:14px; border-radius:12px; font-size:16px; font-weight:800; text-align:center; text-transform:uppercase; outline:none; box-sizing: border-box;">
-                <button class="btn-main" onclick="window.connectSyncCode()" style="margin-top:0; width:auto; padding:0 24px; border-radius:12px; font-size:15px; font-weight:900; background:var(--text-m) !important; color:var(--bg-card) !important; box-shadow:none !important; white-space: nowrap; flex-shrink: 0; box-sizing: border-box;">들어가기</button>
+                <button class="btn-main" onclick="window.connectSyncCode()" style="margin-top:0; width:auto; padding:0 24px; border-radius:12px; font-size:15px; font-weight:900; background:var(--btn-main, #4A413C) !important; color:#FFFFFF !important; box-shadow:none !important; white-space: nowrap; flex-shrink: 0; box-sizing: border-box;">들어가기</button>
             </div>
         </div>   
     </div> 
@@ -3438,7 +3443,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             </div>
         </div>
 
-        <button class="btn-main" style="width: 100%; padding: 16px; margin-top: 0; border-radius: 18px; background: var(--text-m) !important; color: var(--bg-card) !important; font-size: 15px; font-weight: 800; border: none; cursor: pointer;" onclick="window.saveTrackerSettings()">저장하기</button>
+        <button class="btn-main" style="width: 100%; padding: 16px; margin-top: 0; border-radius: 18px; background: var(--btn-main, #4A413C) !important; color: #FFFFFF !important; font-size: 15px; font-weight: 800; border: none; cursor: pointer;" onclick="window.saveTrackerSettings()">저장하기</button>
     </div>
 </div>
 
@@ -3456,7 +3461,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             </div>
         </div>
         <div id="tracker-sheet-body"></div>
-        <button id="btn-tracker-save" class="btn-main" onclick="window.saveTrackerRecord()" style="width: 100%; padding: 16px; font-size: 16px; background: var(--text-m) !important; color: var(--bg-card) !important; border-radius: 16px; margin-top: 10px;">저장하기</button>
+        <button id="btn-tracker-save" class="btn-main" onclick="window.saveTrackerRecord()" style="width: 100%; padding: 16px; font-size: 16px; background: var(--btn-main, #4A413C) !important; color: #FFFFFF !important; border-radius: 16px; margin-top: 10px;">저장하기</button>
     </div>
 </div>
 
@@ -4081,7 +4086,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261204-2"></script>
+<script src="script.js?v=20261204-3"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4289,7 +4294,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         <div id="em-header" style="text-align:center; margin-bottom: 24px;"></div>
         <div id="em-content" style="display:flex; flex-direction:column; gap: 12px;"></div>
         
-        <button class="btn-main" style="width: 100%; margin-top: 24px; padding: 16px; border-radius: 14px; font-size: 15px; font-weight: 900; background: var(--text-m) !important; color: var(--bg-card) !important; border: none; cursor: pointer;" onclick="window.closeEmergencyModalForce()">확인 완료</button>
+        <button class="btn-main" style="width: 100%; margin-top: 24px; padding: 16px; border-radius: 14px; font-size: 15px; font-weight: 900; background: var(--btn-main, #4A413C) !important; color: #FFFFFF !important; border: none; cursor: pointer;" onclick="window.closeEmergencyModalForce()">확인 완료</button>
     </div>
 </div>
 

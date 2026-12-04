@@ -447,7 +447,7 @@
         if (!textDone.desc) {
             var d = document.querySelector('#tab-info .app-desc');
             if (d) {
-                if (String(d.textContent).indexOf('위급') > -1) d.textContent = '월령에 맞는 육아 정보';
+                if (String(d.textContent).indexOf('위급') > -1) d.textContent = '개월에 맞춰 고른 글과 육아템';   // 플레이 앱엔 위급 칸이 없다
                 textDone.desc = true;
             }
         }

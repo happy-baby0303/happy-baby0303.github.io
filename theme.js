@@ -235,7 +235,7 @@ body.dark-mode {
     --bg-main: #16130F !important;
     --bg-card: #221E1A !important;
     --bg-sub:  #2B2621 !important;
-    --btn-main:#6A5B4F !important;   /* #4A413C 는 다크 바탕(#16130F)에 묻힌다 */
+    --btn-main:#806956 !important;   /* #4A413C 는 다크 바탕(#16130F)에 묻힌다 · 밤 화면 (night.js) 과 같은 색 */
 }
 body.dark-mode .nav-item.active { color: #9B93E8 !important; }
 body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
@@ -314,7 +314,7 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         BTN_BG.lastIndex = 0;
         if (!isButton(el) || !BTN_BG.test(s) || !BTN_WHITE.test(s)) return s;
         BTN_BG.lastIndex = 0;
-        var brown = isDark() ? "#6A5B4F" : "#4A413C";
+        var brown = isDark() ? "#806956" : "#4A413C";   // 밤 화면 주 단추 (night.js 와 같은 색 · 흰 글씨 5.2 : 1)
         return s.replace(BTN_BG, "$1" + brown).replace(BTN_EDGE, "$1" + brown).replace(BTN_GLOW, "rgba(74,65,60,0.18)");
     }
 
