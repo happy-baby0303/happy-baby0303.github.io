@@ -32,6 +32,21 @@
     function nightHour() { var h = new Date().getHours(); return h >= FROM || h < TO; }
     function want() { var m = mode(); return m === 'on' || (m === 'auto' && nightHour()); }
 
+    /* 플레이 앱 — 맨 위 시계 줄 · 맨 아래 막대도 같이 (앱 1.1.6 의 BaenaetBars).
+       그 줄의 색은 앱 껍데기가 칠해서 사이트 색으로는 안 바뀌었다. 예전 앱엔 이 기능이 없다 → 그냥 지나간다.
+       앱이 아직 준비 안 됐으면(문서 맨 위) 다음 apply 에서 다시 말한다 */
+    var told = null;
+    function tellApp(on) {
+        if (told === on) return;
+        try {
+            var C = window.Capacitor, P = C && C.Plugins ? C.Plugins.BaenaetBars : null;
+            if (!P || typeof P.setNight !== 'function') return;
+            told = on;
+            var r = P.setNight({ night: on });
+            if (r && typeof r.catch === 'function') r.catch(function () { told = null; });
+        } catch (e) { told = null; }
+    }
+
     var meta = null;
     function apply() {
         var on = want();
@@ -40,6 +55,7 @@
         if (document.body && document.body.classList.contains('dark-mode') !== on) document.body.classList.toggle('dark-mode', on);
         if (!meta) meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', on ? '#16130F' : '#FAF7F2');
+        tellApp(on);
         return on;
     }
 
@@ -130,6 +146,9 @@
         'body.dark-mode div[style*="background: var(--bg-card)"], body.dark-mode div[style*="background:#FFFFFF"], body.dark-mode .box-main,' +
         ' body.dark-mode #tab-settings div[style*="background: var(--bg-card)"]' +
         ' { background: #221E1A !important; border-color: #3A332D !important; box-shadow: none !important; }',
+        /* 홈 '오늘 하루' 카드 — 예전 다크 규칙(style.css '마지막 퇴근 패치')이 #tracker-stats-container 안의 칸을 모두 --bg-sub 로 칠해서
+              카드와 그 안의 기록 칩(.tl-chip)이 같은 색이었다 (칩이 그냥 글씨처럼 보였다). 카드만 카드색으로 */
+        'body.dark-mode #tracker-stats-container div[style*="background:var(--bg-card)"], body.dark-mode #tracker-stats-container div[style*="background: var(--bg-card)"] { background-color: #221E1A !important; }',
         'body.dark-mode .box-sub { background: #2B2621 !important; border-color: #3A332D !important; box-shadow: none !important; }',
         /* 배냇함 '이달의 함' — 종이 상자 그림이라 색은 두고, 밤에는 한 톤 낮춘다 */
         'body.dark-mode #bf { filter: brightness(0.8); }',
@@ -153,6 +172,7 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
+    window.addEventListener('load', function () { apply(); });
 
     // 밤에만 — 시간이 바뀌면 따라간다
     setInterval(function () { if (mode() === 'auto') apply(); }, 60000);

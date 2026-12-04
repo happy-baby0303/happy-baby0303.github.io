@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v236';
+const CACHE = 'baenaet-v237';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -256,6 +256,7 @@ const ASSETS = [
     './shared/babyswitch.js', './shared/plusmark.js',
     './shared/plusgate.js',
     './shared/settle.js',
+    './shared/night.js',      /* 큐레이터 밤 화면 (설정 '화면') */
     './shared/favsync.js',
     './shared/curatorback.js',
     './shared/bn.svg',      /* 큐레이터 그림 (육아정보 탭 · 큐레이터 위 탭) */

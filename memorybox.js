@@ -762,7 +762,7 @@
                 var on = (y === cur);
                 return '<div onclick="window.mbGoYear(' + y + ')" style="flex-shrink:0; padding:8px 15px; border-radius:12px; cursor:pointer; ' +
                     'font-size:12.5px; font-weight:800; letter-spacing:-0.2px; ' +
-                    (on ? 'background:#7F77DD; color:#FFF;' : 'background:var(--bg-sub); color:var(--text-sub);') + '">' +
+                    (on ? 'background:#7F77DD; color:#FFF;' : 'background:var(--bg-card); color:var(--text-s); box-shadow:inset 0 0 0 1px var(--border);') + '">' +
                     y + '년</div>';
             }).join("") +
         '</div>';
@@ -905,12 +905,14 @@
         return norm(parts.filter(Boolean).join(" "));
     }
 
+    /* 고르는 칩 — 안 고른 칩이 크림 바탕에 거의 같은 색(--bg-sub)이라 칩으로 안 보였고, 글씨(--text-sub)도 흐렸다.
+       흰 칩 + 얇은 테두리(크기는 그대로 — 안쪽 그림자) + 한 단계 진한 글씨 (빌드 237 · 해 고르기 칩도 같이) */
     function chipsHTML() {
         return FILTERS.map(function (f) {
             var on = (mbFilter === f[0]);
             return '<span onclick="window.mbSetFilter(\'' + f[0] + '\')" style="flex-shrink:0; padding:8px 13px; ' +
                 'border-radius:11px; font-size:12.5px; font-weight:800; letter-spacing:-0.2px; cursor:pointer; ' +
-                (on ? 'background:#7F77DD; color:#FFF;' : 'background:var(--bg-sub); color:var(--text-sub);') + '">' +
+                (on ? 'background:#7F77DD; color:#FFF;' : 'background:var(--bg-card); color:var(--text-s); box-shadow:inset 0 0 0 1px var(--border);') + '">' +
                 esc(f[1]) + '</span>';
         }).join("");
     }
