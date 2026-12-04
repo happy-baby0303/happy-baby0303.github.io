@@ -34,15 +34,18 @@
 
     /* 플레이 앱 — 맨 위 시계 줄 · 맨 아래 막대도 같이 (앱 1.1.6 의 BaenaetBars).
        그 줄의 색은 앱 껍데기가 칠해서 사이트 색으로는 안 바뀌었다. 예전 앱엔 이 기능이 없다 → 그냥 지나간다.
-       앱이 아직 준비 안 됐으면(문서 맨 위) 다음 apply 에서 다시 말한다 */
+       앱이 아직 준비 안 됐으면(문서 맨 위) 다음 apply 에서 다시 말한다.
+       고른 방식(mode)과 시간대도 같이 보낸다 — 안드로이드 14 이하는 앱을 켤 때 막대 색이 정해지는데,
+       '밤에만' 이면 켜는 그 시각으로 앱이 직접 정해야 아침에 먹색 막대로 뜨지 않는다 (빌드 238) */
     var told = null;
     function tellApp(on) {
-        if (told === on) return;
+        var m = mode(), key = (on ? 'night:' : 'day:') + m;
+        if (told === key) return;
         try {
             var C = window.Capacitor, P = C && C.Plugins ? C.Plugins.BaenaetBars : null;
             if (!P || typeof P.setNight !== 'function') return;
-            told = on;
-            var r = P.setNight({ night: on });
+            told = key;
+            var r = P.setNight({ night: on, mode: m, from: FROM, to: TO });
             if (r && typeof r.catch === 'function') r.catch(function () { told = null; });
         } catch (e) { told = null; }
     }
