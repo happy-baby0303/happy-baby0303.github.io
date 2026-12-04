@@ -880,7 +880,7 @@
     /* ---------- 상세 창에도 같은 말 ----------
        길찾기를 누르기 직전이 마지막으로 말할 수 있는 자리다. -------- */
 
-    function markModal() {
+    function markModal(title) {
         var body = document.getElementById("modal-dynamic-body");
         if (!body || body.querySelector("#outing-note")) return;
 
@@ -891,6 +891,19 @@
             "font-size:11px; font-weight:700; color:var(--text-sub); line-height:1.65; word-break:keep-all;";
         d.innerHTML = "ⓘ 운영시간 · 휴관일 · 수유실은 <b>바뀌었을 수 있어요.</b> " +
                       "특히 멀리 가시는 길이면 전화로 한 번 확인하고 출발하세요.";
+        /* 다녀와 보니 다르면 이 창에서 바로 — 장소 이름이 미리 들어간다 (feedback.js 의 reportPlace · 의견함으로 간다).
+           ⚠️ 알리는 길이 목록 맨 아래 한 곳뿐이었다. 다른 게 눈에 띄는 건 이 창을 보고 있을 때다 */
+        if (typeof window.reportPlace === "function") {
+            var a = document.createElement("div");
+            a.setAttribute("data-place-report", "");
+            a.setAttribute("role", "button");
+            a.style.cssText = "display:inline-block; margin-top:4px; padding:4px 0; font-size:12.5px; font-weight:900; " +
+                "color:var(--text-m); text-decoration:underline; text-underline-offset:3px; cursor:pointer;";
+            a.textContent = "이곳 정보가 달라요";
+            a.onclick = function () { window.reportPlace(String(title || "")); };
+            d.appendChild(document.createElement("br"));
+            d.appendChild(a);
+        }
         // ⚠️ 창 맨 끝(닫기 단추 밑)에 붙고 있었다. 길찾기 단추 바로 위가 이 말을 할 자리다
         var maps = body.querySelector("[data-fest-maps]");
         if (maps && maps.parentNode) { d.style.marginTop = "0"; d.style.marginBottom = "10px"; maps.parentNode.insertBefore(d, maps); }
@@ -945,9 +958,9 @@
 
         var om = window.openFestivalModal;
         if (typeof om === "function" && !om.__smart2) {
-            var w4 = function () {
+            var w4 = function (title) {
                 var out = om.apply(this, arguments);
-                setTimeout(markModal, 40);
+                setTimeout(function () { markModal(title); }, 40);
                 return out;
             };
             w4.__smart2 = true;

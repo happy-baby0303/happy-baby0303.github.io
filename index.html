@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="239">
+    <meta name="baenaet-build" content="240">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2681,9 +2681,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div id="hotplace-container"></div>
 
             <!-- ⚠️ 여기 '아기랑 가 본 곳, 알려 주세요' 상자와 '장소 알려 주기' 큰 단추(설문)가 있었다.
-                 목록 맨 아래 큰 상자가 '아직 덜 만든 곳' 처럼 읽혔다. 바뀐 곳 · 틀린 곳을 알리는 길만 한 줄로 남긴다 -->
-            <div id="section-report" style="text-align: center; margin-top: 28px;">
-                <span onclick="openGoogleForm()" role="link" style="font-size: 12.5px; font-weight: 700; color: var(--text-sub); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">바뀐 곳 · 틀린 곳 알려 주기</span>
+                 목록 맨 아래 큰 상자가 '아직 덜 만든 곳' 처럼 읽혔다. 바뀐 곳 · 틀린 곳을 알리는 길만 남긴다.
+                 ⚠️ 그 뒤 12.5px 연회색 밑줄 글자였는데 눈에 잘 안 띄었고, 누르면 구글 설문(동탄 · 수원 · 용인 핫플 제보)으로 나갔다.
+                    이제 테두리 단추 · 누르면 앱 안 알려 주기 창 (feedback.js · 의견함으로 간다) -->
+            <div id="section-report" style="margin-top: 16px;">
+                <button type="button" onclick="openPlaceReport()" style="width: 100%; padding: 14px 0; background: transparent; border: 1.5px solid var(--text-m); border-radius: 14px; color: var(--text-m); font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer;">바뀐 곳 · 틀린 곳 알려 주기</button>
             </div>
 
         </div>
@@ -4086,7 +4088,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261204-3"></script>
+<script src="script.js?v=20261204-4"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4127,7 +4129,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./placefilter.js?v=3"></script> 
 <script src="./nursing.js?v=6"></script>
 <script src="./openhours.js?v=1"></script>
-<script src="./outingsmart.js?v=8"></script>
+<script src="./outingsmart.js?v=9"></script>
 <script src="./photos.js?v=3"></script>
 <script src="./babyphoto.js?v=2"></script>
 <script src="./voice.js?v=10"></script>
@@ -4183,7 +4185,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- 바꿀 때 알림 — 이유식 단계 · 컵 · 젖꼭지 · 카시트 어깨끈을 그날 아침 폰으로 (서버 nextStepDaily 가 보낸다) -->
     <script src="./nextstep.js?v=1"></script>
     <script src="./pushcheck.js?v=10"></script>
-    <script src="./feedback.js?v=7"></script>
+    <script src="./feedback.js?v=8"></script>
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
     <script src="./inapp.js?v=2"></script>
 <script src="./memories.js"></script>    

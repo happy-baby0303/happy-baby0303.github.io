@@ -563,7 +563,13 @@ function toggleAccordion(index) {
     else { body.style.display = 'block'; if(arrow) arrow.style.transform = 'rotate(180deg)'; }
 }
 
-function openGoogleForm() { window.open('https://forms.gle/gWYhuNrwiKNvyCEQA', '_blank'); }
+/* 나들이 '바뀐 곳 · 틀린 곳 알려 주기' — 앱 안 알려 주기 창 (feedback.js 의 reportPlace · 의견함으로 간다)
+   ⚠️ 구글 설문으로 나갔다. 예전에 만든 '동탄 · 수원 · 용인 핫플 제보' 설문이라 묻는 말이 달랐고, 답이 의견함에 오지 않았다 */
+function openPlaceReport() {
+    if (typeof window.reportPlace === 'function') window.reportPlace();
+    else if (typeof window.showToast === 'function') window.showToast('잠시 뒤 다시 눌러 주세요');
+}
+var openGoogleForm = openPlaceReport;   // 예전 이름 — 캐시에 남은 화면이 부를 수 있다
 
 /* 행사 주소(관광공사 addr1)에서 시·도와 시·군·구를 읽는다.
    ⚠️ 주소에 '세종' · '광주' 가 들어 있는지만 봤더니, 서울 세종대로(광화문)에서 하는 행사 여섯 개가 충청에도 떴고
