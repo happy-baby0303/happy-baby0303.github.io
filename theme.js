@@ -264,11 +264,11 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
               그 칸의 스타일이 통째로 지워진다. 이 파일은 빈칸을 남기지 않으니, 빈칸은 '없음' 으로 본다 */
         if (!src) {
             src = el.getAttribute("style") || "";
-            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src)) return;   // 색이 없으면 볼 일 없다
+            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src) && !/var\(--(brand-)?primary\)/.test(src)) return;   // 색이 없으면 볼 일 없다 (보라 단추 var(--primary) 는 본다 · 빌드 233)
             el.setAttribute("data-theme-src", src);
         }
 
-                var next = convert(src);
+                var next = brownButton(el, convert(src));
 
         // display 는 화면 로직의 것이다. 색만 바꾸고 이건 그대로 둔다.
         //    안 그러면 display:block 으로 연 화면을 기억해둔 display:none 으로 덮어버린다.
@@ -289,11 +289,32 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         }
     }
 
+    /* ---------- 4-1. 주 단추는 브라운 하나로 (빌드 233 · 색 B안) ----------
+       ⚠️ 외부 평가: 주 단추가 보라(가족 코드 만들기 · 길찾기 · 배냇함에 담기) · 브라운(대답하기 · 전국 행사 보기) ·
+          금색(하나당 값 보기) 셋으로 섞여서 따뜻한 크림 바탕과 겉돌았다.
+       → 단추(배경 보라 + 흰 글씨)는 모두 에스프레소 브라운으로 칠한다. 보라는 탭 · 배지 · 글씨 같은 작은 강조로만 남는다.
+          단추마다 고치지 않고 여기서 한 번에 — 새로 만드는 단추도 따라온다.
+          다크모드에서는 #4A413C 가 바탕(#16130F)에 묻혀서 한 톤 밝은 브라운으로 */
+    var BTN_BG    = /(background(?:-color)?\s*:\s*)(#7F77DD|#9B93E8|var\(--(?:brand-)?primary\))/gi;
+    var BTN_WHITE = /(^|;)\s*color\s*:\s*(#FFFFFF|#FFF|white)\b/i;
+    var BTN_GLOW  = /rgba\(\s*127\s*,\s*119\s*,\s*221\s*,\s*[0-9.]+\s*\)/g;
+    function isButton(el) {
+        return el.tagName === "BUTTON" || el.hasAttribute("onclick") || el.getAttribute("role") === "button" ||
+            (el.classList && el.classList.contains("btn-main"));
+    }
+    function brownButton(el, s) {
+        BTN_BG.lastIndex = 0;
+        if (!isButton(el) || !BTN_BG.test(s) || !BTN_WHITE.test(s)) return s;
+        BTN_BG.lastIndex = 0;
+        var brown = isDark() ? "#6A5B4F" : "#4A413C";
+        return s.replace(BTN_BG, "$1" + brown).replace(BTN_GLOW, "rgba(74,65,60,0.18)");
+    }
+
     function paint(root) {
         root = root || document.body;
         if (!root || !root.querySelectorAll) return;
         one(root);
-        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [data-theme-src]');
+        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [style*="var(--primary)"], [style*="var(--brand-primary)"], [data-theme-src]');
         for (var i = 0; i < list.length; i++) one(list[i]);
     }
 

@@ -30,7 +30,7 @@
     </script>
     <!-- 🎨 색 덧칠은 문서 맨 위에서 시작한다.
          맨 끝에서 불렀더니 그 전까지 화면이 파랗게 그려졌다가 보라로 바뀌었다. -->
-    <script src="./theme.js?v=2"></script>
+    <script src="./theme.js?v=3"></script>
     <!-- 🧰 안전망: 한 곳이 죽어도 나머지 화면은 살게. 제일 먼저 켜져 있어야 한다 -->
       <script src="./shared/safenet.js?v=3"></script>
     <!-- 📱 플레이 앱에서만 의료 기능을 숨긴다(웹은 그대로). 화면이 그려지기 전에 켜져야 해서 여기 둔다 -->
@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="232">
+    <meta name="baenaet-build" content="233">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2345,8 +2345,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     </div>
 
     <!-- ⚠️ .btn-main 의 미색 배경(index.html 5번 규칙)이 !important 라, 이 단추가 눌리지 않는 단추처럼 미색 · 회색 글씨로 나왔다.
-         주황은 색 원칙(theme.js — 주황은 금색으로)에 없어서 금색으로 -->
-    <button class="btn-main" onclick="calcHotDeal()" style="width: 100%; margin-top: 22px; padding: 18px; font-size: 16px; font-weight: 800; border-radius: 14px; border: none !important; background: #B98A2E !important; color: #FFF !important; box-shadow: 0 4px 12px rgba(185, 138, 46, 0.22) !important; cursor: pointer;">
+         주황은 색 원칙(theme.js — 주황은 금색으로)에 없어서 금색으로
+         ⚠️ 빌드 233 (색 B안): 금색 주 단추는 여기 하나였다 — 다른 주 단추와 같은 에스프레소 브라운으로 -->
+    <button class="btn-main" onclick="calcHotDeal()" style="width: 100%; margin-top: 22px; padding: 18px; font-size: 16px; font-weight: 800; border-radius: 14px; border: none !important; background: #4A413C !important; color: #FFF !important; box-shadow: 0 4px 12px rgba(74, 65, 60, 0.18) !important; cursor: pointer;">
         하나당 값 보기
     </button>
 
