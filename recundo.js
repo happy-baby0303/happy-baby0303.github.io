@@ -6,7 +6,7 @@
      지우려면 '통계·기록 보기' 를 열고, 그 줄을 밀고, '삭제' 를 누르고, '정말 지울까요' 에 답해야 했다.
 
    이제 저장하면 아래에 5초 동안 뜬다.
-       🍼 분유 150ml 남겼어요                    되돌리기
+       분유 150ml 남겼어요                    되돌리기
    누르면 방금 남긴 기록을 지운다. 짝꿍 폰에서도 사라진다 (묘비 · graveyard.js — 지우기와 같은 길).
    타이머도 저장 전 그대로 되돌린다.
      · '방금 깼어요' 로 끝낸 잠 → 지우고 '자는 중' 으로 다시
@@ -29,7 +29,7 @@
     window.__recUndo = true;
 
     var BAR = 'undo-bar', SHOW_MS = 5000;
-    var TIMER_KEYS = ['tosil_sleep_start', 'tosil_sleep_type', 'tosil_breast_start', 'tosil_breast_dir'];
+    var TIMER_KEYS = ['tosil_sleep_start', 'tosil_sleep_type', 'tosil_breast_start', 'tosil_breast_dir', 'tosil_breast_log'];   // 왼 · 오 따로 잰 것도 (빌드 235)
 
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function records() { try { var l = JSON.parse(get('tosil_tracker_records')) || []; return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -75,18 +75,22 @@
     /* ---------- 무엇을 남겼나 (막대 글씨) ---------- */
     function what(r, timers) {
         var sub = String(r.subType || ''), amt = Number(r.amount) || 0;
+        /* ⚠️ 글 앞에 🍼 🤱 💧 💩 🌙 ☀️ 이모지를 붙였다. 기록할 때마다 뜨는 막대라 앱에서 제일 자주 보이는 이모지였다 (빌드 235).
+              무엇을 남겼는지는 글자로 충분하다 */
         if (r.type === 'feed') {
-            if (sub.indexOf('모유') > -1) return '🤱 모유' + (r.status ? ' ' + r.status : '') + (amt ? ' ' + amt + '분' : '');
-            if (sub.indexOf('이유식') > -1) return '🥄 이유식' + (amt ? ' ' + amt + 'g' : '');
-            return '🍼 ' + (sub || '맘마') + (amt ? ' ' + amt + 'ml' : '');
+            if (sub.indexOf('모유') > -1) {
+                if (Number(r.left) > 0 && Number(r.right) > 0) return '모유 왼쪽 ' + Number(r.left) + '분 · 오른쪽 ' + Number(r.right) + '분';
+                return '모유' + (r.status ? ' ' + r.status : '') + (amt ? ' ' + amt + '분' : '');
+            }
+            if (sub.indexOf('이유식') > -1) return '이유식' + (amt ? ' ' + amt + 'g' : '');
+            return (sub || '맘마') + (amt ? ' ' + amt + 'ml' : '');
         }
-        if (r.type === 'diaper') return sub === '소변' ? '💧 소변' : sub === '대변' ? '💩 대변' : '💩 소변 · 대변';
+        if (r.type === 'diaper') return sub === '소변' ? '소변' : sub === '대변' ? '대변' : '소변 · 대변';
         if (r.type === 'sleep') {
-            var icon = sub === '밤잠' ? '🌙 ' : '☀️ ';
-            if (!amt) return icon + '잠든 시각을';
-            return icon + (sub || '잠') + ' ' + dur(amt);
+            if (!amt) return (sub || '잠') + ' 시작을';
+            return (sub || '잠') + ' ' + dur(amt);
         }
-        if (r.type === 'med') return '💊 ' + (sub || '약');
+        if (r.type === 'med') return sub || '약';
         return '기록';
     }
 

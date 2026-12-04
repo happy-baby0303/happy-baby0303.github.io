@@ -94,7 +94,7 @@
         if (breast.length) {
             var s0 = breast[0].status || '', s1 = (breast[1] && breast[1].status) || '';
             var side = s0 === '양쪽' ? '양쪽' : (s0 && s0 === s1) ? s0 : s0 === '왼쪽' ? '오른쪽' : s0 === '오른쪽' ? '왼쪽' : '';
-            p.breast = { side: side, last: SIDE[s0] ? s0 : '', min: usual(breast.map(function (r) { return num(r.amount); })) };
+            p.breast = { side: side, last: SIDE[s0] ? s0 : '', min: usual(breast.map(function (r) { return num(r.amount); })), rec: breast[0] };
         }
         var lastMilk = feeds.filter(function (r) { return r.subType !== '이유식'; })[0];
         if (lastMilk) p.kind = lastMilk.subType === '모유' ? 'breast' : (p.bottle ? 'bottle' : '');
@@ -188,7 +188,8 @@
         }
         fill('v-breast-amount', b.min);
         var any = document.querySelector('#feed-breast-area button[onclick*="breast_left"]');
-        if (b.last && any) hint(any.parentElement, '지난번은 ' + b.last + '이었어요');
+        var r0 = b.rec, both = r0 && num(r0.left) > 0 && num(r0.right) > 0;      // 타이머로 왼 · 오를 따로 잰 것 (빌드 235)
+        if (b.last && any) hint(any.parentElement, both ? '지난번은 왼쪽 ' + num(r0.left) + '분 · 오른쪽 ' + num(r0.right) + '분이었어요' : '지난번은 ' + b.last + '이었어요');
     }
     function applyMilk(p) {
         if (!p || !p.kind) return;

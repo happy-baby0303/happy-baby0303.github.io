@@ -4141,38 +4141,38 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         title.innerHTML = '맘마 기록하기';
         
         // 수유를 누르고 시작했으면 스와이프(드럼)를 아예 숨기고 깔끔하게 띄웁니다!
+        /* ⚠️ 모유 타이머는 '양쪽 12분' 처럼 합계만 남았다. 왼쪽 몇 분 · 오른쪽 몇 분을 따로 보거나
+              먹이다가 쪽을 바꿀 길이 없었다 (빌드 235 · 중간 점검 — 다른 앱에서 넘어온 엄마가 제일 먼저 견주는 곳).
+              이제 두 칸이 따로 잰다. 지금 먹이는 쪽 칸의 시계가 돌고, 반대쪽 칸을 누르면 그쪽으로 바뀐다.
+              '양쪽 다' 로 시작하면 처음엔 합계만 잰다 — 한 쪽을 누르면 그때부터 따로 (그 앞 시간은 누른 쪽 몫).
+              시계는 1초마다 breastPaint 가 고친다 (창이 닫히면 멈춘다) */
         if (localStorage.getItem('tosil_breast_start')) {
             const startMs = parseInt(localStorage.getItem('tosil_breast_start'));
-            const dir = localStorage.getItem('tosil_breast_dir') || '양쪽';
-            
             const startD = new Date(startMs);
             const startStr = `${String(startD.getHours()).padStart(2,'0')}:${String(startD.getMinutes()).padStart(2,'0')}`;
-            
-            // 💡 시작 시간 박스 (월/일 스와이프 숨기고 깔끔하게 텍스트로만 렌더링)
-            const activeTimerTopHtml = `
-                <div style="text-align: center; margin-bottom: 24px;">
-                    <div style="font-size:12.5px; font-weight:800; color:var(--text-s); margin-bottom:12px;">수유 시작 시간</div>
-                    <div style="background:var(--bg-sub); border-radius:20px; padding: 16px; font-size: 24px; font-weight: 900; color: var(--text-m); letter-spacing: 1px; border: 1px solid var(--border);">
-                        ${startStr}
-                    </div>
+            const sideBtn = (s, word) => `
+                <button type="button" id="nt-side-${s}" onclick="window.breastSwitch('${s}')" aria-pressed="false" style="flex:1; padding:16px 8px 14px; border-radius:18px; border:2px solid var(--border); background:var(--bg-sub); cursor:pointer; font-family:inherit; transition:0.15s;">
+                    <div class="nt-word" style="font-size:14px; font-weight:800; color:var(--text-s);">${word}</div>
+                    <div id="nt-${s}" style="font-size:26px; font-weight:900; color:var(--text-m); font-variant-numeric:tabular-nums; margin-top:4px; letter-spacing:0.5px;">0:00</div>
+                </button>`;
+
+            body.innerHTML = `
+                <div style="text-align:center; margin:4px 0 18px;">
+                    <div style="display:flex; justify-content:center; margin-bottom:6px; animation: pulseSOS 1.5s infinite;">${bnIco('breast', 44)}</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--text-s);">${startStr}에 시작 · 모유 먹이는 중</div>
+                    <div id="nt-total" style="font-size:46px; font-weight:900; color:var(--text-m); letter-spacing:1px; font-variant-numeric:tabular-nums; line-height:1.2; margin-top:4px;">0:00</div>
                 </div>
-            `;
-            
-            body.innerHTML = activeTimerTopHtml + `
-                <div style="background: #F2F0FC; border-radius: 20px; padding: 30px 20px; text-align: center; border: 1px solid #D5D1F4; margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: center; margin-bottom: 12px; animation: pulseSOS 1.5s infinite;">${bnIco('breast', 60)}</div>
-                    <div style="font-size: 16px; font-weight: 900; color: #6A61CE; margin-bottom: 8px;">모유 먹이는 중 · ${dir}</div>
-                    <div style="font-size: 13px; font-weight: 700; color: #7F77DD; margin-bottom: 24px;">다 먹이면 아래 버튼을 눌러 주세요<br>창을 닫아도 시간은 계속 재요</div>
-                    
-                    <button onclick="window.stopBreastTimer()" style="width: 100%; padding: 16px; background: #7F77DD; color: #FFF; border: none; border-radius: 14px; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(127, 119, 221,0.3);">
-                        방금 다 먹였어요
-                    </button>
-                    <button onclick="window.cancelBreastTimer()" style="width: 100%; margin-top: 10px; padding: 14px; background: transparent; color: #A3958A; border: none; border-radius: 16px; font-size: 14px; font-weight: 800; cursor: pointer;">
-                        기록 취소
-                    </button>
-                </div>
+                <div style="display:flex; gap:10px;">${sideBtn('L', '왼쪽')}${sideBtn('R', '오른쪽')}</div>
+                <div id="nt-hint" style="text-align:center; font-size:12.5px; font-weight:700; color:var(--text-sub, #A3958A); margin:12px 0 20px; line-height:1.5; word-break:keep-all;"></div>
+                <button type="button" class="btn-main" onclick="window.stopBreastTimer()" style="width:100%; margin:0; padding:16px; background:var(--btn-main, #4A413C) !important; color:#FFFFFF !important; border:none !important; border-radius:16px; font-size:16px; font-weight:900; cursor:pointer;">
+                    방금 다 먹였어요
+                </button>
+                <button type="button" onclick="window.cancelBreastTimer()" style="width:100%; margin-top:8px; padding:14px; background:transparent; color:#A3958A; border:none; border-radius:16px; font-size:14px; font-weight:800; cursor:pointer;">
+                    기록 취소
+                </button>
             `;
             if (saveBtn) saveBtn.style.display = 'none'; // 기본 저장 버튼 강제 숨김
+            if (typeof window.breastPaint === 'function') window.breastPaint();
             return; 
         }
 
@@ -5686,7 +5686,9 @@ window.updateTrackerDashboard = function() {
                     let displayTime = r.time || hhmmOf(r.timestamp); 
                     
                     if(r.type === 'feed') {
-                        if (r.subType === '모유') txt = `모유 (${r.status}) ${r.amount}분`;
+                        if (r.subType === '모유') txt = (Number(r.left) > 0 && Number(r.right) > 0)
+                            ? `모유 (왼 ${Number(r.left)} · 오 ${Number(r.right)}) ${r.amount}분`      // 타이머로 왼쪽 · 오른쪽을 따로 잰 것 (빌드 235)
+                            : `모유 (${r.status}) ${r.amount}분`;
                         /* ⚠️ 이유식도 'ml' 로 적혀 있었다 (이유식은 g).
                               토핑이면 재료는 아랫줄에 '소고기 20g' 처럼 (같은 줄에 붙이면 '40g 소고기 20' 이 한 덩어리로 읽혔다) */
                         else if (r.subType === '이유식') {
@@ -6213,7 +6215,9 @@ window.updateTrackerDashboard = function() {
 
         // 🚨 수유 중이면 홈 화면 트래커에 '수유 중 🤱' 표시!
         if (localStorage.getItem('tosil_breast_start')) {
-            if(feedBtnSub) feedBtnSub.innerHTML = '<span style="color:#7F77DD; font-weight: 900; animation: pulseSOS 1.5s infinite;">수유 중 </span>';
+            const nowSide = typeof window.breastLog === 'function' ? ((window.breastLog().slice(-1)[0] || [])[0] || '') : '';
+            const sideWord = nowSide === 'L' ? ' · 왼쪽' : nowSide === 'R' ? ' · 오른쪽' : '';
+            if(feedBtnSub) feedBtnSub.innerHTML = '<span style="color:#7F77DD; font-weight: 900; animation: pulseSOS 1.5s infinite;">수유 중' + sideWord + '</span>';
         } else {
             if (feedBtnSub) {
                 /* 큰 숫자는 마지막으로 먹은 때부터 (이유식 포함 — 위 latestMeal).
@@ -6816,6 +6820,13 @@ window.saveTrackerRecord = async function() {
                 record.subType = '모유';
                 record.amount = parseInt(bAmt);
                 record.status = window.trackerState.status; 
+                /* 타이머로 잰 왼쪽 · 오른쪽 분 — 분 · 쪽은 그대로 두고 시각만 고치면 남긴다 (빌드 235) */
+                if (window.editingTrackerId) {
+                    const orig = records.find(r => r.id === window.editingTrackerId);
+                    if (orig && orig.subType === '모유' && Number(orig.amount) === record.amount && orig.status === record.status && orig.left != null && orig.right != null) {
+                        record.left = orig.left; record.right = orig.right;
+                    }
+                }
             } else {
                 const amt = document.getElementById('v-feed-amount').value;
                 if(!amt) { if(saveBtn){ saveBtn.disabled=false; saveBtn.innerText=saveLabel || '저장하기'; saveBtn.style.opacity='1'; } return window.showToast('먹은 양(ml)을 적어 주세요'); }
@@ -15283,14 +15294,101 @@ window.closeTrackerSheet = function() {
 // ==========================================
 // 🤱 모유수유 수면 방식 엔진 (시작 시간만 로컬에 저장)
 // ==========================================
+/* 왼쪽 · 오른쪽 따로 재기 (빌드 235)
+   tosil_breast_log = [[쪽, 그쪽을 먹이기 시작한 시각], …]   쪽: 'L' 왼쪽 · 'R' 오른쪽 · 'B' 아직 모름 ('양쪽 다' 로 시작)
+   tosil_breast_start · tosil_breast_dir 는 예전 그대로 둔다 (다른 파일들이 '수유 중' 을 이걸로 본다) */
+window.breastLog = function () {
+    const start = parseInt(localStorage.getItem('tosil_breast_start'));
+    if (!start) return [];
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem('tosil_breast_log')); } catch (e) {}
+    if (!Array.isArray(log) || !log.length || !Array.isArray(log[0])) {
+        const dir = localStorage.getItem('tosil_breast_dir') || '양쪽';      // 업데이트 전에 시작한 타이머
+        log = [[dir === '왼쪽' ? 'L' : dir === '오른쪽' ? 'R' : 'B', start]];
+    }
+    return log;
+};
+window.breastMs = function (log, end) {
+    const ms = { L: 0, R: 0, B: 0 };
+    log.forEach((p, i) => {
+        const to = i + 1 < log.length ? log[i + 1][1] : end;
+        if (p[0] in ms) ms[p[0]] += Math.max(0, to - p[1]);
+    });
+    return ms;
+};
+/* 끝낼 때 몇 분씩 — 합계는 예전과 같은 셈 (내림, 적어도 1분).
+   쪽마다 내림한 뒤 남는 1분은 끝자리가 큰 쪽에 준다 → 왼 + 오 = 합계 */
+window.breastSplit = function (end) {
+    const log = window.breastLog();
+    if (!log.length) return null;
+    const total = Math.max(1, Math.floor((end - log[0][1]) / 60000));
+    const ms = window.breastMs(log, end);
+    if (log.some(p => p[0] === 'B') || (!ms.L && !ms.R)) return { total: total, status: localStorage.getItem('tosil_breast_dir') || '양쪽', split: false };
+    let l = Math.floor(ms.L / 60000), r = Math.floor(ms.R / 60000);
+    const rest = total - l - r;
+    if (rest > 0) { if (ms.L / 60000 - l >= ms.R / 60000 - r) l += rest; else r += rest; }
+    else if (rest < 0) { if (l >= r) l = Math.max(0, l + rest); else r = Math.max(0, r + rest); }
+    return { total: total, left: l, right: r, status: l && r ? '양쪽' : l ? '왼쪽' : '오른쪽', split: true };
+};
+window.breastSwitch = function (side) {
+    if (!localStorage.getItem('tosil_breast_start') || (side !== 'L' && side !== 'R')) return;
+    const log = window.breastLog();
+    const cur = log[log.length - 1][0];
+    if (cur === side) return;
+    if (cur === 'B') log[log.length - 1][0] = side;     // '양쪽 다' 로 시작 — 처음 누른 쪽을 처음부터 먹이던 쪽으로
+    else log.push([side, Date.now()]);
+    localStorage.setItem('tosil_breast_log', JSON.stringify(log));
+    if (navigator.vibrate) navigator.vibrate(15);
+    window.breastPaint();
+    if (typeof window.updateTrackerDashboard === 'function') window.updateTrackerDashboard();   // 홈 '수유 중 · 오른쪽'
+};
+window.breastPaint = function () {
+    clearInterval(window.__breastTick);
+    const clock = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+        return h ? h + ':' + String(m).padStart(2, '0') + ':' + ss : m + ':' + ss;
+    };
+    const tick = () => {
+        const tot = document.getElementById('nt-total');
+        if (!tot || !localStorage.getItem('tosil_breast_start')) { clearInterval(window.__breastTick); return; }
+        const now = Date.now(), log = window.breastLog(), ms = window.breastMs(log, now);
+        const cur = log[log.length - 1][0];
+        tot.textContent = clock(now - log[0][1]);
+        ['L', 'R'].forEach(s => {
+            const v = document.getElementById('nt-' + s), b = document.getElementById('nt-side-' + s);
+            if (v) v.textContent = clock(ms[s]);
+            const on = cur === s;
+            if (b && b.getAttribute('aria-pressed') !== String(on)) {
+                b.setAttribute('aria-pressed', String(on));
+                b.style.borderColor = on ? '#7F77DD' : 'var(--border)';
+                b.style.background = on ? '#F0EEFB' : 'var(--bg-sub)';
+                const w = b.querySelector('.nt-word');
+                if (w) w.style.color = on ? '#6A61CE' : 'var(--text-s)';
+            }
+        });
+        const hint = document.getElementById('nt-hint');
+        const say = cur === 'L' ? '왼쪽 시간을 재고 있어요 · 바꿀 때 오른쪽을 눌러 주세요'
+                  : cur === 'R' ? '오른쪽 시간을 재고 있어요 · 바꿀 때 왼쪽을 눌러 주세요'
+                  : '먹이는 쪽을 누르면 왼쪽 · 오른쪽을 따로 재요';
+        if (hint && hint.textContent !== say) hint.textContent = say;
+    };
+    tick();
+    window.__breastTick = setInterval(tick, 1000);
+};
+
 window.startBreastTimer = function() {
     if (!window.trackerState.status) return window.showToast('왼쪽 · 오른쪽 · 양쪽 중 먼저 골라 주세요');
     
     // 파이어베이스 통신 없이 기기 메모장에 시간만 쾅 찍습니다. (용량 소모 0)
-    localStorage.setItem('tosil_breast_start', new Date().getTime().toString());
-    localStorage.setItem('tosil_breast_dir', window.trackerState.status);
-    window.closeTrackerSheet();
+    const startAt = new Date().getTime();
+    const dir0 = window.trackerState.status;
+    localStorage.setItem('tosil_breast_start', startAt.toString());
+    localStorage.setItem('tosil_breast_dir', dir0);
+    localStorage.setItem('tosil_breast_log', JSON.stringify([[dir0 === '왼쪽' ? 'L' : dir0 === '오른쪽' ? 'R' : 'B', startAt]]));
+    /* ⚠️ 예전엔 시작하면 창을 닫았다. 시계가 도는지, 어느 쪽을 재는지는 맘마를 다시 눌러야 보였다.
+          이제 창이 그대로 '먹이는 중' 화면으로 바뀐다 (쪽을 바로 바꿀 수 있게) */
     window.updateTrackerDashboard();
+    window.openTrackerSheet('feed');
     window.showToast("수유 시작을 남겼어요<br>창을 닫아도 시간은 계속 재요");
 };
 
@@ -15298,13 +15396,16 @@ window.stopBreastTimer = function() {
     const start = localStorage.getItem('tosil_breast_start');
     if(!start) return;
     
-    // 종료 버튼을 누른 지금 시간 - 시작 시간 = 섭취 시간 자동 계산
-    const durationMins = Math.max(1, Math.floor((new Date().getTime() - parseInt(start)) / 60000));
-    const dir = localStorage.getItem('tosil_breast_dir') || '양쪽';
-    
+    // 종료 버튼을 누른 지금 시간 - 시작 시간 = 섭취 시간 자동 계산 (왼쪽 · 오른쪽을 따로 쟀으면 breastSplit 이 나눈다 · 빌드 235)
     const now = new Date();
+    const sp = window.breastSplit(now.getTime()) ||
+        { total: Math.max(1, Math.floor((now.getTime() - parseInt(start)) / 60000)), status: localStorage.getItem('tosil_breast_dir') || '양쪽', split: false };
+    const durationMins = sp.total;
+    const dir = sp.status;
+    
     const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     let record = { id: 'trk_'+now.getTime(), time: timeStr, timestamp: now.getTime(), type: 'feed', subType: '모유', amount: durationMins, status: dir };
+    if (sp.split) { record.left = sp.left; record.right = sp.right; }
     
     let records = JSON.parse(localStorage.getItem('tosil_tracker_records')) || [];
     records.unshift(record);
@@ -15320,13 +15421,17 @@ window.stopBreastTimer = function() {
     
     localStorage.removeItem('tosil_breast_start');
     localStorage.removeItem('tosil_breast_dir'); 
+    localStorage.removeItem('tosil_breast_log');
+    clearInterval(window.__breastTick);
     window.closeTrackerSheet();
-    window.showToast(`모유 수유 ${dir} ${durationMins}분 남겼어요`);
+    window.showToast(sp.split && sp.left && sp.right ? `모유 수유 왼쪽 ${sp.left}분 · 오른쪽 ${sp.right}분 남겼어요` : `모유 수유 ${dir} ${durationMins}분 남겼어요`);
 };
 
 window.cancelBreastTimer = function() {
     localStorage.removeItem('tosil_breast_start');
     localStorage.removeItem('tosil_breast_dir');
+    localStorage.removeItem('tosil_breast_log');
+    clearInterval(window.__breastTick);
     window.closeTrackerSheet();
     window.updateTrackerDashboard();
     window.showToast("수유 기록을 취소했어요");
