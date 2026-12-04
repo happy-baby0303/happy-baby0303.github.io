@@ -9373,11 +9373,11 @@ window.showRoleOnboarding = function() {
             <div style="font-size:13.5px; font-weight:600; color:var(--text-s, #A3958A); margin-bottom:22px; line-height:1.7;">알림과 문답에 '엄마가 · 아빠가'로 이름이 붙어요.<br>나중에 설정에서 바꿀 수 있어요.</div>
             <div style="display:flex; gap:10px;">
                 <button onclick="window.selectRoleOnboarding('mom')" style="flex:1; padding:20px 8px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit;">
-                    <div style="font-size:30px; margin-bottom:8px;">👩</div>
+                    <svg width="40" height="40" aria-hidden="true" style="display:block; margin:0 auto 6px; color:#5B4636;"><use href="#bn-mom"/></svg>
                     <div style="font-size:16px; font-weight:800; color:var(--text-m, #4A413C);">엄마</div>
                 </button>
                 <button onclick="window.selectRoleOnboarding('dad')" style="flex:1; padding:20px 8px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit;">
-                    <div style="font-size:30px; margin-bottom:8px;">👨</div>
+                    <svg width="40" height="40" aria-hidden="true" style="display:block; margin:0 auto 6px; color:#5B4636;"><use href="#bn-dad"/></svg>
                     <div style="font-size:16px; font-weight:800; color:var(--text-m, #4A413C);">아빠</div>
                 </button>
             </div>

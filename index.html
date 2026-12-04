@@ -30,7 +30,7 @@
     </script>
     <!-- 🎨 색 덧칠은 문서 맨 위에서 시작한다.
          맨 끝에서 불렀더니 그 전까지 화면이 파랗게 그려졌다가 보라로 바뀌었다. -->
-    <script src="./theme.js?v=3"></script>
+    <script src="./theme.js?v=4"></script>
     <!-- 🧰 안전망: 한 곳이 죽어도 나머지 화면은 살게. 제일 먼저 켜져 있어야 한다 -->
       <script src="./shared/safenet.js?v=3"></script>
     <!-- 📱 플레이 앱에서만 의료 기능을 숨긴다(웹은 그대로). 화면이 그려지기 전에 켜져야 해서 여기 둔다 -->
@@ -70,7 +70,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="233">
+    <meta name="baenaet-build" content="234">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1360,6 +1360,19 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <circle cx="24" cy="17.5" r="8.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
     <circle cx="20.3" cy="20" r="1.5" fill="#F6C9C4"/><circle cx="27.7" cy="20" r="1.5" fill="#F6C9C4"/>
   </symbol>
+  <!-- 엄마 · 아빠 — '이 폰은 누구 폰인가요?' (가입하고 처음 뜨는 창). 👩 👨 이모지였다 (빌드 234 중간 점검) -->
+  <symbol id="bn-mom" viewBox="0 0 48 48">
+    <path d="M13.8 30 Q12 9.5 24 8.8 Q36 9.5 34.2 30 Z" fill="#8A6F5A" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M9.5 41.5 Q9.5 29.5 24 29.5 Q38.5 29.5 38.5 41.5 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="19" r="8" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <circle cx="20.5" cy="21.5" r="1.4" fill="#F6C9C4"/><circle cx="27.5" cy="21.5" r="1.4" fill="#F6C9C4"/>
+  </symbol>
+  <symbol id="bn-dad" viewBox="0 0 48 48">
+    <path d="M9.5 41.5 Q9.5 29.5 24 29.5 Q38.5 29.5 38.5 41.5 Z" fill="#D6E4F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="18.5" r="8.5" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <path d="M15.6 17.5 Q15 10 24 9.8 Q33 10 32.4 17.5 Q29 14 24 14.6 Q19 14 15.6 17.5 Z" fill="#8A6F5A" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="20.3" cy="21.5" r="1.5" fill="#F6C9C4"/><circle cx="27.7" cy="21.5" r="1.5" fill="#F6C9C4"/>
+  </symbol>
   <symbol id="bn-bell" viewBox="0 0 48 48">
     <path d="M24 4.5 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
     <path d="M19.5 37.5 Q24 43.5 28.5 37.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
@@ -2347,7 +2360,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- ⚠️ .btn-main 의 미색 배경(index.html 5번 규칙)이 !important 라, 이 단추가 눌리지 않는 단추처럼 미색 · 회색 글씨로 나왔다.
          주황은 색 원칙(theme.js — 주황은 금색으로)에 없어서 금색으로
          ⚠️ 빌드 233 (색 B안): 금색 주 단추는 여기 하나였다 — 다른 주 단추와 같은 에스프레소 브라운으로 -->
-    <button class="btn-main" onclick="calcHotDeal()" style="width: 100%; margin-top: 22px; padding: 18px; font-size: 16px; font-weight: 800; border-radius: 14px; border: none !important; background: #4A413C !important; color: #FFF !important; box-shadow: 0 4px 12px rgba(74, 65, 60, 0.18) !important; cursor: pointer;">
+    <button class="btn-main" onclick="calcHotDeal()" style="width: 100%; margin-top: 22px; padding: 18px; font-size: 16px; font-weight: 800; border-radius: 14px; border: none !important; background: var(--btn-main, #4A413C) !important; color: #FFF !important; box-shadow: 0 4px 12px rgba(74, 65, 60, 0.18) !important; cursor: pointer;">
         하나당 값 보기
     </button>
 
@@ -2408,7 +2421,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             </div>
         </div>
         
-        <button class="btn-main" onclick="addCubeRecord()" style="width:100%; box-sizing: border-box; padding:18px; background: rgb(127, 119, 221) !important; color: #FFFFFF !important; border:none; border-radius:14px; font-weight:900; font-size: 16px; cursor:pointer; box-shadow:0 4px 12px rgba(127, 119, 221, 0.25) !important; margin:0; transition: 0.2s;">
+        <button class="btn-main" onclick="addCubeRecord()" style="width:100%; box-sizing: border-box; padding:18px; background: var(--btn-main, #4A413C) !important; color: #FFFFFF !important; border:none; border-radius:14px; font-weight:900; font-size: 16px; cursor:pointer; box-shadow: none !important; margin:0; transition: 0.2s;">
     냉동실 보관 시작
 </button>
     </div>
@@ -4068,7 +4081,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261203-2"></script>
+<script src="script.js?v=20261204-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4087,8 +4100,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
 <script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
-<script src="./growth.js?v=4"></script>       <!-- 성장 화면 · 원더윅스 창 -->
-<script src="./hotdeal.js?v=4"></script>      <!-- 얼마였지 (예전 핫딜): 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
+<script src="./growth.js?v=5"></script>       <!-- 성장 화면 · 원더윅스 창 -->
+<script src="./hotdeal.js?v=5"></script>      <!-- 얼마였지 (예전 핫딜): 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
 <script src="./reviewlogin.js?v=4"></script>  <!-- 심사용 로그인: 시작 화면 상자 그림 다섯 번 · 한국어가 아닌 폰엔 글씨도 (구글 플레이 심사원) -->
@@ -4130,7 +4143,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./plusfree.js?v=8"></script>
 <script src="./anniversaries.js?v=2"></script>
 <script src="./home.js?v=7"></script>
- <script src="./homefix.js?v=14"></script>
+ <script src="./homefix.js?v=15"></script>
 <script src="./weekly.js?v=8"></script>
 <script src="./postcard.js?v=4"></script>
 <script src="./export.js?v=7"></script>
@@ -4143,7 +4156,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 저장할 때 날짜가 오늘과 많이 다르면 한 번 묻기 (바퀴가 넓어져 날짜 쪽을 스칠 수 있어서) -->
 <script src="./recordguard.js?v=1"></script>
 <!-- 기록 한 번에 — 기록 창을 열면 지난번 그대로 골라 두고, 저장 버튼에 무엇이 남는지 적는다 -->
-<script src="./quickrec.js?v=7"></script>
+<script src="./quickrec.js?v=8"></script>
 <!-- 잊은 잠 타이머 — 낮잠 4시간 반 · 밤잠 14시간이 넘게 켜져 있으면 홈과 수면 창에서 알려 주고, 그대로 남기기 전에 한 번 묻기 -->
 <script src="./sleepguard.js?v=2"></script>
 <script src="./sleepwindow.js?v=4"></script>

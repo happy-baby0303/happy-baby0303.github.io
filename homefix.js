@@ -559,8 +559,10 @@
             [2, 4, 7, 10].forEach(function (n) {
                 var d = daysPastMonth(n);
                 if (d === null || d < 0 || d > 21 || seen("toy_m" + n)) return;
+                /* ⚠️ '해낸 걸 도감에 찍으면 거기에 맞춰 골라 드려요' 였다. 막 깐 사람은 도감이 뭔지, 어디서 찍는지 몰랐다 (빌드 234 중간 점검).
+                      누르면 무엇이 나오는지를 말한다 — 도감 이야기는 장난감 화면이 한다 */
                 push("\uD83E\uDDF8", pre + n + "개월 무렵 놀이를 해 볼 때예요",
-                     "해낸 걸 도감에 찍으면 거기에 맞춰 골라 드려요", "toy/index.html", false, "toy_m" + n);
+                     "이맘때 아기가 좋아하는 놀이와 장난감을 모아 뒀어요", "toy/index.html", false, "toy_m" + n);
             });
         }
 

@@ -215,6 +215,7 @@
     --success: #B98A2E !important;
     --bg-main: #FAF7F2 !important;
     --bg-sub:  #F7F3ED !important;
+    --btn-main:#4A413C !important;   /* 주 단추 (빌드 233 색 B안) — 단추를 직접 칠하는 코드는 이걸 쓴다 */
 }
 body:not(.dark-mode) { background: #FAF7F2 !important; }
 body:not(.dark-mode) .wrapper { background: #FAF7F2 !important; }
@@ -234,6 +235,7 @@ body.dark-mode {
     --bg-main: #16130F !important;
     --bg-card: #221E1A !important;
     --bg-sub:  #2B2621 !important;
+    --btn-main:#6A5B4F !important;   /* #4A413C 는 다크 바탕(#16130F)에 묻힌다 */
 }
 body.dark-mode .nav-item.active { color: #9B93E8 !important; }
 body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
@@ -264,7 +266,7 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
               그 칸의 스타일이 통째로 지워진다. 이 파일은 빈칸을 남기지 않으니, 빈칸은 '없음' 으로 본다 */
         if (!src) {
             src = el.getAttribute("style") || "";
-            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src) && !/var\(--(brand-)?primary\)/.test(src)) return;   // 색이 없으면 볼 일 없다 (보라 단추 var(--primary) 는 본다 · 빌드 233)
+            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src) && !(isButton(el) && HAS_PURPLE_RGB.test(src)) && !/var\(--(brand-)?primary\)/.test(src)) return;   // 색이 없으면 볼 일 없다 (보라 단추 var(--primary) · rgb 로 적힌 보라 단추는 본다 · 빌드 233 · 234)
             el.setAttribute("data-theme-src", src);
         }
 
@@ -295,9 +297,15 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
        → 단추(배경 보라 + 흰 글씨)는 모두 에스프레소 브라운으로 칠한다. 보라는 탭 · 배지 · 글씨 같은 작은 강조로만 남는다.
           단추마다 고치지 않고 여기서 한 번에 — 새로 만드는 단추도 따라온다.
           다크모드에서는 #4A413C 가 바탕(#16130F)에 묻혀서 한 톤 밝은 브라운으로 */
-    var BTN_BG    = /(background(?:-color)?\s*:\s*)(#7F77DD|#9B93E8|var\(--(?:brand-)?primary\))/gi;
-    var BTN_WHITE = /(^|;)\s*color\s*:\s*(#FFFFFF|#FFF|white)\b/i;
+    /* ⚠️ 빌드 233 은 '#7F77DD' 로 적힌 단추만 잡았다. 자바스크립트가 칠한 색(style.setProperty · el.style.background = …)은
+          브라우저가 'rgb(127, 119, 221)' 로 바꿔 적어서 그냥 지나갔다 → 맘마 · 기저귀 · 잠 '남기기' 와 냉장고 '냉동실 보관 시작' 이
+          보라로 남았다 (빌드 234 중간 점검). rgb 로 적힌 것도 잡고, 단추 테두리에 남은 보라도 같이 칠한다 */
+    var PURPLE_SRC = "#7F77DD|#9B93E8|rgb\\(\\s*127\\s*,\\s*119\\s*,\\s*221\\s*\\)|rgb\\(\\s*155\\s*,\\s*147\\s*,\\s*232\\s*\\)";
+    var BTN_BG    = new RegExp("(background(?:-color)?\\s*:\\s*)(" + PURPLE_SRC + "|var\\(--(?:brand-)?primary\\))", "gi");
+    var BTN_EDGE  = new RegExp("(border(?:-color)?\\s*:[^;]*?)(" + PURPLE_SRC + ")", "gi");
+    var BTN_WHITE = /(^|;)\s*color\s*:\s*(?:(?:#FFFFFF|#FFF|white)\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))/i;
     var BTN_GLOW  = /rgba\(\s*127\s*,\s*119\s*,\s*221\s*,\s*[0-9.]+\s*\)/g;
+    var HAS_PURPLE_RGB = /rgb\(\s*(127\s*,\s*119\s*,\s*221|155\s*,\s*147\s*,\s*232)\s*\)/i;
     function isButton(el) {
         return el.tagName === "BUTTON" || el.hasAttribute("onclick") || el.getAttribute("role") === "button" ||
             (el.classList && el.classList.contains("btn-main"));
@@ -307,14 +315,14 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         if (!isButton(el) || !BTN_BG.test(s) || !BTN_WHITE.test(s)) return s;
         BTN_BG.lastIndex = 0;
         var brown = isDark() ? "#6A5B4F" : "#4A413C";
-        return s.replace(BTN_BG, "$1" + brown).replace(BTN_GLOW, "rgba(74,65,60,0.18)");
+        return s.replace(BTN_BG, "$1" + brown).replace(BTN_EDGE, "$1" + brown).replace(BTN_GLOW, "rgba(74,65,60,0.18)");
     }
 
     function paint(root) {
         root = root || document.body;
         if (!root || !root.querySelectorAll) return;
         one(root);
-        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [style*="var(--primary)"], [style*="var(--brand-primary)"], [data-theme-src]');
+        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [style*="var(--primary)"], [style*="var(--brand-primary)"], [style*="rgb(127"], [style*="rgb(155"], [data-theme-src]');
         for (var i = 0; i < list.length; i++) one(list[i]);
     }
 

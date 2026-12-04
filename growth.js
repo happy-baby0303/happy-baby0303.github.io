@@ -145,7 +145,7 @@
             '#panel-growth .gr-num input{width:100%;box-sizing:border-box;padding:14px 34px 14px 12px;border:none;background:transparent;font-size:18px;font-weight:900;text-align:center;color:var(--text-m);outline:none;}' +
             '#panel-growth .gr-num span{position:absolute;right:12px;font-size:13px;font-weight:800;color:var(--text-s);pointer-events:none;}' +
             '#panel-growth .gr-hint{font-size:12px;font-weight:700;color:var(--text-s);margin:10px 2px 14px;line-height:1.5;word-break:keep-all;}' +
-            '#panel-growth .gr-save{width:100%;padding:17px;font-size:16px;font-weight:800;border-radius:14px;border:none;background:#B98A2E !important;color:#fff !important;cursor:pointer;}' +
+            '#panel-growth .gr-save{width:100%;padding:17px;font-size:16px;font-weight:800;border-radius:14px;border:none;background:var(--btn-main, #4A413C) !important;color:#fff !important;cursor:pointer;}' +   /* 금색이었다 — 툴박스를 열면 처음 보는 단추 (빌드 234) */
             '#panel-growth .gr-res-head{font-size:13px;font-weight:800;color:var(--text-s);margin-bottom:12px;}' +
             '#panel-growth .gr-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
             '#panel-growth .gr-res-box{border-radius:16px;padding:16px 12px;text-align:center;background:var(--bg-sub);}' +

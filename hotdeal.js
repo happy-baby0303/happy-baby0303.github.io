@@ -261,7 +261,7 @@
         }
         var cat = (typeof window.moneyCat === 'function') ? window.moneyCat(I.cat) : { n: '' };
         if ($('hd-action-area')) $('hd-action-area').innerHTML =
-            '<button type="button" id="hd-bought" class="btn-main" style="margin-top:6px; background:#4A413C !important; color:#FFF !important; border:none !important; box-shadow:none !important; padding:16px; font-size:15px; font-weight:800; border-radius:14px; width:100%; cursor:pointer;" onclick="window.Hotdeal.bought()">샀어요 · 값 남기기</button>' +
+            '<button type="button" id="hd-bought" class="btn-main" style="margin-top:6px; background:var(--btn-main, #4A413C) !important; color:#FFF !important; border:none !important; box-shadow:none !important; padding:16px; font-size:15px; font-weight:800; border-radius:14px; width:100%; cursor:pointer;" onclick="window.Hotdeal.bought()">샀어요 · 값 남기기</button>' +
             '<label style="display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 0 4px; font-size:13px; font-weight:700; color:#7A6F68; cursor:pointer;">' +
                 '<input type="checkbox" id="hd-to-ledger"' + (toLedger ? ' checked' : '') + ' onchange="window.Hotdeal.ledger(this.checked)" style="width:18px; height:18px; accent-color:#4A413C;">' +
                 '가계부에도 ' + won(price) + ' 적기' + (cat.n ? ' (' + esc(cat.n) + ')' : '') + '</label>';

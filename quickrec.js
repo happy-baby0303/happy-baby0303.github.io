@@ -310,7 +310,9 @@
 
     var PROPS = ['background', 'color', 'border', 'box-shadow'];
     function paint(btn, on) {
-        var v = on ? ['#7F77DD', '#FFFFFF', '1px solid #7F77DD', '0 6px 16px rgba(127, 119, 221, 0.28)']
+        /* ⚠️ 빌드 233 에서 주 단추를 브라운으로 모았는데, 이 단추는 여기서 보라로 칠하고 있었다 — 맘마 · 기저귀 · 잠 '남기기' 가 보라로 남았다.
+              하루 열 번 누르는 단추다. 다른 주 단추와 같은 브라운 (다크모드는 한 톤 밝은 브라운 · theme.js 의 --btn-main) */
+        var v = on ? ['var(--btn-main, #4A413C)', '#FFFFFF', '1px solid var(--btn-main, #4A413C)', '0 6px 16px rgba(74, 65, 60, 0.18)']
                    : ['var(--bg-sub)', 'var(--text-sub, #A3958A)', '1px solid var(--border)', 'none'];
         for (var i = 0; i < PROPS.length; i++) btn.style.setProperty(PROPS[i], v[i], 'important');
         btn.setAttribute('data-quick', on ? 'on' : 'off');
