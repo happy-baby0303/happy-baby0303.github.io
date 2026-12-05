@@ -177,13 +177,30 @@ window.swapDB = swapDB;
         var c = s.charCodeAt(s.length - 1);
         return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
     }
+    /* 성까지 쓴 이름 — 세 글자인데 첫 글자가 흔한 성이거나, 네 글자인데 앞 두 글자가 두 글자 성.
+       ⚠️ '김서준' 을 '김서준이의' · '김서준이가' 로 불렀다. 성까지 쓰면 '이' 를 붙이지 않고 조사를 받침 꼴로 (김서준의 · 김서준이 · 김서준은) */
+    var SUR1 = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄변채원천방공현함염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용예경봉사부";
+    var SUR2 = ["남궁", "황보", "제갈", "선우", "독고", "사공", "서문", "동방"];
+    function fullName(n) {
+        if (!/^[가-힣]+$/.test(n)) return false;
+        if (n.length === 3) return SUR1.indexOf(n.charAt(0)) > -1;
+        if (n.length === 4) return SUR2.indexOf(n.slice(0, 2)) > -1;
+        return false;
+    }
+    var FULL_J = { "가": "이", "는": "은", "를": "을", "와": "과", "야": "아", "라": "이라", "랑": "이랑", "나": "이나", "여": "이여" };
     /* 조사는 받침 없는 꼴로 받는다. 받침 있는 이름엔 '이' 가 앞에 붙는다.
-       babyCall("가") → 서준이가 / 지우가      babyCall("") → 서준이 / 지우 */
+       babyCall("가") → 서준이가 / 지우가 / 김서준이      babyCall("") → 서준이 / 지우 / 김서준 */
+    /* 아무 이름에나 같은 셈 — 처음 시작에서 방금 적은 이름(아직 저장 전) · 지우는 아기 이름처럼
+       지금 아기가 아닌 이름에도 쓴다.  nameCall("서준", "의") → 서준이의 · nameCall("김서준", "의") → 김서준의 */
+    window.nameCall = window.nameCall || function (name, josa) {
+        var n = String(name == null ? "" : name).trim() || "우리 아기", j = josa || "";
+        if (n === "우리 아기") return n + j;
+        if (hasJong(n) && fullName(n)) return n + (FULL_J.hasOwnProperty(j) ? FULL_J[j] : j);
+        return n + (hasJong(n) ? "이" : "") + j;
+    };
     window.babyCall = window.babyCall || function (josa) {
         try { if (typeof window.babyNm === "function") return window.babyNm(josa || ""); } catch (e) {}
-        var n = rawName();
-        if (n === "우리 아기") return n + (josa || "");
-        return n + (hasJong(n) ? "이" : "") + (josa || "");
+        return window.nameCall(rawName(), josa);
     };
 
     var SOFT = { "이가": "가", "가": "가", "은": "는", "는": "는", "을": "를", "를": "를",

@@ -42,6 +42,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리 아기"; }
 
     function toast(m) { if (typeof window.showToast === "function") window.showToast(m); }
@@ -434,7 +439,7 @@
 
             resetRec();
             window.closeVoiceSheet();
-            toast(babyName() + "의 목소리가 담겼어요");
+            toast(nameJ("의") + " 목소리가 담겼어요");
             repaint();
         } catch (e) {
                        console.error("[목소리] 업로드 실패", e);
@@ -630,7 +635,7 @@
         wrap.innerHTML =
         '<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(30px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
-                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' + esc(babyName()) + '의 목소리</span>' +
+                '<span style="font-size:16px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' + esc(nameJ("의")) + ' 목소리</span>' +
                 '<span onclick="window.closeVoiceSheet()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1; padding:0 4px;">×</span>' +
             '</div>' +
             '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-bottom:8px;">D+' + ddays() + '일 · ' + esc(g.what) + eulReul(g.what) + ' 담아보세요</div>' +
@@ -923,7 +928,7 @@
             '<div style="position:sticky; top:0; background:var(--bg-main); padding:22px 0 16px; z-index:2;">' +
                 '<div style="display:flex; justify-content:space-between; align-items:flex-start;">' +
                     '<div>' +
-                        '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(babyName()) + '의 소리함</div>' +
+                        '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(nameJ("의")) + ' 소리함</div>' +
                         '<div style="font-size:13px; font-weight:600; color:var(--text-sub); margin-top:6px;">' +
                             (total ? esc(total + "개가 담겼어요") : "첫 소리를 기다리는 중") + '</div>' +
                     '</div>' +

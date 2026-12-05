@@ -51,6 +51,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() {
         return localStorage.getItem("tosil_babyName") || "우리 아기";
     }
@@ -500,7 +505,7 @@
             if (ok) {
                 var t = msId ? milestoneTitle(msId) : "";
                 toast(t ? "'" + t + "'에 사진을 붙였어요"
-                        : babyName() + "의 배냇함에 담겼어요");
+                        : nameJ("의") + " 배냇함에 담겼어요");
                 window.syncPhotosToFirebase();
             }
             repaint();
@@ -685,6 +690,17 @@
 
     // 예전 이름도 살려둔다
     window.openPhotoViewer = window.openLoosePhoto;
+
+    /* 날짜와 사진 id 로 그 한 장을 연다 (홈 배냇함 카드).
+       ⚠️ 홈 칸을 누르면 openLoosePhoto(날짜, 0) — 그날 첫 사진이 열렸다. 도감 사진(첫 순간)이면 그날 '그냥 사진' 이 없어서 아무것도 안 열렸다 */
+    window.openDayPhoto = function (key, id) {
+        var all = window.getDayPhotos(key), hit = null;
+        for (var i = 0; i < all.length; i++) if (all[i] && all[i].id === id) { hit = all[i]; break; }
+        if (!hit) return window.openLoosePhoto(key, 0);
+        if (hit.msId) return openViewer([hit], 0, key);
+        var loose = window.getLoosePhotos(key);
+        for (var j = 0; j < loose.length; j++) if (loose[j].id === id) return openViewer(loose, j, key);
+    };
 
     window.closePhotoViewer = function () {
         var w = document.getElementById("mb-photo-viewer");

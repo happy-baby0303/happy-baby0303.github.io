@@ -49,18 +49,30 @@
         } catch (e) { return 0; }
     }
 
-    /* ---------- 최근 사진 몇 장 ---------- */
-
+    /* ---------- 최근 사진 몇 장 ----------
+       ⚠️ 사진이 붙은 '날짜' 가 늦은 순이었다. 지난 날짜에 넣은 사진(도감 첫 순간 · 지난 달 채우기)은 방금 담아도
+          앞에 안 와서, 홈엔 몇 주째 같은 사진이 떠 있었다 ("최신순이 아니다"). 이제 담은 시각(ts)이 늦은 순 —
+          방금 담은 사진이 맨 앞이다. 담은 시각이 없는 옛 사진은 날짜 순으로 뒤에 */
     function recentPhotos(n) {
         if (typeof window.photoDays !== "function") return [];
-        var out = [];
-        window.photoDays().sort().reverse().forEach(function (k) {
-            if (out.length >= n) return;
-            (window.getDayPhotos(k) || []).slice().reverse().forEach(function (p) {
-                if (out.length < n) out.push({ key: k, photo: p });
+        var all = [];
+        window.photoDays().forEach(function (k) {
+            (window.getDayPhotos(k) || []).forEach(function (p, i) {
+                if (p) all.push({ key: k, photo: p, ts: Number(p.ts) || 0, i: i });
             });
         });
-        return out;
+        all.sort(function (a, b) {
+            if (b.ts !== a.ts) return b.ts - a.ts;
+            if (a.key !== b.key) return a.key < b.key ? 1 : -1;
+            return b.i - a.i;
+        });
+        return all.slice(0, n);
+    }
+
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
     }
 
     /* ---------- 이달의 함 한 줄 (boxfill.js) ----------
@@ -98,13 +110,16 @@
 
         // 아래 한 줄: 지금 뭐가 비어 있는지 말해준다
         var hint;
-        if (!shots.length)          hint = babyName() + "의 첫 사진을 담아보세요";
+        if (!shots.length)          hint = nameJ("의") + " 첫 사진을 담아보세요";
         else if (!todayN)           hint = "오늘은 아직 비어 있어요";
         else if (msN > msPhoto)     hint = "처음 해낸 일 " + msN + "가지 중 " + msPhoto + "가지에 사진이 붙었어요";
         else                        hint = "D+" + dday() + "일째, 잘 쌓이고 있어요";
 
         var tiles = shots.map(function (s) {
-            return '<div onclick="window.openLoosePhoto ? window.openLoosePhoto(\'' + s.key + '\',0) : null" ' +
+            var id = /^[A-Za-z0-9_-]{1,80}$/.test(String(s.photo.id || "")) ? s.photo.id : "";
+            var open = id ? "window.openDayPhoto ? window.openDayPhoto(\'" + s.key + "\',\'" + id + "\') : (window.openLoosePhoto && window.openLoosePhoto(\'" + s.key + "\',0))"
+                          : "window.openLoosePhoto && window.openLoosePhoto(\'" + s.key + "\',0)";
+            return '<div onclick="' + open + '" ' +
                 'style="flex:1; aspect-ratio:1/1; border-radius:14px; overflow:hidden; cursor:pointer; background:var(--bg-sub);">' +
                 '<img src="' + esc(window.photoThumb ? window.photoThumb(s.photo) : s.photo.url) + '" loading="lazy" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">' +
             '</div>';
@@ -121,7 +136,7 @@
         return '' +
         '<div id="home-memorybox-card" style="background:var(--bg-card); border:1px solid var(--border); border-radius:24px; padding:20px; margin-bottom:24px; box-shadow:0 12px 24px rgba(0,0,0,0.04);">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">' +
-                '<span style="font-size:15px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;"><img src="./box.webp" alt="" width="22" height="17" style="width:22px; height:auto; vertical-align:-3px; margin-right:5px;">' + esc(babyName()) + '의 배냇함</span>' +
+                '<span style="font-size:15px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;"><img src="./box.webp" alt="" width="22" height="17" style="width:22px; height:auto; vertical-align:-3px; margin-right:5px;">' + esc(nameJ("의")) + ' 배냇함</span>' +
                 '<span onclick="window.goToMemoryBox && window.goToMemoryBox()" style="font-size:12px; font-weight:800; color:#7F77DD; background:rgba(127,119,221,0.10); padding:6px 12px; border-radius:12px; cursor:pointer;">전체 보기 ›</span>' +
             '</div>' +
             /* ⚠️ 사진이 없으면 '담기' 칸 하나가 한 줄을 다 차지해서 정사각형 큰 빈 상자가 됐다. 빈자리를 채워 세 칸을 유지한다 */

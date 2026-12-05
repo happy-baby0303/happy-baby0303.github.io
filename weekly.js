@@ -47,6 +47,11 @@
     function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
     function fromKey(k) { var p = String(k).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
     function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return String(get("tosil_babyName") || "").trim() || "우리 아기"; }
     function josa(w, a, b) {
         var c = String(w || "").charCodeAt(String(w || "").length - 1);
@@ -287,7 +292,7 @@
         }).join("");
         var meta = numbers(g).map(function (n) { return n[0] + " " + (n[0] === "잠" ? "하루 " + n[1] : n[1]); }).join(" · ");
         return '<div id="' + CARD + '" class="hide-on-senior">' +
-            '<div class="wk-top"><span class="wk-h">' + esc(babyName()) + '의 한 주</span>' +
+            '<div class="wk-top"><span class="wk-h">' + esc(nameJ("의")) + ' 한 주</span>' +
                 '<span class="wk-range">' + esc(rangeText(g)) + '</span>' +
                 '<span class="wk-x" onclick="window.__weekHide(\'' + g.key + '\')" aria-label="닫기">×</span></div>' +
             '<div class="wk-line">' + esc(headline(g)) + '</div>' +
@@ -366,7 +371,7 @@
         w.id = SHEET;
         w.onclick = function (e) { if (e.target === w) closeSheet(); };
         w.innerHTML = '<div class="wk-box"><div class="wk-grab"></div>' +
-            '<div class="wk-title">' + esc(babyName()) + '의 한 주</div>' +
+            '<div class="wk-title">' + esc(nameJ("의")) + ' 한 주</div>' +
             '<div class="wk-sub">' + esc(rangeText(g)) + (ageLine(g) ? ' · ' + esc(ageLine(g)) : '') + '</div>' +
             (photos ? '<div class="wk-photos">' + photos + '</div>' : '') +
             (firsts ? '<div class="wk-sec"><div class="wk-sec-h">처음 해낸 일</div>' + firsts + '</div>' : '') +
@@ -440,7 +445,7 @@
             syncCode: code,
             excludeUid: (typeof window.myUid === "function") ? window.myUid() : null,
             excludeToken: (typeof window.myPushToken === "function") ? window.myPushToken() : null,
-            title: "💌 " + babyName() + "의 한 주가 왔어요",
+            title: "💌 " + nameJ("의") + " 한 주가 왔어요",
             body: who + "가 " + rangeText(g) + "을 한 장으로 정리했어요",
             link: "index.html?go=week&w=" + g.key,
             skipRoles: ["viewer"]
@@ -512,7 +517,7 @@
         return '<div style="width:100%;height:100%;box-sizing:border-box;padding:76px 72px 64px;display:flex;flex-direction:column;' +
                 'background:linear-gradient(170deg,#FFFDF9 45%,#FBF3E4 100%);color:#3B322C;">' +
             '<div style="font-size:16px;font-weight:600;color:#C4B5A9;letter-spacing:7px;">OUR WEEK</div>' +
-            '<div style="font-family:' + SERIF + ';font-size:58px;font-weight:700;letter-spacing:-2px;margin-top:18px;">' + esc(babyName()) + '의 한 주</div>' +
+            '<div style="font-family:' + SERIF + ';font-size:58px;font-weight:700;letter-spacing:-2px;margin-top:18px;">' + esc(nameJ("의")) + ' 한 주</div>' +
             '<div style="font-size:22px;font-weight:700;color:' + GOLD + ';margin-top:12px;">' + esc(rangeText(g)) + (ageLine(g) ? ' · ' + esc(ageLine(g)) : '') + '</div>' +
             (photos ? '<div style="display:flex;gap:12px;margin-top:40px;">' + photos + '</div>' : '') +
             (firsts ? '<div style="margin-top:38px;"><div style="font-size:19px;font-weight:800;color:#8A7F76;margin-bottom:6px;">처음 해낸 일</div>' + firsts + '</div>' : '') +
@@ -550,7 +555,7 @@
                         if (!blob) return fallback();
                         var file = new File([blob], name, { type: "image/png" });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                            navigator.share({ files: [file], title: babyName() + "의 한 주" }).catch(function () {});
+                            navigator.share({ files: [file], title: nameJ("의") + " 한 주" }).catch(function () {});
                         } else fallback();
                     } finally { stage.remove(); }
                 }, "image/png");

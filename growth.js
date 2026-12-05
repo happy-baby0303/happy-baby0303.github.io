@@ -267,7 +267,8 @@
     function whoLine(b, sx, e) {
         var el = $('gr-who'); if (!el) return;
         var nm = esc(babyName());
-        if (!b) { el.innerHTML = '아래 칸에 <b>' + nm + '</b>의 태어난 날을 넣어 주세요'; return; }
+        // 받침 있는 이름은 '서준이의' (data.js nameCall)
+        if (!b) { el.innerHTML = '아래 칸에 <b>' + esc(window.nameCall ? window.nameCall(babyName(), '') : babyName()) + '</b>의 태어난 날을 넣어 주세요'; return; }
         var days = dayDiff(b, today());
         var bits = ['<b>' + nm + '</b>'];
         if (days >= 0) bits.push(ageText(b, today()));

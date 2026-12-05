@@ -1102,7 +1102,7 @@
         box.innerHTML =
         '<div style="padding:0 20px 110px;">' +
             '<div style="padding:26px 0 22px;">' +
-                '<div class="serif-display" style="font-size:25px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px; margin-bottom:8px;">' + esc(name) + '의 배냇함</div>' +
+                '<div class="serif-display" style="font-size:25px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px; margin-bottom:8px;">' + esc(callName("의")) + ' 배냇함</div>' +
                 '<div style="font-size:13px; font-weight:600; color:var(--text-sub);">' + (filledDays(timeline) ? '간직하고 싶은 순간들을 모아 뒀어요' : '간직하고 싶은 순간을 하나씩 모아 두는 곳이에요') + '</div>' +
             '</div>' +
 

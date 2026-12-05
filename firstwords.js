@@ -31,6 +31,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리 아기"; }
 
     // 서준 + 가 → 서준이가 (data.js 의 babyCall 과 같은 규칙)
@@ -255,7 +260,7 @@
         wrap.innerHTML =
         '<div style="max-width:520px; margin:0 auto; padding:26px 22px calc(120px + env(safe-area-inset-bottom, 0px));">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
-                '<span style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.6px;">' + esc(babyName()) + '의 첫 단어 사전</span>' +
+                '<span style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.6px;">' + esc(nameJ("의")) + ' 첫 단어 사전</span>' +
                 '<span onclick="document.getElementById(\'words-sheet\').remove(); document.body.style.overflow=\'\';" ' +
                     'style="font-size:24px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1;">×</span>' +
             '</div>' +

@@ -22,6 +22,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리아기"; }
 
     function toast(m) { if (typeof window.showToast === "function") window.showToast(m); }
@@ -150,7 +155,7 @@
         '<div style="width:100%; height:100%; background:#FFFDF9; border:1px solid #EFE6D8; border-radius:10px; padding:66px 60px 54px; box-sizing:border-box; display:flex; flex-direction:column;">' +
 
             '<div style="text-align:center;">' +
-                '<div style="font-size:30px; font-weight:400; color:#9A8A7B; font-family:\'Gowun Batang\',serif; letter-spacing:-1px;">' + esc(babyName()) + '의 배냇함에 보관된</div>' +
+                '<div style="font-size:30px; font-weight:400; color:#9A8A7B; font-family:\'Gowun Batang\',serif; letter-spacing:-1px;">' + esc(nameJ("의")) + ' 배냇함에 보관된</div>' +
                 (o.badge ? '<div style="font-size:34px; font-weight:700; color:#B98A2E; font-family:\'Gowun Batang\',serif; letter-spacing:-1px; margin-top:12px;">' + esc(o.badge) + '</div>' : '') +
             '</div>' +
 
@@ -248,11 +253,11 @@
                                     ? "엽서가 완성되었어요<br><span style='font-size:12px;color:#A3958A;'>아이폰은 창이 뜨면 \'이미지 저장\'을 눌러주세요.</span>"
                                     : "엽서가 완성되었어요<br><span style='font-size:12px;color:#A3958A;'>가족에게 바로 보낼 수 있어요.</span>",
                                     function () {
-                                        navigator.share({ files: [file], title: babyName() + "의 추억 엽서" }).catch(function () {});
+                                        navigator.share({ files: [file], title: nameJ("의") + " 추억 엽서" }).catch(function () {});
                                     }, "💌", "저장 및 공유하기", "#B98A2E"
                                 );
                             } else {
-                                navigator.share({ files: [file], title: babyName() + "의 추억 엽서" }).catch(function () {});
+                                navigator.share({ files: [file], title: nameJ("의") + " 추억 엽서" }).catch(function () {});
                             }
                         } else {
                             fallback();

@@ -7865,7 +7865,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // 2-3. 🚨 다둥이 추가 중인 상황! (이름은 방금 지어줘서 있는데 생일이 없음) -> 로그인 무시하고 무조건 2단계(생일 입력) 직행!
         else {
             const greetingName = document.getElementById('ob-greeting-name');
-            const escN = String(savedName).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            /* 받침 있는 이름은 '서준이의' (data.js nameCall · 성까지 쓴 이름은 '김서준의') — '서준의 생일은' 이었다 */
+            const escN = (window.nameCall ? window.nameCall(savedName, '') : String(savedName)).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
             if(greetingName) greetingName.innerHTML = `<span style="color:#7F77DD;">${escN}</span>의 생일은<br>언제인가요?`;
             /* 둘째를 넣는 중이면 '이전'(비어 있는 이름 칸으로 간다) 대신 '그만두기'.
                ⚠️ 돌아갈 길이 없었다. 앱을 껐다 켜도 이 화면이 다시 떠서, 생일을 넣기 전엔 첫째 기록을 못 봤다 */
@@ -8118,7 +8119,8 @@ window.finishOnboarding = function(feedingStage) {
 
     /* ⚠️ 3.5초 동안 '생일 데이터 동기화 중 → 성장 구간 분석 중 → 세팅 완료 🎉' 가 지나갔다.
           분석하는 것도 없는데 분석한다고 했다. 하는 일(저장 · 가족방에 올리기)만 말하고 바로 넘어간다. */
-    const escN = String(name).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    // 받침 있는 이름은 '서준이의 배냇함' (data.js nameCall) — '서준의 배냇함' 이었다
+    const escN = (window.nameCall ? window.nameCall(name, '') : String(name)).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     loadingText.innerHTML = `<span style="color:#7F77DD">${escN}</span>의 배냇함을<br>만들고 있어요`;
 
     setTimeout(async () => {
@@ -13808,7 +13810,7 @@ window.__old_downloadMilestone_unused = function() {
             <!-- 상단 감성 헤더 -->
             <div style="text-align: center; margin-bottom: auto; position: relative; z-index: 2;">
                 <div style="font-family: sans-serif; font-size: 14px; font-weight: 600; color: #C4B5A9; letter-spacing: 8px; margin-bottom: 30px;">MY PRECIOUS BABY</div>
-                <div style="font-size: 32px; font-weight: 400; color: #8C827A; margin-bottom: 16px; font-family: 'Gowun Batang', serif; letter-spacing: -1px;">${babyName}의 배냇함에 보관된</div>
+                <div style="font-size: 32px; font-weight: 400; color: #8C827A; margin-bottom: 16px; font-family: 'Gowun Batang', serif; letter-spacing: -1px;">${String(window.nameCall ? window.nameCall(babyName, '의') : babyName + '의').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))} 배냇함에 보관된</div>
                 <div style="font-size: 34px; font-weight: 700; color: #E5989B; font-family: 'Gowun Batang', serif; letter-spacing: -1px;">${achievedIds.length === 1 ? '첫 ' : achievedIds.length}번째 기적</div>
             </div>
 
@@ -15105,7 +15107,7 @@ window.deleteBabyProfile = function(targetId, babyName) {
             refs.forEach(function (r) { window.deleteDoc(r).catch(function () {}); });
         })();
 
-        window.showToast(`${babyName}의 기록을 모두 지웠어요`);
+        window.showToast(`${window.nameCall ? window.nameCall(babyName, '의') : babyName + '의'} 기록을 모두 지웠어요`);
         
         // 🚨 만약 방금 삭제한 아기가 '현재 보고 있던 아기'라면?
         if (window.currentBabySuffix === targetId) {

@@ -33,6 +33,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리 아기"; }
     // 서준 + 가 → 서준이가 (data.js 의 babyCall 과 같은 규칙)
     function callName(j) {
@@ -283,7 +288,7 @@
                  : '<div style="width:1px; height:180px; background:' + LINE + '; margin-bottom:56px;"></div>') +
 
             '<div style="font-family:\'Gowun Batang\',serif; font-size:76px; font-weight:700; color:' + INK + '; letter-spacing:-3px; line-height:1.25;">' +
-                esc(babyName()) + '의<br>배냇함</div>' +
+                esc(nameJ("의")) + '<br>배냇함</div>' +
 
             '<div style="font-size:24px; font-weight:500; color:' + INK_S + '; margin-top:38px; letter-spacing:-0.5px;">' + esc(span) + '</div>' +
 
@@ -1035,7 +1040,7 @@
         if (previewOnly) { showPreview(shots, total, vols.length); return; }
 
         progress(pages.length, pages.length, "책을 묶는 중이에요");
-        var fname = babyName() + "의 배냇함" + (vol ? " " + vol.no + "권" : "") + ".pdf";
+        var fname = nameJ("의") + " 배냇함" + (vol ? " " + vol.no + "권" : "") + ".pdf";
         var made = "📖 " + (vol ? vol.no + "권 · " : "") + pages.length + "쪽짜리 책이 만들어졌어요";
         var ua = navigator.userAgent || "";
         var mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -1050,7 +1055,7 @@
               다 굽는 동안 '누른 손' 이 식어서, '저장하기' 를 한 번 더 받아 새 손으로 연다. */
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
             var shareBook = function () {
-                navigator.share({ files: [file], title: babyName() + "의 배냇함" }).catch(function (e) {
+                navigator.share({ files: [file], title: nameJ("의") + " 배냇함" }).catch(function (e) {
                     if (e && e.name === "AbortError") return;      // 사람이 닫은 건 실패가 아니다
                     pdf.save(fname);
                 });
@@ -1125,7 +1130,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:flex-start; padding:22px 2px 18px;">' +
                 '<div>' +
                     '<div style="font-family:\'Gowun Batang\',serif; font-size:21px; font-weight:700; color:#FFF; letter-spacing:-0.5px;">' +
-                        esc(babyName()) + '의 배냇함</div>' +
+                        esc(nameJ("의")) + ' 배냇함</div>' +
                     '<div style="font-size:12px; font-weight:600; color:#A3958A; margin-top:6px;">' +
                         '전부 ' + total + '쪽' + volNote + ' · 앞 ' + shots.length + '쪽 미리보기</div>' +
                 '</div>' +

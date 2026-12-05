@@ -72,6 +72,11 @@
         return arr[sum % arr.length];
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() {
         return localStorage.getItem('tosil_babyName') || '우리 아기';
     }
@@ -1471,7 +1476,7 @@ wrap.innerHTML =
     '<div style="position:relative; background:var(--bg-main); padding:0 0 16px; z-index:2;">' +
         '<div style="display:flex; justify-content:space-between; align-items:flex-start;">' +
             '<div>' +
-                '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(name) + '의 편지함</div>' +
+                '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(nameJ("의")) + ' 편지함</div>' +
                 '<div style="font-size:13px; font-weight:600; color:var(--text-sub); margin-top:6px;">' +
                     (keys.length ? esc(keys.length + "통이 쌓였어요") : "첫 편지를 기다리는 중") + '</div>' +
             '</div>' +
@@ -1747,7 +1752,7 @@ wrap.innerHTML =
             '<div style="background:var(--bg-main); padding:22px 0 16px;">' +
                 '<div style="display:flex; justify-content:space-between; align-items:flex-start;">' +
                     '<div>' +
-                        '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(name) + '의 일주일 잠</div>' +
+                        '<div class="serif-display" style="font-size:23px; font-weight:700; color:var(--text-title); letter-spacing:-0.5px;">' + esc(nameJ("의")) + ' 일주일 잠</div>' +
                         '<div style="font-size:13px; font-weight:600; color:var(--text-sub); margin-top:6px;">날마다 언제 잤는지, 하루에 얼마나 잤는지</div>' +
                         '<div style="font-size:11px; font-weight:600; color:var(--text-sub); margin-top:4px; opacity:0.8;">새벽 ' + SLEEP_DAY_START_H + '시를 하루의 시작으로 봐요 · 밤잠이 안 잘리게요</div>' +
                     '</div>' +

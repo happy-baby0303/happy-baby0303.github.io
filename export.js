@@ -30,6 +30,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리아기"; }
 
     // 서준 + 가 → 서준이가 (data.js 의 babyCall 과 같은 규칙)
@@ -334,7 +339,7 @@
 
         return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">' +
             '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-            '<title>' + esc(babyName()) + '의 배냇함</title><style>' +
+            '<title>' + esc(nameJ("의")) + ' 배냇함</title><style>' +
             'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#FAF7F2;color:#4A413C;' +
             'max-width:640px;margin:0 auto;padding:40px 24px 80px;line-height:1.75;}' +
             'h1{font-size:26px;letter-spacing:-1px;margin:0 0 6px;}' +
@@ -344,7 +349,7 @@
             'ul{padding-left:18px;margin:0;} li{font-size:14px;margin-bottom:5px;}' +
             '.box{background:#FFF;border:1px solid #EDE6DE;border-radius:16px;padding:18px 20px;margin-top:34px;font-size:13px;color:#7A6F68;}' +
             '</style></head><body>' +
-            '<h1>' + esc(babyName()) + '의 배냇함</h1>' +
+            '<h1>' + esc(nameJ("의")) + ' 배냇함</h1>' +
             '<div class="sub">' + esc(d.stamp) + '에 꺼냈어요' +
                 (d.birth ? ' · 태어난 날 ' + esc(pretty(d.birth)) : '') + '</div>' +
             rows("처음 해낸 일", d.milestones.map(function (m) {
@@ -360,7 +365,7 @@
             '<h2>소리 <small>' + d.voiceN + '개</small></h2><ul><li>소리 폴더에 날짜순으로 들어 있어요</li></ul>' +
             '<div class="box">이 폴더는 배냇함 없이도 열립니다.<br>' +
             '기록.json 에는 여기 담긴 기록이 앱에 저장된 모양 그대로 들어 있어요. 다른 프로그램으로도 열 수 있어요.<br>' +
-            '어디에 두시든, 이건 온전히 ' + esc(babyName()) + '의 것입니다.</div>' +
+            '어디에 두시든, 이건 온전히 ' + esc(nameJ("의")) + ' 것입니다.</div>' +
             '</body></html>';
     }
 
@@ -545,7 +550,7 @@
 
             if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
-                    await navigator.share({ files: [file], title: babyName() + "의 배냇함" });
+                    await navigator.share({ files: [file], title: nameJ("의") + " 배냇함" });
                 } catch (e) { /* 사용자가 닫은 것 — 조용히 */ }
             } else {
                 var url = URL.createObjectURL(out);

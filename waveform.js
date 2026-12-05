@@ -24,6 +24,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리 아기"; }
     function toast(m) { if (typeof window.showToast === "function") window.showToast(m); }
 
@@ -209,7 +214,7 @@
             'border-radius:10px; padding:80px 66px 54px; box-sizing:border-box; display:flex; flex-direction:column; text-align:center;">' +
 
             '<div style="font-size:30px; font-weight:400; color:#9A8A7B; font-family:\'Gowun Batang\',serif; letter-spacing:-1px;">' +
-                esc(babyName()) + '의 목소리</div>' +
+                esc(nameJ("의")) + ' 목소리</div>' +
 
             '<div style="margin:auto 0;">' +
                 '<div style="width:100%;">' +

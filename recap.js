@@ -70,6 +70,11 @@
         if (b.getDate() < a.getDate()) m--;
         return m;
     }
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return String(get("tosil_babyName") || "").trim() || "우리 아기"; }
     function josa(w, a, b) {
         var c = String(w || "").charCodeAt(String(w || "").length - 1);
@@ -338,7 +343,7 @@
         return '<div id="' + CARD + '" class="hide-on-senior">' +
             '<div class="rp-top"><span class="rp-tag">기념일</span><span class="rp-date">' + esc(md(g.end)) + '</span>' +
                 '<span class="rp-x" onclick="window.__recapHide(\'' + g.kind.id + '\')" aria-label="닫기">×</span></div>' +
-            '<div class="rp-h">' + esc(babyName()) + '의 ' + esc(g.kind.title) + '</div>' +
+            '<div class="rp-h">' + esc(nameJ("의")) + ' ' + esc(g.kind.title) + '</div>' +
             '<div class="rp-line">' + esc(headline(g)) + '</div>' +
             (thumbs ? '<div class="rp-thumbs">' + thumbs + '</div>' : '') +
             (meta.length ? '<div class="rp-meta">' + esc(meta.join(" · ")) + '</div>' : '') +
@@ -436,7 +441,7 @@
         w.onclick = function (e) { if (e.target === w) closeSheet(); };
         w.innerHTML = '<div class="rp-box"><div class="rp-grab"></div>' +
             '<div class="rp-tag">기념일</div>' +
-            '<div class="rp-title">' + esc(babyName()) + '의 ' + esc(g.kind.title) + '</div>' +
+            '<div class="rp-title">' + esc(nameJ("의")) + ' ' + esc(g.kind.title) + '</div>' +
             '<div class="rp-sub">' + esc(rangeText(g)) + '</div>' +
             (grid ? '<div class="rp-grid" style="grid-template-columns:repeat(' + cols(picks.length) + ',1fr);">' + grid + '</div>' : '') +
             '<div class="rp-big">' + esc(headline(g)) + '</div>' +
@@ -482,7 +487,7 @@
             syncCode: get("family_sync_code"),
             excludeUid: (typeof window.myUid === "function") ? window.myUid() : null,
             excludeToken: (typeof window.myPushToken === "function") ? window.myPushToken() : null,
-            title: "💌 " + babyName() + "의 " + g.kind.title + " 한 장이 왔어요",
+            title: "💌 " + nameJ("의") + " " + g.kind.title + " 한 장이 왔어요",
             body: who + "가 " + g.kind.span + josa(g.kind.span, "을", "를") + " 한 장으로 정리했어요",
             link: "index.html?go=recap&k=" + g.kind.id,
             skipRoles: ["viewer"]
@@ -564,7 +569,7 @@
         return '<div style="width:100%;height:100%;box-sizing:border-box;padding:' + (many ? '64px 64px 56px' : '76px 72px 64px') + ';display:flex;flex-direction:column;' +
                 'background:linear-gradient(170deg,#FFFDF9 45%,#FBF3E4 100%);color:#3B322C;">' +
             '<div style="font-size:16px;font-weight:600;color:#C4B5A9;letter-spacing:7px;">' + esc(g.kind.en) + '</div>' +
-            '<div style="font-family:' + SERIF + ';font-size:' + (many ? 54 : 58) + 'px;font-weight:700;letter-spacing:-2px;margin-top:16px;">' + esc(babyName()) + '의 ' + esc(g.kind.title) + '</div>' +
+            '<div style="font-family:' + SERIF + ';font-size:' + (many ? 54 : 58) + 'px;font-weight:700;letter-spacing:-2px;margin-top:16px;">' + esc(nameJ("의")) + ' ' + esc(g.kind.title) + '</div>' +
             '<div style="font-size:22px;font-weight:700;color:' + GOLD + ';margin-top:10px;">' + esc(dots(g.b, true)) + ' – ' + esc(dots(g.end, !sameYear)) + '</div>' +
             (photos ? '<div style="display:grid;grid-template-columns:repeat(' + c + ',1fr);gap:' + (many ? '14px ' + gap : gap) + 'px;margin-top:' + (many ? 34 : 40) + 'px;">' + photos + '</div>' : '') +
             '<div style="font-family:' + SERIF + ';font-size:' + (many ? 36 : 40) + 'px;font-weight:700;letter-spacing:-1px;line-height:1.4;margin-top:' + (many ? 34 : 44) + 'px;word-break:keep-all;">' + esc(headline(g)) + '</div>' +
@@ -605,7 +610,7 @@
                         if (!blob) return fallback();
                         var file = new File([blob], name, { type: "image/png" });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                            navigator.share({ files: [file], title: babyName() + "의 " + g.kind.title }).catch(function () {});
+                            navigator.share({ files: [file], title: nameJ("의") + " " + g.kind.title }).catch(function () {});
                         } else fallback();
                     } finally { stage.remove(); }
                 }, "image/png");

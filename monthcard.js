@@ -28,6 +28,11 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return localStorage.getItem("tosil_babyName") || "우리아기"; }
     function toast(m) { if (typeof window.showToast === "function") window.showToast(m); }
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -240,11 +245,11 @@
                                     ? "이달의 카드가 완성됐어요<br><span style='font-size:12px;color:#A3958A;'>창이 뜨면 '이미지 저장'을 눌러주세요.</span>"
                                     : "이달의 카드가 완성됐어요<br><span style='font-size:12px;color:#A3958A;'>바로 올리거나 보낼 수 있어요.</span>",
                                     function () {
-                                        navigator.share({ files: [file], title: babyName() + "의 한 달" }).catch(function () {});
+                                        navigator.share({ files: [file], title: nameJ("의") + " 한 달" }).catch(function () {});
                                     }, "📸", "저장 및 공유하기", GOLD
                                 );
                             } else {
-                                navigator.share({ files: [file], title: babyName() + "의 한 달" }).catch(function () {});
+                                navigator.share({ files: [file], title: nameJ("의") + " 한 달" }).catch(function () {});
                             }
                         } else fallback();
                     } finally { stage.remove(); }

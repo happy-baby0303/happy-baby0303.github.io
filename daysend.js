@@ -38,6 +38,11 @@
     function toast(m) { if (typeof window.showToast === "function") window.showToast(m); }
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    // 서준 + 의 → 서준이의 (data.js 의 babyCall 과 같은 규칙 · 성까지 쓴 이름은 '이' 없이)
+    function nameJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return babyName() + j;
+    }
     function babyName() { return String(get("tosil_babyName") || "").trim() || "우리 아기"; }
     function hm(mins) {
         mins = Math.round(mins);
@@ -128,7 +133,7 @@
             syncCode: get("family_sync_code"),
             excludeUid: (typeof window.myUid === "function") ? window.myUid() : null,
             excludeToken: (typeof window.myPushToken === "function") ? window.myPushToken() : null,
-            title: "🧾 " + babyName() + "의 " + (isToday ? "오늘" : Number(k.slice(5, 7)) + "월 " + Number(k.slice(8)) + "일") + " 하루가 왔어요",
+            title: "🧾 " + nameJ("의") + " " + (isToday ? "오늘" : Number(k.slice(5, 7)) + "월 " + Number(k.slice(8)) + "일") + " 하루가 왔어요",
             body: line,
             link: "index.html?go=receipt&d=" + k,
             skipRoles: ["viewer"]

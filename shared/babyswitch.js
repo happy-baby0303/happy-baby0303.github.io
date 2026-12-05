@@ -106,11 +106,22 @@
            지수 → 지수는   · 지수가   · 지수의
        다섯 큐레이터가 전부 이걸 쓴다. -------- */
 
+    /* 성까지 쓴 이름(김서준 · 남궁서준)은 '이' 를 붙이지 않고 조사를 받침 꼴로 — 김서준의 · 김서준이 · 김서준은 (앱 data.js 와 같은 셈) */
+    var SUR1 = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄변채원천방공현함염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용예경봉사부";
+    var SUR2 = ["남궁", "황보", "제갈", "선우", "독고", "사공", "서문", "동방"];
+    var FULL_J = { '가': '이', '는': '은', '를': '을', '와': '과', '야': '아', '라': '이라', '랑': '이랑', '나': '이나', '여': '이여' };
+    function fullName(n) {
+        if (!/^[가-힣]+$/.test(n)) return false;
+        if (n.length === 3) return SUR1.indexOf(n.charAt(0)) > -1;
+        if (n.length === 4) return SUR2.indexOf(n.slice(0, 2)) > -1;
+        return false;
+    }
     window.babyNm = function (josa) {
-        var n = localStorage.getItem('tosil_babyName') || '우리 아기';
+        var n = localStorage.getItem('tosil_babyName') || '우리 아기', j = josa || '';
         var c = n.charCodeAt(n.length - 1);
         var jong = (c >= 0xAC00 && c <= 0xD7A3) && ((c - 0xAC00) % 28 !== 0);
-        return n + (jong ? '이' : '') + (josa || '');
+        if (jong && fullName(n)) return n + (FULL_J.hasOwnProperty(j) ? FULL_J[j] : j);
+        return n + (jong ? '이' : '') + j;
     };
 
     /* ---------- 아기 목록 ---------- */
