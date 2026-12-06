@@ -40,6 +40,7 @@
     .tg { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; background: var(--sub); color: var(--ink-s); }
     .tg.kid { background: rgba(127,119,221,0.13); color: #5E56B8; }
     .tg.warn { background: #FBEBEB; color: #A4473F; }
+    .nin { display: block; width: 100%; margin-top: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: #FFFDFB; outline: none; }
     .pv { margin-top: 26px; }
     .pv h2 { font-size: 14px; font-weight: 900; margin: 0 2px 10px; }
     .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
@@ -78,7 +79,21 @@
     .card .it { background: #FFFFFF; border: 2px solid #EDE6DE; border-radius: 32px; padding: 30px 36px; }
     .card .it .nm { font-size: 44px; font-weight: 900; line-height: 1.3; letter-spacing: -1.4px; }
     .card .it .mt { font-size: 30px; font-weight: 600; color: #7A6F68; margin-top: 10px; letter-spacing: -0.6px; line-height: 1.4; }
-    .card .it .bd { display: flex; gap: 10px; margin-top: 14px; }
+    .card .it .bd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; }
+    .card .it .nt { font-size: 31px; font-weight: 800; color: #5E56B8; letter-spacing: -0.6px; line-height: 1.4; }
+    /* ⚠️ 네 곳에 한 줄까지 붙이니 아래가 넘쳐 넷째가 잘리고, 오른쪽 아래 상자 그림이 셋째를 덮었다
+          → 지역 카드의 상자 그림은 오른쪽 위로 · 넘치면 fit1 · fit2 로 줄인다 (그린 뒤 재 본다) */
+    .card .mark.top { top: 84px; bottom: auto; }
+    .card.fit1 .list { gap: 16px; margin-top: 34px; }
+    .card.fit1 .it { padding: 24px 32px; }
+    .card.fit1 .it .nm { font-size: 40px; }
+    .card.fit1 .it .mt { font-size: 28px; margin-top: 8px; }
+    .card.fit1 .it .nt { font-size: 28px; }
+    .card.fit1 .it .bd { margin-top: 10px; }
+    .card.fit1 .it .bd span { font-size: 24px; padding: 5px 14px; }
+    .card.fit2 .rt { font-size: 80px; margin-top: 30px; }
+    .card.fit2 .it .nm { font-size: 36px; }
+    .card.fit2 .it .mt, .card.fit2 .it .nt { font-size: 26px; }
     .card .it .bd span { font-size: 26px; font-weight: 800; padding: 6px 16px; border-radius: 12px; background: #F3EEE7; color: #6E625A; }
     .card .it .bd span.kid { background: #ECE8F8; color: #5E56B8; }
     /* 두 곳 이하면 아래가 텅 비어 덜 만든 카드처럼 보였다 → 칸을 키운다 */
@@ -86,6 +101,7 @@
     .card.few .it { padding: 42px 46px; }
     .card.few .it .nm { font-size: 54px; letter-spacing: -1.8px; }
     .card.few .it .mt { font-size: 34px; margin-top: 14px; }
+    .card.few .it .nt { font-size: 36px; }
     .card.few .it .bd span { font-size: 30px; padding: 8px 18px; }
     .card .big2 { font-size: 100px; font-weight: 900; line-height: 1.25; letter-spacing: -3.5px; margin-top: 120px; }
     .card .tips { list-style: none; margin: 64px 0 0; padding: 0; }
@@ -140,7 +156,7 @@
         return /^[\s\-·]*(입장\s*)?무료/.test(t) || (/무료/.test(t) && !/\d[\d,]*\s*원/.test(t));
     }
     var DOW = '일월화수목금토';
-    var all = [], offset = 0, picked = {};   // picked[contentid] = true
+    var all = [], offset = 0, picked = {}, notes = {};   // picked[contentid] = true · notes[contentid] = 카드에 붙일 한 줄
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function region(a) { a = String(a || ''); for (var i = 0; i < REGION.length; i++) if (a.indexOf(REGION[i][0]) === 0) return REGION[i][1]; return '그 밖'; }
@@ -159,12 +175,26 @@
         var s = t.replace(/(시|군|구)$/, '');
         return s.length >= 2 ? s : t;
     }
-    function place(e) {
-        var p = String(e.eventplace || '').replace(/\s*(일원|일대)$/, '').trim();
-        if (p.length > 16) p = p.slice(0, 15) + '…';
-        var t = town(e.addr1);
-        return [t, p].filter(Boolean).join(' · ');
+    /* ⚠️ '삼성역 5번 출구 무역센터 디지털 미…' 처럼 잘린 채 찍혔다 → 쉼표 · 가운뎃점 · '및' 앞까지, 그래도 길면 낱말 단위로 14자 */
+    function shortPlace(e) {
+        var p = String(e.eventplace || '').replace(/\s*(일원|일대)\s*$/, '').trim();
+        if (p.length > 14) p = p.split(/\s*(?:,|·|ㆍ|\/|\s및\s)\s*/)[0].trim();
+        if (p.length > 14) {
+            var w = p.split(/\s+/), cut = '';
+            for (var i = 0; i < w.length && (cut + ' ' + w[i]).trim().length <= 14; i++) cut = (cut + ' ' + w[i]).trim();
+            p = cut || p.slice(0, 14);
+        }
+        return p;
     }
+    // 장소가 이름 안에 이미 있으면('컬처라운지 경기, 장' · '컬처라운지 경기 장') 동네만
+    function bare(t) { return String(t || '').replace(/[\s,.·()（）\[\]場]/g, ''); }
+    function place(e) {
+        var p = shortPlace(e);
+        if (p && bare(e.title).indexOf(bare(p)) >= 0) p = '';
+        return [town(e.addr1), p].filter(Boolean).join(' · ');
+    }
+    // 이름 앞 '2026 ' 은 뺀다 (그 주 카드라 해가 바뀔 일이 없다)
+    function name(e) { return String(e.title || '').replace(/^20\d{2}\s*/, ''); }
     function period(e, w) {
         var a = ymd(e.eventstartdate), b = ymd(e.eventenddate);
         if (!a || !b) return '';
@@ -176,8 +206,8 @@
         var t = String(e.title || '') + ' ' + String(e.eventplace || ''), tags = [], score = 0;
         if (KID.test(t)) { tags.push(['kid', '아이 · 가족']); score += 2; }
         if (isFree(e.usetimefestival)) { tags.push(['', '무료']); score += 1; }
-        var m = /(\d{1,2})\s*:\s*\d{2}/.exec(String(e.playtime || ''));
-        if (m && +m[1] >= 17) { tags.push(['', '저녁 ' + (+m[1] - 12) + '시부터']); score -= 1; }
+        var m = /(\d{1,2})\s*:\s*(\d{2})/.exec(String(e.playtime || ''));
+        if (m && +m[1] >= 17) { tags.push(['', '저녁 ' + (+m[1] - 12) + '시' + (+m[2] >= 30 ? ' 반' : '') + '부터']); score -= 1; }
         if (WARN.test(String(e.title || ''))) { tags.push(['warn', '어른 위주일 수도']); score -= 3; }
         return { tags: tags, score: score };
     }
@@ -215,14 +245,15 @@
             '<div class="lab">이번 주말 · ' + md(w.sat) + ' – ' + md(w.sun) + '</div>' +
             '<div class="rt">' + esc(g.r) + ' <small>' + g.items.length + '곳</small></div>' +
             '<div class="list">' + g.items.map(function (x) {
-                var nm = String(x.e.title); if (nm.length > 26) nm = nm.slice(0, 25) + '…';
+                var nm = name(x.e); if (nm.length > 26) nm = nm.slice(0, 25) + '…';
                 var tags = x.tags.filter(function (t) { return t[0] !== 'warn'; });
                 return '<div class="it"><div class="nm">' + esc(nm) + '</div>' +
                     '<div class="mt">' + esc(period(x.e, w)) + (place(x.e) ? ' · ' + esc(place(x.e)) : '') + '</div>' +
-                    (tags.length ? '<div class="bd">' + tags.map(function (t) { return '<span class="' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div>' : '') +
+                    ((notes[x.id] || tags.length) ? '<div class="bd">' + (notes[x.id] ? '<div class="nt">' + esc(notes[x.id]) + '</div>' : '') +
+                        tags.map(function (t) { return '<span class="' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div>' : '') +
                 '</div>';
             }).join('') + '</div>' +
-            box(true) +
+            '<div class="mark sm top"><img src="../box.webp" alt=""></div>' +
         '</div>';
     }
     function closing() {
@@ -251,8 +282,12 @@
         return '이번 주말(' + (w.sat.getMonth() + 1) + '/' + w.sat.getDate() + '–' + (w.sun.getMonth() + 1) + '/' + w.sun.getDate() + ') 아기랑 가 볼 만한 행사를 모았어요.\n\n' +
             groups.map(function (g) {
                 return '[' + g.r + ']\n' + g.items.map(function (x) {
-                    var bits = [place(x.e)].concat(x.tags.filter(function (t) { return t[0] !== 'warn' && t[0] !== 'kid'; }).map(function (t) { return t[1]; })).filter(Boolean);
-                    return '· ' + x.e.title + (bits.length ? ' — ' + bits.join(' · ') : '');
+                    var nt = notes[x.id] || '';
+                    var sp = shortPlace(x.e); if (sp && bare(x.e.title).indexOf(bare(sp)) >= 0) sp = '';
+                    var bits = [sp || town(x.e.addr1), nt].concat(x.tags.filter(function (t) {
+                        return t[0] !== 'warn' && t[0] !== 'kid' && !(t[1] === '무료' && /무료/.test(nt)) && !(/^저녁/.test(t[1]) && /저녁/.test(nt));
+                    }).map(function (t) { return t[1]; })).filter(Boolean);
+                    return '· ' + name(x.e) + (bits.length ? '\n   ' + bits.join(' · ') : '');
                 }).join('\n');
             }).join('\n\n') +
             '\n\n운영시간 · 쉬는 날은 바뀔 수 있어요. 출발 전에 한 번 더 확인해 주세요.\n수유실은 배냇함 나들이 탭에서 찾을 수 있어요. (프로필 링크)\n행사 정보: 한국관광공사\n\n' + tags.join(' ');
@@ -274,18 +309,39 @@
                         '<div style="min-width:0;"><div class="nm">' + esc(x.e.title) + '</div>' +
                         '<div class="mt">' + esc(period(x.e, w)) + (place(x.e) ? ' · ' + esc(place(x.e)) : '') + '</div>' +
                         (x.tags.length ? '<div class="tags">' + x.tags.map(function (t) { return '<span class="tg ' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div>' : '') +
+                        (picked[x.id] ? '<input class="nin" data-note="' + esc(x.id) + '" maxlength="24" placeholder="카드에 붙일 한 줄 (예: 토요일 오후 2시만)" value="' + esc(notes[x.id] || '') + '">' : '') +
                         '</div></div>';
                 }).join('') + '</div>';
         }).join('') : '<p class="note">이 주말과 겹치는 행사가 없어요. 목요일에 목록이 새로 고쳐져요.</p>';
+        out();
+    }
+    function out() {
         var html = cards();
-        document.getElementById('stage').innerHTML = html.join('');
+        var stage = document.getElementById('stage');
+        stage.innerHTML = html.join('');
+        [].forEach.call(stage.querySelectorAll('.card'), function (c) {
+            var list = c.querySelector('.list'); if (!list) return;
+            var over = function () { return list.getBoundingClientRect().bottom - c.getBoundingClientRect().top > 1350 - 72; };
+            if (over()) c.classList.add('fit1');
+            if (over()) c.classList.add('fit2');
+        });
+        html = [].map.call(stage.querySelectorAll('.card'), function (c) { return c.outerHTML; });
         document.getElementById('strip').innerHTML = html.map(function (h) { return '<div class="thumb">' + h + '</div>'; }).join('');
         document.getElementById('pv-n').textContent = html.length ? html.length + '장' : '고른 곳이 없어요';
         document.getElementById('cap').value = caption();
         document.getElementById('save').disabled = !html.length;
         document.getElementById('copy').disabled = !html.length;
     }
+    document.getElementById('list').addEventListener('input', function (ev) {
+        var id = ev.target.getAttribute && ev.target.getAttribute('data-note'); if (!id) return;
+        var v = String(ev.target.value || '').replace(/\s+/g, ' ').slice(0, 24);
+        if (v.trim()) notes[id] = v; else delete notes[id];
+        out();
+    });
+    // 시험대 · 미리 고른 묶음을 한 번에 (studio 안에서만)
+    window.__weekendSet = function (ids, ns) { picked = {}; (ids || []).forEach(function (id) { picked[String(id)] = true; }); notes = ns || {}; render(); };
     document.getElementById('list').addEventListener('click', function (ev) {
+        if (ev.target.closest('input')) return;
         var el = ev.target.closest('.ev'); if (!el) return;
         var id = el.getAttribute('data-id');
         if (picked[id]) delete picked[id]; else picked[id] = true;
@@ -296,7 +352,7 @@
 
     // 처음엔 서울 · 경기에서 힌트가 좋은 곳(무료 · 낮 · 아이 낱말) 3곳씩 골라 둔다 — 바꿔도 된다
     function autoPick() {
-        picked = {};
+        picked = {}; notes = {};
         var c = cands();
         ['서울', '경기'].forEach(function (r) {
             (c[r] || []).filter(function (x) { return x.score >= 1; }).slice(0, 3).forEach(function (x) { picked[x.id] = true; });
