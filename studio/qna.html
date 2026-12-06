@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- 문답 카드 만들기 — 인스타 '우리의 문답' 게시글 (주말 카드 만들기에서 넘어온다)
-     · 앱 '우리의 문답' 차례 질문(../data.js questionDB)에서 하나를 골라 4:5 카드 두 장을 만든다
-         1장: 질문 · 2장: 엄마 · 아빠가 따로 적는 칸 (캡처해서 적게)
+<!-- 문답 카드 만들기 — 인스타 '우리의 문답 · 오늘의 질문' 게시글 (주말 카드 만들기에서 넘어온다)
+     · 앱 '우리의 문답' 차례 질문(../data.js questionDB)에서 하나를 골라 4:5 카드 한 장 + 올릴 글
+     · ⚠️ 11/30 피드에 올린 1번 카드와 같은 틀이어야 한다 (말풍선 그림 · 명조 질문 · 끝 줄 보라 · 아래 흰 댓글 칸).
+          처음엔 두 장짜리 새 틀로 만들었다가, 이미 올린 시리즈와 달라서 되돌렸다
      · 이름 자리({babyName})는 '아이' 로 · {day} 가 들어간 질문(100번)은 앱 안에서만 맞는 말이라 뺀다
-     · 카드 줄바꿈은 '카드에 쓸 질문' 칸의 줄바꿈 그대로 (처음엔 쉼표 뒤 · 가운데 띄어쓰기에서 나눠 둔다)
-     · 주말 카드와 같은 틀(크림 · 갈색 · 보라) · 옆을 96px 비워 둔다 — 프로필 3:4 칸에서 좌우가 조금 잘려도 글자는 안 잘리게
-     · 엄마 · 아빠 점 색은 앱 문답 화면(diary.html)과 같다 — 엄마 코랄 · 아빠 파랑 -->
+     · 카드 줄바꿈은 '카드에 쓸 질문' 칸의 줄바꿈 그대로 (처음엔 쉼표 뒤에서 끊고, 한 줄 10자 안으로 채운다)
+     · 글꼴: 질문은 Noto Serif KR, 글은 Noto Sans KR (폰에선 구글 글꼴, 시험대에선 같은 모양의 Noto CJK) -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <title>문답 카드 만들기 · 배냇함</title>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700&family=Noto+Serif+KR:wght@700&display=swap">
 <style>
     :root { --bg: #FAF7F2; --card: #FFFFFF; --line: #EDE6DE; --ink: #4A413C; --ink-s: #7A6F68; --ink-sub: #A3958A; --purple: #7F77DD; --sub: #F3EEE7; }
     * { box-sizing: border-box; }
@@ -53,30 +54,23 @@
              font-size: 13.5px; font-weight: 700; padding: 11px 16px; border-radius: 12px; z-index: 3; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
     .toast.on { opacity: 1; }
 
-    /* ── 카드 (1080 × 1350) ── 주말 카드와 같은 결 */
+    /* ── 카드 (1080 × 1350) ── 11/30 '오늘의 질문' 카드와 같은 틀 */
     #stage { position: fixed; left: 0; top: 0; z-index: -9999; }
-    .card { width: 1080px; height: 1350px; background: #F7F3EC; position: relative; overflow: hidden; color: #3B322C;
-            font-family: 'Pretendard', sans-serif; padding: 92px 96px; word-break: keep-all; }
-    .card .lab { font-size: 30px; font-weight: 700; color: #9C8F84; letter-spacing: -0.3px; }
-    .card .qk { font-size: 150px; font-weight: 900; color: #7F77DD; line-height: 1; letter-spacing: -4px; margin-top: 168px; }
-    .card .qb { font-size: 84px; font-weight: 900; line-height: 1.34; letter-spacing: -3px; margin-top: 44px; }
+    .card { width: 1080px; height: 1350px; position: relative; overflow: hidden; box-sizing: border-box; background: #F7F3EE; color: #4A413C;
+            font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Pretendard', sans-serif; word-break: keep-all; }
+    /* ⚠️ '.top' 이라 했더니 위 화면 머리줄 규칙(display:flex)을 같이 받아 그림 · 질문이 옆으로 붙었다 → 카드 안은 이름을 따로 */
+    .card .qtop { position: absolute; left: 100px; top: 170px; right: 100px; display: block; }
+    .card .lab { display: flex; align-items: center; gap: 18px; }
+    .card .lab svg { width: 64px; height: 64px; display: block; color: #5B4636; flex-shrink: 0; }
+    .card .lab span { font-size: 30px; font-weight: 700; color: #8C7F74; letter-spacing: 1px; }
+    .card .qb { margin-top: 80px; font-family: 'Noto Serif KR', 'Noto Serif CJK KR', serif; font-size: 78px; font-weight: 700; line-height: 1.48; letter-spacing: -2px; color: #4A413C; }
     .card .qb span { display: block; white-space: nowrap; }
-    .card .foot { position: absolute; left: 96px; bottom: 92px; font-size: 28px; font-weight: 700; color: #A3958A; letter-spacing: -0.3px; }
-    .card .mark { position: absolute; right: 96px; bottom: 80px; width: 170px; height: 170px; border-radius: 40px; background: #ECE8F8; display: flex; align-items: center; justify-content: center; }
-    .card .mark img { width: 128px; height: auto; display: block; }
-    .card .mark.sm { width: 120px; height: 120px; border-radius: 30px; top: 84px; bottom: auto; }
-    .card .mark.sm img { width: 90px; }
-    /* 2장 — 적는 칸 */
-    /* ⚠️ 두 줄째가 'Q.' 밑으로 들어가고 '해주고 / 싶은' 에서 끊겼다 → 'Q.' 를 따로 세우고(내어쓰기) 두 줄 길이를 고르게 */
-    .card .qs { display: flex; gap: 14px; font-size: 40px; font-weight: 800; line-height: 1.45; letter-spacing: -1.2px; color: #4A413C; margin-top: 46px; padding-right: 150px; }
-    .card .qs b { color: #7F77DD; font-weight: 900; flex-shrink: 0; }
-    .card .qs span { text-wrap: balance; }
-    .card .box { background: #FFFFFF; border: 2px solid #EDE6DE; border-radius: 32px; padding: 32px 40px 0; height: 392px; margin-top: 40px; position: relative; overflow: hidden; }
-    .card .box + .box { margin-top: 26px; }
-    .card .who { display: flex; align-items: center; gap: 14px; font-size: 36px; font-weight: 900; letter-spacing: -1px; }
-    .card .who i { width: 18px; height: 18px; border-radius: 50%; display: block; }
-    .card .ln { border-bottom: 2px solid #EFE8DF; height: 86px; }
-    .card .who + .ln { height: 78px; }
+    .card .qb span.pu { color: #7F77DD; }
+    /* ⚠️ 그림으로 뽑는 html2canvas 가 box-shadow 를 회색 띠로 그렸다 → 그림자는 옅은 판 여러 겹으로 (11/30 카드의 0 10px 30px 그림자 흉내) */
+    .card .cta { position: absolute; left: 100px; right: 100px; bottom: 130px; padding: 34px 40px; border-radius: 30px; background: #FFFFFF;
+                 font-size: 32px; font-weight: 600; line-height: 1.55; color: #6F6259; }
+    .card .sh { position: absolute; border-radius: 40px; background: rgba(74, 65, 60, 0.0065); }
+    .card .cta b { color: #4A413C; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -100,7 +94,7 @@
     </div>
     <div class="lbl">카드에 쓸 질문</div>
     <textarea id="qtext" spellcheck="false"></textarea>
-    <p class="note">줄을 바꾸면 카드에서도 그 자리에서 줄이 바뀌어요. 앱의 '우리의 문답' 질문이라, 고친 말은 카드와 글에만 들어가요.</p>
+    <p class="note">줄을 바꾸면 카드에서도 그 자리에서 줄이 바뀌고, 끝 줄은 보라색이 돼요. 고친 말은 카드와 글에만 들어가요 (앱 질문은 그대로).</p>
     <div class="pv">
         <h2>미리 보기</h2>
         <div class="strip" id="strip"></div>
@@ -122,7 +116,12 @@
 (function () {
     'use strict';
     var LAST = 'baenaet_studio_qna_last';   // 이 폰에서 마지막으로 저장한 질문 번호 — 다음에 열면 그다음 질문부터
-    var MOM = '#E0705B', DAD = '#4F86E0';
+    var POSTED = 1;                           // 여기 말고 따로 만들어 피드에 올린 마지막 질문 (11/30 · 1번) — 처음 열어도 그다음부터
+    // 앱 문답 그림 (index.html 의 bn-qa 와 같다)
+    var QA_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+        '<path d="M7 11 Q7 8.4 9.6 8.4 H27.8 Q30.4 8.4 30.4 11 V22.8 Q30.4 25.4 27.8 25.4 H15.8 L11 29.8 L11.5 25.4 H9.6 Q7 25.4 7 22.8 Z" fill="#FFF8EA" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M17.5 23 Q17.5 20.4 20.1 20.4 H38.3 Q40.9 20.4 40.9 23 V34.1 Q40.9 36.7 38.3 36.7 H36.6 L37.1 41 L32.3 36.7 H20.1 Q17.5 36.7 17.5 34.1 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<circle cx="24.8" cy="28.6" r="1.6" fill="currentColor"/><circle cx="29.2" cy="28.6" r="1.6" fill="currentColor"/><circle cx="33.6" cy="28.6" r="1.6" fill="currentColor"/></svg>';
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -138,18 +137,30 @@
     var QS = (window.questionDB || []).filter(function (x) { return x && x.question && x.question.indexOf('{day}') < 0; })
         .map(function (x) { return { id: x.id, ctx: x.context || '', cat: x.category || '', q: plain(x.question) }; });
 
-    // 처음 줄바꿈 — 쉼표 뒤에서 한 번, 그래도 길면(11자 넘게) 가운데 띄어쓰기에서
+    /* 처음 줄바꿈 — 쉼표 뒤에서 끊고, 한 줄 10자 안으로 낱말을 채운다 (11/30 카드: 오늘 고생한 / 서로에게, / 지금 가장 먼저 / 해주고 싶은 말은?)
+       끝 줄이 6자 이하로 짧으면 앞 줄 끝 낱말을 내려 붙인다 — '가장 먼저 눈에 / 들어왔어요?' 보다 '가장 먼저 / 눈에 들어왔어요?' */
+    var MAXC = 10;
+    function fill(seg) {
+        var out = [], line = '';
+        seg.split(/\s+/).forEach(function (w) {
+            if (!w) return;
+            if (line && (line + ' ' + w).length > MAXC) { out.push(line); line = w; } else line = line ? line + ' ' + w : w;
+        });
+        if (line) out.push(line);
+        return out;
+    }
     function autoLines(q) {
-        var parts = [], c = q.indexOf(', ');
-        if (c > 0) { parts.push(q.slice(0, c + 1)); q = q.slice(c + 2); }
-        (function cut(s) {
-            if (s.length <= 11) { parts.push(s); return; }
-            var mid = s.length / 2, best = -1;
-            for (var i = 0; i < s.length; i++) if (s[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-            if (best < 0) { parts.push(s); return; }
-            cut(s.slice(0, best)); cut(s.slice(best + 1));
-        })(q);
-        return parts.join('\n');
+        var out = [];
+        // 쉼표 뒤에서 끊기 (뒤를 보는 정규식 (?<=) 은 아이폰 16.4 전 사파리가 못 읽어 쓰지 않는다)
+        String(q).replace(/,\s+/g, ',\n').split('\n').forEach(function (seg) { out = out.concat(fill(seg)); });
+        var n = out.length;
+        if (n > 1 && out[n - 1].length <= 6) {
+            var prev = out[n - 2].split(' ');
+            if (prev.length > 1 && (prev[prev.length - 1] + ' ' + out[n - 1]).length <= MAXC) {
+                out[n - 1] = prev.pop() + ' ' + out[n - 1]; out[n - 2] = prev.join(' ');
+            }
+        }
+        return out.join('\n');
     }
 
     var idx = 0, text = '';
@@ -157,41 +168,23 @@
     function lines() { return text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean); }
     function oneLine() { return lines().join(' ').replace(/\s+/g, ' ').replace(/,(?=\S)/g, ', '); }
 
-    function box(sm) { return '<div class="mark' + (sm ? ' sm' : '') + '"><img src="../box.webp" alt=""></div>'; }
     function cardQ() {
-        return '<div class="card" data-k="q">' +
-            '<div class="lab">배냇함 · 우리의 문답</div>' +
-            '<div class="qk">Q.</div>' +
-            '<div class="qb">' + lines().map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' +
-            '<div class="foot">옆으로 넘겨 둘이 적어 보세요 →</div>' + box(false) +
-            '</div>';
-    }
-    // 2장 위 질문 — 쉼표에서 끊은 카드 줄이 있으면 거기서 한 번 끊는다 ('서로에게, / 지금 가장 먼저 해주고 싶은 말은?')
-    function qsHtml() {
         var ls = lines();
-        if (ls.length > 1 && /,$/.test(ls[0])) return esc(ls[0]) + '<br>' + esc(ls.slice(1).join(' '));
-        return esc(oneLine());
-    }
-    function cardA() {
-        var who = function (name, col) {
-            return '<div class="box"><div class="who"><i style="background:' + col + '"></i>' + name + '</div>' +
-                '<div class="ln"></div><div class="ln"></div><div class="ln"></div></div>';
-        };
-        return '<div class="card" data-k="a">' +
-            '<div class="lab">배냇함 · 우리의 문답</div>' + box(true) +
-            '<div class="qs"><b>Q.</b><span>' + qsHtml() + '</span></div>' +
-            who('엄마', MOM) + who('아빠', DAD) +
-            '<div class="foot">캡처해서 따로 적고, 다 쓰면 같이 보기</div>' +
-            '</div>';
+        // 흰 칸 뒤 그림자 판 (아래로 갈수록 조금 더 내려가게)
+        var sh = '';
+        for (var k = 1; k <= 7; k++) sh += '<div class="sh" style="left:' + (100 - k * 4) + 'px; right:' + (100 - k * 4) + 'px; bottom:' + (130 - k * 4 - 10) + 'px; height:calc(' + (167 + k * 8) + 'px); border-radius:' + (30 + k * 4) + 'px"></div>';
+        return '<div class="card" data-k="q">' + sh + '<div class="qtop">' +
+            '<div class="lab">' + QA_ICON + '<span>우리의 문답 · 오늘의 질문</span></div>' +
+            '<div class="qb">' + ls.map(function (l, i) { return '<span' + (i === ls.length - 1 ? ' class="pu"' : '') + '>' + esc(l) + '</span>'; }).join('') + '</div>' +
+            '</div><div class="cta">댓글로 남겨 주세요. 짝꿍을 태그해도 좋아요.<br><b>@baenaetham_official</b></div></div>';
     }
 
+    // 11/30 글과 같은 짜임 (그때 직접 고친 말 그대로)
     function caption() {
-        return 'Q. ' + oneLine() + '\n\n' +
-            '두 번째 장을 캡처해서 짝꿍이랑 따로 적어 보세요.\n' +
-            '다 적으면 같이 보기. 댓글로 남겨 주셔도 좋아요.\n\n' +
-            '배냇함 \'우리의 문답\'은 하루에 한 질문이에요.\n' +
-            '둘 다 쓰면 서로의 답이 열리고, 둘이 쓴 날은 배냇함에 남아요. (프로필 링크)\n\n' +
-            '#부부문답 #부부대화 #육아부부 #육아일기 #배냇함';
+        return '오늘의 질문\n' + oneLine() + '\n\n' +
+            '배냇함의 \'우리의 문답\'은 둘 다 답해야 서로의 답이 열려요.\n' +
+            '오늘은 여기 댓글로 먼저 남겨 보세요. 남편(아내)를 태그해보세요\n\n' +
+            '#부부문답 #교환일기 #육아부부 #육아일기 #배냇함';
     }
 
     var html = [];
@@ -204,13 +197,13 @@
     }
     function out() {
         var stage = document.getElementById('stage');
-        stage.innerHTML = lines().length ? cardQ() + cardA() : '';
-        // 넘치면 줄인다 — 줄마다 칸(888px)보다 넓으면 글자를 줄이고, 줄이 많아 아래 '옆으로 넘겨' 와 닿으면 또 줄인다
+        stage.innerHTML = lines().length ? cardQ() : '';
+        // 넘치면 줄인다 — 줄마다 칸(880px)보다 넓으면 글자를 줄이고, 줄이 많아 아래 흰 댓글 칸과 닿으면 또 줄인다
         [].forEach.call(stage.querySelectorAll('.card[data-k="q"] .qb'), function (qb) {
-            var size = 84, card = qb.parentNode;
-            var wide = function () { return [].some.call(qb.children, function (s) { return s.scrollWidth > 888; }); };
-            var tall = function () { return qb.getBoundingClientRect().bottom - card.getBoundingClientRect().top > 1350 - 92 - 120; };
-            var shrink = function () { size -= 4; qb.style.fontSize = size + 'px'; qb.style.letterSpacing = (-3 * size / 84).toFixed(1) + 'px'; };
+            var size = 78, card = qb.closest('.card'), cta = card.querySelector('.cta');
+            var wide = function () { return [].some.call(qb.children, function (s) { return s.scrollWidth > 880; }); };
+            var tall = function () { return qb.getBoundingClientRect().bottom > cta.getBoundingClientRect().top - 50; };
+            var shrink = function () { size -= 4; qb.style.fontSize = size + 'px'; qb.style.letterSpacing = (-2 * size / 78).toFixed(1) + 'px'; };
             while ((wide() || tall()) && size > 56) shrink();
             // 그래도 넓은 줄(띄어쓰기 없이 긴 한 줄)은 그 줄 안에서 접게 둔다 — 칸 밖으로 잘리는 것보다 낫다
             if (wide()) [].forEach.call(qb.children, function (sp) { sp.style.whiteSpace = 'normal'; });
@@ -245,9 +238,9 @@
         if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
         var nodes = document.querySelectorAll('#stage > .card'), out2 = [];
         for (var i = 0; i < nodes.length; i++) {
-            var cv = await window.html2canvas(nodes[i], { scale: 1, width: 1080, height: 1350, backgroundColor: '#F7F3EC', useCORS: true, logging: false });
+            var cv = await window.html2canvas(nodes[i], { scale: 1, width: 1080, height: 1350, backgroundColor: '#F7F3EE', useCORS: true, logging: false });
             var blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
-            out2.push(new File([blob], '배냇함-문답-' + cur().id + '-' + (i + 1) + '.png', { type: 'image/png' }));
+            out2.push(new File([blob], '배냇함-문답-' + cur().id + (nodes.length > 1 ? '-' + (i + 1) : '') + '.png', { type: 'image/png' }));
         }
         return out2;
     }
@@ -289,6 +282,7 @@
     }
     // 처음엔 이 폰에서 마지막으로 저장한 질문의 다음 질문 (처음이면 1번)
     var last = 0; try { last = +(localStorage.getItem(LAST) || 0); } catch (e) {}
+    last = Math.max(last, POSTED);
     var start = 0;
     for (var i = 0; i < QS.length; i++) if (QS[i].id === last) { start = i + 1; break; }
     go(start);
