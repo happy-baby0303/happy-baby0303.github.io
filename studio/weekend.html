@@ -283,8 +283,8 @@
             groups.map(function (g) {
                 return '[' + g.r + ']\n' + g.items.map(function (x) {
                     var nt = notes[x.id] || '';
-                    var sp = shortPlace(x.e); if (sp && bare(x.e.title).indexOf(bare(sp)) >= 0) sp = '';
-                    var bits = [sp || town(x.e.addr1), nt].concat(x.tags.filter(function (t) {
+                    // 카드와 같게 '동네 · 장소' — '국립극장 무대예술지원센터' 만 적으니 서울 장충동으로 읽혔다 (실제는 파주)
+                    var bits = [place(x.e), nt].concat(x.tags.filter(function (t) {
                         return t[0] !== 'warn' && t[0] !== 'kid' && !(t[1] === '무료' && /무료/.test(nt)) && !(/^저녁/.test(t[1]) && /저녁/.test(nt));
                     }).map(function (t) { return t[1]; })).filter(Boolean);
                     return '· ' + name(x.e) + (bits.length ? '\n   ' + bits.join(' · ') : '');
