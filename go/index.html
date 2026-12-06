@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!-- 배냇함 링크 하나 (인스타 · 스레드 · 블로그 프로필에 거는 주소)
+     happy-baby0303.github.io/go/?from=threads
+     · 안드로이드 → 구글 플레이 (referrer 에 utm 꼬리표 → 플레이 콘솔 '획득' 보고서에서 어디서 왔는지 보인다)
+     · 아이폰 → 웹으로 시작 + 홈 화면에 추가 안내 (앱스토어엔 아직 없다)
+     · 컴퓨터 → 둘 다
+     from 은 영문 · 숫자 · - _ 24자까지만 받는다. 이용 통계(Google Analytics)는 개인정보 처리방침 '이용 통계' 그대로 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7F2">
+<title>배냇함 — 가족이 같이 쓰는 육아 기록</title>
+<meta name="description" content="엄마가 적은 수유 기록이 아빠 폰에도 바로. 모인 하루는 아이에게 건넬 배냇함이 돼요.">
+<meta property="og:title" content="배냇함">
+<meta property="og:description" content="엄마가 적은 수유 기록이 아빠 폰에도 바로. 모인 하루는 아이에게 건넬 배냇함이 돼요.">
+<meta property="og:image" content="https://happy-baby0303.github.io/icon-512.png">
+<link rel="icon" href="../icon-192x192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N8JZ91ZQHR"></script>
+<script>
+    var FROM = (function () {
+        try {
+            var q = new URLSearchParams(location.search);
+            var f = String(q.get('from') || q.get('utm_source') || '').toLowerCase();
+            return /^[a-z0-9_-]{1,24}$/.test(f) ? f : '';
+        } catch (e) { return ''; }
+    })();
+    var UTM = FROM ? 'utm_source=' + FROM + '&utm_medium=social&utm_campaign=go' : '';
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    // ?from=threads 로 와도 이용 통계엔 utm 꼬리표로 남게 (주소창은 그대로)
+    gtag('config', 'G-N8JZ91ZQHR', { page_location: location.origin + location.pathname + (UTM ? '?' + UTM : '') });
+</script>
+<style>
+    :root { --bg: #FAF7F2; --card: #FFFFFF; --line: #EDE6DE; --ink: #4A413C; --ink-s: #7A6F68; --ink-sub: #A3958A; --sub: #F3EEE7; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+           -webkit-font-smoothing: antialiased; word-break: keep-all; }
+    main { max-width: 440px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top, 0px)) 20px calc(36px + env(safe-area-inset-bottom, 0px)); }
+    .hero { text-align: center; }
+    .hero img { display: block; width: 124px; height: auto; margin: 0 auto 18px; }
+    h1 { font-family: 'Gowun Batang', serif; font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0; }
+    .lead { font-size: 15.5px; font-weight: 600; color: var(--ink-s); line-height: 1.7; margin: 12px 0 0; }
+    .points { list-style: none; margin: 26px 0 0; padding: 4px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+    .points li { padding: 13px 0; font-size: 14.5px; font-weight: 700; line-height: 1.55; }
+    .points li + li { border-top: 1px solid var(--line); }
+    .cta { margin-top: 22px; }
+    .btn { display: block; width: 100%; padding: 17px 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; text-align: center;
+           font-size: 16px; font-weight: 900; text-decoration: none; letter-spacing: -0.2px; }
+    .btn.line { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); margin-top: 10px; padding: 15.5px 0; }
+    .btn small { display: block; font-size: 12px; font-weight: 700; opacity: 0.75; margin-top: 3px; }
+    .sub { display: block; text-align: center; margin-top: 14px; font-size: 13.5px; font-weight: 800; color: var(--ink-s);
+           text-decoration: underline; text-underline-offset: 3px; }
+    .guide { margin-top: 14px; padding: 16px 18px; background: var(--sub); border-radius: 16px; }
+    .guide h2 { font-size: 14px; font-weight: 900; margin: 0 0 8px; }
+    .guide ol { margin: 0; padding-left: 20px; }
+    .guide li { font-size: 13.5px; font-weight: 600; color: var(--ink-s); line-height: 1.65; margin-top: 4px; }
+    .guide li b { color: var(--ink); white-space: nowrap; }
+    .when { display: none; }
+    body[data-os="android"] .when.android, body[data-os="ios"] .when.ios, body[data-os="other"] .when.other { display: block; }
+    footer { margin-top: 34px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+    footer a { color: var(--ink-s); text-decoration: none; }
+</style>
+</head>
+<body data-os="other">
+<main>
+    <div class="hero">
+        <img src="../box.webp" alt="" width="124" height="97">
+        <h1>배냇함</h1>
+        <p class="lead">엄마가 적은 수유 기록이 아빠 폰에도 바로.<br>모인 하루는 아이에게 건넬 배냇함이 돼요.</p>
+    </div>
+
+    <ul class="points">
+        <li>수유 · 잠 · 기저귀를 적으면 가족 폰에 바로 떠요</li>
+        <li>사진 · 목소리 · 한 줄로 채우는 이달의 함</li>
+        <li>부부가 하루 한 질문씩 답하는 문답</li>
+    </ul>
+
+    <div class="cta when android">
+        <a class="btn" data-go="play" href="https://play.google.com/store/apps/details?id=com.baenaet.app">구글 플레이에서 받기</a>
+        <a class="sub" data-go="web" href="../index.html">설치 없이 웹으로 먼저 써 보기</a>
+    </div>
+
+    <div class="cta when ios">
+        <a class="btn" data-go="web" href="../index.html">바로 시작하기</a>
+        <div class="guide">
+            <h2>아이폰은 설치 없이 써요</h2>
+            <ol>
+                <li>인스타 · 스레드 안이라면 <b>⋯</b> 에서 <b>Safari로 열기</b></li>
+                <li><b>바로 시작하기</b> → 아래 공유 단추 → <b>홈 화면에 추가</b></li>
+                <li>홈 화면의 배냇함으로 열면 앱처럼 쓰고, 알림도 받아요</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="cta when other">
+        <a class="btn" data-go="play" href="https://play.google.com/store/apps/details?id=com.baenaet.app">구글 플레이에서 받기<small>안드로이드 폰</small></a>
+        <a class="btn line" data-go="web" href="../index.html">웹으로 시작하기<small>아이폰 · 컴퓨터</small></a>
+    </div>
+
+    <footer>
+        <a href="https://www.instagram.com/baenaetham_official/">@baenaetham_official</a> · <a href="../privacy.html">개인정보 처리방침</a>
+    </footer>
+</main>
+<script>
+(function () {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var os = ios ? 'ios' : /Android/i.test(ua) ? 'android' : 'other';
+    document.body.setAttribute('data-os', os);
+
+    var play = 'https://play.google.com/store/apps/details?id=com.baenaet.app' + (UTM ? '&referrer=' + encodeURIComponent(UTM) : '');
+    var web = '../index.html' + (UTM ? '?' + UTM : '');
+    [].forEach.call(document.querySelectorAll('[data-go]'), function (a) {
+        var to = a.getAttribute('data-go');
+        a.setAttribute('href', to === 'play' ? play : web);
+        a.addEventListener('click', function () {
+            try { gtag('event', 'go_click', { target: to, from: FROM || 'none', os: os, transport_type: 'beacon' }); } catch (e) {}
+        });
+    });
+})();
+</script>
+</body>
+</html>
