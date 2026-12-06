@@ -81,6 +81,12 @@
     .card .it .bd { display: flex; gap: 10px; margin-top: 14px; }
     .card .it .bd span { font-size: 26px; font-weight: 800; padding: 6px 16px; border-radius: 12px; background: #F3EEE7; color: #6E625A; }
     .card .it .bd span.kid { background: #ECE8F8; color: #5E56B8; }
+    /* 두 곳 이하면 아래가 텅 비어 덜 만든 카드처럼 보였다 → 칸을 키운다 */
+    .card.few .list { gap: 30px; margin-top: 60px; }
+    .card.few .it { padding: 42px 46px; }
+    .card.few .it .nm { font-size: 54px; letter-spacing: -1.8px; }
+    .card.few .it .mt { font-size: 34px; margin-top: 14px; }
+    .card.few .it .bd span { font-size: 30px; padding: 8px 18px; }
     .card .big2 { font-size: 100px; font-weight: 900; line-height: 1.25; letter-spacing: -3.5px; margin-top: 120px; }
     .card .tips { list-style: none; margin: 64px 0 0; padding: 0; }
     .card .tips li { font-size: 40px; font-weight: 700; line-height: 1.45; letter-spacing: -1.2px; padding: 30px 0; border-top: 2px solid #E7DED3; color: #4A413C; }
@@ -205,7 +211,7 @@
         '</div>';
     }
     function regionCard(w, g) {
-        return '<div class="card">' +
+        return '<div class="card' + (g.items.length <= 2 ? ' few' : '') + '">' +
             '<div class="lab">이번 주말 · ' + md(w.sat) + ' – ' + md(w.sun) + '</div>' +
             '<div class="rt">' + esc(g.r) + ' <small>' + g.items.length + '곳</small></div>' +
             '<div class="list">' + g.items.map(function (x) {
@@ -261,7 +267,7 @@
         var regs = ORDER.filter(function (r) { return c[r]; });
         document.getElementById('list').innerHTML = regs.length ? regs.map(function (r) {
             var n = c[r].filter(function (x) { return picked[x.id]; }).length;
-            return '<div class="reg"><h2>' + esc(r) + ' <span>' + c[r].length + '곳 중 ' + n + '곳 고름' + (n > MAX_PER ? ' · 카드엔 4곳까지' : '') + '</span></h2>' +
+            return '<div class="reg"><h2>' + esc(r) + ' <span>' + c[r].length + '곳 중 ' + n + '곳 고름' + (n > MAX_PER ? ' · 카드엔 4곳까지' : n === 1 ? ' · 한 곳이면 카드가 비어 보여요' : '') + '</span></h2>' +
                 c[r].map(function (x) {
                     return '<div class="ev' + (picked[x.id] ? ' on' : '') + '" data-id="' + esc(x.id) + '" role="checkbox" aria-checked="' + !!picked[x.id] + '">' +
                         '<div class="ck">' + (picked[x.id] ? '✓' : '') + '</div>' +
