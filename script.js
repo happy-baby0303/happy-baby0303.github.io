@@ -8872,6 +8872,8 @@ window.renderSettingsTab = function() {
           설정에 늘 '육아동지 님' 이 떴다. 로그인은 카카오 번호로 보고,
           이름은 카카오 이름 → 없으면 '꿈이 아빠' 처럼 부른다 (kakaoname.js) */
     const loggedIn = !!(localStorage.getItem('kakao_id') || localStorage.getItem('kakao_nickname'));
+    // 계정 번호 — 문의할 때 · 관리자 명단(Firestore admins)에 넣을 때 쓴다. 이 폰에 로그인한 사람 것만 보인다
+    const myAccountId = String(localStorage.getItem('firebase_uid') || localStorage.getItem('kakao_id') || '').replace(/[&<>"'`]/g, '');
     const savedNickname = window.escapeHTML(typeof window.myDisplayName === 'function'
         ? window.myDisplayName() : (localStorage.getItem('kakao_nickname') || ''));
     const savedProfileImg = /^https:\/\//.test(localStorage.getItem('kakao_profile_image') || '')
@@ -9100,6 +9102,14 @@ window.renderSettingsTab = function() {
                 <div style="font-size: 13.5px; font-weight: 900; color: var(--text-s); margin-bottom: 12px;">계정</div>
                 <div id="st-account">
                     <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); box-sizing: border-box; width: 100%;">
+                        ${loggedIn && myAccountId ? `
+                        <div onclick="window.copyMyAccountId()" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; cursor: pointer; border-bottom: 1px solid var(--border);">
+                            <div style="min-width: 0;">
+                                <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m);">계정 번호</div>
+                                <div style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-top: 4px; word-break: break-all;">${myAccountId}</div>
+                            </div>
+                            <div style="font-size: 12.5px; font-weight: 800; color: var(--text-s); flex-shrink: 0;">복사</div>
+                        </div>` : ''}
                         ${loggedIn ? `
                         <div onclick="window.logoutKakao()" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; cursor: pointer;${syncCode ? ' border-bottom: 1px solid var(--border);' : ''}">
                             <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m);">로그아웃</div>
@@ -12069,6 +12079,22 @@ window.appBuildLabel = function () {
     return '1.0.0' + (m ? ' · ' + Number(m[1]) + '.' + Number(m[2]) : '');
 };
 
+// 설정 '계정 번호' 복사 — 문의할 때 · 관리자 명단(Firestore admins)에 넣을 때
+window.copyMyAccountId = function () {
+    const id = localStorage.getItem('firebase_uid') || localStorage.getItem('kakao_id') || '';
+    if (!id) return;
+    const done = () => { if (window.showToast) window.showToast('계정 번호를 복사했어요'); };
+    const fallback = () => {
+        try {
+            const t = document.createElement('textarea');
+            t.value = id; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed; top:0; left:0; opacity:0;';
+            document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done();
+        } catch (e) { if (window.showToast) window.showToast('계정 번호: ' + id); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done).catch(fallback);
+    else fallback();
+};
+
 window.handleSecretAdminClick = function() {
     window.adminClickCount++;
     if (window.adminClickTimer) clearTimeout(window.adminClickTimer);
@@ -12080,17 +12106,25 @@ window.handleSecretAdminClick = function() {
         const myUid = localStorage.getItem('firebase_uid') || '';
         const MASTER_UIDS = ["7Xj1jGZcV4OdWsyQrtUkuGq0HqJ3"]; // 관리자 UID
         
-        const open = () => { if (navigator.vibrate) navigator.vibrate([50, 50, 100]); window.openAdminDashboard(); };
+        let opened = false;
+        const open = () => { if (opened) return; opened = true; if (navigator.vibrate) navigator.vibrate([50, 50, 100]); window.openAdminDashboard(); };
         // 저장된 표시가 아니라 실제 UID 가 관리자일 때만 연다
         if (MASTER_UIDS.includes(String(myUid).trim())) { open(); return; }
+        /* ⚠️ 위 번호는 예전 로그인(파이어베이스 카카오 연동) 때 계정이다. 지금 로그인(kakaoCustomAuth)은 'kakao:카카오번호' 라
+              같은 사람이어도 번호가 달라서 문이 안 열렸다 ("개발자 계정이 풀렸나"). 설정 '계정 번호' 를 admins 명단에 넣으면 된다.
+              마지막엔 서버에 묻는다 — 의견함 서버는 명단에 문서만 있으면 관리자로 본다 (이 폰이 명단을 못 읽는 규칙이어도 · role 칸이 없어도) */
+        const askServer = () => {
+            if (!myUid || !window.functions || typeof window.httpsCallable !== 'function') return;
+            window.httpsCallable(window.functions, 'feedbackInbox')({}).then((r) => { if (r && r.data && r.data.ok) open(); }).catch(() => {});
+        };
         /* ⚠️ 서버(의견함 · 답장 · 새 의견 알림)는 Firestore admins 명단도 관리자로 보는데, 이 문은 위 계정 하나만 열렸다.
               명단에 넣은 계정은 관제센터에 들어올 길이 없었다. 명단에 있는지 서버에서 바로 읽어 확인한다 (저장된 표시는 믿지 않는다) */
         if (myUid && window.db && typeof window.getDoc === 'function' && typeof window.doc === 'function') {
             window.getDoc(window.doc(window.db, 'admins', String(myUid).trim())).then((snap) => {
                 const role = snap && snap.exists() ? ((snap.data() || {}).role || '') : '';
-                if (role === 'master_admin' || role === 'admin') open();
-            }).catch(() => {});
-        }
+                if (role === 'master_admin' || role === 'admin') open(); else askServer();
+            }).catch(askServer);
+        } else askServer();
         /* ⚠️ 관리자가 아니면 '👀 개발자 모드는 관리자만…' 토스트가 떴다.
               숨은 문이 있다고 알려 주는 말이라 아무 반응도 하지 않는다. */
     }
