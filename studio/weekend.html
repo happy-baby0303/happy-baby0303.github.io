@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!-- 주말 카드 만들기 — 인스타 '이번 주말 아기랑 갈 만한 곳' (관제센터에서 들어온다)
+     · 행사 목록(../festivals.json, 매주 목요일 자동으로 새로 고침)에서 다가오는 토 · 일과 겹치는 행사를 지역별로 보여 준다
+     · 아기랑 가기 좋은지는 기계가 못 고른다 — 낱말로 힌트만 주고(아이 · 가족 / 무료 / 저녁 / 어른 위주일 수도) 사람이 고른다
+     · 고른 것으로 4:5 카드(1080×1350) 여러 장 + 올릴 글(해시태그 5개)을 만든다. 인스타 첫 줄 카드 틀(크림 · 갈색 · 보라)
+     · 행사 사진은 쓰지 않는다 (한국관광공사 사진은 공공누리 3유형 — 변경 금지). 글자만 · '행사 정보: 한국관광공사' 를 적는다
+     · 글 안쪽은 옆을 96px 비워 둔다 — 프로필 3:4 칸에서 좌우가 조금 잘려도 글자는 안 잘리게 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>주말 카드 만들기 · 배냇함</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
+<style>
+    :root { --bg: #FAF7F2; --card: #FFFFFF; --line: #EDE6DE; --ink: #4A413C; --ink-s: #7A6F68; --ink-sub: #A3958A; --purple: #7F77DD; --sub: #F3EEE7; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+    #ui { position: relative; z-index: 1; background: var(--bg); min-height: 100vh; max-width: 560px; margin: 0 auto;
+          padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(120px + env(safe-area-inset-bottom, 0px)); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .top h1 { font-size: 20px; font-weight: 900; margin: 0; letter-spacing: -0.4px; }
+    .back { font-size: 13.5px; font-weight: 800; color: var(--ink-s); text-decoration: none; }
+    .wk { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .wk b { font-size: 15px; font-weight: 900; }
+    .wk button { border: none; background: var(--sub); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+    .note { font-size: 12.5px; font-weight: 600; color: var(--ink-sub); line-height: 1.6; margin: 10px 2px 0; }
+    .reg { margin-top: 18px; }
+    .reg h2 { font-size: 14px; font-weight: 900; margin: 0 2px 8px; display: flex; justify-content: space-between; }
+    .reg h2 span { font-size: 12px; font-weight: 700; color: var(--ink-sub); }
+    .ev { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; cursor: pointer; }
+    .ev.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .ck { flex-shrink: 0; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-sub); margin-top: 1px; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 14px; font-weight: 900; }
+    .ev.on .ck { background: var(--ink); border-color: var(--ink); }
+    .ev .nm { font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .ev .mt { font-size: 12.5px; font-weight: 600; color: var(--ink-s); margin-top: 3px; line-height: 1.5; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tg { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; background: var(--sub); color: var(--ink-s); }
+    .tg.kid { background: rgba(127,119,221,0.13); color: #5E56B8; }
+    .tg.warn { background: #FBEBEB; color: #A4473F; }
+    .pv { margin-top: 26px; }
+    .pv h2 { font-size: 14px; font-weight: 900; margin: 0 2px 10px; }
+    .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+    .thumb { flex-shrink: 0; width: 216px; height: 270px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); position: relative; background: #F7F3EC; }
+    .thumb > .card { transform: scale(0.2); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+    .cap { margin-top: 18px; }
+    .cap textarea { width: 100%; min-height: 220px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 14px; line-height: 1.6; color: var(--ink); background: var(--card); resize: vertical; }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; background: rgba(250,247,242,0.96); border-top: 1px solid var(--line);
+           padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; max-width: 560px; margin: 0 auto; }
+    .bar button { flex: 1; border: none; border-radius: 14px; padding: 15px 0; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .bar .go { background: var(--ink); color: #FFF; }
+    .bar .cp { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+    .bar button[disabled] { opacity: 0.45; }
+    .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: rgba(43,36,30,0.92); color: #FFF;
+             font-size: 13.5px; font-weight: 700; padding: 11px 16px; border-radius: 12px; z-index: 3; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+    .toast.on { opacity: 1; }
+
+    /* ── 카드 (1080 × 1350) ── 첫 줄 인스타 카드와 같은 결 */
+    #stage { position: fixed; left: 0; top: 0; z-index: -9999; }
+    .card { width: 1080px; height: 1350px; background: #F7F3EC; position: relative; overflow: hidden; color: #3B322C;
+            font-family: 'Pretendard', sans-serif; padding: 92px 96px; word-break: keep-all; }
+    .card .lab { font-size: 30px; font-weight: 700; color: #9C8F84; letter-spacing: -0.3px; }
+    .card .big { font-size: 112px; font-weight: 900; line-height: 1.22; letter-spacing: -4px; margin-top: 150px; }
+    .card .big em, .card .big2 em, .card .rt em { font-style: normal; color: #7F77DD; }
+    .card .when { font-size: 44px; font-weight: 800; color: #6E625A; margin-top: 44px; letter-spacing: -1px; }
+    .card .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+    .card .chips span { font-size: 34px; font-weight: 800; padding: 12px 26px; border-radius: 999px; background: #FFFFFF; border: 2px solid #E7DED3; color: #5A4F48; }
+    .card .foot { position: absolute; left: 96px; bottom: 92px; font-size: 28px; font-weight: 700; color: #A3958A; letter-spacing: -0.3px; }
+    .card .mark { position: absolute; right: 96px; bottom: 80px; width: 170px; height: 170px; border-radius: 40px; background: #ECE8F8; display: flex; align-items: center; justify-content: center; }
+    .card .mark img { width: 128px; height: auto; display: block; }
+    .card .mark.sm { width: 120px; height: 120px; border-radius: 30px; bottom: 76px; }
+    .card .mark.sm img { width: 90px; }
+    .card .rt { font-size: 96px; font-weight: 900; letter-spacing: -3.5px; margin-top: 44px; display: flex; align-items: baseline; gap: 22px; }
+    .card .rt small { font-size: 40px; font-weight: 800; color: #9C8F84; letter-spacing: -1px; }
+    .card .list { margin-top: 46px; display: flex; flex-direction: column; gap: 22px; }
+    .card .it { background: #FFFFFF; border: 2px solid #EDE6DE; border-radius: 32px; padding: 30px 36px; }
+    .card .it .nm { font-size: 44px; font-weight: 900; line-height: 1.3; letter-spacing: -1.4px; }
+    .card .it .mt { font-size: 30px; font-weight: 600; color: #7A6F68; margin-top: 10px; letter-spacing: -0.6px; line-height: 1.4; }
+    .card .it .bd { display: flex; gap: 10px; margin-top: 14px; }
+    .card .it .bd span { font-size: 26px; font-weight: 800; padding: 6px 16px; border-radius: 12px; background: #F3EEE7; color: #6E625A; }
+    .card .it .bd span.kid { background: #ECE8F8; color: #5E56B8; }
+    .card .big2 { font-size: 100px; font-weight: 900; line-height: 1.25; letter-spacing: -3.5px; margin-top: 120px; }
+    .card .tips { list-style: none; margin: 64px 0 0; padding: 0; }
+    .card .tips li { font-size: 40px; font-weight: 700; line-height: 1.45; letter-spacing: -1.2px; padding: 30px 0; border-top: 2px solid #E7DED3; color: #4A413C; }
+    .card .tips li:last-child { border-bottom: 2px solid #E7DED3; }
+</style>
+</head>
+<body>
+<div id="ui">
+    <div class="top">
+        <h1>주말 카드 만들기</h1>
+        <a class="back" href="../index.html">앱으로 ›</a>
+    </div>
+    <div class="wk">
+        <button type="button" id="wk-prev">‹ 지난주</button>
+        <b id="wk-label">…</b>
+        <button type="button" id="wk-next">다음 주 ›</button>
+    </div>
+    <p class="note">아기랑 가기 좋은지는 직접 골라 주세요. 지역마다 4곳까지 카드 한 장이 돼요. 꼬리표는 낱말로 짐작한 힌트예요.</p>
+    <div id="list"></div>
+    <div class="pv">
+        <h2>미리 보기 <span id="pv-n" style="font-weight:700; color:var(--ink-sub); font-size:12px;"></span></h2>
+        <div class="strip" id="strip"></div>
+    </div>
+    <div class="cap">
+        <div style="font-size:14px; font-weight:900; margin:0 2px 10px;">올릴 글</div>
+        <textarea id="cap" spellcheck="false"></textarea>
+    </div>
+</div>
+<div class="bar">
+    <button type="button" class="go" id="save">이미지 저장</button>
+    <button type="button" class="cp" id="copy">글 복사</button>
+</div>
+<div class="toast" id="toast"></div>
+<div id="stage" aria-hidden="true"></div>
+<script src="../html2canvas.min.js"></script>
+<script>
+(function () {
+    'use strict';
+    var MAX_PER = 4, MAX_REG = 5;
+    var REGION = [['서울', '서울'], ['경기', '경기'], ['인천', '인천'], ['부산', '부산'], ['대구', '대구'], ['광주', '광주'], ['대전', '대전'],
+                  ['울산', '울산'], ['세종', '세종'], ['강원', '강원'], ['충청북', '충북'], ['충북', '충북'], ['충청남', '충남'], ['충남', '충남'],
+                  ['전라북', '전북'], ['전북', '전북'], ['전라남', '전남'], ['전남', '전남'], ['경상북', '경북'], ['경북', '경북'],
+                  ['경상남', '경남'], ['경남', '경남'], ['제주', '제주']];
+    var ORDER = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주', '그 밖'];
+    /* ⚠️ '아이' 만 보면 '강남아이즈' · '아이스' 도 걸렸다 → 아이와 · 아이랑 · 아이들 처럼 뒤를 본다. '트리' 는 '스트리트' 에 걸려서 뺐다 */
+    var KID = /어린이|유아|아기|키즈|가족|체험|동물|과학|박물관|미술관|그림책|인형|썰매|스케이트|산타|크리스마스|성탄|동화|놀이|아이(와|랑|들|\s|$)/;
+    var WARN = /맥주|와인|막걸리|주류|술|마라톤|불꽃|클럽|야간|DJ|록페|AI|컨퍼런스|포럼|세미나|박람회|취업|채용|투자|비즈니스|창업/i;
+    /* ⚠️ '일반 65,000원 · 장애인 무료' 같은 글도 '무료' 로 잡았다 → 무료로 시작하거나, 값(○○원)이 하나도 없을 때만 */
+    function isFree(t) {
+        t = String(t || '');
+        return /^[\s\-·]*(입장\s*)?무료/.test(t) || (/무료/.test(t) && !/\d[\d,]*\s*원/.test(t));
+    }
+    var DOW = '일월화수목금토';
+    var all = [], offset = 0, picked = {};   // picked[contentid] = true
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function region(a) { a = String(a || ''); for (var i = 0; i < REGION.length; i++) if (a.indexOf(REGION[i][0]) === 0) return REGION[i][1]; return '그 밖'; }
+    function ymd(s) { var m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+    function md(d) { return (d.getMonth() + 1) + '.' + d.getDate() + '(' + DOW[d.getDay()] + ')'; }
+    function key(d) { return d.getFullYear() + '' + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+    function weekend(off) {
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        var day = t.getDay(), add = day === 0 ? 6 : 6 - day;       // 토요일이면 오늘, 일요일이면 다음 토요일
+        var sat = new Date(t); sat.setDate(t.getDate() + add + 7 * off);
+        var sun = new Date(sat); sun.setDate(sat.getDate() + 1);
+        return { sat: sat, sun: sun };
+    }
+    function town(addr) {
+        var p = String(addr || '').split(/\s+/), t = p[1] || '';
+        var s = t.replace(/(시|군|구)$/, '');
+        return s.length >= 2 ? s : t;
+    }
+    function place(e) {
+        var p = String(e.eventplace || '').replace(/\s*(일원|일대)$/, '').trim();
+        if (p.length > 16) p = p.slice(0, 15) + '…';
+        var t = town(e.addr1);
+        return [t, p].filter(Boolean).join(' · ');
+    }
+    function period(e, w) {
+        var a = ymd(e.eventstartdate), b = ymd(e.eventenddate);
+        if (!a || !b) return '';
+        if (key(a) === key(b)) return md(a) + ' 하루';
+        if (a <= w.sat) return '~ ' + (b.getMonth() + 1) + '월 ' + b.getDate() + '일까지';
+        return md(a) + ' – ' + md(b);
+    }
+    function hint(e) {
+        var t = String(e.title || '') + ' ' + String(e.eventplace || ''), tags = [], score = 0;
+        if (KID.test(t)) { tags.push(['kid', '아이 · 가족']); score += 2; }
+        if (isFree(e.usetimefestival)) { tags.push(['', '무료']); score += 1; }
+        var m = /(\d{1,2})\s*:\s*\d{2}/.exec(String(e.playtime || ''));
+        if (m && +m[1] >= 17) { tags.push(['', '저녁 ' + (+m[1] - 12) + '시부터']); score -= 1; }
+        if (WARN.test(String(e.title || ''))) { tags.push(['warn', '어른 위주일 수도']); score -= 3; }
+        return { tags: tags, score: score };
+    }
+    function cands() {
+        var w = weekend(offset), out = {};
+        all.forEach(function (e) {
+            var a = ymd(e.eventstartdate), b = ymd(e.eventenddate);
+            if (!a || !b || a > w.sun || b < w.sat || !e.contentid || !e.title) return;
+            var r = region(e.addr1), h = hint(e);
+            (out[r] = out[r] || []).push({ e: e, id: String(e.contentid), r: r, tags: h.tags, score: h.score, end: b });
+        });
+        Object.keys(out).forEach(function (r) {
+            out[r].sort(function (x, y) { return y.score - x.score || x.end - y.end; });
+        });
+        return out;
+    }
+    function picksBy(c) {
+        var regs = ORDER.filter(function (r) { return c[r] && c[r].some(function (x) { return picked[x.id]; }); }).slice(0, MAX_REG);
+        return regs.map(function (r) { return { r: r, items: c[r].filter(function (x) { return picked[x.id]; }).slice(0, MAX_PER) }; });
+    }
+
+    /* ── 카드 ── */
+    function box(sm) { return '<div class="mark' + (sm ? ' sm' : '') + '"><img src="../box.webp" alt=""></div>'; }
+    function cover(w, groups) {
+        return '<div class="card">' +
+            '<div class="lab">배냇함 · 주말 나들이</div>' +
+            '<div class="big">이번 주말<br><em>아기랑</em><br>갈 만한 곳</div>' +
+            '<div class="when">' + (w.sat.getMonth() + 1) + '월 ' + w.sat.getDate() + '일(토) – ' + (w.sun.getMonth() + 1 !== w.sat.getMonth() + 1 ? (w.sun.getMonth() + 1) + '월 ' : '') + w.sun.getDate() + '일(일)</div>' +
+            '<div class="chips">' + groups.map(function (g) { return '<span>' + esc(g.r) + '</span>'; }).join('') + '</div>' +
+            '<div class="foot">옆으로 넘겨 보세요 →</div>' + box(false) +
+        '</div>';
+    }
+    function regionCard(w, g) {
+        return '<div class="card">' +
+            '<div class="lab">이번 주말 · ' + md(w.sat) + ' – ' + md(w.sun) + '</div>' +
+            '<div class="rt">' + esc(g.r) + ' <small>' + g.items.length + '곳</small></div>' +
+            '<div class="list">' + g.items.map(function (x) {
+                var nm = String(x.e.title); if (nm.length > 26) nm = nm.slice(0, 25) + '…';
+                var tags = x.tags.filter(function (t) { return t[0] !== 'warn'; });
+                return '<div class="it"><div class="nm">' + esc(nm) + '</div>' +
+                    '<div class="mt">' + esc(period(x.e, w)) + (place(x.e) ? ' · ' + esc(place(x.e)) : '') + '</div>' +
+                    (tags.length ? '<div class="bd">' + tags.map(function (t) { return '<span class="' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div>' : '') +
+                '</div>';
+            }).join('') + '</div>' +
+            box(true) +
+        '</div>';
+    }
+    function closing() {
+        return '<div class="card">' +
+            '<div class="lab">배냇함 · 주말 나들이</div>' +
+            '<div class="big2">가기 전에<br><em>한 번만</em> 확인해요</div>' +
+            '<ul class="tips">' +
+                '<li>운영시간 · 쉬는 날은 바뀔 수 있어요.<br>출발 전에 전화 한 번 해 보세요</li>' +
+                '<li>수유실은 배냇함 나들이 탭에서 찾아요</li>' +
+                '<li>주말마다 아기랑 갈 만한 곳을 올려요</li>' +
+            '</ul>' +
+            '<div class="foot">행사 정보: 한국관광공사 · @baenaetham_official</div>' + box(true) +
+        '</div>';
+    }
+    function cards() {
+        var w = weekend(offset), groups = picksBy(cands());
+        if (!groups.length) return [];
+        return [cover(w, groups)].concat(groups.map(function (g) { return regionCard(w, g); })).concat([closing()]);
+    }
+    function caption() {
+        var w = weekend(offset), groups = picksBy(cands());
+        if (!groups.length) return '';
+        var tags = ['#아기랑주말', '#아기랑갈만한곳', '#주말나들이'];
+        groups.slice(0, 2).forEach(function (g) { if (g.r !== '그 밖') tags.push('#' + g.r + '아기랑'); });
+        tags = tags.slice(0, 4).concat(['#배냇함']);
+        return '이번 주말(' + (w.sat.getMonth() + 1) + '/' + w.sat.getDate() + '–' + (w.sun.getMonth() + 1) + '/' + w.sun.getDate() + ') 아기랑 가 볼 만한 행사를 모았어요.\n\n' +
+            groups.map(function (g) {
+                return '[' + g.r + ']\n' + g.items.map(function (x) {
+                    var bits = [place(x.e)].concat(x.tags.filter(function (t) { return t[0] !== 'warn' && t[0] !== 'kid'; }).map(function (t) { return t[1]; })).filter(Boolean);
+                    return '· ' + x.e.title + (bits.length ? ' — ' + bits.join(' · ') : '');
+                }).join('\n');
+            }).join('\n\n') +
+            '\n\n운영시간 · 쉬는 날은 바뀔 수 있어요. 출발 전에 한 번 더 확인해 주세요.\n수유실은 배냇함 나들이 탭에서 찾을 수 있어요. (프로필 링크)\n행사 정보: 한국관광공사\n\n' + tags.join(' ');
+    }
+
+    /* ── 화면 ── */
+    function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200); }
+    function render() {
+        var w = weekend(offset), c = cands();
+        document.getElementById('wk-label').textContent = md(w.sat) + ' – ' + md(w.sun);
+        document.getElementById('wk-prev').disabled = offset <= 0;
+        var regs = ORDER.filter(function (r) { return c[r]; });
+        document.getElementById('list').innerHTML = regs.length ? regs.map(function (r) {
+            var n = c[r].filter(function (x) { return picked[x.id]; }).length;
+            return '<div class="reg"><h2>' + esc(r) + ' <span>' + c[r].length + '곳 중 ' + n + '곳 고름' + (n > MAX_PER ? ' · 카드엔 4곳까지' : '') + '</span></h2>' +
+                c[r].map(function (x) {
+                    return '<div class="ev' + (picked[x.id] ? ' on' : '') + '" data-id="' + esc(x.id) + '" role="checkbox" aria-checked="' + !!picked[x.id] + '">' +
+                        '<div class="ck">' + (picked[x.id] ? '✓' : '') + '</div>' +
+                        '<div style="min-width:0;"><div class="nm">' + esc(x.e.title) + '</div>' +
+                        '<div class="mt">' + esc(period(x.e, w)) + (place(x.e) ? ' · ' + esc(place(x.e)) : '') + '</div>' +
+                        (x.tags.length ? '<div class="tags">' + x.tags.map(function (t) { return '<span class="tg ' + t[0] + '">' + esc(t[1]) + '</span>'; }).join('') + '</div>' : '') +
+                        '</div></div>';
+                }).join('') + '</div>';
+        }).join('') : '<p class="note">이 주말과 겹치는 행사가 없어요. 목요일에 목록이 새로 고쳐져요.</p>';
+        var html = cards();
+        document.getElementById('stage').innerHTML = html.join('');
+        document.getElementById('strip').innerHTML = html.map(function (h) { return '<div class="thumb">' + h + '</div>'; }).join('');
+        document.getElementById('pv-n').textContent = html.length ? html.length + '장' : '고른 곳이 없어요';
+        document.getElementById('cap').value = caption();
+        document.getElementById('save').disabled = !html.length;
+        document.getElementById('copy').disabled = !html.length;
+    }
+    document.getElementById('list').addEventListener('click', function (ev) {
+        var el = ev.target.closest('.ev'); if (!el) return;
+        var id = el.getAttribute('data-id');
+        if (picked[id]) delete picked[id]; else picked[id] = true;
+        render();
+    });
+    document.getElementById('wk-prev').onclick = function () { if (offset > 0) { offset--; autoPick(); render(); } };
+    document.getElementById('wk-next').onclick = function () { offset++; autoPick(); render(); };
+
+    // 처음엔 서울 · 경기에서 힌트가 좋은 곳(무료 · 낮 · 아이 낱말) 3곳씩 골라 둔다 — 바꿔도 된다
+    function autoPick() {
+        picked = {};
+        var c = cands();
+        ['서울', '경기'].forEach(function (r) {
+            (c[r] || []).filter(function (x) { return x.score >= 1; }).slice(0, 3).forEach(function (x) { picked[x.id] = true; });
+        });
+    }
+
+    /* ── 이미지 저장 ── 폰에선 공유 창(사진에 저장 · 인스타로 바로), 컴퓨터에선 내려받기 */
+    async function images() {
+        if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+        var nodes = document.querySelectorAll('#stage > .card'), w = weekend(offset), out = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var cv = await window.html2canvas(nodes[i], { scale: 1, width: 1080, height: 1350, backgroundColor: '#F7F3EC', useCORS: true, logging: false });
+            var blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+            out.push(new File([blob], '배냇함-주말-' + key(w.sat) + '-' + (i + 1) + '.png', { type: 'image/png' }));
+        }
+        return out;
+    }
+    window.__weekendImages = images;   // 시험대가 쓴다
+    document.getElementById('save').onclick = async function () {
+        var b = this; if (b.disabled) return;
+        b.disabled = true; b.textContent = '만드는 중…';
+        try {
+            var files = await images();
+            if (navigator.canShare && navigator.canShare({ files: files })) {
+                try { await navigator.share({ files: files }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            files.forEach(function (f) {
+                var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+                document.body.appendChild(a); a.click(); a.remove();
+            });
+            toast(files.length + '장을 내려받았어요');
+        } catch (e) {
+            toast('이미지를 못 만들었어요. 다시 눌러 주세요');
+        } finally {
+            b.disabled = false; b.textContent = '이미지 저장';
+        }
+    };
+    document.getElementById('copy').onclick = function () {
+        var t = document.getElementById('cap').value;
+        var done = function () { toast('글을 복사했어요'); };
+        var fb = function () { var a = document.getElementById('cap'); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('길게 눌러 복사해 주세요'); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fb); else fb();
+    };
+
+    fetch('../festivals.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+        all = Array.isArray(d) ? d : [];
+        autoPick(); render();
+    }).catch(function () {
+        document.getElementById('list').innerHTML = '<p class="note">행사 목록을 못 불러왔어요. 잠시 뒤 다시 열어 주세요.</p>';
+    });
+})();
+</script>
+</body>
+</html>

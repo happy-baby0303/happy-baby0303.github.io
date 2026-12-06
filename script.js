@@ -12175,6 +12175,14 @@ window.openAdminDashboard = function() {
                         <div style="font-size:12px; font-weight:600; color:#B5A99E;">사용자가 보낸 의견을 읽고 답장합니다.</div>
                     </div>
                 </button>
+                <!-- 인스타 주말 카드 (studio/weekend.html) — 행사 목록에서 골라 카드 이미지 · 올릴 글을 만든다 -->
+                <button onclick="location.href='studio/weekend.html'" style="background:#27272A; border:1px solid #3F3F46; padding:18px; border-radius:16px; display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer; transition:0.2s;">
+                    <div style="font-size:24px;">📸</div>
+                    <div>
+                        <div style="font-size:15px; font-weight:900; color:#FFF; margin-bottom:4px;">인스타 주말 카드 만들기</div>
+                        <div style="font-size:12px; font-weight:600; color:#B5A99E;">이번 주말 행사를 골라 카드 이미지와 올릴 글을 만듭니다.</div>
+                    </div>
+                </button>
                 <!-- 1. 공지사항 컨트롤 -->
                 <button onclick="window.openNoticeController()" style="background:#27272A; border:1px solid #3F3F46; padding:18px; border-radius:16px; display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer; transition:0.2s;">
                     <div style="font-size:24px;">📢</div>
