@@ -23,6 +23,10 @@
     .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .top h1 { font-size: 20px; font-weight: 900; margin: 0; letter-spacing: -0.4px; }
     .back { font-size: 13.5px; font-weight: 800; color: var(--ink-s); text-decoration: none; }
+    /* 주말 카드 · 문답 카드 — 관제센터 단추는 하나라 여기서 오간다 */
+    .tabs { display: flex; gap: 6px; margin-top: 12px; }
+    .tabs a { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 13.5px; font-weight: 800; text-decoration: none; color: var(--ink-s); background: var(--sub); }
+    .tabs a.on { background: var(--ink); color: #FFF; }
     .wk { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
     .wk b { font-size: 15px; font-weight: 900; }
     .wk button { border: none; background: var(--sub); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
@@ -114,6 +118,10 @@
     <div class="top">
         <h1>주말 카드 만들기</h1>
         <a class="back" href="../index.html">앱으로 ›</a>
+    </div>
+    <div class="tabs">
+        <a href="weekend.html" class="on">주말 카드</a>
+        <a href="qna.html">문답 카드</a>
     </div>
     <div class="wk">
         <button type="button" id="wk-prev">‹ 지난주</button>
