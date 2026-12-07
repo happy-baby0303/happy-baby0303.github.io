@@ -140,44 +140,45 @@
        ---------------------------------------------------------- */
 
     var COPY = {
+        /* ⚠️ 이 쪽지만 이모지(🍎 💌 🔔 🔕)로 남아 있었다. 앱 그림(bn 그림)으로 · 말투도 '-요' 로 */
         old: {
-            icon: "\uD83C\uDF4E",
+            icon: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><use href="#bn-renew"/></svg>',
             title: "아이폰을 업데이트해 주세요",
             body:
                 "iOS 16.4부터 아이폰도 알림을 받을 수 있어요.<br>" +
-                "설정 → 일반 → 소프트웨어 업데이트에서 올려주세요.",
+                "설정 → 일반 → 소프트웨어 업데이트에서 올려 주세요.",
             steps: null,
             cta: null
         },
         install: {
-            icon: "\uD83D\uDC8C",
-            title: "홈 화면 아이콘으로 열어주세요",
+            icon: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><use href="#bn-phone"/></svg>',
+            title: "홈 화면 아이콘으로 열어 주세요",
             body:
-                "아이폰은 홈 화면에 담아둔 앱에만 알림을 보내줍니다.<br>" +
-                "사파리로 열면 아무리 아이콘이 있어도 안 울려요.",
+                "아이폰은 홈 화면에 추가한 앱에만 알림이 와요.<br>" +
+                "사파리에서 열면 알림이 울리지 않아요.",
             steps: [
-                "이미 홈 화면에 있다면 <b>그 아이콘</b>을 눌러 들어와 주세요",
-                "없다면 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>",
-                "그다음 뜨는 <b>알림 켜기</b>를 눌러주세요"
+                "홈 화면에 배냇함이 있으면 <b>그 아이콘</b>으로 열어 주세요",
+                "없으면 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>",
+                "그다음 뜨는 <b>알림 켜기</b>를 눌러 주세요"
             ],
             cta: null
         },
         ask: {
-            icon: "\uD83D\uDD14",
+            icon: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><use href="#bn-bell"/></svg>',
             title: "알림을 켤까요",
             /* ⚠️ '이것 말고는 울리지 않습니다' 라고 약속했는데, 이제 문답 답장 · 육퇴 알림도 간다. */
             body:
-                "짝꿍이 바통을 넘기거나 문답에 답하면 바로 알려드릴게요.<br>" +
+                "짝꿍이 바통을 넘기거나 문답에 답하면 바로 알려 드릴게요.<br>" +
                 "꼭 필요한 것만 보내요.",
             steps: null,
             cta: "알림 켜기"
         },
         blocked: {
-            icon: "\uD83D\uDD15",
+            icon: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><use href="#bn-bell"/></svg>',
             title: "알림이 꺼져 있어요",
             body:
                 "아이폰 <b>설정 → 알림 → 배냇함</b>에서<br>" +
-                "알림 허용을 켜주시면 바통터치 · 문답 알림이 울립니다.",
+                "알림 허용을 켜 주시면 바통터치 · 문답 알림이 울려요.",
             steps: null,
             cta: null
         }
@@ -270,7 +271,8 @@
        ---------------------------------------------------------- */
 
     var CREAM  = "#FBF8F3";
-    var PURPLE = "#8E7CF0";
+    var PURPLE = "#7F77DD";   // 앱 보라 (예전 #8E7CF0 은 앱 어디에도 없는 보라였다)
+    var MAIN   = "#4A413C";   // 큰 단추는 다른 주 단추와 같은 브라운 (빌드 233)
 
     var css = document.createElement("style");
     css.textContent =
@@ -289,7 +291,8 @@
       "box-shadow:0 -10px 40px rgba(90,70,50,.16)}" +
     "#iospush-sheet.on .iospush-card{transform:translateY(0)}" +
 
-    "#iospush-sheet .iospush-icon{font-size:34px;line-height:1;margin-bottom:12px}" +
+    "#iospush-sheet .iospush-icon{display:flex;justify-content:center;margin-bottom:12px;color:#5B4636}" +
+    "#iospush-sheet .iospush-icon svg{display:block;width:46px;height:46px}" +
     "#iospush-sheet .iospush-title{margin:0 0 10px;font-size:19px;font-weight:800;" +
       "color:#3E3730;letter-spacing:-.4px}" +
     "#iospush-sheet .iospush-body{margin:0;font-size:14px;line-height:1.72;" +
@@ -302,7 +305,7 @@
     "#iospush-sheet .iospush-steps b{color:" + PURPLE + ";font-weight:700}" +
 
     "#iospush-sheet .iospush-go{display:block;width:100%;margin-top:20px;" +
-      "padding:16px;border:0;border-radius:16px;background:" + PURPLE + ";" +
+      "padding:16px;border:0;border-radius:16px;background:" + MAIN + ";" +
       "color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}" +
     "#iospush-sheet .iospush-go:disabled{opacity:.6}" +
 
@@ -319,17 +322,46 @@
        10. 화면이 다 그려진 뒤에 띄운다 — 로딩 중에 덮으면 놀란다
        ---------------------------------------------------------- */
 
+    /* ⚠️ 새로 시작한 날, 첫 담기 '배냇함을 열었어요' 위에 이 쪽지가 겹쳐 떠서 '첫 담기 시작하기' 단추를 가렸다.
+          짝꿍 초대로 들어온 폰도 '배냇함에 들어왔어요' 위에 겹쳤다.
+          시작 · 역할 · 첫 담기 · 둘러보기 · 기록 창 같은 화면이 떠 있으면 닫힐 때까지 기다린다 (3분까지) */
+    var BUSY = ["onboarding-overlay", "role-onboarding-overlay", "firstfill", "ob-tour",
+                "tracker-sheet-overlay", "seal-sheet", "pushask-sheet", "ask-sheet"];
+    function busy() {
+        for (var i = 0; i < BUSY.length; i++) {
+            var el = document.getElementById(BUSY[i]);
+            if (!el || !el.getClientRects().length) continue;
+            var cs = getComputedStyle(el);
+            if (cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.05) return true;
+        }
+        return false;
+    }
+    /* 곧 뜰 차례 — 아직 시작 전(이름 없음) · 역할을 안 골랐음 · 첫 담기가 뜰 차례 (firstfill.js 의 firstFillPending) */
+    function pending() {
+        try {
+            if (!localStorage.getItem("tosil_babyName")) return true;
+            if (!(localStorage.getItem("user_role") || localStorage.getItem("tosil_role_locked"))) return true;
+            if (typeof window.firstFillPending === "function" && window.firstFillPending()) return true;
+        } catch (e) {}
+        return false;
+    }
+
     function start() {
-        setTimeout(function () {
+        var tries = 0;
+        (function wait() {
             if (state === "done") return;
             if (snoozed()) return;
             if (!hasPartner()) return;
+            if (document.getElementById("iospush-sheet")) return;
+            if (busy() || pending()) { if (++tries < 120) setTimeout(wait, 1500); return; }
             build();
-        }, 1200);
+        })();
     }
+    window.__iosPushBusy = function () { return busy() || pending(); };   // 시험대가 쓴다
 
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start);
+    var kick = function () { setTimeout(start, 1200); };   // 화면이 다 그려진 뒤에
+    if (document.readyState === "complete") kick();
+    else window.addEventListener("load", kick);
 
     /* ----------------------------------------------------------
        점검용 — 콘솔에 iosPushDebug() 를 치면 지금 상태를 알려준다

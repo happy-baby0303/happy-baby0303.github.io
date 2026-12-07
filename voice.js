@@ -126,6 +126,7 @@
 
     // 첫 담기 화면에서도 쓴다
     window.guideWhat = function () { return guide().what; };
+    window.guideWhy = function () { return guide().why; };   // 첫 담기 '소리' 둘째 줄
 
     function tipOfDay() {
         return TIPS[ddays() % TIPS.length];

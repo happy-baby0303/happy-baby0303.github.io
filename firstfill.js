@@ -255,10 +255,15 @@
 
         } else if (step === 2) {
             var g = (typeof window.guideWhat === "function") ? window.guideWhat() : "";
+            var gw = (typeof window.guideWhy === "function") ? window.guideWhy() : "";
+            /* ⚠️ 나이별 소리(g)를 앞에 붙이고 뒤에 '옹알이도, 숨소리도, 하품도' 를 또 붙여서
+                  두 달 전 아기는 '숨소리와 하품도 좋고, 옹알이도, 숨소리도, 하품도 좋아요.' 가 됐다.
+                  나이별 소리가 있으면 그 한 줄 + 까닭 한 줄만 쓴다 */
             shell(ask(2, ART.voice,
                 unborn() ? esc(callName("에게")) + " 들려줄<br>목소리를 30초만" : "지금 나는 소리를<br>30초만",
                 unborn() ? "인사 한마디도, 자장가 한 소절도 좋아요."
-                         : (g ? esc(g) + "도 좋고, " : "") + "옹알이도, 숨소리도, 하품도 좋아요.<br>두 달 뒤엔 다른 소리를 내요.",
+                         : g ? esc(g) + "도 좋아요.<br>" + (gw ? esc(gw) + "." : "몇 달 뒤엔 다른 소리를 내요.")
+                             : "옹알이도, 숨소리도, 하품도 좋아요.<br>두 달 뒤엔 다른 소리를 내요.",
                 "녹음하기", "window.firstFillVoice()"));
 
         } else if (step === 3) {
@@ -309,7 +314,9 @@
                         tail + '</div>' +
                 '</div>' +
                 '<div onclick="window.firstFillOpenBox()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
-                    'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">배냇함 열어보기</div>'
+                    'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">배냇함 열어보기</div>' +
+                // ⚠️ 이 화면만 아래 '나중에 담을게요' 줄이 없어 단추가 한 줄만큼 내려앉았다 — 같은 높이의 빈 줄
+                '<div aria-hidden="true" style="padding:15px; font-size:13px; font-weight:700; visibility:hidden;">·</div>'
             );
         }
     }
