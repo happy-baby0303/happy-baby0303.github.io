@@ -315,11 +315,38 @@
                 '</div>' +
                 '<div onclick="window.firstFillOpenBox()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
                     'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">배냇함 열어보기</div>' +
-                // ⚠️ 이 화면만 아래 '나중에 담을게요' 줄이 없어 단추가 한 줄만큼 내려앉았다 — 같은 높이의 빈 줄
-                '<div aria-hidden="true" style="padding:15px; font-size:13px; font-weight:700; visibility:hidden;">·</div>'
+                // ⚠️ 이 화면만 아래 '나중에 담을게요' 줄이 없어 단추가 한 줄만큼 내려앉았다 — 그 자리에 짝꿍 초대 한 줄 (아니면 같은 높이의 빈 줄)
+                inviteLine()
             );
+            // 가족방 명단을 보고 짝꿍이 아직 없을 때만 보인다 (모르면 안 보인다 · 자리는 그대로라 화면이 움직이지 않는다)
+            if (canInvite() && typeof window.familyHasPartner === "function") {
+                window.familyHasPartner().then(function (has) {
+                    var el = document.getElementById("ff-invite");
+                    if (el && has === false) el.style.visibility = "visible";
+                }, function () {});
+            }
         }
     }
+
+    /* ---------- 첫 담기 끝 — 짝꿍 초대 한 줄 ----------
+       배냇함이 내세우는 건 '엄마가 적으면 아빠 폰에도 바로' 인데, 초대 안내는 기록 3번 뒤에야 떴다 (checkAndShowInviteNudge).
+       재촉하는 팝업은 빼 둔 그대로 두고, 원하는 사람만 누르게 한 줄만 둔다.
+       초대 링크로 들어온 짝꿍 · 할머니 · 시터 폰에는 없다. */
+    function canInvite() {
+        if (isHelper()) return false;
+        if (localStorage.getItem("tosil_joined_at")) return false;
+        if (!localStorage.getItem("family_sync_code")) return false;
+        return typeof window.sendKakaoInvite === "function";
+    }
+    function inviteLine() {
+        if (!canInvite()) return '<div aria-hidden="true" style="padding:15px; font-size:13px; font-weight:700; visibility:hidden;">·</div>';
+        var who = ({ mom: "아빠", dad: "엄마" })[localStorage.getItem("user_role")] || "짝꿍";
+        return '<div id="ff-invite" onclick="window.firstFillInvite()" style="text-align:center; padding:15px; font-size:13px; ' +
+            'font-weight:800; color:#6A61CE; cursor:pointer; visibility:hidden;">' + who + '도 같이 보게 초대하기</div>';
+    }
+    window.firstFillInvite = function () {
+        if (typeof window.sendKakaoInvite === "function") window.sendKakaoInvite("master");
+    };
 
     /* ---------- 언제 뜨나 ---------- */
 

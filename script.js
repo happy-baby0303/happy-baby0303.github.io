@@ -8214,18 +8214,28 @@ window.openFamilyInvite = async function (role = 'master', label = '') {
     const code = localStorage.getItem('family_sync_code');
     if (!code || typeof window.setDoc !== 'function' || typeof window.doc !== 'function') return;
 
-    // 시터 초대는 10분만 연다. 짝꿍 초대(30분)보다 짧게.
-    // 남에게 넘길 시간을 안 주는 게 목적이다.
-    const minutes = (role === 'viewer') ? 10 : 30;
+    /* 할머니 · 시터 초대는 10분만 연다 (남에게 넘길 시간을 안 주려고 · 한 명 들어오면 닫힌다).
+       ⚠️ 짝꿍 초대도 30분이었다. 낮에 보낸 초대를 짝꿍이 퇴근하고 열면 '초대 시간이 지났어요' 가 떴다.
+          짝꿍은 하루 열어 두고, 짝꿍이 들어오는 순간 닫는다 (connectSyncCode). 링크가 새도 짝꿍이 들어온 뒤엔 못 들어온다.
+       하루짜리는 짝꿍이 아직 없을 때만 — 엄마 · 아빠가 이미 다 있는 집(코드 다시 보기 · 복사)은 예전처럼 30분. 모르면 30분 */
+    let minutes = (role === 'viewer') ? 10 : 30;
+    if (role !== 'viewer' && typeof window.familyHasPartner === 'function') {
+        try { if ((await window.familyHasPartner()) === false) minutes = 24 * 60; } catch (e) {}
+    }
+    const open = (m) => window.setDoc(window.doc(window.db, 'families', code), {
+        inviteOpen: true,
+        inviteRole: role, // 🚨 서버에 "이번 초대장은 마스터용(or 뷰어용)이다" 라고 명시
+        inviteLabel: role === 'viewer' ? (label || '') : '',   // 할머니 · 할아버지 · 시터 선생님 · 가족 (rolelock.js 가 들어온 사람에게 붙인다)
+        inviteUntil: Date.now() + m * 60 * 1000
+    }, { merge: true });
 
     try {
-        await window.setDoc(window.doc(window.db, 'families', code), {
-            inviteOpen: true,
-            inviteRole: role, // 🚨 서버에 "이번 초대장은 마스터용(or 뷰어용)이다" 라고 명시
-            inviteLabel: role === 'viewer' ? (label || '') : '',   // 할머니 · 할아버지 · 시터 선생님 · 가족 (rolelock.js 가 들어온 사람에게 붙인다)
-            inviteUntil: Date.now() + minutes * 60 * 1000
-        }, { merge: true });
-    } catch (e) { console.warn('초대창 열기 실패', e); }
+        await open(minutes);
+    } catch (e) {
+        // 서버 규칙이 긴 창을 막으면 예전처럼 30분으로라도 연다 (초대가 아예 안 열리는 것보다 낫다)
+        if (minutes > 30) { try { await open(30); return; } catch (e2) { e = e2; } }
+        console.warn('초대창 열기 실패', e);
+    }
 };
 
 window.closeFamilyInvite = async function () {
