@@ -30,8 +30,8 @@
     var PHOTO_DB = 'tosil-photos', PHOTO_STORES = ['thumbs', 'pending'];
     /* 보관하지 않고 이 폰에 그대로 두는 것: 계정을 가리키는 값(새 로그인이 다시 적는다) · 이 기기의 알림 주소 · 초대 링크로 들어오는 중 */
     var NOT_SAVED = ['tosil_last_uid', 'firebase_uid', 'kakao_id', 'kakao_nickname', 'kakao_profile_image',
-                     'tosil_is_master', 'tosil_is_subadmin', 'fcm_token', 'tosil_native_push_only', 'pending_invite_code'];
-    var STAY = ['fcm_token', 'tosil_native_push_only', 'pending_invite_code'];
+                     'tosil_is_master', 'tosil_is_subadmin', 'fcm_token', 'tosil_native_push_only', 'pending_invite_code', 'pending_invite_helper'];
+    var STAY = ['fcm_token', 'tosil_native_push_only', 'pending_invite_code', 'pending_invite_helper'];
 
     function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

@@ -370,9 +370,11 @@
         Object.keys(fam.labels || {}).forEach(function (u) { if (LABELS.indexOf(fam.labels[u]) > -1) labels[u] = fam.labels[u]; });
         /* 방금 초대한 사람(이름표 없는 도우미가 딱 한 명)에게 초대할 때 고른 이름을 붙인다 */
         var unnamed = Object.keys(m).filter(function (u) { return m[u] === "viewer" && !labels[u]; });
-        if (LABELS.indexOf(fam.inviteLabel) > -1 && unnamed.length === 1 && typeof window.updateDoc === "function") {
-            labels[unnamed[0]] = fam.inviteLabel;
-            try { await window.updateDoc(window.doc(window.db, "families", syncCode()), { labels: labels, inviteLabel: "" }); famCache = null; } catch (e) {}
+        // 새 앱은 도우미 자리(helperLabel)에, 예전 앱은 짝꿍 자리(inviteLabel)에 이름을 적었다 (규칙 v4.4)
+        var picked = LABELS.indexOf(fam.helperLabel) > -1 ? fam.helperLabel : fam.inviteLabel;
+        if (LABELS.indexOf(picked) > -1 && unnamed.length === 1 && typeof window.updateDoc === "function") {
+            labels[unnamed[0]] = picked;
+            try { await window.updateDoc(window.doc(window.db, "families", syncCode()), { labels: labels, inviteLabel: "", helperLabel: "" }); famCache = null; } catch (e) {}
         }
         card.style.display = "";
         var me = myUid(), ids = Object.keys(m), helpers = 0, tidy = 0;

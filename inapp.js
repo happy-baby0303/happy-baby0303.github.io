@@ -40,8 +40,8 @@
 
     // 바깥에서 열 주소. 초대 링크로 들어왔으면 초대 코드를 다시 붙인다 (여기 저장한 건 바깥 브라우저가 모른다)
     function target() {
-        var code = get('pending_invite_code'), name = get('pending_invite_name');
-        var q = code ? '?code=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '') : '';
+        var code = get('pending_invite_code'), name = get('pending_invite_name'), helper = get('pending_invite_helper') === '1';
+        var q = code ? '?code=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '') + (helper ? '&h=1' : '') : '';
         return { host: location.host, path: '/' + q, url: 'https://' + location.host + '/' + q };
     }
 

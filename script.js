@@ -8036,6 +8036,7 @@ window.retryJoin = function () {
 window.startOwnFamily = function () {
     localStorage.removeItem('pending_invite_code');
     localStorage.removeItem('pending_invite_name');
+    localStorage.removeItem('pending_invite_helper');
     location.reload();
 };
 
@@ -8214,18 +8215,31 @@ window.openFamilyInvite = async function (role = 'master', label = '') {
     const code = localStorage.getItem('family_sync_code');
     if (!code || typeof window.setDoc !== 'function' || typeof window.doc !== 'function') return;
 
-    /* 할머니 · 시터 초대는 10분만 연다 (남에게 넘길 시간을 안 주려고 · 한 명 들어오면 닫힌다).
-       ⚠️ 짝꿍 초대도 30분이었다. 낮에 보낸 초대를 짝꿍이 퇴근하고 열면 '초대 시간이 지났어요' 가 떴다.
-          짝꿍은 하루 열어 두고, 짝꿍이 들어오는 순간 닫는다 (connectSyncCode). 링크가 새도 짝꿍이 들어온 뒤엔 못 들어온다.
+    /* 할머니 · 시터 초대는 도우미 자리(helperUntil)에 10분 연다 — 짝꿍 초대 자리를 덮어쓰지 않는다 (규칙 v4.4).
+       남에게 넘길 시간을 안 주려고 짧게 · 한 명 들어오면 닫힌다.
+       ⚠️ 한 자리를 같이 쓸 때는, 짝꿍 링크가 열려 있는 동안 할머니를 초대하면 짝꿍 링크가 죽었고
+          안 쓴 할머니 · 시터 링크로 들어오면 엄마 · 아빠 자리로 들어갔다 (링크 주소도 같았다) */
+    if (role === 'viewer') {
+        try {
+            await window.setDoc(window.doc(window.db, 'families', code), {
+                helperUntil: Date.now() + 10 * 60 * 1000,
+                helperLabel: label || ''   // 할머니 · 할아버지 · 시터 선생님 · 가족 (rolelock.js 가 들어온 사람에게 붙인다)
+            }, { merge: true });
+        } catch (e) { console.warn('초대창 열기 실패', e); }
+        return;
+    }
+
+    /* 짝꿍 초대 — ⚠️ 30분이었다. 낮에 보낸 초대를 짝꿍이 퇴근하고 열면 '초대 시간이 지났어요' 가 떴다.
+       짝꿍은 하루 열어 두고, 짝꿍이 들어오는 순간 닫는다 (connectSyncCode). 링크가 새도 짝꿍이 들어온 뒤엔 못 들어온다.
        하루짜리는 짝꿍이 아직 없을 때만 — 엄마 · 아빠가 이미 다 있는 집(코드 다시 보기 · 복사)은 예전처럼 30분. 모르면 30분 */
-    let minutes = (role === 'viewer') ? 10 : 30;
-    if (role !== 'viewer' && typeof window.familyHasPartner === 'function') {
+    let minutes = 30;
+    if (typeof window.familyHasPartner === 'function') {
         try { if ((await window.familyHasPartner()) === false) minutes = 24 * 60; } catch (e) {}
     }
     const open = (m) => window.setDoc(window.doc(window.db, 'families', code), {
         inviteOpen: true,
-        inviteRole: role, // 🚨 서버에 "이번 초대장은 마스터용(or 뷰어용)이다" 라고 명시
-        inviteLabel: role === 'viewer' ? (label || '') : '',   // 할머니 · 할아버지 · 시터 선생님 · 가족 (rolelock.js 가 들어온 사람에게 붙인다)
+        inviteRole: role, // 🚨 서버에 "이번 초대장은 마스터용이다" 라고 명시
+        inviteLabel: '',
         inviteUntil: Date.now() + m * 60 * 1000
     }, { merge: true });
 
@@ -8280,7 +8294,8 @@ window.sendKakaoInvite = function(role = 'master', label) {
 
     // 아기 이름을 같이 싣는다 — 받은 사람의 시작 화면이 로그인 전에도 '꿈이 기록에 초대받았어요' 라고 말한다
     const inviteName = String(localStorage.getItem('tosil_babyName') || '').trim().slice(0, 20);
-    const inviteUrl = `https://happy-baby0303.github.io/?code=${syncCode}` + (inviteName ? `&n=${encodeURIComponent(inviteName)}` : '');
+    const inviteUrl = `https://happy-baby0303.github.io/?code=${syncCode}` + (inviteName ? `&n=${encodeURIComponent(inviteName)}` : '')
+        + (role === 'viewer' ? '&h=1' : '');   // 할머니 · 시터 링크 — 도우미 자리로 들어간다 (짝꿍 자리와 따로)
     const callBaby = (typeof window.babyCall === 'function') ? window.babyCall('') : (localStorage.getItem('tosil_babyName') || '우리 아기');
     const familyKind = label === '할머니' || label === '할아버지' || label === '가족';
     const titleText = role === 'master' ? `${callBaby} 기록, 같이 봐요`
@@ -8302,7 +8317,8 @@ window.sendKakaoInvite = function(role = 'master', label) {
             buttons: [{ title: '들어가기', link: { mobileWebUrl: inviteUrl, webUrl: inviteUrl } }],
         });
     } else {
-        const text = `${descText} (초대코드: ${syncCode})`;
+        // 할머니 · 시터 초대장엔 코드를 따로 적지 않는다 — 코드를 손으로 넣으면 짝꿍 자리로 간다 (링크만 쓴다)
+        const text = role === 'viewer' ? descText : `${descText} (초대코드: ${syncCode})`;
         if (navigator.share) {
             navigator.share({ title: titleText, text: text, url: inviteUrl }).catch(console.error);
         } else {

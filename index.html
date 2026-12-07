@@ -43,7 +43,7 @@
       <script src="./safesync.js?v=1"></script>
       <script src="./familyhome.js?v=1"></script>
       <!-- 🔁 이 폰에서 다른 카카오 계정으로 바꿔 들어왔을 때 묻는다 (이어서 쓰기 · 비우고 새로 시작). 로그인보다 먼저 읽혀야 한다 -->
-      <script src="./accountswitch.js?v=1"></script>
+      <script src="./accountswitch.js?v=2"></script>
       <!-- 🙋 카카오 이름 — 로그인하면 늘 '육아동지' 가 들어가던 것. 진짜 이름을 묻고, 없으면 '꿈이 아빠' 로 부른다 -->
       <script src="./kakaoname.js?v=1"></script>
     <!-- 🎨 색 칠하기는 맨 먼저. 예전엔 본문 맨 끝에서 불려서, 그 전까지 화면이 파랗게 한 번 그려졌다.
@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="245">
+    <meta name="baenaet-build" content="246">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3700,6 +3700,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
         const inviteName = (urlParams.get('n') || '').trim().slice(0, 20);
         if (inviteName) localStorage.setItem('pending_invite_name', inviteName);
         else localStorage.removeItem('pending_invite_name');
+        // 할머니 · 시터 초대 링크(h=1)는 도우미 자리로 들어간다 — 짝꿍 자리와 따로 (규칙 v4.4)
+        if (urlParams.get('h') === '1') localStorage.setItem('pending_invite_helper', '1');
+        else localStorage.removeItem('pending_invite_helper');
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 
@@ -3925,6 +3928,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
            (가족방 명단에는 로그인한 계정만 오른다. 로그인 없이 들어가면 다음 로그인 때 '권한 없는 코드' 로 지워진다) */
         if (typeof autoCode !== 'string' && !(auth && auth.currentUser) && typeof window.loginWithKakao === 'function') {
             localStorage.setItem('pending_invite_code', inputCode);
+            localStorage.removeItem('pending_invite_helper');   // 직접 넣은 코드는 짝꿍 초대다
             if (typeof window.closeFamilySyncModalForce === 'function') window.closeFamilySyncModalForce();
             return window.loginWithKakao();
         }
@@ -3946,7 +3950,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             });
             if (!ok) {
                 // 안 들어가기로 했으면 그 초대는 접는다 (안 그러면 앱을 열 때마다 또 묻는다)
-                if (fromLink) { localStorage.removeItem('pending_invite_code'); localStorage.removeItem('pending_invite_name'); }
+                if (fromLink) { localStorage.removeItem('pending_invite_code'); localStorage.removeItem('pending_invite_name'); localStorage.removeItem('pending_invite_helper'); }
                 if (typeof window.hideJoinScreen === 'function') window.hideJoinScreen();
                 return;
             }
@@ -3971,7 +3975,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 if (myUid) {
                     // 🚨 기존 멤버 객체를 가져와서 내 권한을 덧붙인 뒤 통째로 업데이트!
                                        const updatedMembers = { ...data.members };
-                    const assignedRole = data.inviteRole || 'master'; // 서버에 적힌 초대장 종류
+                    /* 할머니 · 시터 링크(h=1)는 도우미 자리(helperUntil)로 들어간다 — 짝꿍 자리(inviteRole)와 따로 (규칙 v4.4).
+                       ⚠️ 자리가 하나였을 때는, 짝꿍 초대가 열려 있는 동안 할머니 · 시터 링크로 들어오면 엄마 · 아빠 자리로 들어갔다.
+                       h 가 없는 링크(짝꿍 · 예전 앱이 보낸 할머니 초대)는 예전처럼 서버에 적힌 종류대로 */
+                    const helperJoin = fromLink && localStorage.getItem('pending_invite_helper') === '1';
+                    const assignedRole = helperJoin ? 'viewer' : (data.inviteRole || 'master'); // 서버에 적힌 초대장 종류
                     updatedMembers[myUid] = assignedRole;
 
                     // 시터 코드는 한 명만 쓴다.
@@ -3980,7 +3988,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
                     await window.updateDoc(doc(window.db, "families", inputCode), Object.assign(
                         { members: updatedMembers },
-                        closeInvite ? { inviteOpen: false, inviteUntil: 0 } : {}
+                        helperJoin ? { helperUntil: 0 } : closeInvite ? { inviteOpen: false, inviteUntil: 0 } : {}
                     ));
                     /* 짝꿍 초대는 하루 열려 있다 — 짝꿍이 들어왔으면 바로 닫는다 (링크가 새도 그 뒤엔 못 들어온다).
                        들어오는 글과 따로 보낸다: 닫기가 막혀도 들어오는 건 막히지 않게 */
@@ -3994,7 +4002,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                     if (assignedRole === 'viewer') {
                         localStorage.setItem('user_role', 'senior');
                         // 할머니 · 할아버지 · 시터 선생님 — 초대한 엄마 아빠가 고른 이름 (rolelock.js 가 화면 말투를 맞춘다)
-                        if (data.inviteLabel) localStorage.setItem('tosil_helper_label', data.inviteLabel);
+                        const lb = helperJoin ? data.helperLabel : data.inviteLabel;
+                        if (lb) localStorage.setItem('tosil_helper_label', lb);
                     }
                     /* ⚠️ 역할이 아직 없는 폰(새 폰 · 새 앱)이면 '엄마'로 정해 버리지 않는다.
                           아빠가 초대 링크로 들어오면 말없이 '엄마'가 돼서, 아빠가 남긴 기록 알림이 '엄마가 …' 로 갔다.
@@ -4041,6 +4050,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
                 localStorage.removeItem('pending_invite_code');
                 localStorage.removeItem('pending_invite_name');
+                localStorage.removeItem('pending_invite_helper');
                 // 첫 담기 말투('들어왔어요') · 초대한 사람에게 '들어왔어요' 알림 (joinhello.js)
                 localStorage.setItem('tosil_joined_at', String(Date.now()));
                 localStorage.setItem('tosil_join_hello', '1');
@@ -4091,7 +4101,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261207-1"></script>
+<script src="script.js?v=20261207-2"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=3"></script>
@@ -4102,7 +4112,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./readylist.js"></script>
     <script src="./prepstage.js?v=2"></script>
 <script src="./outingreturn.js?v=2"></script>
-<script src="./rolelock.js?v=10"></script>
+<script src="./rolelock.js?v=11"></script>
 <script src="./grandhome.js?v=3"></script>   <!-- 할머니 · 할아버지 화면: 아기 사진 먼저, 기록 단추는 봐 주시는 날에 -->
     <script src="./sitterplus.js?v=6"></script>
     <script src="./duty.js?v=8"></script>
@@ -4190,7 +4200,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./pushcheck.js?v=10"></script>
     <script src="./feedback.js?v=8"></script>
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
-    <script src="./inapp.js?v=2"></script>
+    <script src="./inapp.js?v=3"></script>
 <script src="./memories.js"></script>    
 <script src="./firstwords.js?v=9"></script>
 <script src="./babytab.js"></script> 
