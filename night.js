@@ -205,7 +205,30 @@
         'body.dark-mode #nursing-entry, body.dark-mode #tab-hotplace #nursing-entry { background: rgba(225,29,72,0.12) !important; border-color: rgba(225,29,72,0.30) !important; box-shadow: none !important; }',
         'body.dark-mode #nursing-entry > div:first-child > div:first-child { color: #F08AA0 !important; }',
         'body.dark-mode #nursing-entry > div:first-child > div:nth-child(2) { color: #F7C9D2 !important; }',
-        'body.dark-mode #nursing-entry > div:last-child { background: rgba(225,29,72,0.20) !important; color: #F7C9D2 !important; box-shadow: none !important; }'
+        'body.dark-mode #nursing-entry > div:last-child { background: rgba(225,29,72,0.20) !important; color: #F7C9D2 !important; box-shadow: none !important; }',
+
+        /* 교정 나이 창 (preterm.js #pt-sheet) — 밤에도 종이색이었다 */
+        'body.dark-mode #pt-sheet { background: rgba(0,0,0,0.55) !important; }',
+        'body.dark-mode #pt-sheet .pt-box { background: #221E1A !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #pt-sheet .pt-grab { background: #3A332D !important; }',
+        'body.dark-mode #pt-sheet .pt-title, body.dark-mode #pt-sheet .pt-what b { color: #EDE7E1 !important; }',
+        'body.dark-mode #pt-sheet .pt-sub, body.dark-mode #pt-sheet .pt-label, body.dark-mode #pt-sheet .pt-what div, body.dark-mode #pt-sheet .pt-consent, body.dark-mode #pt-sheet .pt-off { color: #9A8E84 !important; }',
+        'body.dark-mode #pt-sheet .pt-foot { color: #7D7268 !important; }',
+        'body.dark-mode #pt-sheet .pt-what, body.dark-mode #pt-sheet .pt-what div { border-color: #3A332D !important; }',
+        'body.dark-mode #pt-sheet input[type=date] { background: #2B2621 !important; border-color: #3A332D !important; color: #EDE7E1 !important; color-scheme: dark; }',
+        'body.dark-mode #pt-sheet .pt-consent { background: #2B2621 !important; border-color: #3A332D !important; }',
+        'body.dark-mode #pt-sheet .pt-go { background: #806956 !important; color: #FFFFFF !important; }',
+
+        /* 할머니 · 시터 폰 홈 (grandhome.js) — 카드는 흰색으로 박혀 있고 제목은 밤 변수(밝은 글씨)라 '꿈이 사진' 이 안 보였다 */
+        'body.dark-mode .gh-card { background: #221E1A !important; box-shadow: none !important; border: 1px solid #3A332D; }',
+        'body.dark-mode .gh-ph { background: #2B2621 !important; }',
+        'body.dark-mode .gh-empty, body.dark-mode .gh-sub { color: #9A8E84 !important; }',
+        'body.dark-mode .gh-more, body.dark-mode .gh-toggle { background: #2B2621 !important; border-color: #3A332D !important; color: #EDE7E1 !important; }',
+
+        /* 기저귀 '어떤 색깔인가요?' 칸 — 고르기 전 상태 (고르면 script.js 가 칸마다 제 색을 !important 로 칠한다) */
+        /* ⚠️ style.css 의 예전 다크 규칙(body.dark-mode #tracker-sheet-body button { color: #fff })이 더 세서 글씨가 흰색이었다 — 같은 #id 를 붙여 이긴다 */
+        'body.dark-mode button[onclick*="selectTrackerBtn"]:not(.btn-main), body.dark-mode #tracker-sheet-body button[onclick*="selectTrackerBtn"]:not(.btn-main)' +
+        ' { background: #2B2621 !important; color: #C4B8AE !important; }'
     ].join('\n');
 
     /* ---------- 사진으로 굽는 건 늘 낮 색 ----------

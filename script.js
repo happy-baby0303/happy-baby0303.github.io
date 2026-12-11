@@ -2645,7 +2645,10 @@ window.renderChecklist = function() {
     if(!container) return; 
 
     // 테마 색 (앱과 같은 따뜻한 베이지)
-    const bgBase = "#FDFBF7"; // 전체 바탕 (웜 베이지)
+    /* ⚠️ 밤 화면에서 바깥 판만 미색으로 남았다. 아래에서 style.setProperty 로 칠하면 색이 rgb(…) 로 들어가서
+          theme.js 가 밤 색으로 못 바꾼다 ('#' 이 있는 칸만 본다). 바깥 판은 여기서 밤 색을 고른다 */
+    const night = document.body.classList.contains('dark-mode');
+    const bgBase = night ? "#221E1A" : "#FDFBF7"; // 전체 바탕 (웜 베이지 · 밤에는 밤 카드색)
     const bgBox = "#F2EFE8"; // 탭, 버튼 배경
     const bgCard = "#FFFFFF"; // 리스트 아이템 (하얀색으로 띄워서 입체감 부여)
     const textMain = "#4A423C"; // 부드러운 다크 브라운
