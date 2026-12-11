@@ -325,9 +325,35 @@
         }, function () {});
     }
 
+    /* ---------- 짝꿍 폰 기록이 오면 카드도 바로 ----------
+       ⚠️ 이 카드는 1분마다 · 앱으로 돌아올 때만 다시 그렸다.
+          돌아오는 그 순간엔 짝꿍 기록이 아직 서버에서 안 와서 옛 숫자를 그렸고, 기록이 온 뒤에도
+          1분 가까이 '맘마 3시간 10분 전' 이 그대로였다. 밖에서 앱을 연 사람이 제일 먼저 보는 칸이다.
+          홈 대시보드를 다시 그릴 때마다 (내가 남기거나 짝꿍 폰에서 오면) 카드도 다시 그린다. */
+    var awayT = null;
+    function soonAway() {
+        if (awayT || where() !== "away") return;
+        awayT = setTimeout(function () { awayT = null; if (where() === "away") apply(); }, 60);
+    }
+    function wrapDash() {
+        var d = window.updateTrackerDashboard;
+        if (typeof d !== "function") return false;
+        if (d.__duty) return true;
+        var w = function () {
+            var out;
+            try { out = d.apply(this, arguments); } finally { soonAway(); }
+            return out;
+        };
+        Object.keys(d).forEach(function (k) { try { w[k] = d[k]; } catch (e) {} });
+        w.__duty = true;
+        window.updateTrackerDashboard = w;
+        return true;
+    }
+
     function boot() {
         apply();
         watchHome();
+        (function go(n) { if (!wrapDash() && n < 40) setTimeout(function () { go(n + 1); }, 250); })(0);
         setTimeout(apply, 1500);
         setTimeout(watch, 3500);
         setTimeout(function () { syncAway(0); }, 4000);   // 이 버전 전에 '밖에 있어요' 로 둔 폰도 서버에 알린다
