@@ -187,6 +187,8 @@
     function shortPlace(e) {
         var p = String(e.eventplace || '').replace(/\s*(일원|일대)\s*$/, '').trim();
         if (p.length > 14) p = p.split(/\s*(?:,|·|ㆍ|\/|\s및\s)\s*/)[0].trim();
+        /* ⚠️ '청계천(청계광장 ~ 삼일교)' 이 '청계천(청계광장 ~' 처럼 괄호가 열린 채 잘렸다 → 길면 괄호 안은 뺀다 */
+        if (p.length > 14) p = p.replace(/\s*[(（][^)）]*[)）]\s*/g, ' ').replace(/\s+/g, ' ').trim();
         if (p.length > 14) {
             var w = p.split(/\s+/), cut = '';
             for (var i = 0; i < w.length && (cut + ' ' + w[i]).trim().length <= 14; i++) cut = (cut + ' ' + w[i]).trim();
@@ -202,7 +204,15 @@
         return [town(e.addr1), p].filter(Boolean).join(' · ');
     }
     // 이름 앞 '2026 ' 은 뺀다 (그 주 카드라 해가 바뀔 일이 없다)
-    function name(e) { return String(e.title || '').replace(/^20\d{2}\s*/, ''); }
+    function name(e) {
+        var t = String(e.title || '').replace(/^20\d{2}\s*/, '');
+        /* ⚠️ 'MATERIALISM｜비야케 잉겔스 그룹 기획 전시' 가 '…그룹 기획…' 으로 잘렸다 → 길면 막대(｜) 뒤의 한글 이름만 */
+        if (t.length > 22 && /[｜|]/.test(t)) {
+            var ko = t.split(/\s*[｜|]\s*/).filter(function (s) { return /[가-힣]/.test(s); });
+            if (ko.length) t = ko[ko.length - 1];
+        }
+        return t;
+    }
     function period(e, w) {
         var a = ymd(e.eventstartdate), b = ymd(e.eventenddate);
         if (!a || !b) return '';
@@ -254,7 +264,9 @@
             '<div class="rt">' + esc(g.r) + ' <small>' + g.items.length + '곳</small></div>' +
             '<div class="list">' + g.items.map(function (x) {
                 var nm = name(x.e); if (nm.length > 26) nm = nm.slice(0, 25) + '…';
-                var tags = x.tags.filter(function (t) { return t[0] !== 'warn'; });
+                /* ⚠️ 한 줄에 이미 '무료' · '저녁 6시' 가 있는데 꼬리표가 또 붙어 '무료 … [무료]' 로 두 번 찍혔다 (올릴 글은 이미 거른다) */
+                var nt = notes[x.id] || '';
+                var tags = x.tags.filter(function (t) { return t[0] !== 'warn' && !(t[1] === '무료' && /무료/.test(nt)) && !(/^저녁/.test(t[1]) && /저녁/.test(nt)); });
                 return '<div class="it"><div class="nm">' + esc(nm) + '</div>' +
                     '<div class="mt">' + esc(period(x.e, w)) + (place(x.e) ? ' · ' + esc(place(x.e)) : '') + '</div>' +
                     ((notes[x.id] || tags.length) ? '<div class="bd">' + (notes[x.id] ? '<div class="nt">' + esc(notes[x.id]) + '</div>' : '') +
