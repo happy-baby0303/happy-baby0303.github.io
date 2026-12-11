@@ -160,8 +160,96 @@
         'body.dark-mode #bf { filter: brightness(0.8); }',
 
         /* 닫기 ✕ — 흰 동그라미 위 흰 글씨였다 */
-        'body.dark-mode .sos-close-btn { background: #2B2621 !important; color: #EDE7E1 !important; }'
+        'body.dark-mode .sos-close-btn { background: #2B2621 !important; color: #EDE7E1 !important; }',
+
+        /* 홈 '○○의 한 주' 카드와 '한 장' 창 (weekly.js) — 밤에도 크림색 종이 그대로라 새벽에 제일 밝은 덩어리였다 */
+        'body.dark-mode #home-week-card { background: #221E1A !important; border-color: #3A332D !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #home-week-card .wk-range, body.dark-mode #home-week-card .wk-meta, body.dark-mode #home-week-card .wk-x { color: #9A8E84 !important; }',
+        'body.dark-mode #home-week-card .wk-thumbs div, body.dark-mode #week-sheet .wk-photos div { background-color: #2B2621 !important; }',
+        'body.dark-mode #home-week-card .wk-go, body.dark-mode #week-sheet .wk-btn.dark { background: #806956 !important; color: #FFFFFF !important; }',
+        'body.dark-mode #week-sheet { background: rgba(0,0,0,0.55) !important; }',
+        'body.dark-mode #week-sheet .wk-box { background: #221E1A !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #week-sheet .wk-grab { background: #3A332D !important; }',
+        'body.dark-mode #week-sheet .wk-sec-h, body.dark-mode #week-sheet .wk-first span, body.dark-mode #week-sheet .wk-num b,' +
+        ' body.dark-mode #week-sheet .wk-num i, body.dark-mode #week-sheet .wk-quote span { color: #9A8E84 !important; }',
+        'body.dark-mode #week-sheet .wk-num em { color: #7D7268 !important; }',
+        'body.dark-mode #week-sheet .wk-first { border-color: #3A332D !important; }',
+        'body.dark-mode #week-sheet .wk-num, body.dark-mode #week-sheet .wk-quote, body.dark-mode #week-sheet .wk-btn.light' +
+        ' { background: #2B2621 !important; border-color: #3A332D !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #week-sheet .wk-btn.done { background: #2B2621 !important; color: #9A8E84 !important; }',
+
+        /* 홈에서 올라오는 문답 창 (diary.js #qa-sheet · 몸통은 qacore.js) — 밤에도 종이색 그대로였다. 홈 문답 카드의 남은 칸도 같이 */
+        'body.dark-mode #qa-sheet { background: rgba(0,0,0,0.55) !important; }',
+        'body.dark-mode #qa-sheet .qa-sheet-in { background: #221E1A !important; }',
+        'body.dark-mode #qa-sheet .qa-grip { background: #3A332D !important; }',
+        'body.dark-mode #qa-sheet .qa-h, body.dark-mode #qa-sheet .qa-q, body.dark-mode #qa-sheet .qa-text, body.dark-mode #qa-sheet .qa-say,' +
+        ' body.dark-mode #home-qa-card .qa-text, body.dark-mode #home-qa-card .qa-say, body.dark-mode #home-qa-card .qa-flash-q { color: #EDE7E1 !important; }',
+        'body.dark-mode #qa-sheet .qa-meta, body.dark-mode #qa-sheet .qa-note, body.dark-mode #qa-sheet .qa-who, body.dark-mode #qa-sheet .qa-link, body.dark-mode #qa-sheet .qa-say-e,' +
+        ' body.dark-mode #home-qa-card .qa-meta, body.dark-mode #home-qa-card .qa-note, body.dark-mode #home-qa-card .qa-who, body.dark-mode #home-qa-card .qa-link { color: #9A8E84 !important; }',
+        'body.dark-mode #qa-sheet .qa-pill { border-color: #3A332D !important; color: #7D7268 !important; }',
+        'body.dark-mode #qa-sheet .qa-pill.on { background: #2B2621 !important; border-color: #2B2621 !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #qa-sheet .qa-tag, body.dark-mode #qa-sheet .qa-chip.done, body.dark-mode #qa-sheet .qa-sayb { background: #2B2621 !important; color: #C4B8AE !important; }',
+        'body.dark-mode #qa-sheet .qa-area, body.dark-mode #qa-sheet .qa-sayi { background: #2B2621 !important; border-color: #3A332D !important; color: #EDE7E1 !important; }',
+        'body.dark-mode #qa-sheet .qa-area:focus, body.dark-mode #qa-sheet .qa-sayi:focus { border-color: #5A4F46 !important; }',
+        'body.dark-mode #qa-sheet .qa-area::placeholder, body.dark-mode #qa-sheet .qa-sayi::placeholder { color: #7D7268 !important; }',
+        'body.dark-mode #qa-sheet .qa-box, body.dark-mode #home-qa-card .qa-box, body.dark-mode #home-qa-card .qa-flash { background: #2B2621 !important; border-color: #3A332D !important; }',
+        'body.dark-mode #qa-sheet .qa-box.wait, body.dark-mode #home-qa-card .qa-box.wait { background: transparent !important; }',
+        'body.dark-mode #qa-sheet .qa-box.wait .qa-text, body.dark-mode #home-qa-card .qa-box.wait .qa-text { color: #7D7268 !important; }',
+        'body.dark-mode #qa-sheet .qa-echo, body.dark-mode #qa-sheet .qa-say { border-color: #3A332D !important; }',
+        'body.dark-mode #qa-sheet .qa-btn.solid, body.dark-mode #qa-sheet .qa-chip:not(.done) { background: #806956 !important; color: #FFFFFF !important; }',
+        'body.dark-mode #qa-sheet .qa-btn.line { background: transparent !important; border-color: #3A332D !important; color: #EDE7E1 !important; }',
+
+        /* 나들이 '가까운 수유실 바로 찾기' 띠 (nursing.js) — 밤에도 연분홍 그대로였다.
+           style.cssText 로 칠해서 색이 rgb(…) 로 들어가고, theme.js 는 '#' 이 없는 칸을 안 본다 */
+        /* ⚠️ 위 카드 규칙(#tab-hotplace > div > div)이 더 세서 그냥 먹색 카드가 됐다 — #tab-hotplace 를 붙여 이긴다 */
+        'body.dark-mode #nursing-entry, body.dark-mode #tab-hotplace #nursing-entry { background: rgba(225,29,72,0.12) !important; border-color: rgba(225,29,72,0.30) !important; box-shadow: none !important; }',
+        'body.dark-mode #nursing-entry > div:first-child > div:first-child { color: #F08AA0 !important; }',
+        'body.dark-mode #nursing-entry > div:first-child > div:nth-child(2) { color: #F7C9D2 !important; }',
+        'body.dark-mode #nursing-entry > div:last-child { background: rgba(225,29,72,0.20) !important; color: #F7C9D2 !important; box-shadow: none !important; }'
     ].join('\n');
+
+    /* ---------- 사진으로 굽는 건 늘 낮 색 ----------
+       ⚠️ 밤 화면에서 '사진으로 저장' 을 누르면 저장한 사진까지 어두운 판으로 구워졌다
+          (굽는 판이 body 에 붙는 순간 theme.js 가 밤 색으로 칠하고, 위 밤 규칙도 걸렸다).
+          가족에게 보내고 간직하는 사진은 낮 색으로 만든 것이다.
+       html2canvas 가 문서를 복사해서 그리는 순간(onclone) 그 복사본에서만 밤을 걷어 낸다 — 지금 화면은 그대로.
+       html2canvas 는 <head> 의 async 스크립트라 이 파일보다 늦게 올 수 있다 — 오는 순간 감싼다 */
+    function dayClone(doc) {
+        if (!document.body || !document.body.classList.contains('dark-mode')) return;   // 낮이면 할 일 없다
+        try {
+            doc.documentElement.classList.remove('night');
+            if (doc.body) doc.body.classList.remove('dark-mode');
+            var s = doc.getElementById('night-css');
+            if (s && s.parentNode) s.parentNode.removeChild(s);
+            if (typeof window.themePaintDay === 'function') window.themePaintDay(doc.body || doc.documentElement);
+        } catch (e) {}
+    }
+    function wrapShot(f) {
+        if (typeof f !== 'function' || f.__day) return f;
+        var w = function (el, opt) {
+            var o = {}, k;
+            opt = opt || {};
+            for (k in opt) if (Object.prototype.hasOwnProperty.call(opt, k)) o[k] = opt[k];
+            var mine = opt.onclone;
+            o.onclone = function (doc) {
+                dayClone(doc);
+                if (typeof mine === 'function') return mine.apply(this, arguments);
+            };
+            return f.call(this, el, o);
+        };
+        w.__day = true;
+        return w;
+    }
+    (function () {
+        var cur = wrapShot(window.html2canvas);
+        try {
+            Object.defineProperty(window, 'html2canvas', {
+                configurable: true, enumerable: true,
+                get: function () { return cur; },
+                set: function (f) { cur = wrapShot(f); }
+            });
+        } catch (e) {}
+    })();
 
     /* ---------- 밤 화면 손질 (예전 다크 규칙들 뒤에 붙인다) ---------- */
     function css() {

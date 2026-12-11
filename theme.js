@@ -186,9 +186,22 @@
         });
     }
 
+    /* 사진으로 굽는 복사본만 낮 색으로 (night.js 가 html2canvas 의 복사본에서 부른다).
+       ⚠️ 밤 화면에서 굽는 판(stage)이 body 에 붙으면 이 파일이 밤 색으로 칠해서, 저장한 사진이 어두운 판이 됐다.
+          data-theme-src 에 처음 적힌 색이 남아 있으니, 그걸 낮 색으로 다시 칠한다. 지금 화면은 건드리지 않는다 */
+    var dayOnly = 0;
     function isDark() {
-        return document.body && document.body.classList.contains("dark-mode");
+        return !dayOnly && document.body && document.body.classList.contains("dark-mode");
     }
+    window.themePaintDay = function (root) {
+        if (!root || !root.querySelectorAll) return;
+        dayOnly++;
+        try {
+            if (root.getAttribute && root.getAttribute("data-theme-src")) one(root);
+            var list = root.querySelectorAll("[data-theme-src]");
+            for (var i = 0; i < list.length; i++) one(list[i]);
+        } finally { dayOnly--; }
+    };
 
     function convert(text) {
         var out = text.replace(RE, function (m) {
