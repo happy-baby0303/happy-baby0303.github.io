@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="250">
+    <meta name="baenaet-build" content="251">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -115,7 +115,7 @@
                   이제 시작 화면에서 inapp.js 가 안내 창(주소 복사 포함)을 띄운다. */
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=20261204">
+    <link rel="stylesheet" href="style.css?v=20261212">
     <link rel="stylesheet" href="tune.css?v=3">
 
 <style>
@@ -1709,7 +1709,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 
                            <!-- 우측 상단: 도약기 뱃지 -->
                 <div style="position: absolute; top: 16px; right: 16px; z-index: 10;">
-                    <div id="wonderweek-badge" onclick="event.stopPropagation(); window.openLeapSheet ? window.openLeapSheet() : (window.showToast && window.showToast('원더윅스는 아기가 훌쩍 크는 때예요'))" style="cursor: pointer; background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 800; color: #FFF; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); display: none;"></div>
+                    <div id="wonderweek-badge" onclick="event.stopPropagation(); window.openLeapSheet ? window.openLeapSheet() : (window.showToast && window.showToast('도약기는 아기가 훌쩍 크는 때예요'))" style="cursor: pointer; background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 800; color: #FFF; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); display: none;"></div>
                 </div>
 
                 <!-- 좌측 하단: D-day와 아기 이름 -->
@@ -4101,10 +4101,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261211-1"></script>
+<script src="script.js?v=20261212-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
-    <script src="./preterm.js?v=3"></script>
+    <script src="./preterm.js?v=4"></script>
     <script src="./heartbeat.js?v=2"></script>
     <script src="./tenmonths.js?v=3"></script>
     <script src="./familynews.js?v=2"></script>
@@ -4120,14 +4120,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
 <script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
 <script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
-<script src="./growth.js?v=6"></script>       <!-- 성장 화면 · 원더윅스 창 -->
+<script src="./growth.js?v=7"></script>       <!-- 성장 화면 · 원더윅스 창 -->
 <script src="./hotdeal.js?v=5"></script>      <!-- 얼마였지 (예전 핫딜): 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
 <script src="./reviewlogin.js?v=4"></script>  <!-- 심사용 로그인: 시작 화면 상자 그림 다섯 번 · 한국어가 아닌 폰엔 글씨도 (구글 플레이 심사원) -->
 <script src="./cube.js?v=3"></script>         <!-- 냉장고: 큐브 단위로 합치기 · 혼자 쓰는 폰도 남는다 -->
 <script src="./baton.js?v=1"></script>        <!-- 바통터치: 부탁 단위로 합치기 · 끝낸 부탁은 안 살아난다 -->
-<script src="playdata.js"></script>
+<script src="playdata.js?v=2"></script>
 <script src="receiptData.js?v=3"></script>
 <script src="./emotion.js?v=12"></script>
 <script src="./review.js?v=2"></script>      <!-- 플레이 별점 창: 편지 · 문답 · 봉인을 마치고 창을 닫았을 때 (앱 1.1.4 부터) -->
@@ -4549,7 +4549,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <div id="commSearchEmptyState" style="flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 100px;">
         <svg width="40" height="40" aria-hidden="true" style="display:block; margin-bottom: 16px; color: var(--text-sub);"><use href="#bn-search"/></svg>
         <div style="font-size: 16px; font-weight: 800; color: var(--text-body); margin-bottom: 8px;">무엇을 찾고 계신가요?</div>
-        <div style="font-size: 13.5px; color: var(--text-sub);">'원더윅스', '이앓이' 처럼 찾아보세요.</div>
+        <div style="font-size: 13.5px; color: var(--text-sub);">'도약기', '이앓이' 처럼 찾아보세요.</div>
     </div>
 </div>
 

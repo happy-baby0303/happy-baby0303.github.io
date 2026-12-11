@@ -111,8 +111,10 @@ body.dark-mode .bottom-nav { background: rgba(31, 41, 55, 0.85) !important; bord
 .festival-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
 .fest-card { border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.2s; }
 .fest-card:active { transform: scale(0.97); }
-.fest-card-img-wrap { position: relative; width: 100%; height: 120px; background: #F7F3ED; }
-.fest-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+/* ⚠️ 행사 사진은 한국관광공사 자료 · 공공누리 제3유형(변경 금지)이다. 위아래를 잘라(cover) 보여 주던 것을
+      사진 전체가 들어오게(contain) 바꾼다. 남는 칸은 앱 바탕색 — 밤 화면에선 어두운 바탕이 된다 */
+.fest-card-img-wrap { position: relative; width: 100%; height: 120px; background: var(--bg-main); }
+.fest-card-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
 .fest-dday-tag { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #FFF; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 8px; z-index: 10; }
 .fest-card-info { padding: 14px 12px; }
 /* ⚠️ 한 줄에서 말줄임이었다. 작은 폰에선 '2026 영호남 전통…' 처럼 행사 이름이 반쯤 잘렸다.

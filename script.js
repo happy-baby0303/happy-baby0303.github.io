@@ -987,8 +987,8 @@ function openFestivalModal(title, dateText, addr, tel, review, query, image, isE
     let modalImgHtml = '';
     if (image && image.trim() !== '' && !image.startsWith('⚙️')) {
         modalImgHtml = `
-        <div style="width: 100%; height: 140px; border-radius: 16px; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--border); position: relative;">
-             <img src="${image}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+        <div style="width: 100%; height: 140px; border-radius: 16px; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--border); position: relative; background: var(--bg-main);">
+             <img src="${image}" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.style.display='none'">
         </div>`;
     }
 
@@ -8479,7 +8479,8 @@ window.renderBabyInfo = function() {
 
     const wwBadgeEl = document.getElementById('wonderweek-badge');
     if(wwBadgeEl) {
-        wwBadgeEl.innerHTML = bnIco(leap ? 'leaf' : 'sun', 13, 1) + (leap ? '원더윅스 도약기' : '원더윅스 평온기');
+        /* ⚠️ 'The Wonder Weeks(원더윅스)' 는 해외에 등록된 상표다. 앱 안 이름은 '도약기' · '평온기' 로 (설명 창에 책 이름만 출처로 남긴다) */
+        wwBadgeEl.innerHTML = bnIco(leap ? 'leaf' : 'sun', 13, 1) + (leap ? '도약기' : '평온기');
         /* ⚠️ 예정일을 넣은 배 속 아기(D-51)에게도 '원더윅스 평온기' 가 떴다. 태어난 뒤부터 센다 */
         wwBadgeEl.style.display = diffDays < 0 ? 'none' : 'inline-block';
     }

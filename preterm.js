@@ -183,7 +183,7 @@
             '<input type="date" id="pt-due" value="' + esc(pre) + '" min="' + min + '" max="' + max + '" oninput="window.__ptPreview()" onchange="window.__ptPreview()">' +
             '<div class="pt-prev" id="pt-prev"></div>' +
             '<div class="pt-what">' +
-                '<div><b>교정 나이로</b><span>원더윅스, 또래 키 · 몸무게 비교, 육아정보 추천, 이유식 · 젖병 · 장난감 · 유모차</span></div>' +
+                '<div><b>교정 나이로</b><span>도약기, 또래 키 · 몸무게 비교, 육아정보 추천, 이유식 · 젖병 · 장난감 · 유모차</span></div>' +
                 '<div><b>태어난 날로</b><span>D+, 백일 · 돌, 예방접종, 카시트</span></div>' +
             '</div>' +
             (S.needOk ? consentHTML() : '') +

@@ -572,6 +572,8 @@
     window.openLeapSheet = function () {
         var old = $('leap-sheet'); if (old) old.remove();
         var list = (typeof wwList !== 'undefined' && Array.isArray(wwList)) ? wwList : [];
+        /* 표 이름은 '1차' · '2차' — 예전 판 playdata.js 가 남아 있어도 '원더윅스' 는 떼고 보인다 */
+        var ttl = function (x) { return String(x.t).replace(/\s*원더윅스/, ''); };
         var b = birth();
         if (!b || !list.length) { toast('설정에서 아기 생일을 먼저 넣어 주세요'); return; }
         var e = early(), dev = dayDiff(b, today()) - e, wk = Math.floor(dev / 7), pre = e ? '교정 ' : '';
@@ -584,12 +586,12 @@
         if (dev < 0) {
             status = '<div style="font-size:14.5px; font-weight:900; color:var(--text-m);">예정일부터 세기 시작해요</div>';
         } else if (cur) {
-            status = '<div style="font-size:14.5px; font-weight:900; color:#C2410C; margin-bottom:6px;">지금은 ' + esc(cur.t) + ' 도약기예요 (' + pre + wk + '주 차)</div>' +
+            status = '<div style="font-size:14.5px; font-weight:900; color:#C2410C; margin-bottom:6px;">지금은 ' + esc(ttl(cur)) + ' 도약기예요 (' + pre + wk + '주 차)</div>' +
                 '<div style="font-size:13px; font-weight:700; color:var(--text-s); line-height:1.6;">' + esc(cur.d) + '. 이유 없이 보채거나 잠이 흐트러질 수 있는 때예요. 많이 안아 주세요</div>';
         } else {
             status = '<div style="font-size:14.5px; font-weight:900; color:#A07722; margin-bottom:6px;">지금은 비교적 편안한 때예요 (' + pre + wk + '주 차)</div>' +
                 '<div style="font-size:13px; font-weight:700; color:var(--text-s); line-height:1.6;">' + (nxt
-                    ? '다음 도약기는 <b style="color:var(--text-m);">' + esc(nxt.t) + '</b> · ' + pre + (nxt.w - 1) + '~' + (nxt.w + 1) + '주 무렵 (약 ' + Math.max(1, nxt.w - 1 - wk) + '주 뒤)'
+                    ? '다음 도약기는 <b style="color:var(--text-m);">' + esc(ttl(nxt)) + '</b> · ' + pre + (nxt.w - 1) + '~' + (nxt.w + 1) + '주 무렵 (약 ' + Math.max(1, nxt.w - 1 - wk) + '주 뒤)'
                     : '열 번의 도약기를 모두 지났어요') + '</div>';
         }
         var cell = 'padding:10px 6px; border-bottom:1px solid var(--border);';
@@ -600,7 +602,7 @@
             list.map(function (x) {
                 var on = dev >= 0 && wk >= x.w - 1 && wk <= x.w + 1;
                 return '<tr' + (on ? ' style="background:#FFF3EC; color:#C2410C; font-weight:800;"' : '') + '><td style="' + cell + '">' + (x.w - 1) + '~<wbr>' + (x.w + 1) + '주</td>' +
-                    '<td style="' + cell + '">' + esc(String(x.t).replace(/\s*원더윅스/, '')) + '</td>' +
+                    '<td style="' + cell + '">' + esc(ttl(x)) + '</td>' +
                     '<td style="' + cell + ' text-align:left; overflow-wrap:anywhere;">' + esc(x.d) + '</td></tr>';
             }).join('') + '</table>';
         var wrap = document.createElement('div');
@@ -610,7 +612,7 @@
         wrap.innerHTML =
             '<div style="width:100%; max-width:520px; max-height:86vh; overflow-y:auto; overscroll-behavior:contain; background:var(--bg-card); border-radius:26px 26px 0 0; padding:22px 20px calc(30px + env(safe-area-inset-bottom, 0px));">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-                    '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">원더윅스</span>' +
+                    '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">도약기</span>' +
                     '<span onclick="document.getElementById(\'leap-sheet\').remove()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1; padding:0 6px;">×</span>' +
                 '</div>' +
                 '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-top:5px; line-height:1.6; word-break:keep-all;">아기가 훌쩍 크는 때를 한 육아서(The Wonder Weeks)가 주 단위로 정리한 거예요. 아기마다 한두 주씩 달라요' + (e ? ' · 예정일부터 셌어요' : '') + '</div>' +
