@@ -205,7 +205,8 @@
     }
     // 이름 앞 '2026 ' 은 뺀다 (그 주 카드라 해가 바뀔 일이 없다)
     function name(e) {
-        var t = String(e.title || '').replace(/^20\d{2}\s*/, '');
+        /* 앞의 연도 · '제5차' '제3회' 같은 회차는 뺀다 — 카드엔 이름만 ('2026 제5차 제물포웨이브마켓' → '제물포웨이브마켓') */
+        var t = String(e.title || '').replace(/^20\d{2}\s*/, '').replace(/^제\s*\d+\s*[회차]\s*/, '');
         /* ⚠️ 'MATERIALISM｜비야케 잉겔스 그룹 기획 전시' 가 '…그룹 기획…' 으로 잘렸다 → 길면 막대(｜) 뒤의 한글 이름만 */
         if (t.length > 22 && /[｜|]/.test(t)) {
             var ko = t.split(/\s*[｜|]\s*/).filter(function (s) { return /[가-힣]/.test(s); });
