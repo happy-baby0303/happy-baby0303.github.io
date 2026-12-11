@@ -997,6 +997,7 @@
             edit[day] = false;
             var opened = r.complete && !r.wasComplete;
             if (opened) markSeen(day);
+            if (opened) window.__qaRevealAt = Date.now();   // 별점 창(review.js) — 짝꿍 답을 보고 창을 닫을 때 묻는다
             rerender(day, { reveal: opened, force: true, saved: r });
             if (r.editing) toast('고쳤어요');
             else if (opened) toast('서로의 답이 열렸어요' + (r.coin ? ' · 100코인이 쌓였어요' : ''));
