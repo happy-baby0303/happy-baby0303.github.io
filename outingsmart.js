@@ -257,7 +257,10 @@
         return el ? String(el.value || "").toLowerCase().trim() : "";
     }
 
-    function passes(p) {
+    // ⚠️ filter(passes) 로 부르면 두 번째 값(순번)이 들어온다 — 개월수 조건을 쓸지는 passesBy 로 따로 받는다
+    function passes(p) { return passesBy(p, true); }
+
+    function passesBy(p, useAge) {
         if (!p || p.isEvent) return false;
 
         if (typeof window.passesPlaceFilter === "function" && !window.passesPlaceFilter.__mine) {
@@ -265,7 +268,7 @@
         }
 
         var m = monthsOld();
-        if (F.age && m !== null && p.minMonths && m < Number(p.minMonths)) return false;
+        if (useAge && ageOn() && m !== null && p.minMonths && m < Number(p.minMonths)) return false;
         // 지금 열린 곳 — 쉬는 날을 모르는 곳은 '열려 있다' 고 장담하지 않아서 뺀다
         if (F.open && !isOpenNow(p)) return false;
         if (F.indoor && indoorOf(p) === false) return false;
@@ -780,16 +783,23 @@
     }
 
     var tooEarly = false;
+    var judged = -1;   // 몇 곳을 보고 판정했나 — 자료가 오면 다시 판정한다
 
+    /* ⚠️ 장소 자료(places.json)가 오기 전에 판정했다. 0곳을 보고 '아직 어려서 갈 곳이 많지 않다' 로 정하고
+          칩까지 껐다 (F.age = false). 자료가 와도 다시 판정하지 않아서, 자료가 늦게 오면(느린 망 · 처음 열 때)
+          개월수 칩이 안 보이거나 꺼진 채였고 2개월 아기 목록 맨 위에 '12개월부터' 카페가 섰다 (빌드 252).
+          자료가 없으면 판정하지 않는다. 손님이 고른 칩(F.age)은 여기서 건드리지 않는다. */
     function guardAge() {
+        var all = places();
+        judged = all.length;
         var m = monthsOld();
-        if (m === null) { F.age = false; tooEarly = false; return; }
-        var ok = places().filter(function (p) {
+        if (m === null || !all.length) { tooEarly = false; return; }
+        var ok = all.filter(function (p) {
             return p && !p.isEvent && (!p.minMonths || m >= Number(p.minMonths));
         }).length;
         tooEarly = (ok < 5);
-        if (tooEarly) F.age = false;
     }
+    function ageOn() { return F.age && !tooEarly; }
 
     window.toggleOutingFilter = function (key) {
         if (key === "near" && !F.near) {
@@ -802,14 +812,38 @@
         paintAll();
     };
 
+    var NOTE_ID = "outing-age-note";
+
+    // ⚠️ 전국에서 센 숫자였다 (서울을 보는데 '86군데를 숨겼어요'). 지금 보는 지역 · 칩 · 검색어 안에서 센다
+    function hiddenCount() {
+        var m = monthsOld();
+        if (!ageOn() || m === null) return 0;
+        return places().filter(function (p) {
+            return p && !p.isEvent && p.minMonths && m < Number(p.minMonths) && passesBy(p, false);
+        }).length;
+    }
+
+    function ageNoteHTML() {
+        if (tooEarly)
+            return '<div style="font-size:11px; font-weight:700; color:var(--text-sub); margin:-3px 0 9px; ' +
+                   'line-height:1.55; word-break:keep-all;">아직 어려서 갈 만한 곳이 많지 않아요. 우선 전체를 보여드릴게요</div>';
+        var hidden = hiddenCount();
+        return hidden
+            ? '<div style="font-size:11px; font-weight:700; color:var(--text-sub); margin:-3px 0 9px;">' +
+              esc(callName("에게")) + ' 아직 이른 곳 ' + hidden + '군데를 숨겼어요 · ' +
+              '<span onclick="window.toggleOutingFilter(\'age\')" style="color:' + PURPLE + '; ' +
+              'font-weight:900; cursor:pointer;">전부 보기</span></div>'
+            : "";
+    }
+
+    // 검색어 · 시군구만 바뀌면 목록과 이 숫자만 다시 그린다 (칩 줄을 통째로 그리면 옆으로 민 칩 줄이 처음으로 돌아간다)
+    function paintNote() {
+        var el = document.getElementById(NOTE_ID);
+        if (el) el.innerHTML = ageNoteHTML();
+    }
+
     function chipsHTML() {
         var m = monthsOld();
-        var hidden = 0;
-        if (F.age && m !== null) {
-            hidden = places().filter(function (p) {
-                return p && !p.isEvent && p.minMonths && m < Number(p.minMonths);
-            }).length;
-        }
 
         return '<div style="display:flex; gap:7px; overflow-x:auto; padding:2px 0 9px; ' +
                 '-webkit-overflow-scrolling:touch; scrollbar-width:none;">' +
@@ -828,15 +862,7 @@
                   '내 위치에서 가까운 차례로 놓았어요' +
                   (regionNow() !== "all" ? ' · 더 넓게 보려면 위에서 <b>전국</b>' : '') + '</div>'
                 : '') +
-            (tooEarly
-                ? '<div style="font-size:11px; font-weight:700; color:var(--text-sub); margin:-3px 0 9px; ' +
-                  'line-height:1.55; word-break:keep-all;">아직 어려서 갈 만한 곳이 많지 않아요. 우선 전체를 보여드릴게요</div>'
-                : (hidden
-                    ? '<div style="font-size:11px; font-weight:700; color:var(--text-sub); margin:-3px 0 9px;">' +
-                      esc(callName("에게")) + ' 아직 이른 곳 ' + hidden + '군데를 숨겼어요 · ' +
-                      '<span onclick="window.toggleOutingFilter(\'age\')" style="color:' + PURPLE + '; ' +
-                      'font-weight:900; cursor:pointer;">전부 보기</span></div>'
-                    : ""));
+            '<div id="' + NOTE_ID + '">' + ageNoteHTML() + '</div>';
     }
 
     /* ---------- 그리기 ---------- */
@@ -949,7 +975,8 @@
         if (typeof fp === "function" && !fp.__smart2) {
             var w3 = function () {
                 var out = fp.apply(this, arguments);
-                setTimeout(repaintList, 20);
+                // 장소 자료가 막 왔으면 개월수 판정부터 다시 — 칩 줄 · 추천 카드까지 그린다 · 아니면 목록과 숨긴 숫자만
+                setTimeout(function () { if (places().length !== judged) paintAll(); else { repaintList(); paintNote(); } }, 20);
                 return out;
             };
             w3.__smart2 = true;
