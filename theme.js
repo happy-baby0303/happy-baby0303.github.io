@@ -315,7 +315,9 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
           보라로 남았다 (빌드 234 중간 점검). rgb 로 적힌 것도 잡고, 단추 테두리에 남은 보라도 같이 칠한다 */
     var PURPLE_SRC = "#7F77DD|#9B93E8|rgb\\(\\s*127\\s*,\\s*119\\s*,\\s*221\\s*\\)|rgb\\(\\s*155\\s*,\\s*147\\s*,\\s*232\\s*\\)";
     var BTN_BG    = new RegExp("(background(?:-color)?\\s*:\\s*)(" + PURPLE_SRC + "|var\\(--(?:brand-)?primary\\))", "gi");
-    var BTN_EDGE  = new RegExp("(border(?:-color)?\\s*:[^;]*?)(" + PURPLE_SRC + ")", "gi");
+    /* ⚠️ 테두리는 '#7F77DD' · rgb 로 적힌 것만 잡았다. 'var(--primary)' 로 적힌 테두리는 보라로 남아서
+          '매일 챙기기' 체크한 칸이 브라운 바탕에 보라 테두리였다 (빌드 253) */
+    var BTN_EDGE  = new RegExp("(border(?:-color)?\\s*:[^;]*?)(" + PURPLE_SRC + "|var\\(--(?:brand-)?primary\\))", "gi");
     var BTN_WHITE = /(^|;)\s*color\s*:\s*(?:(?:#FFFFFF|#FFF|white)\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))/i;
     var BTN_GLOW  = /rgba\(\s*127\s*,\s*119\s*,\s*221\s*,\s*[0-9.]+\s*\)/g;
     var HAS_PURPLE_RGB = /rgb\(\s*(127\s*,\s*119\s*,\s*221|155\s*,\s*147\s*,\s*232)\s*\)/i;

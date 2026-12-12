@@ -6457,6 +6457,18 @@ window.renderRoutineChecklist = function() {
         localStorage.setItem('tosil_routine_date', todayStr);
     }
 
+    /* 할머니 · 시터가 '오늘 약·영양제' 를 먹였다고 누른 것 — 엄마 · 아빠는 여기서 본다 (빌드 253 · 전엔 보여 주는 곳이 없었다) */
+    let helperLine = '';
+    if (routineData.senior_care && routineData.senior_care_at) {
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const at = new Date(Number(routineData.senior_care_at));
+        const who = String(routineData.senior_care_by || '').trim() || '도우미';
+        const c = who.charCodeAt(who.length - 1), jong = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+        const what = (typeof window.isPlayLite === 'function' && window.isPlayLite()) ? '영양제' : '약·영양제';
+        helperLine = '<div style="margin-top: 12px; font-size: 12.5px; font-weight: 800; color: var(--text-sub); line-height: 1.5; word-break: keep-all;">' +
+            bnIco('pill', 16, 1) + esc(who) + (jong ? '이 ' : '가 ') + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + '에 ' + what + '를 먹였어요</div>';
+    }
+
     const createBtn = (id, label) => {
         const isChecked = routineData[id];
         
@@ -6481,6 +6493,7 @@ window.renderRoutineChecklist = function() {
                 ${createBtn('vitaminD', routineNames[1])}
                 ${createBtn('nail', routineNames[2])}
             </div>
+            ${helperLine}
         </div>
     `;
 };
@@ -14560,21 +14573,32 @@ window.toggleSeniorRoutine = async function() {
     } else {
         btn.innerText = '먹였으면 눌러 주세요'; btn.style.background = '#F7F3ED'; btn.style.color = '#7A6F68'; btn.style.border = '1px solid #EDE6DE';
     }
-    let routineData = JSON.parse(localStorage.getItem('tosil_routine_data')) || {};
+    /* ⚠️ 날짜를 '2026. 12. 12.' 꼴(toLocaleDateString)로 올렸다. 엄마 · 아빠 폰은 '2026-12-12' 꼴만 오늘 것으로 받아서
+          이 단추를 누른 뒤 앱을 연 엄마 · 아빠 폰엔 그날 '매일 챙기기' 체크도 안 보였다 (누가 다시 누를 때까지).
+          엄마 · 아빠 화면엔 이 칸을 보여 주는 곳도 없었다 — '먹였다고 남겼어요' 가 아무에게도 안 갔다.
+          날짜 꼴을 맞추고, 오늘 장부만 이어 쓴다. 누가 · 언제 눌렀는지도 같이 (엄마 · 아빠 '매일 챙기기' 카드에 뜬다 · 빌드 253) */
+    const today = window.getSafeDateStr();
+    let routineData = {};
+    if (localStorage.getItem('tosil_routine_date') === today) { try { routineData = JSON.parse(localStorage.getItem('tosil_routine_data')) || {}; } catch (e) {} }
+    ['probiotics', 'vitaminD', 'nail'].forEach(k => { routineData[k] = !!routineData[k]; });   // 세 칸은 늘 같이 — 서버의 어제 체크가 오늘로 넘어오지 않게
     routineData['senior_care'] = isChecked;
+    routineData['senior_care_at'] = isChecked ? Date.now() : null;
+    routineData['senior_care_by'] = isChecked ? (localStorage.getItem('tosil_helper_label') || '') : null;
     localStorage.setItem('tosil_routine_data', JSON.stringify(routineData));
+    localStorage.setItem('tosil_routine_date', today);
 
     if (typeof window.db !== 'undefined' && typeof window.setDoc === 'function') {
         const syncCode = window.getSyncCode(); if (!syncCode) return;
         // 다둥이 — 시니어 루틴 경로 분리
-        try { await window.setDoc(window.doc(window.db, "routine_" + syncCode + window.currentBabySuffix, "status"), { data: routineData, date: new Date().toLocaleDateString() }, { merge: true }); } catch(e) {}
+        try { await window.setDoc(window.doc(window.db, "routine_" + syncCode + window.currentBabySuffix, "status"), { data: routineData, date: today }, { merge: true }); } catch(e) {}
     }
 };
 
 // 앱 로딩 시 체크 상태 복구
 document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
-        const routineData = JSON.parse(localStorage.getItem('tosil_routine_data')) || {};
+        // 오늘 장부일 때만 — '매일 챙기기' 가 날짜를 넘기며 비우기 전에 그려도 어제 것이 안 보이게
+        const routineData = localStorage.getItem('tosil_routine_date') === window.getSafeDateStr() ? (JSON.parse(localStorage.getItem('tosil_routine_data')) || {}) : {};
         if (routineData['senior_care']) {
             const btn = document.getElementById('senior-routine-btn');
             if(btn) { btn.innerText = '먹였어요'; btn.style.background = '#FAF4E6'; btn.style.color = '#B98A2E'; btn.style.border = '1px solid #B98A2E'; }
@@ -14901,9 +14925,10 @@ window.updateSeniorBriefing = function() {
         '<div style="background:var(--bg-card); border:1px solid var(--border); border-radius:24px; padding:22px 20px 8px; box-shadow:0 4px 12px rgba(0,0,0,0.04); margin-bottom:16px;">' +
             '<div style="font-size:12px; font-weight:800; color:#B98A2E; margin-bottom:4px;">엄마·아빠 폰과 같이 보여요</div>' +
             '<div style="font-size:19px; font-weight:900; color:var(--text-m); letter-spacing:-0.5px; margin-bottom:4px;">지금 ' + esc((typeof window.babyCall === 'function') ? window.babyCall('') : name) + '</div>' +
-            row('🍼', '마지막 맘마', feedMain, feedSub) +
-            row('🧷', '마지막 기저귀', diaperMain, diaperSub) +
-            row(sleeping ? '😴' : '🌞', '잠', sleepMain, sleepSub, sleeping ? '#6A61CE' : null, true) +
+            /* ⚠️ 칸 그림이 이모지(🍼 🧷 😴 🌞)였다. 엄마 · 아빠 홈 '지금 우리 아기' 와 같은 그림으로 (빌드 253) */
+            row(bnIco('bottle', 28), '마지막 맘마', feedMain, feedSub) +
+            row(bnIco('diaper', 28), '마지막 기저귀', diaperMain, diaperSub) +
+            row(bnIco(sleeping ? 'moon' : 'sun', 28), '잠', sleepMain, sleepSub, sleeping ? '#6A61CE' : null, true) +
         '</div>';
 };
 
@@ -14917,11 +14942,13 @@ window.renderParentNotice = function() {
     if (!container) return;
 
     const savedNotice = localStorage.getItem('tosil_parent_notice') || '';
+    /* ⚠️ 엄마 · 아빠가 쓴 말을 화면 코드(HTML)로 그대로 넣었다. '<b>' 처럼 꺾쇠로 시작하는 글자는 글자가 아니라 코드로 읽혔다 (빌드 253) */
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     
     // 만약 현재 편집 중인 상태가 아니라면 일반 텍스트로 그려줌
     if (!window.isEditingSeniorMemo) {
         if (savedNotice.trim() !== '') {
-            container.innerHTML = `<div id="senior-memo-text" style="font-size: 17px; font-weight: 900; color: #4A413C; line-height: 1.5; word-break: break-all; overflow-wrap: break-word;">${savedNotice.replace(/\n/g, '<br>')}</div>`;
+            container.innerHTML = `<div id="senior-memo-text" style="font-size: 17px; font-weight: 900; color: #4A413C; line-height: 1.5; word-break: break-all; overflow-wrap: break-word;">${esc(savedNotice).replace(/\n/g, '<br>')}</div>`;
         } else {
             container.innerHTML = `<div id="senior-memo-text" style="font-size: 17px; font-weight: 900; color: #A3958A; line-height: 1.5; word-break: break-all; overflow-wrap: break-word;">아직 남긴 말이 없어요</div>`;
         }
