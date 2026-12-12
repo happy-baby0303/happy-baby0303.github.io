@@ -367,7 +367,8 @@ function foodStepHTML(step) {
     return String(step || '')
         .replace(/\(안전\)\s*/g, '<b style="color:#B42318;">주의</b> ');
 }
-function generateCardHTML(item) {
+/* extra — 카드 이름 바로 밑에 끼울 한 줄 (냉장고에 있는 재료 · 없는 재료 · 처음 먹는 재료 — fridge.js) */
+function generateCardHTML(item, extra) {
     const itemId = item.name;
     const favorites = JSON.parse(localStorage.getItem('favFoods')) || [];
     const isFav = favorites.includes(itemId);
@@ -392,6 +393,7 @@ function generateCardHTML(item) {
                 </div>
             </div>
             
+            ${extra || ''}
             <div style="font-size: 13.5px; color: #7A6F68; margin-bottom: 20px; font-weight: 600; line-height: 1.5;">${item.desc}</div>
             
             <div style="background: #FBF8F3; padding: 16px; border-radius: 14px; border: 1px solid #EDE6DE; margin-bottom: 16px;">
@@ -551,10 +553,24 @@ function runFoodEngine() {
                 headline = `${ing.name}${foodEunNeun(ing.name)} ${FOOD_STAGE[ing.from].replace(/부터$/, '')}부터 쓰는 재료예요.`;
             }
         }
+        /* ⚠️ 냉장고에 있는 걸 여기에 다 적으면(소고기 애호박 당근 …) 그게 '전부' 들어간 레시피만 찾아서 0개가 된다.
+              중기에 '소고기, 애호박' 둘만 적어도 0개였다. 적은 재료를 냉장고로 옮기면 하나라도 들어간 것부터 보인다 (fridge.js) */
+        const typed = fridgeInput ? fridgeInput.split(/[\s,]+/).filter(i => i !== '') : [];
+        if (typed.length >= 2 && window.Fridge) {
+            resultArea.innerHTML = `<div class="premium-empty-state"><div class="empty-text"><b>적은 재료가 다 들어간 ${STAGE_KO[age]} 레시피는 없어요.</b><span>냉장고에 담으면 하나라도 들어간 것부터 보여요.</span></div>
+               <button onclick="window.Fridge.fromTerms()" style="margin-top:14px; padding:12px 18px; border:none; border-radius:12px; background:#4A413C; color:#FFF; font-size:14px; font-weight:800; cursor:pointer;">적은 재료 냉장고에 담기</button>` +
+               (other ? `<button onclick="document.getElementById('food-age').value='${other.age}'; runFoodEngine();" style="margin-top:8px; padding:11px 18px; border:1px solid #DCD3C8; border-radius:12px; background:#FFF; color:#7A6F68; font-size:13.5px; font-weight:800; cursor:pointer;">${STAGE_KO[other.age]} 레시피 ${other.n}개 보기</button>` : '') +
+               `</div>`;
+            return;
+        }
         resultArea.innerHTML = other
             ? `<div class="premium-empty-state"><div class="empty-text"><b>${headline}</b><span>${STAGE_KO[other.age]} 레시피에 ${other.n}개 있어요.</span></div>
                <button onclick="document.getElementById('food-age').value='${other.age}'; runFoodEngine();" style="margin-top:14px; padding:12px 18px; border:none; border-radius:12px; background:#4A413C; color:#FFF; font-size:14px; font-weight:800; cursor:pointer;">${STAGE_KO[other.age]} 레시피 보기</button></div>`
             : `<div class="premium-empty-state"><div class="empty-text"><b>조건에 맞는 레시피가 없어요.</b><span>냉장고 재료나 필터를 바꿔 보세요.</span></div></div>`;
+    } else if (window.Fridge && window.Fridge.render(filtered, age, resultArea)) {
+        /* 냉장고에 재료를 담아 두었으면 (fridge.js) — 같은 목록을 '바로 만들 수 있어요 · 하나만 더 · 들어가요 · 다른 레시피' 로 묶어 그린다.
+           단계 · 요즘 고민 · 뺄 재료 · '이 재료가 꼭 들어간 것만' 은 위에서 이미 걸렀다 */
+        foodScrollToFilter();
     } else {
         // ✨ 수정한 부분: 타자 칠 때마다 섞이는 랜덤 로직을 완전히 삭제했습니다! ✨
         // 이제 결과가 고정되어 타자를 쳐도 요동치지 않습니다.
@@ -577,18 +593,20 @@ function runFoodEngine() {
         }
 
         resultArea.innerHTML = htmlOutput;
-
-        /* ⚠️ 무조건 스크롤하면 안 된다.
-              탭을 누를 때도 runFoodEngine 이 다시 돌아서,
-              가만히 있고 싶은데 화면이 저절로 내려간다.
-              사용자가 '필터를 직접 바꿨을 때' 만 올려준다. */
-        if (window.__foodUserFiltered) {
-            window.__foodUserFiltered = false;
-            var mp = document.getElementById('food-filter-panel') || document.querySelector('.matrix-panel');   // 미음 카드로 올라가던 것
-            if (mp) mp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        foodScrollToFilter();
     }
 } // <-- runFoodEngine() 함수가 끝나는 닫는 괄호
+
+/* ⚠️ 무조건 스크롤하면 안 된다.
+      탭을 누를 때도 runFoodEngine 이 다시 돌아서,
+      가만히 있고 싶은데 화면이 저절로 내려간다.
+      사용자가 '필터를 직접 바꿨을 때' 만 올려준다. */
+function foodScrollToFilter() {
+    if (!window.__foodUserFiltered) return;
+    window.__foodUserFiltered = false;
+    var mp = document.getElementById('food-filter-panel') || document.querySelector('.matrix-panel');   // 미음 카드로 올라가던 것
+    if (mp) mp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function toggleFoodOthers() {
     const otherArea = document.getElementById('food-other-area');

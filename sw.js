@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v255';
+const CACHE = 'baenaet-v256';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -230,6 +230,7 @@ const ASSETS = [
     './shared/topping.js',
     './toppingtrack.js',
     './foodcalsync.js',
+    './fridgesync.js',
     './recordguard.js',
     './quickrec.js',        /* 기록 한 번에 — 지난번 그대로 골라 두기 */
     './sleepguard.js', './sleepwindow.js',      /* 잊은 잠 타이머 · 다시 졸릴 때 */
@@ -251,7 +252,7 @@ const ASSETS = [
     './bottle/index.html',    './bottle/data.js',    './bottle/app.js',    './bottle/style.css',
     './stroller/index.html',  './stroller/data.js',  './stroller/app.js',  './stroller/style.css',  './stroller/strollerused.js',  './stroller/strollerlimit.js',  './stroller/strollermatch.js',  './stroller/strollertrunk.js',  './stroller/strollergo.js',
     './carseat/index.html',   './carseat/data.js',   './carseat/app.js',   './carseat/style.css',   './carseat/carseatcrash.js',
-    './food/index.html',      './food/data.js',      './food/app.js',      './food/style.css',
+    './food/index.html',      './food/data.js',      './food/app.js',      './food/style.css',      './food/fridge.js',
     './toy/index.html',       './toy/data.js',       './toy/app.js',       './toy/style.css',       './toy/toysafety.js',       './toy/playnow.js',       './toy/playstage.js',       './toy/toyorder.js',       './toy/toygift.js',
     './shared/babyswitch.js', './shared/plusmark.js',
     './shared/plusgate.js',
