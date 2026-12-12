@@ -8962,8 +8962,14 @@ window.renderSettingsTab = function() {
    } else if (syncCode) {
         syncHtml = `
             <!-- ⚠️ '안심 클라우드' 카드가 따로 있었다 (제목 · '연동 중' · 설명 두 줄 · 초대 단추 둘). '연동 중' 은 맨 위 '안심 보관 중' 과
-                    같은 말이고, 가족이 카드 두 장으로 나뉘어 보였다. 초대 단추만 남겨 '우리 가족' 목록 밑에 붙인다 (빌드 254 · settingscards.js) -->
-            <div id="settings-cloud-card" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 20px 16px; margin-bottom: 12px; box-sizing: border-box; width: 100%;">
+                    같은 말이고, 가족이 카드 두 장으로 나뉘어 보였다 — 제목 · '연동 중' 은 빼고 가족 카드 한 장의 맨 윗줄로 (빌드 254 · settingscards.js)
+                 ⚠️ 254 에서 설명 두 줄까지 뺐더니 설정에서 백업을 안심시키는 말이 사라졌고, 목록 밑으로 내려간 초대 단추가 덜 보였다.
+                    두 줄은 구름 그림과 함께 남기고, 이 줄을 가족 카드 맨 위에 둔다 (빌드 255) -->
+            <div id="settings-cloud-card" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; box-sizing: border-box; width: 100%;">
+                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px;">
+                    <span style="flex-shrink: 0; margin-top: 1px;">${bnIco('cloud', 20)}</span>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-s); line-height: 1.6; word-break: keep-all; letter-spacing: -0.2px;">폰을 바꿔도 기록은 그대로 남아요.<br>가족을 초대하면 같은 기록을 같이 봐요.</div>
+                </div>
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     <button onclick="window.sendKakaoInvite('master')" style="width: 100%; padding: 13px; border-radius: 12px; background: #4A413C; color: #FFFFFF; font-size: 14px; font-weight: 800; border: none; cursor: pointer;">
                         ${({ mom: '아빠', dad: '엄마' })[localStorage.getItem('user_role')] || '짝꿍'} 초대하기

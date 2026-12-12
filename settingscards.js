@@ -31,11 +31,12 @@
     'use strict';
 
     var SLOTS = [
-        /* v6 (빌드 254) — 초대 단추 줄(settings-cloud-card)은 '우리 가족' 목록 바로 밑 · '이 폰을 잠시 맡길 때' 는 '내 역할' 바로 밑
+        /* v6 (빌드 254) — 가족은 카드 한 장 · '이 폰을 잠시 맡길 때' 는 '내 역할' 바로 밑
+           v7 (빌드 255) — 초대 줄(settings-cloud-card · 안심시키는 두 줄 + 단추)은 가족 카드 맨 위. 254 에서 목록 밑으로 내렸더니 초대 단추가 덜 보였다
                           알림이 막혀 있으면 그 한 줄(st-alarm-blocked)이 알림 맨 위
            ⚠️ '돌봄 도우미' 줄(gh-helper-row)은 늘 접힌 칸(parent-phone-card) 바로 앞이어야 한다 — grandhome.js 가 그 자리로 옮긴다.
               둘 사이에 다른 줄을 끼우면 두 파일이 서로 옮기기를 끝없이 되풀이해서 설정 탭이 멈췄다 (시험대에서 잡음) */
-        ["st-family", ["family-members-card", "settings-cloud-card", "st-together-card", "st-role-card", "st-handover-row", "gh-helper-row", "parent-phone-card", "parent-notice-card"]],
+        ["st-family", ["settings-cloud-card", "family-members-card", "st-together-card", "st-role-card", "st-handover-row", "gh-helper-row", "parent-phone-card", "parent-notice-card"]],
         ["st-alarm",  ["st-alarm-blocked", "remind-card", "care-alarm-card", "push-permission-card", "widget-card", "pushcheck-card"]],
         ["st-plus",   ["st-plus-banner", "plusfree-card"]],
         ["st-keep",   ["export-card", "st-report-card"]]
