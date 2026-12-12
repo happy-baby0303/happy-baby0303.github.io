@@ -8956,49 +8956,36 @@ window.renderSettingsTab = function() {
     const syncCode = localStorage.getItem('family_sync_code');
     let syncHtml = '';
 
-   if (syncCode) {
+   /* 돌봄 화면(시터 · 할머니가 든 폰)에선 초대 단추 줄을 그리지 않는다 — 시터 폰에 '짝꿍 초대하기' 가 떴다 (빌드 254) */
+   if (syncCode && localStorage.getItem('user_role') === 'senior') {
+        syncHtml = '';
+   } else if (syncCode) {
         syncHtml = `
-            <div id="settings-cloud-card" class="box-main" style="border-radius: 24px; padding: 24px 20px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); box-sizing: border-box; width: 100%;">
-                
-                <!-- 🚨 gap 추가, flex-shrink와 nowrap으로 두 줄 깨짐 완벽 방어! -->
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px;">
-                    <div style="font-size: 16px; font-weight: 900; color: var(--text-m); letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        ${bnIco('cloud', 22)}안심 클라우드
-                    </div>
-                    <span style="background: rgba(127, 119, 221, 0.1); color: #7F77DD; font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;">연동 중</span>
-                </div>
-                
-                <!-- 🚨 텍스트 3줄 나오던 것 2줄로 강제 다이어트! -->
-                <div style="font-size: 13px; font-weight: 600; color: var(--text-s); line-height: 1.5; margin-bottom: 20px; word-break: keep-all; letter-spacing: -0.2px;">
-                    폰을 바꿔도 기록은 그대로 남아요.<br>가족을 초대하면 같은 기록을 같이 봐요.
-                </div>
-                
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <!-- 🖤 배우자 초대 (하이엔드 다크 톤) -->
-                    <button onclick="window.sendKakaoInvite('master')" style="width: 100%; padding: 16px; border-radius: 14px; background: #4A413C; color: #FFFFFF; font-size: 14.5px; font-weight: 800; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: 0.2s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
+            <!-- ⚠️ '안심 클라우드' 카드가 따로 있었다 (제목 · '연동 중' · 설명 두 줄 · 초대 단추 둘). '연동 중' 은 맨 위 '안심 보관 중' 과
+                    같은 말이고, 가족이 카드 두 장으로 나뉘어 보였다. 초대 단추만 남겨 '우리 가족' 목록 밑에 붙인다 (빌드 254 · settingscards.js) -->
+            <div id="settings-cloud-card" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 20px 16px; margin-bottom: 12px; box-sizing: border-box; width: 100%;">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button onclick="window.sendKakaoInvite('master')" style="width: 100%; padding: 13px; border-radius: 12px; background: #4A413C; color: #FFFFFF; font-size: 14px; font-weight: 800; border: none; cursor: pointer;">
                         ${({ mom: '아빠', dad: '엄마' })[localStorage.getItem('user_role')] || '짝꿍'} 초대하기
                     </button>
-                    
-                    <!-- 🤍 시터/조부모 초대 (깔끔하고 부드러운 라이트 그레이 톤) -->
-                    <button onclick="window.sendKakaoInvite('viewer')" style="width: 100%; padding: 16px; border-radius: 14px; background: #F6F2EC; color: #7A6F68; font-size: 14.5px; font-weight: 800; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.2s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
+                    <button onclick="window.sendKakaoInvite('viewer')" style="width: 100%; padding: 13px; border-radius: 12px; background: #F6F2EC; color: #7A6F68; font-size: 14px; font-weight: 800; border: none; cursor: pointer;">
                         조부모 · 돌봄 선생님 초대하기
                     </button>
-
                 </div>
             </div>
         `;
     } else {
         syncHtml = `
             <div id="st-together-card" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); box-sizing: border-box; width: 100%;">
-                <div style="font-size: 14.5px; font-weight: 900; color: var(--text-m); margin-bottom: 8px;">👨‍👩‍👧 우리 아기 함께 키우기</div>
+                <div style="font-size: 14.5px; font-weight: 900; color: var(--text-m); margin-bottom: 8px;">우리 아기 함께 키우기</div>
                 <div style="font-size: 11.5px; color: var(--text-s); font-weight: 600; margin-bottom: 16px; line-height: 1.5; letter-spacing: -0.3px; word-break: keep-all;">혼자 하는 육아는 너무 힘들어요.<br>아빠, 할머니, 이모님을 초대해서 기록을 공유하세요</div>
                 
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     <button onclick="window.sendKakaoInvite()" style="width: 100%; padding: 14px; border-radius: 12px; background: #FEE500; color: #4A413C; font-size: 13.5px; font-weight: 900; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; letter-spacing: -0.5px; white-space: nowrap;">
-                        💬 카카오톡으로 초대장 보내기
+                        카카오톡으로 초대장 보내기
                     </button>
                     <button onclick="window.openFamilySyncModal()" style="width: 100%; padding: 14px; border-radius: 12px; background: #FFFFFF; color: #7A6F68; font-size: 13px; font-weight: 800; border: 1px solid #EDE6DE; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; letter-spacing: -0.5px; white-space: nowrap;">
-                        🎟️ 초대 코드 직접 입력 / 생성
+                        초대 코드 직접 입력 / 생성
                     </button>
                 </div>
             </div>
@@ -9006,6 +8993,8 @@ window.renderSettingsTab = function() {
     }
 
     const currentRole = localStorage.getItem('user_role') || 'mom';
+    const roleLocked = localStorage.getItem('tosil_role_locked') === 'viewer';   // 서버가 정한 돌봄 도우미 폰 — 역할을 못 바꾼다 (rolelock.js)
+    const pushDenied = ('Notification' in window) && Notification.permission === 'denied';
     // 밤 화면 (night.js) — 밝게 · 어둡게 · 밤에만
     const nightNow = typeof window.nightMode === 'function' ? window.nightMode() : 'off';
     const nightSub = nightNow === 'auto' ? '저녁 9시 ~ 아침 7시에만 어둡게' : nightNow === 'on' ? '늘 어둡게' : '새벽 수유 때 눈이 덜 부셔요';
@@ -9047,19 +9036,40 @@ window.renderSettingsTab = function() {
                 <!-- 역할 설정 — ⚠️ 고른 칸 글씨가 엄마는 빨강(#D32F2F · 삭제 단추 색), 돌봄 화면은 금색이었다. 아빠처럼 연보라 하나로 -->
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 12px 16px 20px;">
                     <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m); margin-right: auto; white-space: nowrap; flex-shrink: 0;">내 역할</div>
+                    ${roleLocked ? `
+                    <div style="font-size: 13px; font-weight: 800; color: var(--text-s); padding: 6px 4px; flex-shrink: 0;">돌봄 도우미</div>` : `
                     <div style="display: flex; background: var(--bg-sub); border-radius: 10px; padding: 3px; border: 1px solid var(--border); flex-shrink: 0;">
                         <button onclick="window.changeUserRole('mom')" style="padding: 6px 10px; border: none; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; transition: 0.2s; white-space: nowrap; ${currentRole === 'mom' ? 'background:var(--bg-card); color:#7F77DD; box-shadow:0 2px 6px rgba(0,0,0,0.05);' : 'background:transparent; color:#A3958A;'}">엄마</button>
                         <button onclick="window.changeUserRole('dad')" style="padding: 6px 10px; border: none; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; transition: 0.2s; white-space: nowrap; ${currentRole === 'dad' ? 'background:var(--bg-card); color:#7F77DD; box-shadow:0 2px 6px rgba(0,0,0,0.05);' : 'background:transparent; color:#A3958A;'}">아빠</button>
-                        <button onclick="window.changeUserRole('senior')" style="padding: 6px 10px; border: none; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; transition: 0.2s; white-space: nowrap; ${currentRole === 'senior' ? 'background:var(--bg-card); color:#7F77DD; box-shadow:0 2px 6px rgba(0,0,0,0.05);' : 'background:transparent; color:#A3958A;'}">돌봄 화면</button>
-                    </div>
+                    </div>`}
                 </div>
             </div>
+            <!-- ⚠️ '내 역할' 에 '돌봄 화면' 이 엄마 · 아빠와 나란히 있었다. 역할이 아니라 이 폰을 도우미께 맡기는 일이라
+                    엄마가 할머니 화면이 궁금해 눌렀다가 '나올 때 쓸 숫자 4자리' 창을 만났다. 따로 한 줄로, 무슨 일이 일어나는지 적는다 (빌드 254) -->
+            ${roleLocked ? '' : `
+            <div id="st-handover-row" ${currentRole === 'senior' ? '' : `onclick="window.changeUserRole('senior')"`} style="display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; box-sizing: border-box; width: 100%;${currentRole === 'senior' ? '' : ' cursor: pointer;'}">
+                <div style="min-width: 0;">
+                    <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m);">${currentRole === 'senior' ? '지금 돌봄 화면이에요' : '이 폰을 잠시 맡길 때'}</div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--text-s); margin-top: 3px; line-height: 1.5; word-break: keep-all;">${currentRole === 'senior' ? '위에서 엄마나 아빠를 누르면 숫자 4자리를 묻고 돌아가요' : '할머니 · 시터께 이 폰을 맡기면 돌봄 화면으로 바뀌어요. 돌아올 땐 숫자 4자리를 물어봐요'}</div>
+                </div>
+                ${currentRole === 'senior' ? '' : '<div style="color: #A3958A; font-size: 12px; flex-shrink: 0;">›</div>'}
+            </div>`}
                 </div>
             </div>
 
             <div class="st-sec" data-sec="st-alarm" style="margin-bottom: 20px;">
                 <div style="font-size: 13.5px; font-weight: 900; color: var(--text-s); margin-bottom: 12px;">알림</div>
                 <div id="st-alarm">
+                ${pushDenied ? `
+                <!-- ⚠️ 막혀 있을 때 세 칸이 '이 폰에서 알림이 막혀 있어요 · 눌러서 켜는 법 보기' 를 되풀이했다. 여기 한 번만 (빌드 254) -->
+                <div id="st-alarm-blocked" onclick="window.__pushBlockedTap()" style="display: flex; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; cursor: pointer; box-sizing: border-box; width: 100%;">
+                    ${bnIco('bell', 26)}
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 14.5px; font-weight: 900; color: #B07A22;">이 폰에서 알림이 막혀 있어요</div>
+                        <div style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-top: 2px; word-break: keep-all;">폰 설정에서 풀어야 아래 알림이 와요</div>
+                    </div>
+                    <div style="font-size: 12.5px; font-weight: 800; color: #B07A22; flex-shrink: 0;">켜는 법 ›</div>
+                </div>` : ''}
                 </div>
             </div>
 
@@ -9145,14 +9155,6 @@ window.renderSettingsTab = function() {
                 <div style="font-size: 13.5px; font-weight: 900; color: var(--text-s); margin-bottom: 12px;">계정</div>
                 <div id="st-account">
                     <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); box-sizing: border-box; width: 100%;">
-                        ${loggedIn && myAccountId ? `
-                        <div onclick="window.copyMyAccountId()" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; cursor: pointer; border-bottom: 1px solid var(--border);">
-                            <div style="min-width: 0;">
-                                <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m);">계정 번호</div>
-                                <div style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-top: 4px; word-break: break-all;">${myAccountId}</div>
-                            </div>
-                            <div style="font-size: 12.5px; font-weight: 800; color: var(--text-s); flex-shrink: 0;">복사</div>
-                        </div>` : ''}
                         ${loggedIn ? `
                         <div onclick="window.logoutKakao()" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; cursor: pointer;${syncCode ? ' border-bottom: 1px solid var(--border);' : ''}">
                             <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m);">로그아웃</div>
@@ -9177,6 +9179,8 @@ window.renderSettingsTab = function() {
                     <button onclick="window.unlinkKakao()" style="background: none; border: none; color: #A3958A; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;">
                         회원 탈퇴 (카카오 연결 끊기 및 데이터 삭제)
                     </button>
+                    <!-- ⚠️ 계정 묶음 맨 위에 긴 영문 · 숫자 '계정 번호' 줄이 있었다. 문의할 때만 쓰는 것이라 여기 작게 (빌드 254) -->
+                    ${myAccountId ? `<div onclick="window.copyMyAccountId()" style="margin-top: 12px; font-size: 11.5px; font-weight: 600; color: #A3958A; line-height: 1.5; cursor: pointer; word-break: break-all;">계정 번호 ${myAccountId} · 복사</div>` : ''}
                 </div>
             ` : ''}
 
@@ -16696,11 +16700,17 @@ window.openSettingsTab = function() {
 /* ⚠️ 설정 '알림' 의 세 칸(육퇴 · 수유 기저귀 · 가족)이 같은 상태를 서로 다른 말로 적었다.
       폰에서 막아 둔 알림(denied)은 눌러도 켜지지 않고 켜는 법이 열리는데, 두 칸은 '눌러서 켜기' 라고 했다.
       말을 한 곳에 둔다 (remind.js · pushcheck.js 도 이걸 부른다).
-      막혀 있을 때는 두 줄로 끊는다 — 한 줄로 이으면 단추 옆 칸에서 '켜는 / 법 보기' 로 갈라졌다 */
+      ⚠️ 막혀 있을 때 세 칸이 같은 두 줄('이 폰에서 알림이 막혀 있어요 · 눌러서 켜는 법 보기')을 되풀이했다.
+      설정 '알림' 맨 위에 한 번만 적고(st-alarm-blocked), 칸에는 짧게 회색으로 (빌드 254) */
 window.pushPermLine = function (p) {
-    return p === 'denied'      ? '이 폰에서 알림이 막혀 있어요<br>눌러서 켜는 법 보기'
+    return p === 'denied'      ? '<span style="color: var(--text-sub); font-weight: 600;">막혀 있어서 지금은 안 와요</span>'
          : p === 'unsupported' ? '이 브라우저는 알림을 지원하지 않아요'
          :                       '이 폰 알림이 아직 꺼져 있어요 · 눌러서 켜기';
+};
+// 설정 '알림' 맨 위 '이 폰에서 알림이 막혀 있어요' — 칸을 누를 때와 같은 길 (어디서 열었는지에 맞는 켜는 법 · pushcheck.js)
+window.__pushBlockedTap = function () {
+    if (typeof window.openPushCheck === 'function') return window.openPushCheck();
+    window.showToast(typeof window.pushDeniedHelp === 'function' ? window.pushDeniedHelp() : '폰 설정 → 애플리케이션 → 배냇함 → 알림을 켜 주세요');
 };
 
 // ==========================================

@@ -31,15 +31,19 @@
     'use strict';
 
     var SLOTS = [
-        ["st-family", ["settings-cloud-card", "st-together-card", "family-members-card", "st-role-card", "gh-helper-row", "parent-phone-card", "parent-notice-card"]],
-        ["st-alarm",  ["remind-card", "care-alarm-card", "push-permission-card", "widget-card", "pushcheck-card"]],
+        /* v6 (빌드 254) — 초대 단추 줄(settings-cloud-card)은 '우리 가족' 목록 바로 밑 · '이 폰을 잠시 맡길 때' 는 '내 역할' 바로 밑
+                          알림이 막혀 있으면 그 한 줄(st-alarm-blocked)이 알림 맨 위
+           ⚠️ '돌봄 도우미' 줄(gh-helper-row)은 늘 접힌 칸(parent-phone-card) 바로 앞이어야 한다 — grandhome.js 가 그 자리로 옮긴다.
+              둘 사이에 다른 줄을 끼우면 두 파일이 서로 옮기기를 끝없이 되풀이해서 설정 탭이 멈췄다 (시험대에서 잡음) */
+        ["st-family", ["family-members-card", "settings-cloud-card", "st-together-card", "st-role-card", "st-handover-row", "gh-helper-row", "parent-phone-card", "parent-notice-card"]],
+        ["st-alarm",  ["st-alarm-blocked", "remind-card", "care-alarm-card", "push-permission-card", "widget-card", "pushcheck-card"]],
         ["st-plus",   ["st-plus-banner", "plusfree-card"]],
         ["st-keep",   ["export-card", "st-report-card"]]
     ];
 
     /* 줄로 붙일 묶음 — 빼는 카드만 적는다 (나중에 다른 파일이 붙이는 카드도 그대로 줄이 된다) */
     var ROWS = {
-        "st-family": ["settings-cloud-card", "st-together-card"],
+        "st-family": ["st-together-card"],   // ⚠️ v5 까지는 '안심 클라우드' 도 따로 한 장이었다 — 이제 초대 단추 줄이라 같이 붙인다
         "st-alarm":  [],
         "st-keep":   []
     };
@@ -55,7 +59,9 @@
             "#tab-settings .st-row.st-first{border-top-left-radius:16px !important;border-top-right-radius:16px !important;}" +
             "#tab-settings .st-row.st-last{border-bottom-left-radius:16px !important;border-bottom-right-radius:16px !important;margin-bottom:12px !important;}" +
             /* '알림이 안 오나요?' 는 점선 · 회색 상자였다 — 줄 안에서는 다른 줄과 같은 바탕으로 */
-            "#tab-settings #pushcheck-card.st-row{border-style:solid !important;background:var(--bg-card) !important;}";
+            "#tab-settings #pushcheck-card.st-row{border-style:solid !important;background:var(--bg-card) !important;}" +
+            /* 알림이 막혀 있으면 맨 위 한 줄이 같은 '켜는 법' 을 연다 — '알림이 안 오나요?' 는 접는다 (빌드 254) */
+            "#tab-settings #st-alarm-blocked ~ #pushcheck-card{display:none !important;}";
         (document.head || document.documentElement).appendChild(s);
     })();
 
