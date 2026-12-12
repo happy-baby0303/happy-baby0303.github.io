@@ -674,6 +674,14 @@ window.onload = () => {
     runFoodEngine(); 
 };
 
+/* 냉장고를 고치면 (fridge.js 'fridgechange') 그려 둔 식단표의 냉장고 줄 · 몇 개 사면 되나를 다시 — 메뉴는 그대로 */
+window.addEventListener('fridgechange', function () {
+    const box = document.getElementById('autopilot-result-container');
+    if (window.currentWeeklyPlan && window.currentWeeklyPlan.length && box && box.style.display !== 'none' && typeof window.drawAutoPilotUI === 'function') {
+        try { window.drawAutoPilotUI(); } catch (e) {}
+    }
+});
+
 // 이유식 탭 바꾸기 (식단 추천 · 달력)
 function switchFoodTab(tabName) {
     const btnCuration = document.getElementById('tab-btn-curation');
@@ -1699,7 +1707,16 @@ window.generatePremiumMealPlan = function() {
     window.availableRecipePool = [...safeValidRecipes];
 
     const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
-    let recipePool = shuffle(safeValidRecipes);
+    /* 우리 집 냉장고 (fridge.js) — 담긴 재료가 있으면 그 재료로 되는 레시피부터 짠다.
+       ⚠️ 안전이 먼저다. 위의 거르기(반응 있던 재료 · 아직 안 먹어 본 큰 알레르기 재료)와 아래 '새 재료는 하나씩, 사흘씩' 은 그대로.
+          같은 조건 안에서만 냉장고 재료로 되는 것(없는 재료가 적은 것 → 냉장고 재료를 많이 쓰는 것) 먼저 */
+    const fridgeSet = (window.Fridge && window.Fridge.list().length) ? new Set(window.Fridge.list()) : null;
+    const fridgeOf = (r) => fridgeSet ? window.Fridge.score(r, fridgeSet, null) : null;
+    const fridgeCmp = (a, b) => (a && b) ? ((a.miss.length - b.miss.length) || (b.have.length - a.have.length)) : 0;
+    const fridgeOrder = (arr) => fridgeSet
+        ? arr.map((r, i) => ({ r: r, i: i, f: fridgeOf(r) })).sort((x, y) => fridgeCmp(x.f, y.f) || (x.i - y.i)).map(x => x.r)
+        : arr;
+    let recipePool = fridgeOrder(shuffle(safeValidRecipes));
 
     let weeklyPlan = [];
     /* 시작하는 날: 오늘. 지금 지켜보는 새 재료가 있으면(사흘이 안 지났으면) 사흘을 채운 다음 날부터.
@@ -1775,14 +1792,26 @@ window.generatePremiumMealPlan = function() {
             pool = babyFoodData.filter(r => r.age === stage
                 && !bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b)));
         }
-        const ranked = shuffle(pool).map(r => ({ r: r, k: newOnes(r) }))
-                          .sort((x, y) => x.k.length - y.k.length);
+        /* 냉장고가 있으면 이 순서로 (없으면 예전처럼 새 재료가 적은 순)
+             0 먹어 본 재료만 · 냉장고 재료로   1 새 재료 하나 · 그 새 재료가 냉장고에 있다 (사흘 덩어리로 들인다)
+             2 먹어 본 재료만                    3 새 재료 하나                   4~ 새 재료 둘 이상 */
+        const tier = (x) => {
+            if (!fridgeSet) return x.k.length;
+            if (x.k.length === 0) return x.f.have.length ? 0 : 2;
+            if (x.k.length === 1) return window.Fridge.has(x.k[0]) ? 1 : 3;
+            return 2 + x.k.length;
+        };
+        const ranked = shuffle(pool).map(r => ({ r: r, k: newOnes(r), f: fridgeOf(r) }))
+                          .sort((x, y) => (tier(x) - tier(y)) || fridgeCmp(x.f, y.f));
 
-        const blocks = [], usedNames = [];
+        /* ⚠️ 두 덩어리가 같은 새 재료를 들이면 둘 다 '새 재료 첫날' 로 적혔다. 앞 덩어리에서 사흘 본 재료는 새 재료가 아니다 */
+        const blocks = [], usedNames = [], newUsed = [];
         ranked.forEach(x => {
             if (blocks.length >= 3 || usedNames.indexOf(x.r.name) > -1) return;
             usedNames.push(x.r.name);
-            blocks.push(x);
+            const k = x.k.filter(n => newUsed.indexOf(n) === -1);
+            newUsed.push(...k);
+            blocks.push({ r: x.r, k: k });
         });
 
         if (blocks.length) {
@@ -1833,7 +1862,7 @@ window.generatePremiumMealPlan = function() {
         }
 
         recipePool = recipePool.filter(r => r !== dailyMenu.recipe);
-        if (recipePool.length === 0) recipePool = shuffle(safeValidRecipes); 
+        if (recipePool.length === 0) recipePool = fridgeOrder(shuffle(safeValidRecipes)); 
 
         lastRecipe = dailyMenu.recipe;
         weeklyPlan.push(dailyMenu);
@@ -1853,6 +1882,13 @@ window.swapDailyRecipe = function(dayIndex) {
     }
     
     if (freshRecipes.length > 0) {
+        // 냉장고에 재료가 있으면 없는 재료가 제일 적은 것들 중에서 고른다 (냉장고 재료로 되는 것 먼저)
+        if (window.Fridge && window.Fridge.list().length) {
+            const fs = new Set(window.Fridge.list());
+            const sc = freshRecipes.map(r => ({ r: r, m: window.Fridge.score(r, fs, null).miss.length }));
+            const best = Math.min.apply(null, sc.map(x => x.m));
+            freshRecipes = sc.filter(x => x.m === best).map(x => x.r);
+        }
         const newRecipe = freshRecipes[Math.floor(Math.random() * freshRecipes.length)];
         window.currentWeeklyPlan[dayIndex].recipe = newRecipe;
         window.currentWeeklyPlan[dayIndex].type = '변경됨';
@@ -1872,7 +1908,7 @@ window.renderAutoPilotUI = function() {
     container.innerHTML = `
         <div style="text-align:center; padding: 60px 20px; background:#FBF8F3; border-radius:16px; border:1px solid #EDE6DE;">
             <div style="color:#4A413C; font-weight:900; font-size:16px; margin-bottom:8px;">7일 식단표를 짜고 있어요</div>
-            <div style="color:#A3958A; font-weight:600; font-size:13.5px;">먹여본 재료와 알레르기 기록을 보고 있어요</div>
+            <div style="color:#A3958A; font-weight:600; font-size:13.5px;">${window.Fridge && window.Fridge.list().length ? '먹여본 재료와 냉장고를 보고 있어요' : '먹여본 재료와 알레르기 기록을 보고 있어요'}</div>
         </div>
     `;
     
@@ -1954,6 +1990,10 @@ function planTypeLabel(day) {
 window.drawAutoPilotUI = function(highlightIndex = -1) {
     const container = document.getElementById('autopilot-result-container');
     const plan = window.currentWeeklyPlan;
+    /* 우리 집 냉장고 — 카드마다 냉장고 재료로 되는지 (그릴 때마다 지금 냉장고로 센다. 냉장고를 고치면 다시 그린다) */
+    const frSet = (window.Fridge && window.Fridge.list().length) ? new Set(window.Fridge.list()) : null;
+    const frOf = (r) => frSet && r ? window.Fridge.score(r, frSet, null) : null;
+    const frReady = frSet ? plan.filter(p => { const s = frOf(p.recipe); return s && !s.miss.length; }).length : 0;
 
     let allRequiredIngredients = [];
     plan.forEach(day => {
@@ -1983,6 +2023,7 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
                 <div style="font-size: 13px; font-weight: 800; color: #7F77DD; margin-bottom: 4px;">${planDateLabel(0)} ~ ${planDateLabel(6)}</div>
                 <div data-plus-head style="font-size: 18px; font-weight: 900; color: #4A413C; letter-spacing: -0.5px;">우리 아기 7일 식단표</div>
                 ${window.currentPlanWait ? `<div style="font-size: 12px; font-weight: 700; color: #8A6D00; margin-top: 6px; word-break: keep-all;">${window.currentPlanWait} 지켜보는 중이라 ${planDateLabel(0)}부터 짰어요</div>` : ''}
+                ${window.Fridge ? `<div style="font-size: 12.5px; font-weight: 700; color: #7A6F68; margin-top: 6px; word-break: keep-all;">${frSet ? `냉장고에 있는 걸로 되는 날 ${frReady}일` : '냉장고에 재료를 담아 두면 그 재료부터 써요'} · <span onclick="window.Fridge.open()" style="color: #4A413C; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">${frSet ? '냉장고 고치기' : '담기'}</span></div>` : ''}
             </div>
         </div>
         
@@ -2025,9 +2066,15 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
         }
 
         let cardClass = index === highlightIndex ? 'swapped-card' : '';
+        // 냉장고 줄 — 다 있으면 '냉장고 재료로 다 돼요', 하나 모자라면 '양파만 사면 돼요'
+        const fz = frOf(day.recipe);
+        const fridgeLine = !fz ? ''
+            : `<div style="font-size: 11.5px; font-weight: 800; margin-top: 8px; word-break: keep-all; color: ${fz.miss.length ? '#8A5A00' : '#1F7A52'};">` +
+              (!fz.miss.length ? (fz.have.length ? '냉장고 재료로 다 돼요' : '집에 있는 걸로 돼요')
+               : fz.miss.length === 1 ? `${foodEsc(fz.miss[0])}만 사면 돼요` : `${fz.miss.length}가지 더 사야 해요`) + `</div>`;
 
         html += `
-            <div class="${cardClass}" onclick="openCookingMode('${day.recipe.name}')" style="cursor: pointer; min-width: 170px; max-width: 170px; height: 210px; background: ${bg}; border: 1px solid ${border}; border-radius: 20px; padding: 20px; scroll-snap-align: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
+            <div class="${cardClass}" onclick="openCookingMode('${day.recipe.name}')" style="cursor: pointer; min-width: 170px; max-width: 170px; height: ${frSet ? 232 : 210}px; background: ${bg}; border: 1px solid ${border}; border-radius: 20px; padding: 20px; scroll-snap-align: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
                 
                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
                     <div style="font-size: 13px; font-weight: 900; color: #A3958A;">${planDateLabel(index)}</div>
@@ -2050,6 +2097,7 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
                         ${day.recipe.name}
                     </div>
                 </div>
+                ${fridgeLine}
 
                 <div style="margin-top: auto; padding-top: 12px; border-top: 1px dashed ${border === '#EDE6DE' ? '#EDE6DE' : border}; display:flex; justify-content:space-between; align-items:center;">
                     ${timeTag}

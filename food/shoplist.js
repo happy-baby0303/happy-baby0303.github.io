@@ -135,11 +135,17 @@
                 if (!hit && (v.name.indexOf(it.name) > -1 || it.name.indexOf(v.name) > -1)) hit = v;
             });
             if (hit && (hit.left === null || hit.left >= 0)) { it.left = hit.left; have.push(it); }
+            else if (window.Fridge && window.Fridge.has(it.name)) { it.left = null; it.fridge = true; have.push(it); }   // 우리 집 냉장고 (fridge.js)
             else buy.push(it);
         });
 
+        /* ⚠️ '몇 개 사면 되나' 맨 위에 '쌀가루 한 봉 · 쌀 식단에 75g 써요' 가 올라왔다.
+              냉장고 창은 '쌀 · 물 · 기름처럼 늘 있는 건 안 담아도 돼요' 라고 하는데 여기서는 사라고 했다.
+              늘 있는 재료는 살 것에서 빼고 아래 한 줄로 (없으면 같이 사라고) */
+        var basic = buy.filter(function (it) { return BASIC.test(it.name); });
+        buy = buy.filter(function (it) { return !BASIC.test(it.name); });
         buy.sort(function (a, b) { return b.n - a.n; });
-        return { buy: buy, have: have };
+        return { buy: buy, have: have, basic: basic };
     }
 
     /* ---------- 장보기 단위 ----------
@@ -439,7 +445,8 @@
                     (off ? 'background:#FFFFFF; border:1.5px solid #DCD3C8; color:transparent;' : 'background:' + DARK + '; color:#FFFFFF;') + '">✓</div>' +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:14.5px; font-weight:800; color:' + DARK + ';' + (off ? ' text-decoration:line-through;' : '') + '">' + esc(it.name) +
-                        (it.staple ? ' <span style="font-size:11px; font-weight:800; color:' + GRAY + ';">집에 없으면</span>' : '') + '</div>' +
+                        (it.staple ? ' <span style="font-size:11px; font-weight:800; color:' + GRAY + ';">집에 없으면</span>' : '') +
+                        (it.fridge ? ' <span style="font-size:11px; font-weight:800; color:' + GRAY + ';">냉장고에 있어요</span>' : '') + '</div>' +
                     (it.note ? '<div style="font-size:12px; font-weight:600; color:' + GRAY + '; margin-top:2px;">' + esc(it.note) + '</div>' : '') +
                 '</div>' +
                 '<div style="flex-shrink:0; font-size:14px; font-weight:900; color:' + BLUE + ';">' + esc(it.count || "") + '</div>' +
@@ -467,7 +474,10 @@
     window.openShopSend = function (title, strs, intro) {
         var items = window.shopItemsFrom(strs);
         SEND = { title: String(title || ""), intro: String(intro || ""), items: items, off: {} };
-        items.forEach(function (it, i) { if (it.staple) SEND.off[i] = true; });
+        items.forEach(function (it, i) {
+            if (window.Fridge && !it.staple && window.Fridge.has(it.name)) it.fridge = true;   // 냉장고에 있는 건 처음부터 빼 둔다 (fridge.js)
+            if (it.staple || it.fridge) SEND.off[i] = true;
+        });
         window.closeShopSend();
         var who = window.shopPartnerWord();
         var w = document.createElement("div");
@@ -665,6 +675,7 @@
         '</div>';
     }
 
+    function eunNeun(w) { var c = String(w || '').charCodeAt(String(w || '').length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? '은' : '는'; }
     function leftoverHTML(r) {
         var used = [];
         try { (window.currentWeeklyPlan || []).forEach(function (d) { if (d.recipe) used.push(d.recipe.name); }); } catch (e) {}
@@ -713,7 +724,12 @@
                 'margin-bottom:14px; line-height:1.6;">' +
                 '마트에서 파는 단위로 바꿨어요. 두부 45g은 살 수가 없으니까요</div>' +
 
-            show.map(function (it) { return row(it, false); }).join("") +
+            (show.length ? show.map(function (it) { return row(it, false); }).join("")
+                : '<div style="padding:12px 0 4px; font-size:13.5px; font-weight:800; color:' + DARK + ';">이번 주 식단은 집에 있는 걸로 돼요</div>') +
+            (r.basic && r.basic.length
+                ? '<div style="font-size:12px; font-weight:600; color:' + GRAY + '; margin-top:10px; line-height:1.6; word-break:keep-all;">' +
+                  esc(r.basic.map(function (it) { return it.name; }).join(' · ')) + eunNeun(r.basic[r.basic.length - 1].name) + ' 늘 있는 재료라 뺐어요. 없으면 같이 사세요</div>'
+                : '') +
 
             (plus ? leftoverHTML(r) : '') +
 
@@ -721,7 +737,7 @@
                 ? '<div style="margin-top:16px; background:#EAF7F1; border:1px solid #A7DFC8; ' +
                   'border-radius:14px; padding:14px 16px;">' +
                   '<div style="font-size:12.5px; font-weight:900; color:#1F6F52; margin-bottom:8px;">' +
-                      '📦 언제깠지에 있어요. 안 사셔도 돼요</div>' +
+                      (r.have.some(function (it) { return it.fridge; }) ? '📦 집에 있어요. 안 사셔도 돼요' : '📦 언제깠지에 있어요. 안 사셔도 돼요') + '</div>' +
                   r.have.map(function (it) {
                       return '<span style="display:inline-block; font-size:11.5px; font-weight:800; ' +
                              'color:#1F6F52; background:#FFFFFF; border-radius:8px; padding:5px 9px; ' +

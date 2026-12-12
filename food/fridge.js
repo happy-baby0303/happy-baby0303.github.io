@@ -278,7 +278,22 @@
     })();
 
     /* ---------- 냉장고 칸 ---------- */
+    /* 식단표 탭(까만 상자) 안의 한 줄 — 담긴 재료 · 담기 */
+    function renderPlanLine() {
+        var el = document.getElementById('plan-fridge-line');
+        if (!el) return;
+        var ns = names().map(show);
+        var txt = ns.length ? '냉장고 · ' + ns.slice(0, 3).join(' · ') + (ns.length > 3 ? ' 외 ' + (ns.length - 3) + '가지' : '') : '냉장고에 재료를 담아 두면 그 재료부터 써요';
+        el.innerHTML = '<div role="button" onclick="window.Fridge.open()" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-8px 0 20px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,0.08);cursor:pointer;">' +
+            '<span style="font-size:13px;font-weight:700;color:#F6F2EC;word-break:keep-all;line-height:1.5;">' + esc(txt) + '</span>' +
+            '<span style="flex-shrink:0;font-size:13px;font-weight:800;color:#DDD3C8;">' + (ns.length ? '고치기 ›' : '담기 ›') + '</span></div>';
+    }
+    function changed() {
+        renderPlanLine();
+        try { window.dispatchEvent(new Event('fridgechange')); } catch (e) {}
+    }
     function renderBox() {
+        renderPlanLine();
         var box = document.getElementById('fridge-box');
         if (!box) return;
         var ns = names();
@@ -397,7 +412,8 @@
             shut();
             renderBox();
             rerun();
-            if (dirty && names().length) setTimeout(toResults, 60);
+            if (dirty) changed();
+            if (dirty && names().length && document.getElementById('fridge-box') && document.getElementById('fridge-box').offsetParent) setTimeout(toResults, 60);
             dirty = false;
         },
         find: function (v) { query = String(v || ''); paintSheet(true); },
@@ -411,6 +427,14 @@
             setOn(n, false);
             renderBox();
             rerun();
+            changed();
+        },
+        /* 이 재료가 냉장고에 있나 (레시피 · 장보기 글자 그대로 넣어도 된다 — '소고기 안심' · '애호박 1/2개') */
+        has: function (raw) {
+            var c = canon(raw);
+            if (!c || c.staple || c.loose) return false;
+            var s = new Set(names());
+            return (c.any || [c.name]).some(function (n) { return s.has(n); });
         },
         clear: function () {
             if (!clearArmed) { clearArmed = true; paintSheet(false); return; }
@@ -429,6 +453,7 @@
             if (inp) inp.value = '';
             renderBox();
             rerun();
+            changed();
             if (added.length && window.foodToast) window.foodToast(uniq(added).join(' · ') + ' 냉장고에 담았어요');
             setTimeout(toResults, 60);
         },
