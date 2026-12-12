@@ -109,10 +109,17 @@
 
         function valueAt(p) { return self.min + mod(Math.round(p), count); }
 
-        function commit(v) {
+        /* 몇 바퀴 넘어갔나 (23 → 00 은 +1, 00 → 23 은 -1) — onChange(값, { wraps })
+           칸 자리는 끝없는 띠 위의 번호라서, 칸 수로 나눈 몫이 바뀐 만큼 넘어간 것이다.
+           수면 · 기록 바퀴는 시 바퀴가 자정을 넘으면 날짜도 하루 옮긴다 (sleeppicker.js · script.js buildDrum) */
+        var lastIdx = 0;
+        function commit(v, idx) {
+            var from = lastIdx;
+            if (typeof idx === 'number') lastIdx = idx;
             if (v === self.value) return;
             self.value = v;
-            try { self.onChange(v); } catch (e) { console.warn('[시간 바퀴]', e); }
+            var wraps = typeof idx === 'number' ? Math.floor(idx / count) - Math.floor(from / count) : 0;
+            try { self.onChange(v, { wraps: wraps }); } catch (e) { console.warn('[시간 바퀴]', e); }
         }
 
         function stop() { if (anim) { caf(anim.id); anim = null; } }
@@ -121,7 +128,7 @@
         function rollTo(target, tau) {
             stop();
             target = Math.round(target);
-            commit(valueAt(target));                  // 멈출 숫자는 지금 정해진다
+            commit(valueAt(target), target);          // 멈출 숫자는 지금 정해진다
             var from = pos;
             if (Math.abs(target - from) < 0.002) { pos = target; render(); return; }
             tau = tau || FLING;
@@ -234,6 +241,7 @@
             // 지금 자리에서 가장 가까운 같은 숫자 칸으로 (끝없이 도니까 어느 바퀴든 같다)
             var cur = Math.round(pos), half = Math.floor(count / 2);
             pos = cur + (mod(v - self.min - cur + half, count) - half);
+            lastIdx = Math.round(pos);
             self.value = v;
             render();
         };

@@ -288,7 +288,14 @@
                 // 바퀴로 잠든 시간을 바꿨으면 그게 할 일이다 — 무엇이 바뀌는지 말하고 진하게
                 if (wasSleeping) {
                     var was = Number(localStorage.getItem('tosil_sleep_start')) || 0;
-                    if (was && !isNaN(s) && Math.abs(s - was) >= MIN) return [hm(s) + '에 잠든 걸로 고치기', true];
+                    var wasType = localStorage.getItem('tosil_sleep_type') || '';
+                    var moved = was && !isNaN(s) && Math.abs(s - was) >= MIN;
+                    /* ⚠️ 낮잠으로 켠 타이머를 밤잠으로만 바꾸면 단추가 흐린 '밤잠 · 21:30부터 자는 중' 이었다.
+                          눌러야 바뀌는데 눌러도 안 될 것처럼 보였다 — 바꾼 걸 말하고 진하게 */
+                    var retyped = !!(wasType && st.subType && wasType !== st.subType);
+                    if (moved && retyped) return [hm(s) + '에 잠든 ' + st.subType + '으로 고치기', true];
+                    if (moved) return [hm(s) + '에 잠든 걸로 고치기', true];
+                    if (retyped) return [st.subType + '으로 고치기', true];
                     return [st.subType + ' · ' + hm(s) + '부터 자는 중', false];
                 }
                 return [st.subType + ' · ' + since, true];
@@ -329,7 +336,17 @@
         if (!ov || ov.style.display === 'none') return;              // 닫힌 창 (플레이 앱은 약 창이 아예 안 열린다)
         var st = window.trackerState || {};
         if (st.type === 'med') return unpaint(btn);
-        if (window.editingTrackerId) return paint(btn, true);       // 글씨는 '수정 완료' 그대로
+        if (window.editingTrackerId) {                              // 글씨는 '수정 완료' 그대로
+            /* ⚠️ 고치는 창은 깬 시간이 잠든 시간보다 앞서도 '수정 완료' 가 진하게 떠 있었고, 누르면 아래에 알림만 떴다.
+                  저장이 막히는 잠이면 단추가 그 까닭을 말한다 */
+            if (st.type === 'sleep' && !st.isSleeping && val('v-sleep-amount') !== '') {
+                var ea = num(val('v-sleep-amount'));
+                var why = ea < 0 ? '깬 시간이 잠든 시간보다 앞서요' : (ea > 24 * 60 ? '잠든 날짜를 한 번 봐 주세요' : '');
+                if (why) { if (btn.textContent !== why) btn.textContent = why; return paint(btn, false); }
+                if (btn.textContent !== '수정 완료') btn.textContent = '수정 완료';
+            }
+            return paint(btn, true);
+        }
         var w = want();
         if (!w) return unpaint(btn);
         if (btn.textContent !== w[0]) btn.textContent = w[0];

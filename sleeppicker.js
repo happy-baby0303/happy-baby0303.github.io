@@ -58,7 +58,7 @@
         var w = window.TimeWheel(el, {
             min: min, max: max, value: value, row: ROW,
             itemClass: 'sp-item', activeClass: 'on',
-            onChange: function (v) { self.value = v; onPick(); }
+            onChange: function (v, info) { self.value = v; onPick(info); }
         });
         self.el = el; self.min = min; self.max = max; self.value = w.value;
         self.build = function (mn, mx, v) { self.min = mn; self.max = mx; w.setRange(mn, mx, v); self.value = w.value; };
@@ -164,23 +164,54 @@
             return { y: d[0] || now.getFullYear(), m: d[1] || now.getMonth() + 1, d: d[2] || now.getDate(), h: isNaN(t[0]) ? now.getHours() : t[0], i: isNaN(t[1]) ? now.getMinutes() : t[1] };
         }
         var cols = {};
-        function write() {
+        function ym() {
             var m = cols.m.value, y = st.year;
             if (st.baseMonth === 1 && m === 12) y = st.year - 1;           // 1월에서 12월로 넘기면 작년
             else if (st.baseMonth === 12 && m === 1) y = st.year + 1;      // 12월에서 1월로 넘기면 내년
-            var maxD = daysIn(y, m);
+            return { y: y, m: m };
+        }
+        function write(depth) {
+            var a = ym();
+            var maxD = daysIn(a.y, a.m);
             if (cols.d.max !== maxD) cols.d.build(1, maxD, Math.min(cols.d.value, maxD));
-            dIn.value = y + '-' + pad(m) + '-' + pad(cols.d.value);
+            dIn.value = a.y + '-' + pad(a.m) + '-' + pad(cols.d.value);
             tIn.value = pad(cols.h.value) + ':' + pad(cols.i.value);
+            /* 잠든 시간은 앞날일 수 없다 — 아침 7시에 '어젯밤 9시' 로 돌리면 날짜는 오늘 그대로라 '오늘 밤 9시' 였다. 하루 앞으로.
+               ⚠️ 세 시간 안쪽(지금 14:03 인데 분 바퀴를 14:10 으로)은 손이 조금 더 간 것이라 그대로 둔다 (자는 중으로 남기면 저장할 때 지금으로 맞춘다 · script.js 와 같은 기준) */
+            if (key === 'start' && (depth || 0) < 3 && new Date(dIn.value + 'T' + tIn.value + ':00').getTime() > Date.now() + 3 * 3600000) {
+                shiftDay(-1);
+                return write((depth || 0) + 1);
+            }
             try { if (typeof window.calcSleepRange === 'function') window.calcSleepRange(); } catch (e) {}
+        }
+        /* 날짜 바퀴를 하루 앞뒤로 (달 · 해가 바뀌어도) */
+        function shiftDay(n) {
+            var a = ym(), nd = new Date(a.y, a.m - 1, cols.d.value + n);
+            st.year = nd.getFullYear(); st.baseMonth = nd.getMonth() + 1;
+            var maxD = daysIn(st.year, st.baseMonth);
+            if (cols.d.max !== maxD) cols.d.build(1, maxD, nd.getDate());
+            cols.m.set(st.baseMonth); cols.d.set(nd.getDate());
+        }
+        /* ⚠️ 시 바퀴가 자정을 넘어도 날짜는 그대로였다. 밤 0:30 에 잠든 밤잠을 '어젯밤 11:30' 으로 고치려고 00 → 23 으로 돌리면
+              '오늘 밤 11:30' 이 되어 깬 시간보다 뒤 — '깬 시간이 잠든 시간보다 앞서요' 로 저장이 막혔다 (밤잠 고치기가 안 된다는 문의).
+              23 → 00 쪽으로 넘으면 다음 날, 00 → 23 쪽으로 넘으면 전날 */
+        var lastH = v0h();
+        function v0h() { var t = (tIn.value || '').split(':').map(Number); return isNaN(t[0]) ? new Date().getHours() : t[0]; }
+        function hourMoved(info) {
+            var h = cols.h.value, p = lastH;
+            lastH = h;
+            var wraps = (info && typeof info.wraps === 'number') ? info.wraps
+                      : (p - h > 12 ? 1 : (h - p > 12 ? -1 : 0));          // 옛 바퀴는 몇 바퀴 돌았는지 몰라서 가까운 쪽으로 돈 걸로 본다
+            if (wraps) shiftDay(wraps);
+            write();
         }
         var v = read();
         st.year = v.y; st.baseMonth = v.m;
         var el = function (k) { return box.querySelector('.sp-col[data-k="' + k + '"]'); };
-        cols.m = new Column(el('m'), 1, 12, v.m, write);
-        cols.d = new Column(el('d'), 1, daysIn(v.y, v.m), v.d, write);
-        cols.h = new Column(el('h'), 0, 23, v.h, write);
-        cols.i = new Column(el('i'), 0, 59, v.i, write);
+        cols.m = new Column(el('m'), 1, 12, v.m, function () { write(); });
+        cols.d = new Column(el('d'), 1, daysIn(v.y, v.m), v.d, function () { write(); });
+        cols.h = new Column(el('h'), 0, 23, v.h, hourMoved);
+        cols.i = new Column(el('i'), 0, 59, v.i, function () { write(); });
 
         var api = {
             /* 다른 코드가 입력칸을 바꿨거나(방금 깼어요), 숨어 있다 보이게 됐을 때 자리를 다시 맞춘다 */
@@ -189,6 +220,7 @@
                 st.year = r.y; st.baseMonth = r.m;
                 if (cols.d.max !== daysIn(r.y, r.m)) cols.d.build(1, daysIn(r.y, r.m), r.d);
                 cols.m.set(r.m); cols.d.set(r.d); cols.h.set(r.h); cols.i.set(r.i);
+                lastH = r.h;
             }
         };
         // ⚠️ 숨어 있을 때(display:none) 맞춘 스크롤 자리는 보이는 순간 0 으로 돌아간다 → 보이면 다시 맞춘다

@@ -4629,6 +4629,15 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
         function getDaysInMonth(year, month) {
             return new Date(year, month, 0).getDate();
         }
+        /* 날짜 바퀴를 하루 앞뒤로 — 시 바퀴가 자정을 넘을 때 (timewheel.js 의 wraps) */
+        function shiftDrumDay(n) {
+            const mEl = document.getElementById('picker-month'), dEl = document.getElementById('picker-day');
+            if (!mEl || !dEl || !mEl.__wheel || !dEl.__wheel) return;
+            const nd = new Date(parseInt(yearInput.value), mEl.__wheel.value - 1, dEl.__wheel.value + n);
+            yearInput.value = nd.getFullYear();
+            mEl.__wheel.set(nd.getMonth() + 1);
+            buildDrum('picker-day', 1, getDaysInMonth(nd.getFullYear(), nd.getMonth() + 1), nd.getDate());
+        }
 
         function buildDrum(id, min, max, current) {
             const el = document.getElementById(id);
@@ -4642,7 +4651,10 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
                 el.__wheel = window.TimeWheel(el, {
                     min: min, max: max, value: current, row: 44,
                     itemClass: 'drum-item', activeClass: 'active',
-                    onChange: (v) => {
+                    onChange: (v, info) => {
+                        /* ⚠️ 밤 0:10 에 '어젯밤 11:50 맘마' 를 남기려고 시 바퀴를 00 → 23 으로 돌리면 날짜는 오늘 그대로라 '오늘 밤 11:50' 이 됐다.
+                              시 바퀴가 자정을 넘으면 날짜도 하루 (수면 바퀴와 같은 셈) */
+                        if (id === 'picker-hour' && info && info.wraps) shiftDrumDay(info.wraps);
                         if (id === 'picker-month') {
                             // 2월 28일 · 30일 — 달이 바뀌면 '일' 바퀴의 끝도 바뀐다
                             const maxDays = getDaysInMonth(parseInt(yearInput.value), v);

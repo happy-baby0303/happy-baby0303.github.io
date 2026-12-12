@@ -47,9 +47,9 @@
         if (orig.__guard) return true;
         var w = async function () {
             var st = window.trackerState || {};
-            if (passing || !st.type || window.editingTrackerId) return orig.apply(this, arguments);
+            if (passing || !st.type) return orig.apply(this, arguments);
 
-            // 수면: 24시간이 넘는 잠은 날짜가 잘못 잡힌 것
+            // 수면: 24시간이 넘는 잠은 날짜가 잘못 잡힌 것 — 고칠 때도 (고치는 창은 그냥 지나가서 26시간짜리 밤잠이 남을 수 있었다)
             if (st.type === 'sleep' && !st.isSleeping) {
                 var amt = parseInt(val('v-sleep-amount'), 10);
                 if (amt > DAY_MIN) {
@@ -57,6 +57,7 @@
                     return;
                 }
             }
+            if (window.editingTrackerId) return orig.apply(this, arguments);   // 날짜가 오늘과 먼 건 고칠 때 묻지 않는다
 
             var ts = when(), now = Date.now();
             var odd = !isNaN(ts) && (now - ts > FAR || ts - now > AHEAD) && !(st.type === 'sleep' && st.isSleeping);
