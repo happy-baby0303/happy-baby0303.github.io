@@ -233,8 +233,12 @@
 
             /* ── 지금 시기 + 도감 진행률 ── */
             '<div style="font-size:12.5px; font-weight:900; color:' + DARK + '; margin-bottom:8px;">' +
-                '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + s.name + '</span> 시기예요' +
-                (m !== null ? ' <span style="font-weight:700; color:' + GRAY + ';">· ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>' : '') + '</div>' +
+                /* ⚠️ 시기 나눔이 '잡고 서기(10개월~)' 에서 끝나서, 25개월 아이에게도 '잡고 서기 시기예요' 라고 했다.
+                      돌이 지나면 시기 이름 대신 개월수로 말한다 */
+                (s.id === "stand" && m !== null && m >= 13
+                    ? '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>이에요'
+                    : '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + s.name + '</span> 시기예요' +
+                      (m !== null ? ' <span style="font-weight:700; color:' + GRAY + ';">· ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>' : '')) + '</div>' +
 
             '<div style="font-size:12px; font-weight:600; color:#7A6F68; line-height:1.7; ' +
                 'word-break:keep-all; margin-bottom:8px;">' +

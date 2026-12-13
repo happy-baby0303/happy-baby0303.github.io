@@ -103,6 +103,7 @@ function applyGlobalBabyProfile() {
         else autoMilestone = 'stand';
         
         globalMilestone = autoMilestone;
+        window.__toyMonths = months;   // 걷기 전까지 쓰는 기구(upto)를 지난 아이에겐 빼려고
 
         const targetChip = document.querySelector(`.ms-chip[data-milestone="${autoMilestone}"]`);
         if (targetChip) {
@@ -128,7 +129,9 @@ function updateToyView() {
     const filteredData = toyData.filter(t => {
         const themeMatch = currentToyTheme === 'all' || t.theme === currentToyTheme;
         const msMatch = globalMilestone === 'all' || t.milestone === globalMilestone || t.milestone === 'all';
-        return themeMatch && msMatch;
+        /* 점퍼 · 쏘서 · 보행기처럼 걷기 전까지 쓰는 것은 그 개월이 지나면 뺀다 ('전체' 에선 보인다) */
+        const grownOut = globalMilestone !== 'all' && t.upto != null && window.__toyMonths != null && window.__toyMonths > t.upto;
+        return themeMatch && msMatch && !grownOut;
     });
 
     renderToys(filteredData);

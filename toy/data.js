@@ -1320,6 +1320,9 @@ const playData = [
 
 // ==========================================
 // 🛒 TRACK 2: [육아는 템빨] SOS 상황별 장난감 큐레이션 DB (개수는 화면 맨 위 배지가 이 목록에서 센다)
+//   upto  이 개월이 지나면 '지금 맞는 장난감' 에서 뺀다 (걷기 전까지 쓰는 기구만 — 점퍼 · 쏘서 · 보행기 · 쿵방지).
+//         ⚠️ 없으면 시기(milestone)가 끝나도 계속 쓰는 물건이다. 25개월 아이에게 졸리점퍼(13kg 넘으면 못 탐)가 떴다.
+//         점퍼 셋(9 · 10 · 16)은 toygift.js 의 UNTIL_WALK 와 같은 것 — 선물 목록에서도 10개월부터 뺀다.
 // ==========================================
 const toyData = [
     // 🍚 [sos-meal] 엄마 밥 먹을 시간 벌어주는 템
@@ -1333,14 +1336,14 @@ const toyData = [
     { id: 8, name: "우리 아기 첫 토이북 플레이세트", imgIcon: "🎵", freeTime: "20분", milestone: "flip", theme: "sos-meal", tags: "#동요메들리", battery: "AAA 2개", batteryLink: "", fomo: "버튼 한 번 누르면 메들리로 나와요. 밥 먹을 때 매트 위에 틀어두면 리듬 타며 혼자 놀아요.", coupangLink: "", relatedPlayIds: ["p25"] },
 
     // ⚡ [sos-sleep] 오늘 밤 푹 자게 — 체력 빼 주는 것
-    { id: 9, name: "오리지널 졸리점퍼", imgIcon: "🦘", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#문틀점퍼 #짧게쓰기", battery: "필요 없음", batteryLink: "", fomo: "몸무게 13kg 넘어가면 못 타요. 허벅지 힘이 붙는 시기에 쓰면 잘 놀아요. 한 번에 15~20분 정도만 쓰세요. 문틀 고정 상태를 탈 때마다 확인하셔야 해요.", coupangLink: "", relatedPlayIds: ["p09", "p27"] },
-    { id: 10, name: "엔픽스 유아용 점핑 360 점퍼루", imgIcon: "🐸", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#점퍼루 #짧게쓰기", battery: "AA 3개", batteryLink: "", fomo: "졸리점퍼 설치가 부담스러우면 점퍼루가 대안이에요. 스프링 탄력으로 하체 힘을 쓰게 해줘요. 한 번에 15~20분이면 충분해요. 오래 뛰면 발목과 고관절에 부담이 돼요.", coupangLink: "", relatedPlayIds: ["p09", "p27"] },
+    { id: 9, upto: 12, name: "오리지널 졸리점퍼", imgIcon: "🦘", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#문틀점퍼 #짧게쓰기", battery: "필요 없음", batteryLink: "", fomo: "몸무게 13kg 넘어가면 못 타요. 허벅지 힘이 붙는 시기에 쓰면 잘 놀아요. 한 번에 15~20분 정도만 쓰세요. 문틀 고정 상태를 탈 때마다 확인하셔야 해요.", coupangLink: "", relatedPlayIds: ["p09", "p27"] },
+    { id: 10, upto: 12, name: "엔픽스 유아용 점핑 360 점퍼루", imgIcon: "🐸", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#점퍼루 #짧게쓰기", battery: "AA 3개", batteryLink: "", fomo: "졸리점퍼 설치가 부담스러우면 점퍼루가 대안이에요. 스프링 탄력으로 하체 힘을 쓰게 해줘요. 한 번에 15~20분이면 충분해요. 오래 뛰면 발목과 고관절에 부담이 돼요.", coupangLink: "", relatedPlayIds: ["p09", "p27"] },
     { id: 11, name: "브이텍 깜짝볼", imgIcon: "⚽", freeTime: "20분", milestone: "crawl", theme: "sos-sleep", tags: "#기어가기유도 #스스로굴러감", battery: "AA 3개", batteryLink: "", fomo: "배밀이 시작할 때 이 공 굴려주면 잡으려고 온 집안을 기어 다니다가 꿀잠 자요.", coupangLink: "", relatedPlayIds: ["p08", "p19"] },
     { id: 12, name: "브이텍 기어다니는 곰돌이", imgIcon: "🐻", freeTime: "25분", milestone: "crawl", theme: "sos-sleep", tags: "#따라가기 #배밀이", battery: "AA 3개", batteryLink: "", fomo: "곰돌이가 앞으로 기어가면 잡으려고 따라 기어요. 배밀이를 막 시작한 아기에게 쫓아갈 거리를 만들어 줘요.", coupangLink: "", relatedPlayIds: ["p08", "p19"] },
-    { id: 13, name: "브이텍 걸음마 보조기", imgIcon: "🚶‍♂️", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#걸음마연습 #밀고걷기", battery: "AA 2개", batteryLink: "", fomo: "첫걸음마를 뗄 무렵 많이 사요. 잡고 밀면서 집 안을 한참 걸어 다녀서 체력이 많이 빠져요.", coupangLink: "", relatedPlayIds: ["p10", "p11", "p34"] },
+    { id: 13, upto: 18, name: "브이텍 걸음마 보조기", imgIcon: "🚶‍♂️", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#걸음마연습 #밀고걷기", battery: "AA 2개", batteryLink: "", fomo: "첫걸음마를 뗄 무렵 많이 사요. 잡고 밀면서 집 안을 한참 걸어 다녀서 체력이 많이 빠져요.", coupangLink: "", relatedPlayIds: ["p10", "p11", "p34"] },
     { id: 14, name: "인포캔버스 자석 보드판", imgIcon: "🧲", freeTime: "40분", milestone: "stand", theme: "sos-sleep", tags: "#서서놀기 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "벽에 붙여 두면 서서 놀게 돼요. 앉아서 노는 장난감보다 몸을 많이 써요.", coupangLink: "", relatedPlayIds: ["p32"] },
     { id: 15, name: "핑크퐁 노래하는 수면 램프", imgIcon: "🌙", freeTime: "20분", milestone: "all", theme: "sos-sleep", tags: "#수면의식 #천장조명", battery: "AAA 3개", batteryLink: "", fomo: "불을 끄고 천장에 빛을 비춰 주세요. 누워서 보다가 잠드는 날이 많아요.", coupangLink: "", relatedPlayIds: ["p07"] },
-    { id: 16, name: "이븐플로 엑서쏘서", imgIcon: "🛸", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#짧게쓰기 #건전지많이씀", battery: "AAA 9개", batteryLink: "", fomo: "앉힌 채로 전신을 움직이게 해주는 기구예요. 건전지가 많이 들지만 그만큼 손이 자유로워져요. 한 번에 15~20분 정도만 태우시는 게 좋아요. 오래 서 있으면 다리에 무리가 가요.", coupangLink: "", relatedPlayIds: ["p11"] },
+    { id: 16, upto: 12, name: "이븐플로 엑서쏘서", imgIcon: "🛸", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#짧게쓰기 #건전지많이씀", battery: "AAA 9개", batteryLink: "", fomo: "앉힌 채로 전신을 움직이게 해주는 기구예요. 건전지가 많이 들지만 그만큼 손이 자유로워져요. 한 번에 15~20분 정도만 태우시는 게 좋아요. 오래 서 있으면 다리에 무리가 가요.", coupangLink: "", relatedPlayIds: ["p11"] },
     { id: 17, name: "젤리캣 버니 애착인형", imgIcon: "🐰", freeTime: "수면", milestone: "all", theme: "sos-sleep", tags: "#수면독립 #애착인형", battery: "필요 없음", batteryLink: "", fomo: "엄마 냄새를 묻혀 두면 덜 낯설어해요. 돌 전에는 잠자리에 넣지 말고 깨어 있을 때만 안겨 주세요. 돌이 지나 따로 재울 때 같이 눕혀 주면 좋아요.", coupangLink: "", relatedPlayIds: ["p07"] },
 
     // 🍽️ [sos-out] 식당 · 외출에서 버텨 주는 것 — 차 안에서는 천 · 말랑한 것만 (카시트 큐레이터 안내와 같게)
@@ -1474,7 +1477,7 @@ const toyData = [
 
 // 🌟 요즘 많이 사는 것 7종
     { id: 94, name: "코코지 하우스 & 아띠", imgIcon: "🏠", freeTime: "40분", milestone: "stand", theme: "sos-out", tags: "#청각발달 #동요·동화", battery: "유선 충전", batteryLink: "", fomo: "캐릭터 피규어(아띠)를 하우스에 올리면 동화와 동요가 나와요. 영상 없이 아기 귀를 즐겁게 해주고, 엄마는 밥을 먹을 수 있어요.", coupangLink: "", relatedPlayIds: ["p73"] },
-    { id: 95, name: "아가드 꿀벌 쿵방지 쿠션", imgIcon: "🐝", freeTime: "상시", milestone: "stand", theme: "sos-sleep", tags: "#뒷쿵방지 #앉기·걸음마때", battery: "필요 없음", batteryLink: "", fomo: "잡고 일어서기 시작하면 뒤로 넘어지며 머리를 찧는 일이 잦아요. 등에 메어 두면 뒤로 넘어질 때 머리가 바닥에 덜 부딪혀요. 그래도 곁에서 봐 주셔야 해요.", coupangLink: "", relatedPlayIds: ["p74"] },
+    { id: 95, upto: 18, name: "아가드 꿀벌 쿵방지 쿠션", imgIcon: "🐝", freeTime: "상시", milestone: "stand", theme: "sos-sleep", tags: "#뒷쿵방지 #앉기·걸음마때", battery: "필요 없음", batteryLink: "", fomo: "잡고 일어서기 시작하면 뒤로 넘어지며 머리를 찧는 일이 잦아요. 등에 메어 두면 뒤로 넘어질 때 머리가 바닥에 덜 부딪혀요. 그래도 곁에서 봐 주셔야 해요.", coupangLink: "", relatedPlayIds: ["p74"] },
     { id: 96, name: "두두스토리 전집 (그림자 극장)", imgIcon: "🔦", freeTime: "30분", milestone: "all", theme: "sos-sleep", tags: "#수면의식 #잠자리순서", battery: "AAA 2개", batteryLink: "", fomo: "자기 전 불 끄고 천장에 그림자 동화를 비춰 주면 누워서 가만히 봐요. 매일 같은 순서로 보여 주면 잠자리 순서로 자리 잡기 좋아요.", coupangLink: "", relatedPlayIds: ["p75"] },
     /* 97번 '무독성 워터비즈(수정토)' 는 뺐다. 독성이 문제가 아니라, 삼키면 배 속에서 불어나 장을 막는다.
        욕조에 풀어주라고 권하던 상품이라 아기 앞에 둘 수 없다. */
