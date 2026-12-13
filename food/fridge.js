@@ -257,7 +257,7 @@
             '.frg-new{background:#EFEDFB;color:#5B52B8;}' +
             '.frg-warn{background:#FFF5F3;color:#B42318;}' +
             /* 담기 창 — '장 볼 거 보내기' 창과 같은 모양 */
-            '#frg-sheet{position:fixed;inset:0;z-index:100004;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;}' +
+            '#frg-sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100004;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;}' +
             '#frg-sheet .frg-panel{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#FFFFFF;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box;}' +
             '#frg-sheet .frg-bar{width:40px;height:5px;background:#EDE6DE;border-radius:3px;margin:0 auto 16px;}' +
             '#frg-sheet .frg-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}' +

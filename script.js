@@ -60,7 +60,14 @@ const BABY_SPECIFIC_KEYS = [
     // 하루 끝 짝꿍에게 (daysend.js) — 보낸 날
     'tosil_day_sent',
     // 백일 · 돌 한 장 (recap.js) — 닫은 날 · 알린 날 / 가족 장부 사본 (carelog.js) — 아기마다 따로 센다
-    'tosil_recap', 'tosil_carelog'
+    'tosil_recap', 'tosil_carelog',
+    // 큐레이터가 아이마다 따로 적는 것 — shared/babyswitch.js 와 같은 목록이어야 한다
+    //   ⚠️ 이게 빠져 있어서 둘째를 고르면 홈 '오늘 챙길 것' · 바꿀 때 알림이 첫째의 젖꼭지 · 모유 재고 · 카시트를 봤다
+    //      (큐레이터는 둘째 칸에 적고, 본 앱은 첫째 칸을 읽었다)
+    'tosil_passed_asked', 'tosil_my_toys', 'tosil_playweek', 'tosil_nipple_changed', 'tosil_food_tool',
+    'tosil_bottle_gear', 'tosil_bottle_parts', 'tosil_paci_tried', 'tosil_paci_symptom', 'tosil_bottle_refuse',
+    'tosil_milk_stock', 'tosil_carseat_own', 'tosil_play_log', 'tosil_play_likes', 'tosil_playnow_done',
+    'tosil_bathtoy_washed', 'tosil_meal_size', 'tosil_food_yield', 'tosil_shop_bought', 'tosil_bottle_cup', 'tosil_carseat_cry'
 ];
 
 // 2. 현재 선택된 아기의 꼬리표 (첫째는 '', 둘째는 '_2', 셋째는 '_3')
