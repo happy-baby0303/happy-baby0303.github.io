@@ -209,12 +209,56 @@ function foodRecipeTerms(item) {
     }
     return _foodTermsCache.get(item.name) || [item.name];
 }
+/* ⚠️ 글자 안에 들어 있기만 하면 찾아서 '감(과일)이 들어간 레시피 19' 가 전부 감자 레시피였다.
+      '배' → 배추 · 양배추, '마' → 고구마 · 토마토 · 전복 1마리, '수수' → 옥수수, '현미' → 현미유,
+      '배추' → 양배추, '무' → 무염버터 · 무첨가 · 무른 밥, '밀가루' → 오트밀가루.
+      그 자리가 더 긴 다른 재료 이름의 한 조각이거나, 재료가 아닌 말의 한 조각이면 세지 않는다.
+      재료 이름을 딱 알 때(owner)만 이렇게 본다 — '고기' 같은 뭉뚱그린 말은 예전처럼 글자로 찾는다. */
+const FOOD_NOT_ING = ["무염", "무첨가", "무조미", "무가당", "무설탕", "무른", "불고기감", "마리", "마파"];
+const FOOD_EXTRA_WORDS = { "오트밀가루": "오트밀", "감자전분": "감자", "고구마전분": "고구마", "알배기배추": "배추", "들깨가루": "들깨" };
+let _foodWords = null;
+function foodWords() {
+    if (_foodWords) return _foodWords;
+    _foodWords = [];
+    ingredientDB.forEach(i => [i.name].concat(i.keywords || []).forEach(w => {
+        const k = String(w || "").replace(/\s+/g, "");
+        if (k.length >= 2) _foodWords.push([k, i.name]);
+    }));
+    Object.keys(FOOD_EXTRA_WORDS).forEach(w => _foodWords.push([w, FOOD_EXTRA_WORDS[w]]));
+    FOOD_NOT_ING.forEach(w => _foodWords.push([w, null]));
+    return _foodWords;
+}
+// 적은 말이 재료 이름 그대로면 그 재료 (아니면 null — 글자로 찾는다)
+function foodNameOwner(word) {
+    const w = String(word || "").replace(/\s+/g, "");
+    const hit = ingredientDB.find(i => i.name.replace(/\s+/g, "") === w);
+    return hit ? hit.name : null;
+}
+function foodHas(text, w, owner) {
+    if (!owner) return text.indexOf(w) > -1;
+    const longer = foodWords().filter(x => x[0].length > w.length && x[0].indexOf(w) > -1 && x[1] !== owner);
+    let k = text.indexOf(w);
+    while (k > -1) {
+        const at = k;
+        const covered = longer.some(x => {
+            let j = x[0].indexOf(w);
+            while (j > -1) {
+                if (at - j >= 0 && text.substr(at - j, x[0].length) === x[0]) return true;
+                j = x[0].indexOf(w, j + 1);
+            }
+            return false;
+        });
+        if (!covered) return true;
+        k = text.indexOf(w, k + 1);
+    }
+    return false;
+}
 function foodRecipesWith(item) {
     const terms = foodRecipeTerms(item);
     const out = [];
     babyFoodData.forEach(r => {
         const text = r.name + " " + r.ingredients;
-        const t = terms.find(w => text.indexOf(w) > -1);
+        const t = terms.find(w => foodHas(text, w, item.name));
         if (t) out.push({ r, term: t });
     });
     return out;
@@ -521,8 +565,8 @@ function runFoodEngine() {
         // 2. 냉장고 파먹기
         if (fridgeInput) {
             const fridgeItems = fridgeInput.split(/[\s,]+/).filter(i => i !== '');
-            const hasAllFridgeItems = fridgeItems.every(fItem => 
-                item.name.includes(fItem) || item.ingredients.includes(fItem)
+            const hasAllFridgeItems = fridgeItems.every(fItem =>
+                foodHas(item.name + " " + item.ingredients, fItem, foodNameOwner(fItem))   // '배' 에 배추 레시피가 섞이지 않게
             );
             if (!hasAllFridgeItems) return false;
         }
@@ -537,7 +581,7 @@ function runFoodEngine() {
         let other = null;
         if (fridgeInput) {
             const fItems = fridgeInput.split(/[\s,]+/).filter(i => i !== '');
-            const elsewhere = babyFoodData.filter(r => r.age !== age && fItems.every(f => r.name.includes(f) || r.ingredients.includes(f)));
+            const elsewhere = babyFoodData.filter(r => r.age !== age && fItems.every(f => foodHas(r.name + " " + r.ingredients, f, foodNameOwner(f))));
             if (elsewhere.length) {
                 const order = ['early', 'mid', 'late', 'done'];
                 const stages = order.filter(a => elsewhere.some(r => r.age === a));
