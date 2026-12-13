@@ -81,6 +81,12 @@
         { n: "토마토",    m: 9,  why: "입 주변이 빨개지는 건 흔해요. 먹인 뒤 닦아 주세요" }
     ];
 
+    var KEEP = /^(쌀|소고기)$/;
+    var CAREFUL = /^(대구살|가자미|두부|달걀 노른자|콩나물|오트밀|토마토)$/;
+    function inFridge(n) {
+        try { return !!(window.Fridge && typeof window.Fridge.has === "function" && window.Fridge.has(n)); } catch (e) { return false; }
+    }
+
     function records() {
         var db = {};
         try { db = JSON.parse(localStorage.getItem(CAL)) || {}; } catch (e) {}
@@ -134,10 +140,22 @@
             return true;
         });
 
+        /* 🧊 우리 집 냉장고(fridge.js)에 있는 재료부터 — 순서를 크게 흐트러뜨리지 않게, 바로 다음 셋 안에서만.
+           ⚠️ 냉장고에 감자가 있어도 순서대로 애호박을 권해서 장을 또 봐야 했다.
+           ⚠️ 쌀(첫 이유식) · 소고기(6개월부터 철분)는 건너뛰지 않는다.
+              반응을 지켜봐야 하는 재료(생선 · 두부 · 노른자 · 콩나물 · 오트밀 · 토마토)는 냉장고에 있다고 앞당기지 않고,
+              그 차례면 건너뛰지도 않는다 — 늦추지 않는 게 낫다. */
+        var next = pool[0] || null, skipped = null;
+        if (next && !KEEP.test(next.n) && !CAREFUL.test(next.n) && !inFridge(next.n)) {
+            for (var j = 1; j < Math.min(3, pool.length); j++) {
+                if (!CAREFUL.test(pool[j].n) && inFridge(pool[j].n)) { skipped = next; next = pool[j]; break; }
+            }
+        }
+
         /* '사흘 지켜보기' 는 진짜 테스트만 센다. 예전에 먹여본 재료를 오늘 날짜로 적었다고
            "3일 더 지켜보세요" 가 뜨면 안 된다. */
         var real = recs.filter(function (r) { return !r.past; });
-        return { next: pool[0] || null, left: pool.length, pass: Object.keys(pass), last: real[0] || null };
+        return { next: next, skipped: skipped, fridge: !!(next && inFridge(next.n)), left: pool.length, pass: Object.keys(pass), last: real[0] || null };
     }
 
     /* ---------- 화면 ---------- */
@@ -198,6 +216,9 @@
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; ' +
                 'word-break:keep-all; margin-bottom:12px;">' + x.why + '<br>' +
+                /* 한 줄에 들어가게 짧게 (두 줄이면 '그다음이에요.' 만 다음 줄로 떨어졌다) */
+                (r.skipped ? '<span style="color:#1F7A52; font-weight:800;">냉장고에 있어서 ' + esc(r.skipped.n) + '보다 먼저 골랐어요.</span><br>'
+                 : r.fridge ? '<span style="color:#1F7A52; font-weight:800;">냉장고에 있어요.</span><br>' : '') +
                 '<span style="color:' + GRAY + '; font-size:12px;">아침에 소량으로 시작해서 <b>사흘</b> 지켜보세요.</span></div>' +
 
             '<div onclick="window.startNextFood(\'' + esc(x.n).replace(/'/g, "") + '\')" ' +
@@ -227,6 +248,8 @@
 
     // passedfoods.js 가 먹여본 재료를 바꾸면 이걸 부른다 (없어서 카드가 옛 재료를 권했다)
     window.nextFoodRepaint = paint;
+    // 냉장고에 담거나 빼면 다시 고른다 (fridge.js 가 알린다)
+    window.addEventListener("fridgechange", function () { setTimeout(paint, 60); });
 
     function boot() {
         paint();                    // 타이머 없이 — 박아 둔 자리에 (예전 0.5초)
@@ -248,7 +271,7 @@
         console.log("개월수:", monthsOld());
         console.log("통과한 재료:", r.pass.join(", ") || "없음");
         console.log("마지막 기록:", r.last ? (r.last.name + " " + r.last.day + " " + r.last.status) : "없음");
-        console.log("다음 권하는 재료:", r.next ? r.next.n : "없음");
+        console.log("다음 권하는 재료:", r.next ? r.next.n : "없음", r.skipped ? "(냉장고에 있어서 " + r.skipped.n + " 대신)" : (r.fridge ? "(냉장고에 있음)" : ""));
         console.log("남은 순서:", r.left + "가지");
     };
 })();
