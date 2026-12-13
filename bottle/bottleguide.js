@@ -267,9 +267,41 @@
     var howMode = null;
     window.setBottleHow = function (v) { howMode = v; paintGuide(); };
 
+    /* ⚠️ 돌 지난 아이에게도 '몇 개 사면 될까요? 5~7개' 를 띄웠다.
+          '쓰면서 챙길 것' 의 다음에 준비할 것에는 '12개월 · 손잡이 컵 · 젖병 졸업' 이라고 적어 두고서.
+          돌부터는 사는 개수 대신 줄여 가는 쪽을 보여 준다. 끊는 날짜는 정해 주지 않는다 (아이마다 다르다). */
+    function graduateHTML() {
+        return '<div class="matrix-panel" style="margin-bottom:20px;">' +
+            '<div class="matrix-header">젖병은 이제 줄여 가는 때예요</div>' +
+            '<div style="font-size:13.5px; font-weight:600; color:#7A6F68; line-height:1.75; word-break:keep-all; margin-top:-6px;">' +
+                '돌이 지나면 컵으로 넘어가는 집이 많아요. 한 번에 끊지 말고 <b>낮 젖병부터 하나씩</b> 줄여 가요.</div>' +
+            '<div style="background:#FBF8F3; border:1px solid #EDE6DE; border-radius:14px; padding:14px 16px; margin-top:14px; ' +
+                'font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
+                '새로 살 건 젖병보다 <b>손잡이 컵 · 빨대컵</b>이에요. 쓰던 젖병이 망가졌다면 그 개수만 채우세요.</div>' +
+            '<div onclick="window.goBottleRoad()" style="margin-top:14px; text-align:center; padding:13px 0; border-radius:12px; ' +
+                'background:#F6F2EC; color:' + DARK + '; font-size:13px; font-weight:800; cursor:pointer;">' +
+                '컵 · 생우유는 언제 바꾸나요 ›</div>' +
+        '</div>';
+    }
+    /* '쓰면서 챙길 것' 의 '다음에 준비할 것' 카드로 (bottlegear.js 가 그린다) */
+    window.goBottleRoad = function () {
+        if (typeof window.switchBottleTab === "function") window.switchBottleTab("tools");
+        setTimeout(function () {
+            var hs = document.querySelectorAll("#view-bottle-tools .matrix-header");
+            for (var i = 0; i < hs.length; i++) {
+                if (hs[i].textContent.indexOf("다음에 준비할 것") > -1) {
+                    var card = hs[i].closest(".matrix-panel") || hs[i];
+                    try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+                    return;
+                }
+            }
+        }, 120);
+    };
+
     function howManyHTML() {
         if (!howMode) howMode = guessHow();
         var m = monthsOld();
+        if (m !== null && m >= 12) return graduateHTML();
         var real = feedsPerDay();
         var feeds = real ? real.avg : typicalFeeds(m);
 

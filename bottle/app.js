@@ -80,6 +80,7 @@ function applyGlobalBabyProfile() {
 
     const badge = document.getElementById('dynamic-age-badge');
     if (badge && !window.paintAgeBadge) badge.innerText = `${window.BabyAge ? window.BabyAge.pre('생후 ') : '생후 '}${months}개월 맞춤`;
+    window.__bottleMonths = months;   // 돌이 지났으면 목록 머리말을 '아직 젖병을 쓴다면' 으로
 }
 
 function toggleFavorite(id) {
@@ -200,7 +201,7 @@ function generateCardHTML(item, rank) {
         let titleColor, bgColor, borderColor, titleText;
         if (item.matchRate === 100) {
             titleColor = '#7F77DD'; bgColor = '#F2F0FC'; borderColor = '#7F77DD';
-            cardBorderColor = '#7F77DD'; titleText = window.__bottleOnlyAge ? '지금 개월수에 맞아요' : '고르신 조건에 다 맞아요';
+            cardBorderColor = '#7F77DD'; titleText = window.__bottleOnlyAge ? (window.__bottleMonths >= 12 ? '돌 지나서도 쓸 수 있어요' : '지금 개월수에 맞아요') : '고르신 조건에 다 맞아요';
         } else if (item.matchRate >= 80) {
             titleColor = '#059669'; bgColor = '#ECFDF5'; borderColor = '#10B981';
             cardBorderColor = '#10B981'; titleText = '거의 맞아요';
@@ -403,7 +404,7 @@ function runBottleEngine() {
             </div>
             <div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">가장 가까운 3개</div>`;
     } else {
-        htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">${window.__bottleOnlyAge ? '지금 개월수에 맞는 젖병' : (isFilterActive ? '조건에 맞는 젖병' : '젖병 전체')}</div>`;
+        htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;">${window.__bottleOnlyAge ? (window.__bottleMonths >= 12 ? '아직 젖병을 쓴다면' : '지금 개월수에 맞는 젖병') : (isFilterActive ? '조건에 맞는 젖병' : '젖병 전체')}</div>`;
     }
     
     let top3Results = processedData.slice(0, 3); 
