@@ -108,7 +108,8 @@
     function lifeOf(t) {
         var m = monthsOld();
         var r = RANGE[t.milestone] || RANGE.all;
-        var from = r[0], to = (t.upto != null) ? t.upto : r[1];   // 걷기 전까지 쓰는 기구는 그 끝 (data.js upto)
+        var from = (t.from != null) ? Math.max(t.from, r[0]) : r[0];   // 제조사 나이가 더 늦으면 그때부터 (data.js from)
+        var to = (t.upto != null) ? t.upto : r[1];                         // 걷기 전까지 쓰는 기구는 그 끝 (data.js upto)
 
         if (t.milestone === "all") return { kind: "always" };
         if (m === null) return { kind: "unknown", from: from, to: to };

@@ -17,10 +17,11 @@
       그대로 두면 돌 목록 다섯 개 중 두 개가 점퍼였다 (받고 두세 달 쓰고 끝).
    ⚠️ 찜한 것이 먼저다. 부모가 갖고 싶다고 표시해 둔 게 곧 선물 목록이다.
 
-   날 — 100일 · 돌 · 크리스마스 · 어린이날 중 가장 가까운 날 (그날 18개월 전까지).
+   날 — 100일 · 돌 · 두 돌 · 크리스마스 · 어린이날 중 가장 가까운 날 (그날 36개월 전까지).
         크리스마스 · 어린이날은 날짜가 해마다 같아서 넣는다. 설 · 추석은 해마다 달라 넣지 않는다.
         200일은 선물을 주고받는 날이 아니라 뺐다.
-        목록이 잡고 서기(10개월~) 시기까지라, 18개월이 넘으면 맞는 걸 고를 수 없어 띄우지 않는다.
+        예전엔 목록이 잡고 서기(10개월~)까지라 18개월이 넘으면 띄우지 않았다. 걷는 아이 장난감이 생겨 36개월 전까지 (빌드 268).
+        ⚠️ 제조사 나이(from)가 안 된 것 · 걷기 전까지 쓰는 기구(upto)가 지난 것은 그날 개월로 뺀다.
 
    자리 — 장난감 추천 탭, '이럴 때 필요한 장난감' 바로 아래.
           처음엔 날짜만 보이게 접어 둔다. 펼치면 목록과 카톡 보내기.
@@ -112,6 +113,8 @@
     var UNTIL_WALK = [9, 10, 16];
     /* 놀이 시간은 적혀 있지만 선물로 줄 물건은 아닌 것 — 미니 점착 메모지 · 버블 클렌저 · 카시트 후방 거울 */
     var NOT_GIFT = [21, 42, 77];
+    /* 같은 제품의 다른 구성 — 선물 목록에는 앞의 것 하나만 (68 립프로그 아이스크림 카트 디럭스 = 45 의 큰 구성) */
+    var SAME = { 68: 45 };
 
     /* ---------- 다가오는 날 ---------- */
     function nextFixed(month, date) {           // 올해 그날이 지났으면 내년
@@ -126,16 +129,18 @@
 
         var d100 = new Date(b); d100.setDate(d100.getDate() + 99);          // 태어난 날이 1일째
         var dol = new Date(b); dol.setFullYear(b.getFullYear() + 1);        // 365일 뒤가 아니라 같은 날 (윤년)
+        var dol2 = new Date(b); dol2.setFullYear(b.getFullYear() + 2);
         var xmas = nextFixed(11, 25), kids = nextFixed(4, 5);
         var first = function (d) { return monthsAt(d) < 12 ? "첫 " : ""; };
 
         var cand = [
             { name: "100일", gift: "100일", at: d100 },
             { name: "첫 생일 (돌)", gift: "돌", at: dol },
+            { name: "두 돌", gift: "두 돌", at: dol2 },
             { name: first(xmas) + "크리스마스", gift: first(xmas) + "크리스마스", at: xmas },
             { name: first(kids) + "어린이날", gift: first(kids) + "어린이날", at: kids }
         ];
-        var out = cand.filter(function (c) { return c.at >= b && daysTo(c.at) >= 0 && monthsAt(c.at) < 18; })
+        var out = cand.filter(function (c) { return c.at >= b && daysTo(c.at) >= 0 && monthsAt(c.at) < 36; })
                       .sort(function (a, c) { return a.at - c.at; })[0];
         if (!out) return null;
         out.left = daysTo(out.at);
@@ -156,6 +161,8 @@
             if (!playTime(t)) return false;                                         // 장난감만
             if (NOT_GIFT.indexOf(id) > -1) return false;
             if (day.months >= 10 && UNTIL_WALK.indexOf(id) > -1) return false;     // 곧 못 쓰는 것
+            if (t.upto != null && day.months > t.upto) return false;                // 그날엔 이미 못 쓰는 것 (보조기 · 쿵방지)
+            if (t.from != null && day.months < t.from) return false;                // 그날도 제조사 나이가 안 된 것
             return true;
         };
         /* 작을수록 앞. 그날 시기 것 → 오래 쓰는 것 → 다음 시기 것.
@@ -171,10 +178,17 @@
             if (next && t.milestone === next) return f ? 1 : 4;
             return 9;
         };
+        var seen = {};
         return toys().filter(ok)
             .map(function (t, k) { return { t: t, r: rank(t), k: k }; })
             .filter(function (x) { return x.r < 9; })
             .sort(function (a, b) { return a.r - b.r || a.k - b.k; })
+            .filter(function (x) {
+                var key = SAME[Number(x.t.id)] || Number(x.t.id);
+                if (seen[key]) return false;
+                seen[key] = 1;
+                return true;
+            })
             .slice(0, 5)
             .map(function (x) { return x.t; });
     }
@@ -352,7 +366,7 @@
     window.toyGiftDebug = function () {
         var day = nextDay();
         console.log("PLUS:", isPlus(), "· 생년월일:", localStorage.getItem("tosil_startDate"));
-        if (!day) { console.log("띄울 날이 없어요 (생년월일 없음 · 태어나기 전 · 18개월 넘음)"); return; }
+        if (!day) { console.log("띄울 날이 없어요 (생년월일 없음 · 태어나기 전 · 36개월 넘음)"); return; }
         console.log("다가오는 날:", day.name, "D-" + day.left, "· 그때 개월수:", day.months, "(" + MSNAME[day.ms] + ")");
         console.log("갖고 계신 것:", mine().length + "개 (후보에서 뺌) · 찜:", liked().length + "개 (앞으로)");
         picks(day).forEach(function (t, i) {

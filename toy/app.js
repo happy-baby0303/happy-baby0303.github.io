@@ -127,15 +127,22 @@ function updateToyView() {
     const key = currentToyTheme + '|' + globalMilestone;
     if (window.__toyKey !== key) { window.__toyKey = key; window.__toyShow = 8; }
 
-    const filteredData = toyData.filter(t => {
+    let filteredData = toyData.filter(t => {
         const themeMatch = currentToyTheme === 'all' || t.theme === currentToyTheme;
         /* 걷는 아이에게는 잡고 서기 장난감도 — 러닝홈 · 붕붕카 · 블록은 걸어도 계속 쓴다 (걷기 전까지만 쓰는 기구는 아래 upto 로 뺀다) */
         const msMatch = globalMilestone === 'all' || t.milestone === globalMilestone || t.milestone === 'all'
                      || (globalMilestone === 'walk' && t.milestone === 'stand');
         /* 점퍼 · 쏘서 · 보행기처럼 걷기 전까지 쓰는 것은 그 개월이 지나면 뺀다 ('전체' 에선 보인다) */
         const grownOut = globalMilestone !== 'all' && t.upto != null && window.__toyMonths != null && window.__toyMonths > t.upto;
-        return themeMatch && msMatch && !grownOut;
+        /* 제조사가 적은 나이(from)가 안 된 것도 뺀다 — 36개월 미만 작은 부품 경고가 있는 포크레인이 10개월부터 떴다 ('전체' 에선 보인다) */
+        const tooYoung = globalMilestone !== 'all' && t.from != null && window.__toyMonths != null && window.__toyMonths < t.from;
+        return themeMatch && msMatch && !grownOut && !tooYoung;
     });
+    /* 지금 시기 장난감을 앞으로 — 걷는 아이는 걷기 → 잡고 서기 → 오래 쓰는 것 (같은 칸끼리는 원래 차례) */
+    if (globalMilestone !== 'all') {
+        const rank = t => t.milestone === globalMilestone ? 0 : (globalMilestone === 'walk' && t.milestone === 'stand') ? 1 : 2;
+        filteredData = filteredData.map((t, i) => ({ t: t, i: i, r: rank(t) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.t);
+    }
 
     renderToys(filteredData);
 }
@@ -618,7 +625,8 @@ const TOY_KIND = {
     62: 'seat', 63: 'activity', 64: 'duck', 65: 'seat', 66: 'bowl', 67: 'activity', 68: 'activity', 69: 'note', 70: 'slide', 71: 'ball',
     72: 'activity', 73: 'car', 74: 'seat', 76: 'bag', 77: 'car', 78: 'ring', 79: 'pencil', 80: 'word', 81: 'blocks', 82: 'activity',
     83: 'car', 84: 'bear', 85: 'blocks', 86: 'note', 87: 'medkit', 88: 'thermo', 89: 'bottle', 90: 'drop', 91: 'lotion', 92: 'activity',
-    93: 'blocks', 94: 'note', 95: 'bear', 96: 'book', 98: 'ring', 99: 'bottle', 100: 'car'
+    93: 'blocks', 94: 'note', 95: 'bear', 96: 'book', 98: 'ring', 99: 'bottle', 100: 'car',
+    101: 'car', 102: 'pencil', 103: 'blocks', 104: 'car', 105: 'car', 106: 'blocks', 107: 'cup', 108: 'ball'
 };
 const TOY_THEME_ICON = { 'bath-care': 'lotion', 'sos-sleep': 'moon', 'sos-meal': 'spoon', 'sos-out': 'bag', 'sos-shower': 'drop' };
 function toyIcon(toy) {
@@ -647,6 +655,7 @@ function generateToyHTML(toy, favs) {
     /* ⚠️ 여기 '쿠팡에서 건전지 보기' 가 있었다. 장난감 하나에 쿠팡 링크가 둘이었다 — 상품마다 가격 링크 하나만 둔다.
           '유선' · '유선 충전' (콧물흡입기 · 코코지) 에도 '건전지가 따로 필요해요 (유선)' 이 떴다. */
     const chips = [];
+    if (toy.from != null) chips.push(`<span class="toy-chip toy-chip-age">${toy.from}개월부터 · 제조사 기준</span>`);
     if (toyPlayTime(toy)) chips.push(`<span class="toy-chip toy-chip-time">혼자 노는 시간 보통 ${toyPlayTime(toy)}쯤</span>`);
     if (toy.battery && !/없음|유선/.test(toy.battery)) chips.push(`<span class="toy-chip toy-chip-batt">건전지 따로 · ${toy.battery}</span>`);
     const chipsHtml = chips.length ? `<div class="toy-chips">${chips.join('')}</div>` : '';
