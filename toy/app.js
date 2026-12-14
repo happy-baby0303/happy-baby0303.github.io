@@ -100,7 +100,8 @@ function applyGlobalBabyProfile() {
         else if (months < 4) autoMilestone = 'tummy';
         else if (months < 7) autoMilestone = 'flip';
         else if (months < 10) autoMilestone = 'crawl';
-        else autoMilestone = 'stand';
+        else if (months < 13) autoMilestone = 'stand';
+        else autoMilestone = 'walk';   // 혼자 걷는 아이 — 돌이 지나도 '잡고 서기' 였다 (빌드 267)
         
         globalMilestone = autoMilestone;
         window.__toyMonths = months;   // 걷기 전까지 쓰는 기구(upto)를 지난 아이에겐 빼려고
@@ -128,7 +129,9 @@ function updateToyView() {
 
     const filteredData = toyData.filter(t => {
         const themeMatch = currentToyTheme === 'all' || t.theme === currentToyTheme;
-        const msMatch = globalMilestone === 'all' || t.milestone === globalMilestone || t.milestone === 'all';
+        /* 걷는 아이에게는 잡고 서기 장난감도 — 러닝홈 · 붕붕카 · 블록은 걸어도 계속 쓴다 (걷기 전까지만 쓰는 기구는 아래 upto 로 뺀다) */
+        const msMatch = globalMilestone === 'all' || t.milestone === globalMilestone || t.milestone === 'all'
+                     || (globalMilestone === 'walk' && t.milestone === 'stand');
         /* 점퍼 · 쏘서 · 보행기처럼 걷기 전까지 쓰는 것은 그 개월이 지나면 뺀다 ('전체' 에선 보인다) */
         const grownOut = globalMilestone !== 'all' && t.upto != null && window.__toyMonths != null && window.__toyMonths > t.upto;
         return themeMatch && msMatch && !grownOut;
@@ -227,7 +230,7 @@ function renderPlays() {
     const container = document.getElementById('play-result-area');
     const favs = JSON.parse(localStorage.getItem('favPlays')) || [];
 
-    const filtered = playData.filter(p => {
+    let filtered = playData.filter(p => {
         // 🚨 리뷰어님 피드백 반영: 찜 필터일 땐 찜한 것만! 아닐 땐 월령(globalMilestone) 필터 무조건 적용!
         const ageMatch = globalMilestone === 'all' || (p.targetAge && p.targetAge.includes(globalMilestone));
 
@@ -236,6 +239,14 @@ function renderPlays() {
         const catMatch = currentPlayCategory === 'all' || p.category === currentPlayCategory;
         return catMatch && ageMatch;
     });
+    /* 지금 시기에 새로 열린 놀이를 앞으로 (같은 때 열린 것끼리는 원래 차례).
+       ⚠️ 걷는 아이 놀이 30개가 잡고 서기 때부터 하던 60개 뒤 — 61번째부터 — 에 있어서 '더 보기' 를 여섯 번 눌러야 나왔다 */
+    if (globalMilestone !== 'all' && currentPlayCategory !== 'fav') {
+        const AT = ['newborn', 'tummy', 'flip', 'crawl', 'stand', 'walk'];
+        const from = p => Math.min.apply(null, (p.targetAge || []).map(a => AT.indexOf(a)));
+        filtered = filtered.map((p, i) => ({ p: p, i: i, f: from(p) }))
+                           .sort((a, b) => b.f - a.f || a.i - b.i).map(x => x.p);
+    }
     window.__playList = filtered;
 
     if (filtered.length === 0) {
@@ -350,8 +361,18 @@ function renderPlays() {
 
 /* 장난감 카드 · 이번 주 놀이 · 보낸 링크에서 그 놀이로 갈 때: 거기까지 그리고, 펼치고, 데려간다 */
 window.revealPlay = function (playId) {
-    const list = window.__playList || [];
-    const at = list.findIndex(p => String(p.id) === String(playId));
+    let list = window.__playList || [];
+    let at = list.findIndex(p => String(p.id) === String(playId));
+    /* ⚠️ 장난감 카드의 '보러 가기' 가 다른 시기 놀이를 가리키면 아무 일도 안 일어났다
+          (11개월 아기 → 붕붕카 카드 → 걷는 아이 놀이). 장난감 쪽(jumpToToy)처럼 시기를 '전체보기' 로 풀고 다시 찾는다 */
+    if (at < 0 && globalMilestone !== 'all' && playData.some(p => String(p.id) === String(playId))) {
+        globalMilestone = 'all';
+        document.querySelectorAll('.ms-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-milestone') === 'all'));
+        renderPlays();
+        updateToyView();
+        list = window.__playList || [];
+        at = list.findIndex(p => String(p.id) === String(playId));
+    }
     window.__playOpen[playId] = true;
     if (at >= (window.__playShow || PLAY_STEP)) window.__playShow = at + 1;
     renderPlays();

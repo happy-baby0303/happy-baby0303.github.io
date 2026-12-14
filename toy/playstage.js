@@ -8,7 +8,7 @@
    지금 이 큐레이터는 놀이를 개월수로 고른다.
 
        m < 2  신생아 · m < 4  터미타임 · m < 7  뒤집기
-       m < 10 배밀이 · 그 뒤 잡고서기
+       m < 10 배밀이 · m < 13 잡고서기 · 그 뒤 걷는 아이
 
    그런데 발달은 개월수로 안 온다.
    5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도 있다.
@@ -55,11 +55,11 @@
         m30: "crawl",   // 네발기기 성공
         m34: "stand",   // 잡고 일어서기
         m35: "stand",   // 소파 잡고 걷기
-        m42: "stand"    // 첫걸음마 성공
+        m42: "walk"     // 첫걸음마 성공 — 혼자 걷는 아이 (빌드 267)
     };
 
-    var ORDER = ["newborn", "tummy", "flip", "crawl", "stand"];
-    var NAME  = { newborn: "신생아", tummy: "터미타임", flip: "뒤집기", crawl: "배밀이", stand: "잡고 서기" };
+    var ORDER = ["newborn", "tummy", "flip", "crawl", "stand", "walk"];
+    var NAME  = { newborn: "신생아", tummy: "터미타임", flip: "뒤집기", crawl: "배밀이", stand: "잡고 서기", walk: "걷는 아이" };
     /* 본 앱 성장 도감(script.js 의 m17 · m21 …)에 적힌 이름 그대로 — '도감의 ○○ 도장' 이라고 부르니까 */
     var MARK  = {
         m17: "뒤집기 연습", m21: "첫 뒤집기", m28: "혼자 앉기",
@@ -133,7 +133,8 @@
         if (m < 4) return "tummy";
         if (m < 7) return "flip";
         if (m < 10) return "crawl";
-        return "stand";
+        if (m < 13) return "stand";
+        return "walk";                  // 혼자 걷는 아이 (빌드 267)
     }
 
     /* ⭐ 다른 파일들이 이걸 부른다. 도감이 있으면 도감, 없으면 개월수. */
@@ -158,8 +159,8 @@
 
     /* ---------- 화면 ---------- */
 
-    /* 개월수로 고른 단계 이름 — 돌이 지나면 '잡고 서기' 가 아니라 '걷는 아이' (25개월에 '잡고 서기 놀이' 라고 했다) */
-    function msName(ms, mo) { return (ms === "stand" && mo !== null && mo >= 13) ? "걷는 아이" : NAME[ms]; }
+    /* 개월수로 고른 단계 이름 — 13개월부터는 '걷는 아이' 단계가 따로 있다 (빌드 267. 그 전엔 25개월에 '잡고 서기 놀이' 라고 했다) */
+    function msName(ms) { return NAME[ms]; }
 
     function html() {
         var plus = isPlus();
@@ -196,7 +197,7 @@
                     'word-break:keep-all; margin-bottom:6px;">개월수 말고 ' + esc(nm("")) + ' 기준으로</div>' +
                 '<div style="font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
                     'line-height:1.75; word-break:keep-all;">' +
-                    '배냇함 도감에 <b>뒤집기 · 배밀이 · 잡고 서기</b> 도장을 찍으시면, ' +
+                    '배냇함 도감에 <b>뒤집기 · 배밀이 · 잡고 서기 · 첫걸음</b> 도장을 찍으시면, ' +
                     '개월수 대신 그걸 보고 놀이를 골라드려요.<br>' +
                     '지금은 <b>' + mo + '개월</b> 기준으로 <b>' + msName(ms, mo) + '</b> 놀이를 드리고 있어요.</div>' +
                 /* 한 화면에 검은 막대가 셋이라 무거웠다. 이 칸의 단추는 테두리만. */

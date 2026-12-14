@@ -71,8 +71,8 @@
 
     /* ---------- 고르는 창 ---------- */
 
-    var MS = { newborn: "신생아", tummy: "터미타임", flip: "뒤집기", crawl: "배밀이", stand: "잡고 서기", all: "전체" };
-    var ORDER = ["newborn", "tummy", "flip", "crawl", "stand", "all"];
+    var MS = { newborn: "신생아", tummy: "터미타임", flip: "뒤집기", crawl: "배밀이", stand: "잡고 서기", walk: "걷기", all: "전체" };
+    var ORDER = ["newborn", "tummy", "flip", "crawl", "stand", "walk", "all"];
 
     window.toggleMyToy = function (id) {
         var list = owned(), i = list.indexOf(Number(id));

@@ -1,10 +1,11 @@
 // ==========================================
 // 놀이 처방전 — 집에서 하는 놀이 (시기 · 준비물 · 하는 법)
+//   targetAge — newborn 0~1 · tummy 2~3 · flip 4~6 · crawl 7~9 · stand 10~12 · walk 13개월~ (혼자 걷는 아이, 빌드 267)
 // ==========================================
 const playData = [
     // 🏠 0원 집구석 놀이
     { 
-        id: "p01", title: "무한 물티슈 뽑기 마술", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p01", title: "무한 물티슈 뽑기 마술", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "다 쓴 물티슈 캡, 자투리 천/손수건", energyDrain: "🔥🔥 (소근육 훈련)", playTime: 15,
         desc: "천을 끝없이 뽑아내는 재미에 한참 혼자 놀아요. 물티슈를 다 뽑아 버리던 아기에게 좋아요.",
         steps: [
@@ -31,7 +32,7 @@ const playData = [
         relatedToyId: 67
     },
     { 
-        id: "p03", title: "엄마 등 스티커 떼기", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p03", title: "엄마 등 스티커 떼기", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "포스트잇 또는 안 쓰는 스티커", energyDrain: "🔥🔥 (소근육/집중력)", playTime: 20,
         desc: "엄마가 몸이 안 좋아 누워 있어야 하는 날, 엎드린 채로 놀아 줄 수 있어요.",
         steps: [
@@ -44,7 +45,7 @@ const playData = [
         relatedToyId: 21
     },
     { 
-        id: "p04", title: "마스킹테이프 거미줄", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p04", title: "마스킹테이프 거미줄", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "마스킹 테이프 (또는 종이테이프)", energyDrain: "🔥🔥 (초집중)", playTime: 15,
         desc: "뛰게 할 수 없는 밤 시간에, 조용히 앉아서 집중하는 놀이예요.",
         steps: [
@@ -57,7 +58,7 @@ const playData = [
         relatedToyId: 21
     },
     { 
-        id: "p05", title: "페트병 마라카스 콘서트", category: "zero", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p05", title: "페트병 마라카스 콘서트", category: "zero", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "빈 500ml 페트병, 쌀알 또는 콩, 순간접착제(또는 글루건)", energyDrain: "🔥🔥 (청각자극/팔운동)", playTime: 10,
         desc: "장난감 소리에 익숙해졌을 때, 곡물이 굴러가는 새 소리로 관심을 끌어요.",
         steps: [
@@ -72,7 +73,7 @@ const playData = [
         relatedToyId: 6
     },
     { 
-        id: "p06", title: "양말 산 무너뜨리기", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p06", title: "양말 산 무너뜨리기", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "돌돌 말아둔 양말 여러 켤레", energyDrain: "🔥🔥🔥 (스트레스 해소)", playTime: 10,
         desc: "빨래를 개다가 같이 놀 수 있어요. 무너뜨리는 걸 정말 좋아해요.",
         steps: [
@@ -85,7 +86,7 @@ const playData = [
         relatedToyId: 37
     },
     { 
-        id: "p07", title: "천장 그림자 극장", category: "zero", targetAge: ['newborn', 'tummy', 'flip', 'crawl', 'stand'], 
+        id: "p07", title: "천장 그림자 극장", category: "zero", targetAge: ['newborn', 'tummy', 'flip', 'crawl', 'stand', 'walk'], 
         targetItem: "스마트폰 플래시", energyDrain: "🔥 (시각추적/진정)", playTime: 15,
         desc: "자기 싫어 칭얼거릴 때, 불을 끄고 천장에 그림자를 보여 주면 차분해져요.",
         steps: [
@@ -113,7 +114,7 @@ const playData = [
 
     // 🏋️ 몸으로 크게 노는 놀이
     { 
-        id: "p09", title: "인간 롤러코스터 (이불 그네)", category: "dad", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p09", title: "인간 롤러코스터 (이불 그네)", category: "dad", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "튼튼한 이불 (어른 두 사람)", energyDrain: "🔥🔥🔥 (어른 둘이 들어요)", playTime: 10,
         desc: "이불에 태워 천천히 흔들어 주는 놀이예요. 아빠와 둘이서 해요.",
         steps: [
@@ -126,7 +127,7 @@ const playData = [
         relatedToyId: 9
     },
     { 
-        id: "p10", title: "빨래 바구니 썰매", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p10", title: "빨래 바구니 썰매", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "플라스틱 빨래 바구니, 수건", energyDrain: "🔥🔥🔥 (아빠가 끌어요)", playTime: 15,
         desc: "바구니에 앉혀 거실을 천천히 끌어 주면 놀이기구를 탄 것처럼 좋아해요.",
         steps: [
@@ -139,7 +140,7 @@ const playData = [
         relatedToyId: 73
     },
     { 
-        id: "p11", title: "거인 발 밟기 놀이", category: "dad", targetAge: ['stand'], 
+        id: "p11", title: "거인 발 밟기 놀이", category: "dad", targetAge: ['stand', 'walk'], 
         targetItem: "아빠의 발", energyDrain: "🔥🔥🔥 (걸음마/균형감각)", playTime: 15,
         desc: "걸음마를 떼기 시작한 아기들에게 아빠 발등은 최고의 에스컬레이터예요.",
         steps: [
@@ -152,7 +153,7 @@ const playData = [
         relatedToyId: 13
     },
     { 
-        id: "p12", title: "욕조 거품 놀이", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p12", title: "욕조 거품 놀이", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "아기용 바스, 욕조", energyDrain: "🔥🔥 (목욕과 같이)", playTime: 15,
         desc: "자기 전 목욕 시간에 거품으로 놀아 주면 목욕을 덜 싫어해요.",
         steps: [
@@ -221,7 +222,7 @@ const playData = [
 
     // 🛌 엄마 방전 (누워서 때우는 눕육아 타임)
     { 
-        id: "p17", title: "엄마 병원 놀이", category: "lieDown", targetAge: ['crawl', 'stand'], 
+        id: "p17", title: "엄마 병원 놀이", category: "lieDown", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "아무 장난감", energyDrain: "0 (엄마는 누워 있어요)", playTime: 20,
         desc: "엄마가 아파 일어나기 힘든 날, 누운 채로 아기에게 돌봄을 받는 놀이예요.",
         steps: [
@@ -234,7 +235,7 @@ const playData = [
         relatedToyId: 45
     },
     { 
-        id: "p18", title: "엄마 등 자동차 길", category: "lieDown", targetAge: ['crawl', 'stand'], 
+        id: "p18", title: "엄마 등 자동차 길", category: "lieDown", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "미니 자동차 장난감 여러 개", energyDrain: "0 (엎드려 있으면 돼요)", playTime: 15,
         desc: "엄마 등이 자동차 길이 돼요. 엎드려 있는 동안 등 마사지도 돼요.",
         steps: [
@@ -273,7 +274,7 @@ const playData = [
         relatedToyId: 67
     },
     { 
-        id: "p21", title: "엄마 머리 미용실", category: "lieDown", targetAge: ['stand'], 
+        id: "p21", title: "엄마 머리 미용실", category: "lieDown", targetAge: ['stand', 'walk'], 
         targetItem: "플라스틱 빗, 헤어롤 (안전한 것)", energyDrain: "0 (누워서 해요)", playTime: 20,
         desc: "플라스틱 빗으로 엄마 머리를 빗겨 주는 놀이예요. 머리카락을 잡아당길 수 있으니 묶고 하세요.",
         steps: [
@@ -394,7 +395,7 @@ const playData = [
 
     // 🤒 아기 진정 (미열/감기/접종 후 껌딱지 모드)
     { 
-        id: "p30", title: "창밖 자동차 카운팅", category: "sick", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p30", title: "창밖 자동차 카운팅", category: "sick", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "거실 창문, 엄마의 나레이션", energyDrain: "0 (창밖만 보면 됨)", playTime: 15,
         desc: "열이 나서 아무것도 안 하려 하고 엄마한테만 안겨 있으려 할 때, 창밖 구경으로 기분을 돌려 줘요.",
         steps: [
@@ -407,7 +408,7 @@ const playData = [
         relatedToyId: 46
     },
     { 
-        id: "p31", title: "물소리 ASMR 멍때리기", category: "sick", targetAge: ['newborn', 'tummy', 'flip', 'crawl', 'stand'], 
+        id: "p31", title: "물소리 ASMR 멍때리기", category: "sick", targetAge: ['newborn', 'tummy', 'flip', 'crawl', 'stand', 'walk'], 
         targetItem: "화장실 세면대 또는 샤워기", energyDrain: "🔥 (안고 서 있어야 함)", playTime: 10,
         desc: "예방접종 뒤 크게 울 때, 물 흐르는 소리를 들려주면 조금씩 가라앉아요.",
         steps: [
@@ -420,7 +421,7 @@ const playData = [
         relatedToyId: 31
     },
     { 
-        id: "p32", title: "거울 속 내 얼굴 스티커 떼기", category: "sick", targetAge: ['crawl', 'stand'], 
+        id: "p32", title: "거울 속 내 얼굴 스티커 떼기", category: "sick", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "전신거울(또는 화장대 거울), 스티커", energyDrain: "0 (제자리 앉아 놀기)", playTime: 20,
         desc: "컨디션이 안 좋아서 장난감 던지고 짜증 낼 때, 제자리에 앉혀두고 집중시키는 놀이.",
         steps: [
@@ -435,7 +436,7 @@ const playData = [
         
     // 🌟 추가 놀이 처방전 킬러 콘텐츠
     { 
-        id: "p33", title: "빨래집게 떼기", category: "lieDown", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p33", title: "빨래집게 떼기", category: "lieDown", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "빨래집게 여러 개, 낡은 티셔츠", energyDrain: "0 (누워 있으면 돼요)", playTime: 20,
         desc: "엄마 옷에 붙은 빨래집게를 떼어 내며 손가락 힘을 길러요. 엄마는 누워 있어도 돼요.",
         steps: [
@@ -448,7 +449,7 @@ const playData = [
         relatedToyId: 5
     },
     { 
-        id: "p34", title: "찍찍이(돌돌이) 청소 반장", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p34", title: "찍찍이(돌돌이) 청소 반장", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "테이프 클리너 (돌돌이)", energyDrain: "🔥 (청소도 돼요)", playTime: 15,
         desc: "청소도 하고 아기와 놀기도 하는 놀이예요. 생각보다 오래 집중해요.",
         steps: [
@@ -461,7 +462,7 @@ const playData = [
         relatedToyId: 21
     },
     { 
-        id: "p35", title: "종이컵 에펠탑 파괴자", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p35", title: "종이컵 에펠탑 파괴자", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "다이소 종이컵 1~2줄", energyDrain: "🔥🔥 (다시 쌓아 줘요)", playTime: 20,
         desc: "종이컵을 높이 쌓아 주면 무너뜨리며 신나 해요. 소리가 크지 않아요.",
         steps: [
@@ -474,7 +475,7 @@ const playData = [
         relatedToyId: 37
     },
     { 
-        id: "p36", title: "인간 김밥 말이", category: "dad", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p36", title: "인간 김밥 말이", category: "dad", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "큰 이불이나 극세사 담요", energyDrain: "🔥🔥🔥🔥 (전신 운동)", playTime: 15,
         desc: "이불에 돌돌 말았다가 풀어 주는 아빠 놀이예요. 풀릴 때 웃음이 자주 터져요.",
         steps: [
@@ -487,7 +488,7 @@ const playData = [
         relatedToyId: 72
     },
     { 
-        id: "p37", title: "내 얼굴 영상 보기", category: "sick", targetAge: ['crawl', 'stand'], 
+        id: "p37", title: "내 얼굴 영상 보기", category: "sick", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "스마트폰 갤러리", energyDrain: "0 (안고 같이 보기)", playTime: 20,
         desc: "아파서 아무것도 하기 싫어할 때, 자기 얼굴이 나오는 짧은 영상은 신기하게 봐요.",
         steps: [
@@ -500,7 +501,7 @@ const playData = [
         relatedToyId: 20
     },
     { 
-        id: "p38", title: "택배 상자 터널", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p38", title: "택배 상자 터널", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "택배 상자, 주먹보다 큰 공", energyDrain: "🔥 (소근육/집중력)", playTime: 15,
         desc: "상자 양쪽을 뚫어 터널을 만들고 큰 공을 굴려 보내요. 휴지심을 통과하는 작은 물건은 삼킬 수 있어 쓰지 않아요.",
         steps: [
@@ -513,7 +514,7 @@ const playData = [
         relatedToyId: 46
     },
     { 
-        id: "p39", title: "이유식 촉감 놀이 (국수 놀이)", category: "poop", targetAge: ['crawl', 'stand'], 
+        id: "p39", title: "이유식 촉감 놀이 (국수 놀이)", category: "poop", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "삶은 소면, 큰 김장 비닐", energyDrain: "🔥🔥🔥 (치울 게 많아요)", playTime: 30,
         desc: "주무르고 밟고 빨아 먹는 촉감놀이예요. 치우는 게 두렵지만 아기는 정말 좋아해요.",
         steps: [
@@ -527,7 +528,7 @@ const playData = [
         relatedToyId: 66
     },
     { 
-        id: "p40", title: "욕조 물 옮기기 대회", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p40", title: "욕조 물 옮기기 대회", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "종이컵 2~3개 또는 아기 물컵", energyDrain: "🔥🔥 (소근육/집중)", playTime: 15,
         desc: "목욕 시간을 10분 더 벌어주는 놀이예요. 컵으로 물을 옮기는 것만으로 한참을 붙어 있어요.",
         steps: [
@@ -541,7 +542,7 @@ const playData = [
         relatedToyId: 90
     },
     { 
-        id: "p41", title: "거품 수염 아저씨", category: "zero", targetAge: ['stand'], 
+        id: "p41", title: "거품 수염 아저씨", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "아기 바스 거품, 욕실 거울", energyDrain: "🔥 (거울 반응/웃음)", playTime: 10,
         desc: "목욕을 거부하는 아기를 욕실로 들이는 데 제일 잘 먹히는 방법이에요.",
         steps: [
@@ -584,7 +585,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p44", title: "테이크아웃 컵 빨대 꽂기", category: "zero", targetAge: ['stand'], 
+        id: "p44", title: "테이크아웃 컵 빨대 꽂기", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "카페 플라스틱 컵(뚜껑 포함), 빨대 여러 개", energyDrain: "🔥🔥 (소근육 핀셋 훈련)", playTime: 20,
         desc: "카페에 다녀온 날, 뚜껑의 작은 구멍에 빨대를 꽂으며 오래 집중해요.",
         steps: [
@@ -597,7 +598,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p45", title: "빨래건조대 비밀 아지트", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p45", title: "빨래건조대 비밀 아지트", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "빨래건조대, 큰 이불, 랜턴(옵션)", energyDrain: "🔥🔥 (상상력 자극)", playTime: 30,
         desc: "빨래 걷기 귀찮은 날, 그냥 그 위에 이불을 덮어버리세요. 최고의 텐트가 돼요.",
         steps: [
@@ -610,7 +611,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p46", title: "지퍼 올리고 내리기 놀이", category: "zero", targetAge: ['stand'], 
+        id: "p46", title: "지퍼 올리고 내리기 놀이", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "지퍼가 큰 패딩이나 가방", energyDrain: "🔥 (소근육/원인결과 인지)", playTime: 15,
         desc: "외출 준비할 때 엄마 가방 지퍼만 만지작거리는 아기들을 위한 맞춤형 놀이.",
         steps: [
@@ -623,7 +624,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p47", title: "휴지심 뿅망치 벽 부수기", category: "zero", targetAge: ['stand'], 
+        id: "p47", title: "휴지심 뿅망치 벽 부수기", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "휴지심 여러 개, 테이프, 스펀지 칼(또는 몽둥이)", energyDrain: "🔥🔥🔥 (스트레스/대근육)", playTime: 20,
         desc: "에너지가 넘쳐서 물건을 던지기 시작할 때, 마음껏 부술 수 있는 벽을 만들어줘요.",
         steps: [
@@ -636,7 +637,7 @@ const playData = [
         relatedToyId: 93
     },
     { 
-        id: "p48", title: "박스테이프 거미줄 농구장", category: "dad", targetAge: ['stand'], 
+        id: "p48", title: "박스테이프 거미줄 농구장", category: "dad", targetAge: ['stand', 'walk'], 
         targetItem: "투명 박스테이프, 양말공이나 가벼운 볼풀공", energyDrain: "🔥🔥🔥🔥 (어깨/투구 훈련)", playTime: 20,
         desc: "비 와서 밖에서 못 뛰어놀 때, 방문 틀 하나로 끝내는 아빠의 실내 체육관.",
         steps: [
@@ -662,7 +663,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p50", title: "거대 비닐 풍선 샌드백", category: "dad", targetAge: ['stand'], 
+        id: "p50", title: "거대 비닐 풍선 샌드백", category: "dad", targetAge: ['stand', 'walk'], 
         targetItem: "투명 김장 비닐 1장, 테이프", energyDrain: "🔥🔥🔥🔥 (펀치/발차기 방전)", playTime: 20,
         desc: "미세먼지 최악인 날, 집에서 땀 뻘뻘 흘리게 만드는 대근육 놀이.",
         steps: [
@@ -701,7 +702,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p53", title: "욕실 두부 · 미역 촉감 놀이", category: "poop", targetAge: ['crawl', 'stand'], 
+        id: "p53", title: "욕실 두부 · 미역 촉감 놀이", category: "poop", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "불린 미역 또는 유통기한 지난 두부, 욕조", energyDrain: "🔥🔥🔥 (치울 게 많아요)", playTime: 30,
         desc: "따뜻하게 데운 두부나 불린 미역을 주무르는 촉감 놀이예요. 욕실에서 하면 치우기 쉬워요.",
         steps: [
@@ -727,7 +728,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p55", title: "야광별 멍때리기 캠핑", category: "sick", targetAge: ['flip', 'crawl', 'stand'], 
+        id: "p55", title: "야광별 멍때리기 캠핑", category: "sick", targetAge: ['flip', 'crawl', 'stand', 'walk'], 
         targetItem: "다이소 야광 스티커, 안방", energyDrain: "0 (안고 진정시키기)", playTime: 15,
         desc: "낯선 게 많아 예민한 시기, 불을 끄고 야광별을 보며 같이 쉬어요.",
         steps: [
@@ -740,7 +741,7 @@ const playData = [
         relatedToyId: 15
     },
     { 
-        id: "p56", title: "얼음 땡 차가워 촉감놀이", category: "sick", targetAge: ['crawl', 'stand'],
+        id: "p56", title: "얼음 땡 차가워 촉감놀이", category: "sick", targetAge: ['crawl', 'stand', 'walk'],
         targetItem: "지퍼백 2장, 각얼음 3~4개, 수건", energyDrain: "🔥 (시선 분산)", playTime: 10,
         desc: "짜증이 날 때 차가운 감촉으로 시선을 돌려요. 얼음은 꼭 봉지 안에만 둬요.",
         steps: [
@@ -766,7 +767,7 @@ const playData = [
         relatedToyId: 41
     },
     { 
-        id: "p58", title: "러닝홈 문짝 택배 배달원", category: "toy", targetAge: ['stand'], 
+        id: "p58", title: "러닝홈 문짝 택배 배달원", category: "toy", targetAge: ['stand', 'walk'], 
         targetItem: "러닝홈 문짝, 양말이나 작은 공", energyDrain: "🔥🔥🔥 (서서 쪼그려 앉기 스쿼트)", playTime: 20,
         desc: "러닝홈 문짝으로 까꿍 놀이 대신 앉았다 일어서기를 하게 해요.",
         steps: [
@@ -792,7 +793,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p60", title: "이불 썰매장 (거실 바닥 청소)", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p60", title: "이불 썰매장 (거실 바닥 청소)", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "도톰한 수건이나 이불", energyDrain: "🔥🔥🔥 (아빠 허리를 써요)", playTime: 15, 
         desc: "바구니 썰매의 응용 버전. 거실 바닥 물걸레질을 핑계로 아기와 놀아줘요.", 
         steps: [
@@ -816,7 +817,7 @@ const playData = [
         relatedToyId: 46 
     },
     { 
-        id: "p62", title: "쌀통 숨바꼭질", category: "zero", targetAge: ['stand'], 
+        id: "p62", title: "쌀통 숨바꼭질", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "쟁반, 쌀 한 컵, 작은 장난감", energyDrain: "🔥🔥 (촉감/소근육)", playTime: 20, 
         desc: "모래놀이 대신 집에서 할 수 있는 촉감 놀이예요.", 
         steps: [
@@ -829,7 +830,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p63", title: "창문 거품 스케치북", category: "zero", targetAge: ['stand'], 
+        id: "p63", title: "창문 거품 스케치북", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "아기용 바스 거품", energyDrain: "🔥🔥 (서서 놀기)", playTime: 20, 
         desc: "목욕 전 화장실이나 베란다 유리창에 거품을 칠해 마음껏 그림을 그리게 해요.", 
         steps: [
@@ -841,7 +842,7 @@ const playData = [
         relatedToyId: 42 
     },
     { 
-        id: "p64", title: "발바닥 비행기", category: "lieDown", targetAge: ['stand'], 
+        id: "p64", title: "발바닥 비행기", category: "lieDown", targetAge: ['stand', 'walk'], 
         targetItem: "엄마 발", energyDrain: "🔥", playTime: 10, 
         desc: "누워서 다리만 위로 뻗어 아기가 서서 조종하게 만드는 놀이.", 
         steps: [
@@ -853,7 +854,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p65", title: "페트병 볼링", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p65", title: "페트병 볼링", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "빈 생수병 3~5개, 볼풀공", energyDrain: "🔥🔥 (목표 조준)", playTime: 15, 
         desc: "다 마신 페트병만 세워 두면 거실에서 볼링을 할 수 있어요.", 
         steps: [
@@ -866,19 +867,20 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p66", title: "손전등 귀신 잡기", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p66", title: "손전등 귀신 잡기", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "손전등(스마트폰 플래시)", energyDrain: "🔥🔥🔥 (추격전)", playTime: 15, 
         desc: "불 끄고 자야 하는데 안 잘 때 불을 끄는 대신 손전등으로 유인해요.", 
         steps: [
             "1. 방 불을 다 끄고 스마트폰 플래시를 켜요.", 
             "2. 바닥에 빛을 쏘고 요리조리 움직이며 아기가 빛을 잡으러 기어오게 해요.", 
-            "3. 고양이 낚시질하듯 이리저리 에너지를 쏙 뺀 뒤 자연스럽게 침대에 눕혀요."
+            "3. 고양이 낚시질하듯 이리저리 에너지를 쏙 뺀 뒤 자연스럽게 침대에 눕혀요.",
+            "4. (안전) 걷는 아이는 어두우면 부딪히기 쉬워요. 걷기 시작했으면 작은 불 하나는 켜 두고, 빛은 침대와 매트 쪽으로만 보내요."
         ], 
         dadRole: "플래시로 천천히 길 만들어 주기", 
         relatedToyId: null 
     },
     { 
-        id: "p67", title: "냄비 드럼 연주회", category: "zero", targetAge: ['stand'], 
+        id: "p67", title: "냄비 드럼 연주회", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "안 깨지는 냄비, 실리콘 주걱", energyDrain: "🔥🔥 (리듬/스트레스 해소)", playTime: 20, 
         desc: "층간소음 걱정이 덜한 낮에 해 보세요. 냄비와 주걱만 내어 주면 악기가 돼요.", 
         steps: [
@@ -914,7 +916,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p70", title: "몸에 붙은 스티커 떼기", category: "sick", targetAge: ['stand'], 
+        id: "p70", title: "몸에 붙은 스티커 떼기", category: "sick", targetAge: ['stand', 'walk'], 
         targetItem: "스티커북", energyDrain: "0 (초집중)", playTime: 20, 
         desc: "약 먹기 싫어하거나 짜증 낼 때, 아기 손등이나 발등에 스티커를 붙여 시선을 분산시켜요.", 
         steps: [
@@ -926,7 +928,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p71", title: "욕실 벽 물총 과녁 맞추기", category: "bath-care", targetAge: ['stand'], 
+        id: "p71", title: "욕실 벽 물총 과녁 맞추기", category: "bath-care", targetAge: ['stand', 'walk'], 
         targetItem: "물총(또는 샴푸통), 욕실", energyDrain: "🔥🔥 (조준 훈련)", playTime: 20, 
         desc: "목욕하고 안 나오려 할 때, 물총으로 과녁을 맞히며 실컷 놀고 나오게 해요.", 
         steps: [
@@ -938,7 +940,7 @@ const playData = [
         relatedToyId: 90 
     },
     { 
-        id: "p72", title: "두루마리 휴지 풀기", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p72", title: "두루마리 휴지 풀기", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "반쯤 남은 두루마리 휴지", energyDrain: "🔥 (치우면 끝)", playTime: 10, 
         desc: "두루마리 휴지를 마음껏 풀어 보게 해요. 다 풀면 뭉쳐서 청소할 때 써요.", 
         steps: [
@@ -950,7 +952,7 @@ const playData = [
         relatedToyId: null 
     },
     { 
-        id: "p73", title: "어둠 속 소리 숨바꼭질", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p73", title: "어둠 속 소리 숨바꼭질", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "코코지 하우스(또는 핸드폰 동요), 이불", energyDrain: "🔥🔥 (청각 집중/추리)", playTime: 20,
         desc: "청각이 예민해지는 시기, 눈으로 찾는 게 아니라 귀로 찾는 숨바꼭질이에요.",
         steps: [
@@ -989,7 +991,7 @@ const playData = [
         relatedToyId: 96
     },
     { 
-        id: "p76", title: "말랑 지퍼백 촉감 놀이", category: "zero", targetAge: ['crawl', 'stand'],
+        id: "p76", title: "말랑 지퍼백 촉감 놀이", category: "zero", targetAge: ['crawl', 'stand', 'walk'],
         targetItem: "두꺼운 지퍼백 2장, 물, 식용유, 식용색소 한 방울, 박스테이프", energyDrain: "🔥🔥 (촉감·집중)", playTime: 20,
         desc: "바닥이나 창문에 붙여두면 손바닥으로 꾹꾹 누르며 한참 들여다봐요. 흘릴 것도 치울 것도 없어요.",
         steps: [
@@ -1028,7 +1030,7 @@ const playData = [
         relatedToyId: 99
     },
     { 
-        id: "p79", title: "공사장 모래 싣기", category: "toy", targetAge: ['stand'], 
+        id: "p79", title: "공사장 모래 싣기", category: "toy", targetAge: ['stand', 'walk'], 
         targetItem: "포크레인 장난감, 뻥튀기 (또는 볼풀공)", energyDrain: "🔥🔥 (집중/역할놀이)", playTime: 30,
         desc: "비싼 중장비 장난감, 허공에 헛삽질만 하지 말고 진짜 실어 나를 걸 주세요.",
         steps: [
@@ -1041,7 +1043,7 @@ const playData = [
         relatedToyId: 100
     },
     { 
-        id: "p80", title: "엄마 손 등 마사지", category: "lieDown", targetAge: ['crawl', 'stand'], 
+        id: "p80", title: "엄마 손 등 마사지", category: "lieDown", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "엄마 손 (이불 · 쿠션은 덮지 않아요)", energyDrain: "0 (편안하게)", playTime: 15,
         desc: "엎드린 아기 등을 손바닥으로 천천히 쓸어 주면 편안해해요.",
         steps: [
@@ -1054,7 +1056,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p81", title: "우산 속 빗소리 텐트", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p81", title: "우산 속 빗소리 텐트", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "큰 우산(투명 추천), 분무기", energyDrain: "🔥 (시각/청각/낭만)", playTime: 15,
         desc: "비 오는 날, 집 안에서 우산 쓰고 빗소리를 듣는 놀이예요.",
         steps: [
@@ -1106,7 +1108,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p85", title: "요거트 핑거페인팅", category: "poop", targetAge: ['crawl', 'stand'], 
+        id: "p85", title: "요거트 핑거페인팅", category: "poop", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "아기용 무가당 요거트, 김장 비닐", energyDrain: "🔥🔥🔥 (치울 게 많아요)", playTime: 20,
         desc: "물감 대신 요거트로 하는 촉감놀이예요. 입에 들어가도 괜찮아요.",
         steps: [
@@ -1145,7 +1147,7 @@ const playData = [
         relatedToyId: 46
     },
     { 
-        id: "p88", title: "페트병 마이크 가수왕", category: "zero", targetAge: ['stand'], 
+        id: "p88", title: "페트병 마이크 가수왕", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "빈 생수병", energyDrain: "🔥 (발성 연습)", playTime: 10,
         desc: "옹알이가 많아질 때, 자기 목소리가 울리는 걸 들려줘요.",
         steps: [
@@ -1171,7 +1173,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p90", title: "무한 종이 찢기", category: "zero", targetAge: ['stand'], 
+        id: "p90", title: "무한 종이 찢기", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "안 보는 잡지, 전단지", energyDrain: "🔥🔥 (스트레스/소근육)", playTime: 15,
         desc: "손에 잡히는 책을 다 찢을 때, 찢어도 되는 종이를 내어줘요.",
         steps: [
@@ -1184,7 +1186,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p91", title: "장난감 인질 구출 작전", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p91", title: "장난감 인질 구출 작전", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "종이테이프(마스킹 테이프), 미니카 또는 작은 인형", energyDrain: "🔥🔥 (소근육/초집중)", playTime: 20,
         desc: "테이프로 감은 장난감을 떼어 내며 손가락을 많이 써요. 한참 집중해요.",
         steps: [
@@ -1210,7 +1212,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p93", title: "종이컵 속 간식 찾기", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p93", title: "종이컵 속 간식 찾기", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "종이컵 여러 개, 떡뻥", energyDrain: "🔥🔥 (두뇌 발달/추리)", playTime: 20,
         desc: "종이컵 밑에 떡뻥을 숨기고 섞어서 찾게 해요. 어디 있는지 지켜보는 힘이 자라요.",
         steps: [
@@ -1251,7 +1253,7 @@ const playData = [
 
     // 놀이 p96 ~ p100
     { 
-        id: "p96", title: "양말 애벌레 구출 작전", category: "zero", targetAge: ['crawl', 'stand'], 
+        id: "p96", title: "양말 애벌레 구출 작전", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "아빠의 긴 목양말, 작은 장난감 2~3개", energyDrain: "🔥🔥 (양손 협응/소근육)", playTime: 15,
         desc: "긴 양말 속에 넣은 장난감을 손을 넣어 꺼내는 놀이예요.",
         steps: [
@@ -1264,7 +1266,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p97", title: "휴지심 메가폰 옹알이", category: "zero", targetAge: ['stand'], 
+        id: "p97", title: "휴지심 메가폰 옹알이", category: "zero", targetAge: ['stand', 'walk'], 
         targetItem: "다 쓴 키친타월 심 (또는 긴 휴지심)", energyDrain: "🔥 (언어 발달/발성)", playTime: 10,
         desc: "말이 트이려고 할 때, 휴지심에 대고 말하면 소리가 울려서 옹알이를 더 해요.",
         steps: [
@@ -1277,7 +1279,7 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p98", title: "엄마 산 오르기", category: "lieDown", targetAge: ['crawl', 'stand'], 
+        id: "p98", title: "엄마 산 오르기", category: "lieDown", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "엄마의 푹신한 몸, 애착 인형", energyDrain: "0 (엎드려 있으면 돼요)", playTime: 20,
         desc: "기어오르기 좋아하는 아기에게 엄마 몸을 산처럼 내어 주는 놀이예요. 엄마는 엎드려 있기만 하면 돼요.",
         steps: [
@@ -1290,20 +1292,20 @@ const playData = [
         relatedToyId: null
     },
     { 
-        id: "p99", title: "어둠 속 플래시 그림자 사냥", category: "dad", targetAge: ['crawl', 'stand'], 
+        id: "p99", title: "어둠 속 플래시 그림자 사냥", category: "dad", targetAge: ['crawl', 'stand', 'walk'], 
         targetItem: "스마트폰 플래시", energyDrain: "🔥🔥🔥 (시각 추적/스피드)", playTime: 15,
-        desc: "불 끈 방에서 플래시 빛을 잡으러 기어 다니는 놀이예요.",
+        desc: "불 끈 방에서 플래시 빛을 잡으러 쫓아다니는 놀이예요.",
         steps: [
             "1. 방 불을 모두 끄고, 아빠가 스마트폰 플래시만 켜요.",
             "2. 빛을 바닥에 쏘고 아기 앞으로 천천히 움직이다가 휙 도망가요.",
             "3. 아기가 빛을 잡으러 다다다닥 돌진하며 에너지를 다 써요.",
-            "4. (안전) 벽에 부딪히지 않게 빛의 방향을 매트 안쪽으로만 유도하세요."
+            "4. (안전) 벽에 부딪히지 않게 빛의 방향을 매트 안쪽으로만 유도하세요. 걷는 아이와 할 때는 작은 불 하나는 켜 두세요."
         ],
         dadRole: "플래시를 천천히 움직여 주기",
         relatedToyId: null
     },
     { 
-        id: "p100", title: "욕실 벽 치약 그림 그리기", category: "bath-care", targetAge: ['stand'], 
+        id: "p100", title: "욕실 벽 치약 그림 그리기", category: "bath-care", targetAge: ['stand', 'walk'], 
         targetItem: "아기용 무불소 치약 (또는 아기 거품 비누), 안 쓰는 칫솔", energyDrain: "🔥🔥 (서서 집중/소근육)", playTime: 20,
         desc: "목욕 물 받기 전 시간 때우기 좋아요. 다 놀고 물을 뿌리면 거품과 함께 씻겨 내려가요.",
         steps: [
@@ -1313,6 +1315,417 @@ const playData = [
             "4. 실컷 놀고 나면 샤워기로 물을 뿌려 한 번에 씻어 내요. (안전) 거품 묻은 바닥은 미끄러워요. 미끄럼 방지 매트 위에서 하세요."
         ],
         dadRole: "놀이 끝난 후 샤워기로 타일 구석구석 치약 잔해 씻어내기",
+        relatedToyId: null
+    },
+
+    // ==========================================
+    // 👣 혼자 걷는 아이 (13개월~) — 빌드 267
+    //   돌이 지나도 '잡고 서기' 놀이만 있었다. 걷고 · 따라 하고 · 심부름하는 아이에게 맞춘 놀이.
+    //   ⚠️ 작은 물건은 휴지심 기준(안에 쏙 들어가면 삼킬 수 있다) · 끈 · 비닐 · 물은 늘 곁에서.
+    //      '두뇌 발달' 같은 효과 말은 쓰지 않는다. 무엇을 하는지만 적는다.
+    // ==========================================
+    {
+        id: "p101", title: "테이프 길 따라 걷기", category: "zero", targetAge: ['walk'],
+        targetItem: "마스킹 테이프 (또는 종이테이프)", energyDrain: "🔥🔥 (길 따라 걷기)", playTime: 15,
+        desc: "혼자 걷기 시작한 아이에게 바닥에 길을 붙여 주면, 그 길을 벗어나지 않으려고 한 발 한 발 애써요.",
+        steps: [
+            "1. 거실 바닥에 마스킹 테이프로 곧은 길을 2~3m 붙여요. 익숙해지면 지그재그나 구불구불한 길도 만들어요.",
+            "2. 엄마가 먼저 테이프 위를 천천히 걸어 보여 줘요.",
+            "3. 길 끝에 좋아하는 인형을 두고 '인형한테 가 볼까?' 하면 길을 따라 걸어와요.",
+            "4. 두 발로 폴짝 뛸 수 있게 되면 테이프를 짧게 여러 줄 붙여 하나씩 뛰어넘게 해요.",
+            "5. (안전) 양말을 신으면 미끄러워요. 맨발로 해요."
+        ],
+        dadRole: "퇴근 후 새 길 하나 붙여 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p102", title: "택배 상자 밀고 배달 가기", category: "zero", targetAge: ['stand', 'walk'],
+        targetItem: "튼튼한 택배 상자, 그림책 몇 권, 인형", energyDrain: "🔥🔥🔥 (밀면서 걷기)", playTime: 15,
+        desc: "그림책을 넣어 묵직하게 만든 상자는 밀어도 휙 미끄러지지 않아요. 걸음마를 막 뗀 아이가 짚고 밀며 걷기 좋아요.",
+        steps: [
+            "1. 아이 허리쯤 오는 택배 상자에 그림책 몇 권을 넣어 묵직하게 만들어요. 테이프 끝은 안쪽으로 접어요.",
+            "2. 상자에 인형을 태우고 '곰돌이 배달 가요~' 하며 밀어 보게 해요.",
+            "3. 방 끝에 도착할 곳을 정해 두고, 도착하면 인형을 내려 준 뒤 다시 출발해요.",
+            "4. 너무 잘 밀려서 아이가 앞으로 쏠리면 책을 더 넣고, 안 밀리면 매트 말고 맨바닥에서 해요.",
+            "5. (안전) 문턱 · 현관 쪽으로는 가지 않게 길을 열어 주세요."
+        ],
+        dadRole: "상자 튼튼하게 테이프 감아 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p103", title: "동물 흉내 걷기", category: "dad", targetAge: ['walk'],
+        targetItem: "없어요 (동물 그림책이 있으면 좋아요)", energyDrain: "🔥🔥🔥 (온몸을 써요)", playTime: 10,
+        desc: "오리처럼 뒤뚱뒤뚱, 곰처럼 엉금엉금. 아빠가 먼저 하면 따라 하다가 깔깔 웃어요.",
+        steps: [
+            "1. 아빠가 '오리 간다~' 하며 쪼그려 앉은 채 뒤뚱뒤뚱 걸어요.",
+            "2. 다음은 곰처럼 손발을 바닥에 짚고 엉금엉금, 펭귄처럼 팔을 몸에 붙이고 종종걸음.",
+            "3. 아이가 따라 하면 '꽥꽥' '어흥' 소리도 같이 내 줘요. 동물 그림책을 펼쳐 두고 고르게 해도 좋아요.",
+            "4. 두 발로 뛸 수 있게 되면 토끼 깡충도 넣어요. 걷는 게 아직 서툴면 한 가지만 천천히 해요."
+        ],
+        dadRole: "제일 우스운 동물 맡기",
+        relatedToyId: null
+    },
+    {
+        id: "p104", title: "노래 멈추면 얼음!", category: "zero", targetAge: ['walk'],
+        targetItem: "스마트폰 동요", energyDrain: "🔥🔥🔥 (춤추다 멈추기)", playTime: 10,
+        desc: "신나게 춤추다가 노래가 멈추면 그대로 멈춰요. 처음엔 못 멈춰도 엄마가 '얼음!' 하고 굳는 걸 보며 따라 해요.",
+        steps: [
+            "1. 아이가 좋아하는 동요를 틀고 같이 몸을 흔들어요.",
+            "2. 노래를 갑자기 멈추고 엄마가 '얼음!' 하며 우스운 자세로 굳어요.",
+            "3. 다시 틀면서 '땡!' 하고 춤을 이어 가요. 몇 번 하면 노래가 멈출 때 아이가 엄마를 쳐다봐요.",
+            "4. (안전) 소파 · 탁자 모서리에서 떨어진 넓은 곳에서 해요."
+        ],
+        dadRole: "노래 껐다 켰다 하는 담당",
+        relatedToyId: null
+    },
+    {
+        id: "p105", title: "다리 벌려 공 주고받기", category: "zero", targetAge: ['stand', 'walk'],
+        targetItem: "말랑한 공 (볼풀공이나 양말공)", energyDrain: "🔥 (앉아서 해요)", playTime: 10,
+        desc: "마주 앉아 다리를 벌리고 공을 굴려 주고받아요. 주고받는 차례를 처음 익히는 놀이예요.",
+        steps: [
+            "1. 아이와 마주 앉아 둘 다 다리를 V자로 벌려요. 공이 밖으로 덜 나가요.",
+            "2. '공 간다~' 하며 천천히 굴려 줘요.",
+            "3. 아이가 밀어서 돌려보내면 '엄마한테 왔다!' 하고 반겨 줘요.",
+            "4. 잘 주고받으면 조금씩 뒤로 물러나요. 걷게 되면 서서 굴리거나 발로 밀어 보게 해요."
+        ],
+        dadRole: "멀리 굴러간 공 주워 오기",
+        relatedToyId: null
+    },
+    {
+        id: "p106", title: "빨래 바구니 골대 공 차기", category: "dad", targetAge: ['walk'],
+        targetItem: "빨래 바구니, 말랑한 공", energyDrain: "🔥🔥🔥 (걷다가 차기)", playTime: 15,
+        desc: "바구니를 옆으로 눕히면 골대가 돼요. 처음엔 발로 밀어 넣기만 해도 골인으로 쳐 주세요.",
+        steps: [
+            "1. 빨래 바구니를 옆으로 눕혀 벽 쪽에 두고 골대로 써요.",
+            "2. 아이 발 앞에 공을 두고 아빠가 먼저 툭 차서 넣어 보여 줘요.",
+            "3. 아이가 발로 밀어 넣으면 '골인!' 하고 크게 반겨 줘요. 차다가 넘어지기 쉬우니 처음엔 손을 잡아 줘요.",
+            "4. 익숙해지면 골대를 조금씩 멀리 두거나 아빠가 골키퍼를 해요.",
+            "5. (안전) 딱딱한 공은 쓰지 않아요. 매트 위에서 해요."
+        ],
+        dadRole: "골키퍼 하다가 일부러 놓치기",
+        relatedToyId: null
+    },
+    {
+        id: "p107", title: "아빠 말 타기", category: "dad", targetAge: ['walk'],
+        targetItem: "푹신한 매트", energyDrain: "🔥🔥🔥🔥 (아빠 무릎과 허리)", playTime: 10,
+        desc: "아빠가 엎드려 말이 되고 아이가 등에 타요. 아빠가 움직일 때마다 꼭 붙잡고 웃어요.",
+        steps: [
+            "1. 매트 위에서 아빠가 네발로 엎드려요.",
+            "2. 엄마가 아이를 아빠 등에 앉히고, 아빠 옷을 두 손으로 잡게 해요.",
+            "3. 아빠가 '이랴~' 소리에 맞춰 천천히 기어가요. 가끔 살짝만 흔들어요.",
+            "4. (안전) 처음엔 엄마가 옆에서 아이 허리를 잡아 주세요. 떨어지기 쉬우니 매트 위에서만, 천천히 해요."
+        ],
+        dadRole: "튼튼한 말 되기 (무릎이 아프면 수건을 깔아요)",
+        relatedToyId: null
+    },
+    {
+        id: "p108", title: "아빠 다리 미끄럼틀", category: "dad", targetAge: ['stand', 'walk'],
+        targetItem: "소파 (등을 기댈 곳)", energyDrain: "🔥🔥 (오르고 내려오기)", playTime: 10,
+        desc: "아빠가 무릎을 세우면 허벅지가 미끄럼틀이 돼요. 내려오면 또 올라가려고 해요.",
+        steps: [
+            "1. 아빠가 매트에 앉아 소파에 등을 기대고 무릎을 세워요.",
+            "2. 아이를 무릎 꼭대기에 앉히고 두 손을 잡아 줘요.",
+            "3. '출발~' 하면 허벅지를 타고 아빠 배까지 스르륵 미끄러져 내려와요.",
+            "4. 도착하면 꼭 안아 주고 다시 무릎 위로 올려 줘요. 혼자 올라오려고 하면 기다려 줘요.",
+            "5. (안전) 내려오는 동안 손은 끝까지 잡고 있어요."
+        ],
+        dadRole: "미끄럼틀 되어 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p109", title: "아빠가 잡으러 간다", category: "dad", targetAge: ['walk'],
+        targetItem: "없어요", energyDrain: "🔥🔥🔥🔥 (도망가고 잡히기)", playTime: 10,
+        desc: "아빠가 '잡으러 간다~' 하고 천천히 쫓아가면 소리 지르며 도망가요. 잡히는 순간을 제일 좋아해요.",
+        steps: [
+            "1. 아빠가 무릎으로 걷거나 엉금엉금 기며 '잡으러 간다~' 하고 천천히 쫓아가요.",
+            "2. 아이가 도망가면 일부러 몇 번 놓쳐 줘요.",
+            "3. 잡으면 꼭 안고 살짝 간지럼을 태운 뒤 '이번엔 네가 잡아 봐!' 하고 바꿔요.",
+            "4. (안전) 가구 모서리 쪽으로 몰지 말고 거실 가운데서 해요. 간지럼은 짧게, 싫어하면 바로 멈춰요."
+        ],
+        dadRole: "느린 술래 되기",
+        relatedToyId: null
+    },
+    {
+        id: "p110", title: "커튼 뒤 숨바꼭질", category: "zero", targetAge: ['stand', 'walk'],
+        targetItem: "커튼 (또는 문 뒤)", energyDrain: "🔥🔥 (찾아다니기)", playTime: 10,
+        desc: "까꿍 다음은 숨바꼭질이에요. 발끝이 보이게 숨으면 금방 찾아내고 뿌듯해해요.",
+        steps: [
+            "1. 아이가 보는 앞에서 '엄마 숨는다~' 하고 커튼 뒤로 들어가요. 발은 보이게 둬요.",
+            "2. '엄마 어디 있지?' 하고 소리를 내 주면 아이가 찾아와요.",
+            "3. 커튼을 걷으면 '찾았다!' 하고 같이 웃어요.",
+            "4. 익숙해지면 아이가 숨게 해요. 다 보여도 '어디 갔지?' 하고 모르는 척해 주세요.",
+            "5. (안전) 블라인드 줄이나 커튼 끈이 늘어져 있으면 먼저 손 안 닿는 높이로 묶어 두세요."
+        ],
+        dadRole: "모르는 척하며 오래 찾기",
+        relatedToyId: null
+    },
+    {
+        id: "p111", title: "곰돌이 어디 있니?", category: "zero", targetAge: ['walk'],
+        targetItem: "인형 하나", energyDrain: "🔥🔥 (돌아다니며 찾기)", playTime: 15,
+        desc: "인형을 집 안 여기저기 숨기고 같이 찾으러 다녀요. 걸어서 찾는 놀이라 집 안을 몇 바퀴씩 돌아요.",
+        steps: [
+            "1. 아이가 보는 앞에서 인형을 쿠션 밑에 반쯤 보이게 숨겨요.",
+            "2. '곰돌이 어디 있니?' 하고 같이 찾으러 가요. 찾으면 '여기 있었네!' 하고 안아 줘요.",
+            "3. 익숙해지면 아이가 안 볼 때 숨겨요. 처음엔 귀나 발이 보이게 둬요.",
+            "4. '부엌에 있나?' '침대에 있나?' 하고 곳곳의 이름을 같이 말해 줘요.",
+            "5. (안전) 서랍장 위처럼 올라가야 닿는 곳에는 숨기지 마세요."
+        ],
+        dadRole: "퇴근 후 새로운 곳에 숨겨 두기",
+        relatedToyId: null
+    },
+    {
+        id: "p112", title: "가져다줄래? 심부름 놀이", category: "zero", targetAge: ['walk'],
+        targetItem: "집에 있는 물건 (기저귀, 공, 신발)", energyDrain: "🔥🔥 (왔다 갔다)", playTime: 10,
+        desc: "'기저귀 가져다줄래?' 하면 뿌듯한 얼굴로 들고 와요. 아이에게는 작은 심부름 하나가 큰일이에요.",
+        steps: [
+            "1. 눈에 보이는 가까운 물건부터 골라요. '공 가져다줄래?' 하며 손으로 가리켜 줘요.",
+            "2. 가져오면 '고마워!' 하고 받아 줘요.",
+            "3. 익숙해지면 다른 방에 있는 물건을, 가리키지 않고 말로만 부탁해요.",
+            "4. 다른 걸 가져와도 '이것도 고마워' 하고 받은 뒤 같이 찾으러 가요.",
+            "5. (안전) 무겁거나 깨지는 물건, 약 · 세제 근처에 있는 물건은 부탁하지 않아요."
+        ],
+        dadRole: "아빠 양말 심부름 부탁하고 크게 고마워하기",
+        relatedToyId: null
+    },
+    {
+        id: "p113", title: "누워서 코코코 놀이", category: "lieDown", targetAge: ['walk'],
+        targetItem: "없어요", energyDrain: "0 (누워서 말만 해요)", playTime: 10,
+        desc: "'코코코코~ 눈!' 하면 눈을 짚는 놀이예요. 엄마는 누운 채로 하고, 아이는 몸 이름을 하나씩 알아 가요.",
+        steps: [
+            "1. 엄마는 편하게 눕고 아이를 옆이나 배 위에 앉혀요.",
+            "2. 엄마 코를 톡톡 짚으며 '코코코코~' 하다가 '눈!' 하고 눈을 짚어요.",
+            "3. 처음엔 엄마 얼굴로 보여 주고, 익숙해지면 아이가 자기 얼굴을 짚게 해요.",
+            "4. 틀려도 괜찮아요. '어? 거긴 입이네!' 하고 같이 웃어요."
+        ],
+        dadRole: "일부러 틀리게 짚어서 웃기기",
+        relatedToyId: null
+    },
+    {
+        id: "p114", title: "이불 속 엄마 찾기", category: "lieDown", targetAge: ['stand', 'walk'],
+        targetItem: "얇은 이불", energyDrain: "0 (누워 있으면 돼요)", playTime: 15,
+        desc: "엄마가 이불을 덮고 누워 있으면 아이가 이불을 걷으러 와요. 엄마는 계속 누워 있어도 돼요.",
+        steps: [
+            "1. 엄마가 매트에 누워 얇은 이불을 머리까지 덮어요. 손 한쪽은 밖으로 내놓아요.",
+            "2. 이불 속에서 '엄마 어디 갔지~?' 하고 말해요.",
+            "3. 아이가 이불을 걷으면 '찾았다!' 하고 반겨 준 뒤 다시 덮어요.",
+            "4. 아이를 이불 속으로 불러 같이 숨어도 좋아요. (안전) 아이가 들어오면 아이 얼굴은 이불 밖에 두세요."
+        ],
+        dadRole: "아빠도 이불 속에 같이 숨기",
+        relatedToyId: null
+    },
+    {
+        id: "p115", title: "엄마 무릎 터널", category: "lieDown", targetAge: ['walk'],
+        targetItem: "없어요", energyDrain: "0 (누워서 무릎만 세워요)", playTime: 10,
+        desc: "엄마가 누워 무릎을 세우면 그 밑이 터널이 돼요. 몸을 숙여 지나가기를 몇 번이고 해요.",
+        steps: [
+            "1. 엄마는 매트에 등을 대고 누워 무릎을 세워요.",
+            "2. '칙칙폭폭 기차가 지나가요~' 하며 무릎 밑으로 아이를 불러요.",
+            "3. 아이가 지나가면 '터널 통과!' 하고, 다음엔 무릎을 낮췄다 높였다 해요.",
+            "4. 아빠가 있으면 옆에 같이 누워 터널을 길게 만들어요."
+        ],
+        dadRole: "옆에 누워 터널 늘려 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p116", title: "그림책 속 멍멍이 어디 있어?", category: "sick", targetAge: ['stand', 'walk'],
+        targetItem: "그림이 큰 그림책", energyDrain: "0 (안고 앉아서)", playTime: 15,
+        desc: "아파서 처질 때 품에 안고 그림책을 펼쳐요. 읽어 주는 것보다 '멍멍이 어디 있어?' 하고 찾게 하면 더 오래 봐요.",
+        steps: [
+            "1. 아이를 무릎에 앉히고 그림이 크고 단순한 그림책을 펼쳐요.",
+            "2. 글은 안 읽어도 돼요. '멍멍이 어디 있어?' 하고 물어요.",
+            "3. 아이가 손가락으로 짚으면 '여기 있네! 멍멍' 하고 소리도 내 줘요.",
+            "4. 아는 그림이 늘면 아이가 먼저 짚고 엄마 얼굴을 봐요. 그때 이름을 말해 주세요."
+        ],
+        dadRole: "동물 소리 담당",
+        relatedToyId: null
+    },
+    {
+        id: "p117", title: "택배 상자에 물로 그림 그리기", category: "sick", targetAge: ['walk'],
+        targetItem: "택배 상자, 붓이나 스펀지, 물 조금", energyDrain: "0 (앉아서 해요)", playTime: 15,
+        desc: "물을 묻혀 칠하면 갈색 상자가 진해졌다가 마르면 사라져요. 흘려도 물이라 치울 게 없어요.",
+        steps: [
+            "1. 택배 상자를 펼쳐 바닥에 깔고, 작은 그릇에 물을 조금만 담아요.",
+            "2. 붓이나 스펀지에 물을 묻혀 동그라미를 그려 보여 줘요.",
+            "3. 아이가 칠한 자리가 진해졌다가 마르면서 사라지면 '어디 갔지?' 하고 다시 그려요.",
+            "4. 물은 엎어도 괜찮을 만큼만 담아요."
+        ],
+        dadRole: "상자 펼쳐서 테이프 떼어 두기",
+        relatedToyId: null
+    },
+    {
+        id: "p118", title: "집 안에 잘 자 인사하기", category: "sick", targetAge: ['walk'],
+        targetItem: "없어요", energyDrain: "🔥 (천천히 걸어요)", playTime: 10,
+        desc: "자기 싫다고 버틸 때, 불을 하나씩 끄며 집 안 물건에 '잘 자' 인사를 하러 다녀요. 다 돌면 이불로 가요.",
+        steps: [
+            "1. 잘 시간이 되면 아이 손을 잡고 '이제 다들 잘 시간이야' 하고 말해요.",
+            "2. 장난감 바구니, 소파 위 인형, 부엌에 차례로 가서 '잘 자~' 하고 인사해요.",
+            "3. 인사한 곳의 불은 아이가 끄게 해요. 스위치가 높으면 안아 올려 줘요.",
+            "4. 마지막으로 창밖 달이나 불 켜진 집에 인사하고 이불로 들어가요. 매일 같은 순서로 하면 잘 시간이라는 걸 알아채요."
+        ],
+        dadRole: "스위치 앞에서 안아 올려 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p119", title: "인형 밥 먹이고 재우기", category: "zero", targetAge: ['walk'],
+        targetItem: "인형, 숟가락, 그릇, 손수건", energyDrain: "🔥 (앉아서 해요)", playTime: 20,
+        desc: "엄마가 해 주던 걸 인형에게 해 줘요. 숟가락으로 먹이고, 손수건을 덮어 토닥여요.",
+        steps: [
+            "1. 인형을 앉히고 빈 그릇과 숟가락을 줘요.",
+            "2. 엄마가 먼저 '곰돌이 아~' 하며 먹이는 시늉을 해요.",
+            "3. 아이가 따라 하면 인형 목소리로 '냠냠 맛있다' 하고 대답해 줘요.",
+            "4. 다 먹으면 손수건을 덮고 '자장자장' 토닥이게 해요. 기저귀를 갈아 주거나 이를 닦아 주는 아이도 있어요."
+        ],
+        dadRole: "인형 목소리 맡기",
+        relatedToyId: null
+    },
+    {
+        id: "p120", title: "아이스크림 가게 놀이", category: "zero", targetAge: ['walk'],
+        targetItem: "그릇, 숟가락, 볼풀공이나 큰 블록", energyDrain: "🔥 (주고받기)", playTime: 20,
+        desc: "엄마는 손님, 아이는 사장님이에요. '딸기 하나 주세요' 하고 주문하면 골라서 건네줘요.",
+        steps: [
+            "1. 그릇에 볼풀공이나 큰 블록을 담아 아이스크림 가게를 차려요.",
+            "2. 엄마가 손님이 되어 '딸기 하나 주세요' 하고 주문해요. 처음엔 손으로 가리켜 줘요.",
+            "3. 받으면 '냠냠 맛있다!' 하고 먹는 시늉을 한 뒤 '고맙습니다~' 하고 인사해요.",
+            "4. 익숙해지면 아이가 손님, 엄마가 사장님이 돼요.",
+            "5. (안전) 휴지심에 쏙 들어가는 작은 블록은 쓰지 않아요."
+        ],
+        dadRole: "단골손님 되어 계속 주문하기",
+        relatedToyId: null
+    },
+    {
+        id: "p121", title: "붕붕카 주차장 놀이", category: "toy", targetAge: ['walk'],
+        targetItem: "붕붕카 (지붕카), 마스킹 테이프", energyDrain: "🔥🔥🔥 (발 구르며 운전)", playTime: 20,
+        desc: "바닥에 테이프로 주차 칸을 그려 주면 거기 세우려고 이리저리 운전해요.",
+        steps: [
+            "1. 거실 한쪽에 마스킹 테이프로 붕붕카가 들어갈 만한 네모 칸을 붙여요.",
+            "2. '주차장은 여기예요~' 하고 칸을 보여 줘요.",
+            "3. 칸 안에 세우면 '주차 끝!' 하고 박수 쳐 줘요.",
+            "4. 칸을 두세 개 만들어 '이번엔 저쪽 칸!' 하고 골라 세우게 해도 좋아요.",
+            "5. (안전) 현관 계단 · 문턱 근처에서는 타지 않게 해요."
+        ],
+        dadRole: "주차 요원 하며 박수 쳐 주기",
+        relatedToyId: 73
+    },
+    {
+        id: "p122", title: "미끄럼틀 공 굴리기", category: "toy", targetAge: ['walk'],
+        targetItem: "실내 미끄럼틀, 볼풀공 여러 개, 바구니", energyDrain: "🔥🔥🔥 (오르고 내려오기)", playTime: 20,
+        desc: "미끄럼틀 위에서 공을 굴려 보내고 쫓아 내려와요. 타기만 하던 미끄럼틀로 더 오래 놀아요.",
+        steps: [
+            "1. 미끄럼틀 끝에 바구니를 두고, 볼풀공을 몇 개 쥐여 줘요.",
+            "2. 위에서 공을 하나씩 굴려 바구니에 들어가는지 봐요.",
+            "3. 공이 다 내려가면 아이도 타고 내려와 공을 주워 다시 올라가요.",
+            "4. (안전) 미끄럼틀 아래와 옆에는 매트를 깔고, 위에서 노는 동안은 손 닿는 곳에 계세요."
+        ],
+        dadRole: "흩어진 공 바구니에 모아 주기",
+        relatedToyId: 36
+    },
+    {
+        id: "p123", title: "뽁뽁이 길 밟기", category: "zero", targetAge: ['walk'],
+        targetItem: "택배 뽁뽁이(에어캡), 테이프", energyDrain: "🔥🔥🔥 (톡톡 밟기)", playTime: 15,
+        desc: "택배에 딸려 온 뽁뽁이로 길을 만들어 주면, 톡톡 터지는 소리가 재밌어서 몇 번이고 걸어요.",
+        steps: [
+            "1. 뽁뽁이를 길게 잘라 매트 위에 펴고 가장자리를 테이프로 붙여요. 매트 위라 아래층으로 울리는 소리도 덜해요.",
+            "2. 엄마가 먼저 맨발로 밟아 톡톡 소리를 들려줘요.",
+            "3. 아이가 걸으며 터뜨리게 둬요. 앉아서 손바닥으로 눌러도 좋아요.",
+            "4. (안전) 뽁뽁이를 입에 넣거나 얼굴에 대지 않게 곁에서 봐 주세요. 놀고 나면 바로 접어서 버려요."
+        ],
+        dadRole: "다 터진 뽁뽁이 걷어서 버리기",
+        relatedToyId: null
+    },
+    {
+        id: "p124", title: "아이 서랍 한 칸 내어 주기", category: "zero", targetAge: ['stand', 'walk'],
+        targetItem: "낮은 주방 서랍 한 칸, 플라스틱 그릇, 나무 주걱, 뚜껑 있는 통", energyDrain: "🔥 (꺼내고 넣기)", playTime: 20,
+        desc: "주방 서랍을 다 열어 꺼내는 때에는 아이 서랍을 한 칸 정해 주세요. 엄마가 요리하는 동안 옆에서 꺼냈다 넣었다 해요.",
+        steps: [
+            "1. 손 닿는 낮은 서랍 한 칸을 비워요. 나머지 서랍에는 잠금장치를 달아요.",
+            "2. 플라스틱 그릇, 나무 주걱, 뚜껑 있는 통처럼 떨어뜨려도 괜찮은 것만 넣어요.",
+            "3. '여기는 네 서랍이야' 하고 알려 주고, 엄마가 요리할 때 열어 줘요.",
+            "4. 일주일에 한 번쯤 안에 든 것을 바꿔 주면 다시 새로워해요.",
+            "5. (안전) 가스레인지 앞이 아닌 서랍으로 고르고, 칼 · 유리 · 비닐봉지 · 세제는 근처에 두지 않아요."
+        ],
+        dadRole: "다른 서랍 잠금장치 달아 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p125", title: "감자 목욕시키기", category: "zero", targetAge: ['walk'],
+        targetItem: "감자나 고구마 몇 개, 대야, 솔이나 새 수세미", energyDrain: "🔥🔥 (문지르기)", playTime: 15,
+        desc: "저녁에 쓸 감자를 대야에 담아 주면 솔로 박박 문질러 씻어요. 놀이도 되고 저녁 준비도 하나 덜어요.",
+        steps: [
+            "1. 욕실이나 베란다 바닥에 대야를 놓고 물을 손목 높이까지만 받아요.",
+            "2. 감자나 고구마를 넣고 솔이나 새 수세미를 쥐여 줘요.",
+            "3. 엄마가 먼저 '감자 목욕하자~' 하며 문질러 보여 줘요.",
+            "4. 다 씻은 감자는 바구니에 옮겨 담게 해요. 저녁에 '네가 씻은 감자야' 하고 보여 주세요.",
+            "5. (안전) 물이 조금이라도 있으면 곁을 떠나지 마세요. 날감자는 입에 넣지 않게 봐 주세요."
+        ],
+        dadRole: "씻은 감자로 저녁 반찬 만들기",
+        relatedToyId: null
+    },
+    {
+        id: "p126", title: "분유통 우체통 편지 넣기", category: "zero", targetAge: ['walk'],
+        targetItem: "다 쓴 분유통, 안 쓰는 카드나 두꺼운 종이", energyDrain: "🔥 (앉아서 집중)", playTime: 15,
+        desc: "구멍에 뭔가 넣기를 좋아할 때, 분유통 뚜껑에 길쭉한 구멍을 내 주면 카드를 하나씩 넣으며 한참 앉아 있어요.",
+        steps: [
+            "1. 다 쓴 분유통을 씻어 말리고, 플라스틱 뚜껑에 카드가 들어갈 만한 길쭉한 구멍을 내요. 자른 자리는 테이프로 감싸요.",
+            "2. 안 쓰는 포인트 카드나 두꺼운 종이를 카드 크기로 잘라 준비해요.",
+            "3. '편지 넣어 볼까?' 하며 한 장 넣어 보여 줘요.",
+            "4. 다 넣으면 뚜껑을 열어 쏟고 다시 넣어요. 동그란 구멍을 하나 더 내면 양말공도 넣을 수 있어요."
+        ],
+        dadRole: "분유통 뚜껑에 구멍 내 주기",
+        relatedToyId: null
+    },
+    {
+        id: "p127", title: "양말 짝꿍 찾기", category: "zero", targetAge: ['walk'],
+        targetItem: "빨래한 양말 여러 켤레", energyDrain: "🔥 (앉아서 해요)", playTime: 15,
+        desc: "빨래를 갤 때 양말 더미를 아이에게 맡겨요. 처음엔 아빠 양말, 아이 양말로 나누기만 해도 돼요.",
+        steps: [
+            "1. 갠 빨래 옆에 양말을 섞어서 쏟아 놓아요.",
+            "2. 처음엔 크기로만 나눠요. 큰 건 아빠 바구니, 작은 건 아이 바구니.",
+            "3. 익숙해지면 하나를 들고 '이거랑 똑같은 거 어디 있지?' 하고 같이 찾아요.",
+            "4. 짝을 찾을 때마다 '짝꿍 찾았다!' 하고 둘을 맞대 보여 줘요."
+        ],
+        dadRole: "짝 잃은 양말 미리 찾아 두기",
+        relatedToyId: null
+    },
+    {
+        id: "p128", title: "구멍 컵 샤워기", category: "bath-care", targetAge: ['walk'],
+        targetItem: "다 쓴 플라스틱 컵, 송곳 (어른만)", energyDrain: "🔥🔥 (퍼서 붓기)", playTime: 15,
+        desc: "바닥에 구멍 몇 개 뚫은 컵으로 물을 퍼 올리면 비처럼 쏟아져요. 목욕을 싫어할 때 먼저 꺼내 주세요.",
+        steps: [
+            "1. 어른이 플라스틱 컵 바닥에 송곳으로 작은 구멍을 대여섯 개 뚫어요. 뚫은 자리 거친 부분은 다듬어요.",
+            "2. 욕조에서 컵으로 물을 퍼 올리면 구멍으로 물이 쏟아지는 걸 보여 줘요.",
+            "3. 아이 손에 쥐여 주고 손등이나 발등에 비를 내리게 해요.",
+            "4. 구멍 없는 컵을 하나 더 주면 둘을 번갈아 써 보며 다른 걸 알아채요.",
+            "5. (안전) 물 받은 욕조에 잠시도 혼자 두지 마세요. 송곳은 쓰고 바로 치워요."
+        ],
+        dadRole: "구멍 컵 만들어 두고 목욕 맡기",
+        relatedToyId: null
+    },
+    {
+        id: "p129", title: "인형 목욕시키기", category: "bath-care", targetAge: ['walk'],
+        targetItem: "물에 넣어도 되는 인형이나 장난감, 스펀지", energyDrain: "🔥🔥 (문지르고 헹구기)", playTime: 15,
+        desc: "목욕할 때 인형도 같이 씻겨요. 자기가 씻겨 주는 쪽이 되어 보면 머리 감기를 덜 무서워하기도 해요.",
+        steps: [
+            "1. 물에 넣어도 되는 인형이나 장난감을 욕조에 같이 넣어요.",
+            "2. 스펀지를 쥐여 주고 '곰돌이 머리 감기자~' 하며 먼저 문질러 보여 줘요.",
+            "3. 컵으로 인형 머리에 물을 부어 헹구게 해요. 다음은 '이번엔 네 차례~' 하고 아이 머리를 감겨요.",
+            "4. 다 씻은 인형은 수건으로 닦아 주고 나와요.",
+            "5. (안전) 물 받은 욕조에 잠시도 혼자 두지 마세요. 속에 물이 고이는 고무 장난감은 곰팡이가 피기 쉬우니 물을 짜서 말려요."
+        ],
+        dadRole: "젖은 장난감 물 짜서 말리기",
+        relatedToyId: null
+    },
+    {
+        id: "p130", title: "분무기로 창문 닦기", category: "zero", targetAge: ['walk'],
+        targetItem: "새 분무기 (물만), 마른 걸레", energyDrain: "🔥🔥 (뿌리고 닦기)", playTime: 15,
+        desc: "엄마가 하는 청소를 따라 하고 싶어 할 때, 물만 담은 분무기와 걸레를 내어 줘요. 창문 아래쪽은 아이 담당이에요.",
+        steps: [
+            "1. 세제를 한 번도 담은 적 없는 새 분무기에 물만 담아요.",
+            "2. 엄마가 먼저 창문에 칙칙 뿌리고 걸레로 닦아 보여 줘요.",
+            "3. 아이가 뿌리고 닦게 둬요. 손힘이 모자라 잘 안 나오면 엄마 손을 얹어 같이 눌러요.",
+            "4. 다 닦으면 '반짝반짝해졌다!' 하고 같이 봐요.",
+            "5. (안전) 창문은 닫고 잠근 채로 해요. 바닥에 물이 고이면 미끄러우니 놀고 나서 같이 닦아요."
+        ],
+        dadRole: "아이가 닦은 자리 몰래 한 번 더 닦기",
         relatedToyId: null
     }
 ];
@@ -1373,7 +1786,7 @@ const toyData = [
     { 
         id: 36, name: "쿠쿠토이즈 로켓 미끄럼틀", imgIcon: "🛝", freeTime: "40분", milestone: "stand", theme: "sos-sleep", 
         tags: "#실내미끄럼틀 #오르내리기", battery: "필요 없음", batteryLink: "", 
-        fomo: "실내에 두는 미끄럼틀이에요. 비 와서 못 나가는 날 오르내리며 체력을 빼요. ⚠️ 매트 위에 두시고, 오르내릴 때는 곁에 계셔야 해요.", coupangLink: "", relatedPlayIds: ["p09"] 
+        fomo: "실내에 두는 미끄럼틀이에요. 비 와서 못 나가는 날 오르내리며 체력을 빼요. ⚠️ 매트 위에 두시고, 오르내릴 때는 곁에 계셔야 해요.", coupangLink: "", relatedPlayIds: ["p122", "p09"] 
     },
     { 
         id: 37, name: "맥킹덤 맥타일즈 자석블럭 200피스", imgIcon: "🧲", freeTime: "50분", milestone: "stand", theme: "sos-meal", 
@@ -1448,7 +1861,7 @@ const toyData = [
     { id: 70, name: "이케아 BUSA 터널", imgIcon: "🕳️", freeTime: "30분", milestone: "crawl", theme: "sos-sleep", tags: "#터널통과 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "이불로 만든 터널보다 튼튼해요. 만 원대인데 기어 다니는 아기가 들어갔다 나왔다 하며 한참 놀아요. 안 쓸 땐 접어서 보관하세요.", coupangLink: "", relatedPlayIds: ["p19", "p08"] },
     { id: 71, name: "아이팜 볼풀장 & 컬러공 세트", imgIcon: "🎱", freeTime: "40분", milestone: "crawl", theme: "sos-sleep", tags: "#볼풀 #던지기놀이", battery: "필요 없음", batteryLink: "", fomo: "거실 한구석에 만들어 주면 안에서 뒹굴고 공 던지느라 나올 생각을 안 해요. 실컷 놀고 나면 밤에 잠도 잘 와요.", coupangLink: "", relatedPlayIds: ["p06"] },
     { id: 72, name: "폴더 놀이매트 (알집/파크론)", imgIcon: "🧩", freeTime: "상시", milestone: "all", theme: "sos-sleep", tags: "#층간소음 #거실바닥", battery: "필요 없음", batteryLink: "", fomo: "장난감은 아니지만 거실에 제일 먼저 까는 물건이에요. 장난감 떨어뜨리는 소리, 뛰는 소리가 아랫집에 덜 울리고 넘어져도 덜 아파요. 두꺼울수록 엄마 무릎도 편해요.", coupangLink: "", relatedPlayIds: ["p04", "p34", "p36"] },
-    { id: 73, name: "리틀타익스 코지 쿠페 (지붕카)", imgIcon: "🚙", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#발구르기 #붕붕카", battery: "필요 없음", batteryLink: "", fomo: "걸음마를 막 뗀 아기가 거실을 밀고 다니며 몸을 많이 써요.", coupangLink: "", relatedPlayIds: ["p10", "p11"] },
+    { id: 73, name: "리틀타익스 코지 쿠페 (지붕카)", imgIcon: "🚙", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#발구르기 #붕붕카", battery: "필요 없음", batteryLink: "", fomo: "걸음마를 막 뗀 아기가 거실을 밀고 다니며 몸을 많이 써요.", coupangLink: "", relatedPlayIds: ["p121", "p10", "p11"] },
     { id: 74, name: "베이비아인슈타인 어라운드 위고 쏘서", imgIcon: "🎹", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#음악놀이 #쏘서에서테이블까지", battery: "AA 3개", batteryLink: "", fomo: "앉아서 노는 쏘서로 시작해서, 잡고 서면 테이블을 빙 돌며 피아노를 눌러요. 자리를 꽤 차지하니 둘 곳을 먼저 재 보세요.", coupangLink: "", relatedPlayIds: ["p11"] },
     /* 75번(머미쿨쿨 유아용 올인원 이불)은 뺐다 — 좁쌀 무게로 신생아 가슴 · 팔다리를 눌러 재우는 이불이다.
        미국소아과학회(AAP) · 미국 소비자제품안전위원회(CPSC)는 무게가 실린 아기 잠 용품을 쓰지 말라고 한다.

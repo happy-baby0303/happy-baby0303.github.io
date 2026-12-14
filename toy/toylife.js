@@ -38,11 +38,11 @@
        끝이 null 인 것은 그 뒤로도 계속 쓰는 물건이다. */
     var RANGE = {
         newborn: [0, 1], tummy: [2, 3], flip: [4, 6],
-        crawl: [7, 9], stand: [10, null], all: [0, null]
+        crawl: [7, 9], stand: [10, null], walk: [13, null], all: [0, null]
     };
     var MSNAME = {
         newborn: "신생아", tummy: "터미타임", flip: "뒤집기",
-        crawl: "배밀이", stand: "잡고 서기", all: "전 시기"
+        crawl: "배밀이", stand: "잡고 서기", walk: "걷기", all: "전 시기"
     };
 
     function esc(s) {
@@ -133,7 +133,9 @@
     function lifeLine(t) {
         var L = lifeOf(t);
         var owned = mine().indexOf(t.id) > -1;
-        var since = t.milestone === "newborn" ? "신생아 때부터" : (MSNAME[t.milestone] || "") + " 시기부터";
+        var since = t.milestone === "newborn" ? "신생아 때부터"
+                  : t.milestone === "walk" ? "혼자 걷기 시작하면"                       // '걷기 시기부터' 는 어색하다
+                  : (MSNAME[t.milestone] || "") + " 시기부터";
 
         if (L.kind === "always")
             return { c: GREEN, t: "시기를 안 타는 물건이에요. 오래 써요." };

@@ -95,7 +95,8 @@
         if (m < 4) return "tummy";
         if (m < 7) return "flip";
         if (m < 10) return "crawl";
-        return "stand";
+        if (m < 13) return "stand";
+        return "walk";                  // 혼자 걷는 아이 (빌드 267)
     }
 
     /* ---------- 오늘 한 것 ---------- */

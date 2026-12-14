@@ -131,7 +131,9 @@
         { id: "tummy",   name: "터미타임", next: "뒤집기",   to: 4 },
         { id: "flip",    name: "뒤집기",   next: "배밀이",   to: 7 },
         { id: "crawl",   name: "배밀이",   next: "잡고 서기", to: 10 },
-        { id: "stand",   name: "잡고 서기", next: null,      to: 99 }
+        { id: "stand",   name: "잡고 서기", next: "걷기",    to: 13 },
+        /* 혼자 걷는 아이 (빌드 267) — 시기가 '잡고 서기' 에서 끝나서 25개월도 10개월과 같은 놀이였다 */
+        { id: "walk",    name: "걷기",     next: null,      to: 99 }
     ];
 
     function monthsOld() {
@@ -234,8 +236,8 @@
             /* ── 지금 시기 + 도감 진행률 ── */
             '<div style="font-size:12.5px; font-weight:900; color:' + DARK + '; margin-bottom:8px;">' +
                 /* ⚠️ 시기 나눔이 '잡고 서기(10개월~)' 에서 끝나서, 25개월 아이에게도 '잡고 서기 시기예요' 라고 했다.
-                      돌이 지나면 시기 이름 대신 개월수로 말한다 */
-                (s.id === "stand" && m !== null && m >= 13
+                      걷는 아이(13개월~)는 시기 이름 대신 개월수로 말한다 — '걷기 시기예요' 는 두 돌 넘은 아이에게 어색하다 */
+                (s.id === "walk" && m !== null
                     ? '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>이에요'
                     : '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + s.name + '</span> 시기예요' +
                       (m !== null ? ' <span style="font-weight:700; color:' + GRAY + ';">· ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>' : '')) + '</div>' +
@@ -246,7 +248,7 @@
                 (doneNow ? '지금 할 수 있는 놀이 <b>' + canNow + '개</b> 중에 <b style="color:' + PURPLE + ';">' +
                            doneNow + '개</b> 해 보셨어요'
                          : '지금 할 수 있는 놀이가 <b>' + canNow + '개</b> 있어요') +
-                (nextStage && canNext ? '<br><b>' + nextStage.name + '</b>' + pp(nextStage.name, "이/가") + ' 되면 <b>' + canNext + '개</b>가 더 열려요.' : '') +
+                (nextStage && canNext ? '<br><b>' + nextStage.name + '</b> 시기가 되면 <b>' + canNext + '개</b>가 더 열려요.' : '') +   // '잡고 서기가 되면' 이었다
             '</div>' +
 
             '<div style="height:7px; background:#F6F2EC; border-radius:4px; overflow:hidden;">' +

@@ -127,13 +127,13 @@
     }
 
     /* 도감 발달 도장 → 놀이 시기 (놀이 큐레이터 toy/playstage.js 의 MS_STAGE 와 같은 기준 · 고치면 같이) */
-    var MS_STAGE = { m17: "flip", m21: "flip", m28: "crawl", m29: "crawl", m30: "crawl", m34: "stand", m35: "stand", m42: "stand" };
+    var MS_STAGE = { m17: "flip", m21: "flip", m28: "crawl", m29: "crawl", m30: "crawl", m34: "stand", m35: "stand", m42: "walk" };
     var MS_TITLE = { m17: "뒤집기 연습", m21: "첫 뒤집기", m28: "혼자 앉기", m29: "배밀이", m30: "네발 기기",
                      m34: "잡고 서기", m35: "잡고 옆으로 걷기", m42: "첫걸음" };
-    var PLAY_ORDER = ["newborn", "tummy", "flip", "crawl", "stand"];
+    var PLAY_ORDER = ["newborn", "tummy", "flip", "crawl", "stand", "walk"];
     /* ⚠️ '이제 배밀이 · 기기 시기 놀이를 해 볼 때예요' — 이름을 가운뎃점으로 이어 붙여서 '기기 시기' 가 겹쳐 읽혔다.
           'N개월 아기 놀이' 처럼 '○○ 아기 놀이' 로 읽히게 쓴다. 기는 시기 놀이 칸에는 혼자 앉기도 들어 있어서 '앉고 기는' */
-    var PLAY_NAME = { tummy: "엎드려 노는", flip: "뒤집는", crawl: "앉고 기는", stand: "잡고 서는" };
+    var PLAY_NAME = { tummy: "엎드려 노는", flip: "뒤집는", crawl: "앉고 기는", stand: "잡고 서는", walk: "걷는" };
     function stampStage() {
         var raw = getJSON("tosil_milestones", []), dates = getJSON("tosil_milestone_dates", {}) || {};
         var best = null;
@@ -556,7 +556,7 @@
             }
         } else {
             /* 도장을 안 찍는 집 — 발달 나이로 시기가 바뀌는 날부터 3주 */
-            [2, 4, 7, 10].forEach(function (n) {
+            [2, 4, 7, 10, 13].forEach(function (n) {      // 13 — 혼자 걷는 아이 놀이 (빌드 267)
                 var d = daysPastMonth(n);
                 if (d === null || d < 0 || d > 21 || seen("toy_m" + n)) return;
                 /* ⚠️ '해낸 걸 도감에 찍으면 거기에 맞춰 골라 드려요' 였다. 막 깐 사람은 도감이 뭔지, 어디서 찍는지 몰랐다 (빌드 234 중간 점검).

@@ -9,7 +9,7 @@
       category 로 문장을 만들면 같은 글이 여러 날에 뜬다.
       좋은 글은 이미 42개 다 쓰여 있다. 새로 지어내지 않는다.
 
-   무료 : 놀이 42개 전부 (놀이 탭) · 오늘과 내일 처방
+   무료 : 놀이 전부 (놀이 탭) · 오늘과 내일 처방
    PLUS : 나머지 5일을 짜주는 것
           — 잠그는 건 '수고'지 '정보'가 아니다.
    ============================================================ */
@@ -69,7 +69,8 @@
         if (m < 4) return "tummy";
         if (m < 7) return "flip";
         if (m < 10) return "crawl";
-        return "stand";
+        if (m < 13) return "stand";
+        return "walk";                  // 혼자 걷는 아이 (빌드 267)
     }
 
     function plays() {
@@ -225,7 +226,7 @@
         /* ⚠️ 없는 데이터를 읽는 척하지 않는다. 잠 기록이 없으면 그 말을 안 한다. */
         var line = hasSleepData()
             ? esc(nm("의")) + " 잠 기록을 보는 중"
-            : "놀이 42가지에서 고르는 중";
+            : "놀이 " + plays().length + "가지에서 고르는 중";
 
         el.innerHTML =
             '<div style="padding:52px 20px; text-align:center;">' +
@@ -711,7 +712,7 @@
                           '나머지 5일도 짜드릴게요</div>' +
                       '<div style="font-size:12.5px; font-weight:600; color:' + GOLD + '; ' +
                           'line-height:1.75; word-break:keep-all;">' +
-                          '놀이 42가지는 아래에서 전부 무료로 보실 수 있어요.<br>' +
+                          '놀이 ' + plays().length + '가지는 아래에서 전부 무료로 보실 수 있어요.<br>' +
                           'PLUS는 ' + esc(nm("")) + ' 개월수와 갖고 계신 장난감에 맞춰 ' +
                           '<b>일주일을 대신 짜드리는 것</b>이에요.</div></div>') +
             '</div>' +

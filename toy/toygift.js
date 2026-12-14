@@ -100,12 +100,13 @@
         if (m < 4) return "tummy";
         if (m < 7) return "flip";
         if (m < 10) return "crawl";
-        return "stand";
+        if (m < 13) return "stand";
+        return "walk";
     }
-    var STAGES = ["newborn", "tummy", "flip", "crawl", "stand"];
+    var STAGES = ["newborn", "tummy", "flip", "crawl", "stand", "walk"];
     var MSNAME = {
         newborn: "신생아", tummy: "터미타임", flip: "뒤집기",
-        crawl: "배밀이", stand: "잡고 서기", all: "전 시기"
+        crawl: "배밀이", stand: "잡고 서기", walk: "걷기", all: "전 시기"
     };
     /* 걸으면 못 쓰는 것 — 졸리점퍼 · 점퍼루 · 엑서쏘서 */
     var UNTIL_WALK = [9, 10, 16];
@@ -163,6 +164,9 @@
         var rank = function (t) {
             var f = fav.indexOf(Number(t.id)) > -1;
             if (t.milestone === ms) return f ? 0 : 2;
+            /* 걷는 아이에게 잡고 서기 장난감은 '지난 시기 것' 이 아니다 — 계속 쓴다 (걸으면 못 쓰는 건 위 UNTIL_WALK 로 뺐다).
+               걷는 아이 장난감 바로 다음, 오래 쓰는 것보다 앞 */
+            if (ms === "walk" && t.milestone === "stand") return f ? 0.5 : 2.5;
             if (t.milestone === "all") return f ? 1 : 3;
             if (next && t.milestone === next) return f ? 1 : 4;
             return 9;
@@ -181,7 +185,7 @@
         var parts = [];
         if (liked().indexOf(Number(t.id)) > -1) parts.push("찜한 것");
         if (t.milestone === "all") parts.push("오래 써요");
-        else if (t.milestone !== ms) parts.push((MSNAME[t.milestone] || "") + " 시기부터");
+        else if (t.milestone !== ms && !(ms === "walk" && t.milestone === "stand")) parts.push((MSNAME[t.milestone] || "") + " 시기부터");
         return parts.join(" · ");
     }
 

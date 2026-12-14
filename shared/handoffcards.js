@@ -218,8 +218,8 @@
     /* ==========================================================
        장난감 — 시기가 석 달 넘게 지난 것 (toylife.js lifeLine 과 같은 기준)
        ---------------------------------------------------------- */
-    var RANGE = { newborn: [0, 1], tummy: [2, 3], flip: [4, 6], crawl: [7, 9], stand: [10, null], all: [0, null] };
-    var AGE = { newborn: "신생아 때", tummy: "2~3개월", flip: "4~6개월", crawl: "7~9개월", stand: "10개월부터" };
+    var RANGE = { newborn: [0, 1], tummy: [2, 3], flip: [4, 6], crawl: [7, 9], stand: [10, null], walk: [13, null], all: [0, null] };
+    var AGE = { newborn: "신생아 때", tummy: "2~3개월", flip: "4~6개월", crawl: "7~9개월", stand: "10개월부터", walk: "13개월부터" };
 
     function isPlayToy(t) {
         try { if (typeof window.toyPlayTime === "function") return !!window.toyPlayTime(t); } catch (e) {}
