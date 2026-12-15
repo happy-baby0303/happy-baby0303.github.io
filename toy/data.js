@@ -236,16 +236,17 @@ const playData = [
     },
     { 
         id: "p18", title: "엄마 등 자동차 길", category: "lieDown", targetAge: ['crawl', 'stand', 'walk'], 
-        targetItem: "미니 자동차 장난감 여러 개", energyDrain: "0 (엎드려 있으면 돼요)", playTime: 15,
+        targetItem: "아기 손에 쥐는 큰 자동차 장난감", energyDrain: "0 (엎드려 있으면 돼요)", playTime: 15,
         desc: "엄마 등이 자동차 길이 돼요. 엎드려 있는 동안 등 마사지도 돼요.",
         steps: [
             "1. 엄마는 바닥에 배를 깔고 완전히 엎드려요.",
             "2. 아기에게 자동차 장난감을 쥐여주고 엄마 등 위로 올려요.",
             "3. '부릉부릉~' 소리만 내주면 아기가 엄마 척추와 어깨를 따라 자동차를 굴려요.",
-            "4. 뭉친 등 근육이 묘하게 시원해지는 걸 느끼며 15분을 버텨요."
+            "4. 뭉친 등 근육이 묘하게 시원해지는 걸 느끼며 15분을 버텨요.",
+            "5. (안전) 바퀴가 빠지는 작은 미니카는 삼킬 수 있어요. 손바닥보다 큰 아기용 자동차로 해요."
         ],
         dadRole: "자동차 장난감 소독 티슈로 닦아두기",
-        relatedToyId: 46
+        relatedToyId: null    // 타요 세트(46)는 37개월부터 — 기는 아기 놀이에 붙이지 않는다
     },
     { 
         id: "p19", title: "이불 터널 탈출기", category: "lieDown", targetAge: ['crawl'], 
@@ -405,7 +406,7 @@ const playData = [
             "4. 바깥 구경을 하면서 아기 기분이 차분해지고 울음이 잦아들어요."
         ],
         dadRole: "아기 안고 창문 밖 구경시켜주며 쉴 새 없이 말 걸어주기",
-        relatedToyId: 46
+        relatedToyId: null
     },
     { 
         id: "p31", title: "물소리 ASMR 멍때리기", category: "sick", targetAge: ['newborn', 'tummy', 'flip', 'crawl', 'stand', 'walk'], 
@@ -498,7 +499,7 @@ const playData = [
             "4. 자기 얼굴이 나오면 신기해서 한동안 쳐다봐요. 영상은 짧게 한두 개만 보여 주세요."
         ],
         dadRole: "평소에 아기 영상 짧게 찍어 두기",
-        relatedToyId: 20
+        relatedToyId: null
     },
     { 
         id: "p38", title: "택배 상자 터널", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
@@ -511,7 +512,7 @@ const playData = [
                 "4. 익숙해지면 아기가 직접 공을 넣게 해요"
             ],
         dadRole: "택배 상자로 긴 터널 만들어 주기",
-        relatedToyId: 46
+        relatedToyId: null
     },
     { 
         id: "p39", title: "이유식 촉감 놀이 (국수 놀이)", category: "poop", targetAge: ['crawl', 'stand', 'walk'], 
@@ -647,7 +648,7 @@ const playData = [
             "4. 목표물에 적중하는 쾌감 때문에 땀을 뻘뻘 흘리며 공을 던져요."
         ],
         dadRole: "거미줄 설치 & 바닥에 떨어진 양말공 무한 픽업 셔틀",
-        relatedToyId: 71
+        relatedToyId: null
     },
     { 
         id: "p49", title: "아빠 다리 엘리베이터", category: "dad", targetAge: ['flip', 'crawl'], 
@@ -806,15 +807,16 @@ const playData = [
     },
     { 
         id: "p61", title: "다리 터널 기차", category: "lieDown", targetAge: ['crawl'], 
-        targetItem: "장난감 기차나 미니카", energyDrain: "0", playTime: 15, 
-        desc: "엄마가 누워서 다리를 ㅅ자로 세워 주면 터널이 돼요. 미니카를 굴려 통과시키며 놀아요.", 
+        targetItem: "아기 손에 쥐는 큰 자동차나 기차 장난감", energyDrain: "0", playTime: 15, 
+        desc: "엄마가 누워서 다리를 ㅅ자로 세워 주면 터널이 돼요. 자동차를 굴려 통과시키며 놀아요.", 
         steps: [
             "1. 바닥에 누워 무릎을 굽히고 다리를 벌려 터널을 만들어요.", 
-            "2. 아기에게 미니카를 주고 터널 안으로 굴려 통과시키게 해요.", 
-            "3. 통과할 때마다 '터널 무너진다' 하며 무릎을 살짝 조여줘요."
+            "2. 아기에게 자동차를 주고 터널 안으로 굴려 통과시키게 해요.", 
+            "3. 통과할 때마다 '터널 무너진다' 하며 무릎을 살짝 조여줘요.",
+            "4. (안전) 바퀴가 빠지는 작은 미니카는 삼킬 수 있어요. 손바닥보다 큰 아기용 자동차로 해요."
         ], 
-        dadRole: "터널 통과한 미니카 다시 아기한테 주워다 주기", 
-        relatedToyId: 46 
+        dadRole: "터널 통과한 자동차 다시 아기한테 주워다 주기", 
+        relatedToyId: null 
     },
     { 
         id: "p62", title: "쌀통 숨바꼭질", category: "zero", targetAge: ['stand', 'walk'], 
@@ -1135,16 +1137,17 @@ const playData = [
     },
     { 
         id: "p87", title: "아빠 다리 톨게이트 기어가기", category: "dad", targetAge: ['crawl'], 
-        targetItem: "아빠의 긴 다리, 장난감 자동차", energyDrain: "🔥🔥 (아빠가 버텨요)", playTime: 15,
+        targetItem: "아빠의 긴 다리, 아기 손에 쥐는 큰 자동차 장난감", energyDrain: "🔥🔥 (아빠가 버텨요)", playTime: 15,
         desc: "배밀이나 기어가기를 할 때 아빠 다리 사이를 지나가게 하는 놀이예요.",
         steps: [
             "1. 아빠는 거실 바닥에 엎드려뻗쳐(플랭크) 자세나 다리를 넓게 벌린 엎드린 자세를 해요.",
             "2. '톨게이트 열려요~' 하면서 공간을 확보해줘요.",
-            "3. 아기가 미니카를 들고 그 밑을 빛의 속도로 기어 통과하게 해요.",
-            "4. 통과할 때 아빠 배가 살짝 아기 등에 닿으면 꺄르르 넘어가요."
+            "3. 아기가 자동차 장난감을 들고 그 밑을 빛의 속도로 기어 통과하게 해요.",
+            "4. 통과할 때 아빠 배가 살짝 아기 등에 닿으면 꺄르르 넘어가요.",
+            "5. (안전) 바퀴가 빠지는 작은 미니카는 삼킬 수 있어요. 손바닥보다 큰 아기용 자동차로 해요."
         ],
         dadRole: "다리로 터널 만들어 주기",
-        relatedToyId: 46
+        relatedToyId: null
     },
     { 
         id: "p88", title: "페트병 마이크 가수왕", category: "zero", targetAge: ['stand', 'walk'], 
@@ -1187,16 +1190,16 @@ const playData = [
     },
     { 
         id: "p91", title: "장난감 인질 구출 작전", category: "zero", targetAge: ['crawl', 'stand', 'walk'], 
-        targetItem: "종이테이프(마스킹 테이프), 미니카 또는 작은 인형", energyDrain: "🔥🔥 (소근육/초집중)", playTime: 20,
+        targetItem: "종이테이프(마스킹 테이프), 손바닥만 한 장난감이나 인형", energyDrain: "🔥🔥 (소근육/초집중)", playTime: 20,
         desc: "테이프로 감은 장난감을 떼어 내며 손가락을 많이 써요. 한참 집중해요.",
         steps: [
-            "1. 거실 매트 바닥이나 유리창에 아기가 평소 좋아하는 작은 장난감을 종이테이프로 붙여 '인질'을 만들어요.",
+            "1. 거실 매트 바닥이나 유리창에 아기가 평소 좋아하는 장난감을 종이테이프로 붙여 '인질'을 만들어요. 휴지심에 쏙 들어가는 작은 건 쓰지 않아요.",
             "2. 아기가 꼬물꼬물 손가락 끝으로 테이프를 뜯어내고 장난감을 구출하도록 유도해요.",
             "3. 뜯어내기 쉽게 테이프 한쪽 끝을 살짝 접어두면 좌절감 없이 더 오래 집중해요.",
             "4. 하나씩 구출할 때마다 크게 칭찬해 주면 신이 나서 다음 장난감으로 가요. (안전) 뜯은 테이프 조각은 입에 넣기 쉬우니 바로바로 치워 주세요."
         ],
         dadRole: "테이프를 너무 세게 감지 않기, 떼어 낸 장난감 닦아 두기",
-        relatedToyId: 46
+        relatedToyId: null
     },
    { 
         id: "p92", title: "무 뽑기 (버티기 훈련)", category: "dad", targetAge: ['crawl', 'stand'], 
@@ -1769,6 +1772,7 @@ const playData = [
 //         선물 목록에서 빼고, 카드에 'N개월부터 · 제조사 기준' 을 단다 (빌드 268).
 //         ⚠️ 시기만 보고 넣어서, 36개월 미만 작은 부품 경고가 있는 포크레인 · 자석 블럭이 10개월부터 떴다.
 //         새 장난감은 제조사 페이지에서 나이를 확인하고 넣는다.
+//         ⚠️ 이름도 확인한다 — 빌드 269 에서 어디서도 찾아지지 않는 이름 8개(브랜드에 없는 제품)를 뺐다.
 // ==========================================
 const toyData = [
     // 🍚 [sos-meal] 엄마 밥 먹을 시간 벌어주는 템
@@ -1787,7 +1791,6 @@ const toyData = [
     { id: 11, name: "브이텍 깜짝볼", imgIcon: "⚽", freeTime: "20분", milestone: "crawl", theme: "sos-sleep", tags: "#기어가기유도 #스스로굴러감", battery: "AA 3개", batteryLink: "", fomo: "배밀이 시작할 때 이 공 굴려주면 잡으려고 온 집안을 기어 다니다가 꿀잠 자요.", coupangLink: "", relatedPlayIds: ["p08", "p19"] },
     { id: 12, name: "브이텍 기어다니는 곰돌이", imgIcon: "🐻", freeTime: "25분", milestone: "crawl", theme: "sos-sleep", tags: "#따라가기 #배밀이", battery: "AA 3개", batteryLink: "", fomo: "곰돌이가 앞으로 기어가면 잡으려고 따라 기어요. 배밀이를 막 시작한 아기에게 쫓아갈 거리를 만들어 줘요.", coupangLink: "", relatedPlayIds: ["p08", "p19"] },
     { id: 13, upto: 18, name: "브이텍 걸음마 보조기", imgIcon: "🚶‍♂️", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#걸음마연습 #밀고걷기", battery: "AA 2개", batteryLink: "", fomo: "첫걸음마를 뗄 무렵 많이 사요. 잡고 밀면서 집 안을 한참 걸어 다녀서 체력이 많이 빠져요.", coupangLink: "", relatedPlayIds: ["p10", "p11", "p34"] },
-    { id: 14, name: "인포캔버스 자석 보드판", imgIcon: "🧲", freeTime: "40분", milestone: "stand", theme: "sos-sleep", tags: "#서서놀기 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "벽에 붙여 두면 서서 놀게 돼요. 앉아서 노는 장난감보다 몸을 많이 써요.", coupangLink: "", relatedPlayIds: ["p32"] },
     { id: 15, name: "핑크퐁 노래하는 수면 램프", imgIcon: "🌙", freeTime: "20분", milestone: "all", theme: "sos-sleep", tags: "#수면의식 #천장조명", battery: "AAA 3개", batteryLink: "", fomo: "불을 끄고 천장에 빛을 비춰 주세요. 누워서 보다가 잠드는 날이 많아요.", coupangLink: "", relatedPlayIds: ["p07"] },
     { id: 16, upto: 12, name: "이븐플로 엑서쏘서", imgIcon: "🛸", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#짧게쓰기 #건전지많이씀", battery: "AAA 9개", batteryLink: "", fomo: "앉힌 채로 전신을 움직이게 해주는 기구예요. 건전지가 많이 들지만 그만큼 손이 자유로워져요. 한 번에 15~20분 정도만 태우시는 게 좋아요. 오래 서 있으면 다리에 무리가 가요.", coupangLink: "", relatedPlayIds: ["p11"] },
     { id: 17, name: "젤리캣 버니 애착인형", imgIcon: "🐰", freeTime: "수면", milestone: "all", theme: "sos-sleep", tags: "#수면독립 #애착인형", battery: "필요 없음", batteryLink: "", fomo: "엄마 냄새를 묻혀 두면 덜 낯설어해요. 돌 전에는 잠자리에 넣지 말고 깨어 있을 때만 안겨 주세요. 돌이 지나 따로 재울 때 같이 눕혀 주면 좋아요.", coupangLink: "", relatedPlayIds: ["p07"] },
@@ -1795,9 +1798,8 @@ const toyData = [
     // 🍽️ [sos-out] 식당 · 외출에서 버텨 주는 것 — 차 안에서는 천 · 말랑한 것만 (카시트 큐레이터 안내와 같게)
     { id: 18, name: "오볼(O-ball) 오리지널", imgIcon: "🧶", freeTime: "15분", milestone: "flip", theme: "sos-out", tags: "#소근육발달 #잡기쉬움", battery: "필요 없음", batteryLink: "", fomo: "구멍이 숭숭 뚫려 손 힘없는 아기도 잘 잡아요. 가볍고 잘 휘어서 유모차에서 떨어뜨려도 다시 쥐여 주기 쉬워요.", coupangLink: "", relatedPlayIds: ["p02", "p04"] },
     { id: 19, name: "멍멍 강아지 사운드북", imgIcon: "🐶", freeTime: "20분", milestone: "flip", theme: "sos-out", tags: "#촉감 #외출용", battery: "AAA 2개", batteryLink: "", fomo: "만지면 털이 느껴지고 소리도 나요. 식당이나 병원에서 기다리다 지루해할 때 꺼내기 좋은 작은 책이에요.", coupangLink: "", relatedPlayIds: ["p23"] },
-    { id: 20, name: "핑크퐁 상어가족 스마트폰", imgIcon: "📱", freeTime: "20분", milestone: "crawl", theme: "sos-out", tags: "#장난감폰 #버튼놀이", battery: "AAA 2개", batteryLink: "", fomo: "엄마 폰을 입에 넣기 시작할 때 대신 쥐여 주기 좋아요. 버튼을 누르면 노래가 나와서 식당에서도 한참 갖고 놀아요.", coupangLink: "", relatedPlayIds: ["p37"] },
     { id: 21, name: "미니 점착 메모지(무지)", imgIcon: "📝", freeTime: "30분", milestone: "crawl", theme: "sos-out", tags: "#외식할때 #소리안남", battery: "필요 없음", batteryLink: "", fomo: "식당 테이블에 붙였다 뗐다 하느라 소리 없이 한참 집중해요. 종이라 입에 넣고 씹기 쉬우니 옆에서 봐 주세요.", coupangLink: "", relatedPlayIds: ["p01", "p03", "p32"] },
-    { id: 22, name: "뽀로로 운전놀이 핸들", imgIcon: "🏎️", freeTime: "25분", milestone: "stand", theme: "sos-out", tags: "#운전흉내 #역할놀이", battery: "AA 2개", batteryLink: "", fomo: "핸들을 돌리고 버튼을 누르면 소리가 나서, 운전 흉내를 내며 오래 놀아요. 딱딱한 플라스틱이라 차 안에서는 주지 마세요. 급정거하면 다칠 수 있어요.", coupangLink: "", relatedPlayIds: ["p18", "p30"] },
+    { id: 22, name: "뽀로로 노래하는 운전놀이", imgIcon: "🏎️", freeTime: "25분", milestone: "walk", from: 18, theme: "sos-out", tags: "#운전흉내 #역할놀이", battery: "종류는 상자 확인", batteryLink: "", fomo: "운전하는 흉내를 내며 노래를 들어요. 딱딱한 플라스틱이라 차 안에서는 주지 마세요. 급정거하면 다칠 수 있어요.", coupangLink: "", relatedPlayIds: ["p18", "p30"] },
     { id: 23, name: "어스본 Baby's Very First Noisy Book Farm", imgIcon: "🐷", freeTime: "20분", milestone: "stand", from: 12, theme: "sos-out", tags: "#농장사운드북 #외출용", battery: "LR44 (단추형)", batteryLink: "", fomo: "버튼을 누르면 동물 소리가 나요. 누르는 재미에 빠진 아기라면 식당에서 이것 하나로 한참 버텨요. ⚠️ 단추형 전지가 들어 있어요. 건전지 덮개가 단단히 잠겨 있는지 가끔 봐 주세요.", coupangLink: "", relatedPlayIds: ["p19"] },
     { id: 24, name: "비지베어 조작북 세트", imgIcon: "📖", freeTime: "20분", milestone: "stand", theme: "sos-out", tags: "#영국그림책 #소근육운동", battery: "필요 없음", batteryLink: "", fomo: "밀고 당기고 돌리면서 조용히 집중해요. 외출할 때 기저귀 가방에 1권만 챙기면 든든해요.", coupangLink: "", relatedPlayIds: ["p01"] },
     /* 25번(베이비아인슈타인 피아노)은 뺐다 — 쿠팡 링크가 74번과 같은 상품(어라운드 위고 쏘서)이었고,
@@ -1808,9 +1810,8 @@ const toyData = [
     { id: 27, name: "유키두 매직 오리 분수", imgIcon: "🦆", freeTime: "30분", milestone: "crawl", theme: "bath-care", tags: "#목욕놀이", battery: "AA 4개", batteryLink: "", fomo: "오리들이 빙글빙글 돌며 물을 뿜어요. 물을 무서워하는 아기도 오리 보느라 욕조에 앉아 있는 시간이 길어져요.", coupangLink: "", relatedPlayIds: ["p12"] },
     { id: 28, name: "먼치킨 폭포수 장난감", imgIcon: "🌊", freeTime: "20분", milestone: "flip", theme: "bath-care", tags: "#목욕놀이 #톱니바퀴", battery: "필요 없음", batteryLink: "", fomo: "벽에 붙여두고 물 부으면 물레방아가 돌아가요. 욕조 안에서 일어날 생각을 안 해요.", coupangLink: "", relatedPlayIds: ["p31"] },
     { id: 29, name: "토이게이트 버블크랩", imgIcon: "🦀", freeTime: "20분", milestone: "flip", theme: "bath-care", tags: "#거품놀이 #목욕동요", battery: "AA 2개", batteryLink: "", fomo: "버튼을 누르면 거품이 나오면서 노래가 나와요. 목욕을 싫어하는 아기도 게 보느라 덜 울어요.", coupangLink: "", relatedPlayIds: ["p12"] },
-    { id: 30, name: "핑크퐁 워터매직매트", imgIcon: "🎨", freeTime: "35분", milestone: "crawl", theme: "sos-shower", tags: "#물낙서 #치우기쉬움", battery: "필요 없음", batteryLink: "", fomo: "펜에 물만 채워주면 매트 위에 그림이 그려져요. 바닥 낙서 방어하며 화장실 앞에서 놀게 하세요.", coupangLink: "", relatedPlayIds: ["p39"] },
+    { id: 30, name: "핑크퐁 워터매직매트", imgIcon: "🎨", freeTime: "35분", milestone: "walk", from: 18, theme: "sos-shower", tags: "#물낙서 #치우기쉬움", battery: "필요 없음", batteryLink: "", fomo: "펜에 물만 채워주면 매트 위에 그림이 그려져요. 바닥 낙서 방어하며 화장실 앞에서 놀게 하세요.", coupangLink: "", relatedPlayIds: ["p117", "p39"] },
     { id: 31, name: "유키두 수도꼭지", imgIcon: "🚰", freeTime: "30분", milestone: "flip", theme: "bath-care", tags: "#물줄기 #흡착식", battery: "AA 3개", batteryLink: "", fomo: "물 계속 틀어달라고 우는 아기 전용. 수도세 아끼고 엄마 샤워할 시간을 버는 방법이에요.", coupangLink: "", relatedPlayIds: ["p31"] },
-    { id: 32, name: "부기보드 물놀이 스티커", imgIcon: "🐠", freeTime: "25분", milestone: "stand", theme: "bath-care", tags: "#욕실벽스티커 #물로지워짐", battery: "필요 없음", batteryLink: "", fomo: "욕실 벽 가득 낙서해도 물로 슥 지우면 끝이에요. 돌 지나 여기저기 낙서하고 싶어 할 때 욕실에서 마음껏 하게 해 주세요.", coupangLink: "", relatedPlayIds: ["p32"] },
     { id: 33, name: "리틀타익스 액티비티 가든", imgIcon: "🎪", freeTime: "40분", milestone: "stand", theme: "sos-shower", tags: "#아기아지트 #혼자놀기", battery: "AAA 2개", batteryLink: "", fomo: "엄마 화장실 갈 때 여기 넣어두면 안전한 요새가 돼요. 부피가 커도 포기할 수 없어요.", coupangLink: "", relatedPlayIds: ["p36"] },
     { id: 34, name: "브라이트스타트 공놀이 개구리연못", imgIcon: "🐸", freeTime: "30분", milestone: "crawl", theme: "sos-shower", tags: "#공굴리기 #눈으로따라가기", battery: "C형 4개", batteryLink: "", fomo: "화장실 문 열어두고 문 앞에 이거 켜주세요. 공 튀어 오르는 거 보느라 화장실 안으로 안 들어와요.", coupangLink: "", relatedPlayIds: ["p15"] },
     { id: 35, name: "피셔프라이스 킥앤플레이 피아노 짐", imgIcon: "🎹", freeTime: "30분", milestone: "tummy", theme: "sos-shower", tags: "#발차기 #거울보기", battery: "AA 3개", batteryLink: "", fomo: "뒤집기 전까지 오래 써요. 엄마가 씻는 동안 눈에 보이는 곳에 눕혀 두면 발차기하느라 덜 찾아요.", coupangLink: "", relatedPlayIds: ["p22", "p28"] },
@@ -1825,11 +1826,6 @@ const toyData = [
         id: 37, name: "맥킹덤 맥타일즈 자석블럭 200피스", imgIcon: "🧲", freeTime: "50분", milestone: "walk", from: 36, theme: "sos-meal", 
         tags: "#자석블럭 #쌓기놀이", battery: "필요 없음", batteryLink: "", 
         fomo: "붙였다 떼는 재미로 오래 붙어 있어요. ⚠️ 자석 블럭은 조각이 깨지면 안쪽 자석이 나와요. 자석 두 개 이상을 삼키면 응급이니, 깨진 조각은 바로 버리세요.", coupangLink: "", relatedPlayIds: ["p06", "p17", "p35"] 
-    },
-    { 
-        id: 38, name: "파파스토이 팝튜브 세트", imgIcon: "🐛", freeTime: "25분", milestone: "crawl", theme: "sos-out", 
-        tags: "#외식할때 #소근육발달", battery: "필요 없음", batteryLink: "", 
-        fomo: "늘릴 때마다 타다닥 소리가 나서 아기들이 정말 좋아해요. 식당에서 쥐여 주면 이어 붙이고 구부리느라 한참 걸려요.", coupangLink: "", relatedPlayIds: ["p04", "p38"] 
     },
     { 
         id: 39, name: "먼치킨 목욕 크레용/색연필", imgIcon: "🖍️", freeTime: "30분", milestone: "walk", from: 36, theme: "bath-care", 
@@ -1852,11 +1848,11 @@ const toyData = [
     // ✅ 딥링크가 이미 있는 제품들 (42~48)
     // ==========================================================
     { id: 42, name: "스노우버디 버블 클렌저", imgIcon: "🫧", freeTime: "20분", milestone: "crawl", theme: "bath-care", tags: "#거품목욕 #세정겸용", battery: "필요 없음", batteryLink: "", fomo: "목욕을 싫어하던 아기도 거품이 산더미로 쌓이면 앉아서 놀아요. 씻기는 게 아니라 노는 시간이 돼요. ⚠️ 물 받은 욕조에는 잠시도 혼자 두지 마세요.", coupangLink: "", relatedPlayIds: ["p12"] },
-    { id: 43, name: "아쿠아플레이 물놀이 세트", imgIcon: "🚤", freeTime: "30분", milestone: "stand", theme: "bath-care", tags: "#서서하는물놀이 #여름", battery: "필요 없음", batteryLink: "", fomo: "욕실이나 베란다에 펼쳐두면 한참을 붙어 있어요. 여름에 제일 값을 하는 물건이에요. ⚠️ 물을 채운 채로는 곁을 떠나지 마세요. 다 놀면 바로 비워두셔야 해요.", coupangLink: "", relatedPlayIds: ["p12"] },
+    { id: 43, name: "아쿠아플레이 물놀이 세트", imgIcon: "🚤", freeTime: "30분", milestone: "walk", from: 36, theme: "bath-care", tags: "#서서하는물놀이 #여름", battery: "필요 없음", batteryLink: "", fomo: "욕실이나 베란다에 펼쳐두면 한참을 붙어 있어요. 여름에 제일 값을 하는 물건이에요. ⚠️ 물을 채운 채로는 곁을 떠나지 마세요. 다 놀면 바로 비워두셔야 해요.", coupangLink: "", relatedPlayIds: ["p12"] },
     { id: 44, name: "라마즈 애벌레 인형", imgIcon: "🐛", freeTime: "15분", milestone: "tummy", theme: "sos-meal", tags: "#촉감자극 #터미타임", battery: "필요 없음", batteryLink: "", fomo: "터미타임 할 때 앞에 세워두면 고개를 조금 더 오래 들어요. 소리와 촉감이 여러 가지라 신생아 시기에 잘 쓰여요.", coupangLink: "", relatedPlayIds: ["p22"] },
     { id: 45, name: "립프로그 아이스크림 카트", imgIcon: "🍦", freeTime: "30분", milestone: "walk", from: 24, theme: "sos-meal", tags: "#역할놀이 #혼자놀기", battery: "AA 3개", batteryLink: "", fomo: "주문하고 만들어 주는 놀이라 혼자서도 꽤 오래 붙어 있어요. 말이 트이기 시작할 때 특히 잘 놀아요.", coupangLink: "", relatedPlayIds: ["p120"] },
-    { id: 46, name: "타요 꼬마버스 친구들 세트", imgIcon: "🚌", freeTime: "25분", milestone: "crawl", theme: "sos-out", tags: "#굴리기 #외출용", battery: "필요 없음", batteryLink: "", fomo: "손에 쥐고 굴리기 좋은 크기라 기어 다닐 때부터 써요. 가방에 하나 넣어두면 식당에서 요긴해요.", coupangLink: "", relatedPlayIds: ["p38"] },
-    { id: 47, name: "마더스콘 실내용 비눗방울", imgIcon: "🫧", freeTime: "15분", milestone: "stand", theme: "sos-sleep", tags: "#실내가능 #쫓아다니기", battery: "필요 없음", batteryLink: "", fomo: "비눗방울 잡으려고 집 안을 이리저리 뛰어다녀요. 비 와서 못 나가는 날 좋아요. ⚠️ 바닥이 미끄러워지니 매트 위에서 하시고, 액이 입에 들어가지 않게 봐주세요.", coupangLink: "", relatedPlayIds: ["p11"] },
+    { id: 46, name: "타요 꼬마버스 친구들 세트", imgIcon: "🚌", freeTime: "25분", milestone: "walk", from: 37, theme: "sos-out", tags: "#굴리기 #외출용", battery: "필요 없음", batteryLink: "", fomo: "손에 쥐고 굴리기 좋은 크기예요. 가방에 하나 넣어 두면 식당에서 요긴해요.", coupangLink: "", relatedPlayIds: ["p38"] },
+    { id: 47, name: "마더스콘 실내용 비눗방울", imgIcon: "🫧", freeTime: "15분", milestone: "walk", from: 36, theme: "sos-sleep", tags: "#실내가능 #쫓아다니기", battery: "필요 없음", batteryLink: "", fomo: "비눗방울 잡으려고 집 안을 이리저리 뛰어다녀요. 비 와서 못 나가는 날 좋아요. ⚠️ 바닥이 미끄러워지니 매트 위에서 하시고, 액이 입에 들어가지 않게 봐주세요.", coupangLink: "", relatedPlayIds: ["p11"] },
     { id: 48, name: "톨스토이 촉감 워터매트", imgIcon: "💧", freeTime: "15분", milestone: "tummy", theme: "sos-meal", tags: "#터미타임 #물결촉감", battery: "필요 없음", batteryLink: "", fomo: "엎드려 누르면 물이 출렁여서 터미타임을 덜 지루해해요. ⚠️ 새는지 확인하고, 아기 얼굴이 파묻히지 않게 곁에서 봐주세요.", coupangLink: "", relatedPlayIds: ["p02"] },
     // ==========================================================
     // 🛁 [bath-care] 목욕과 위생 (49~60)
@@ -1890,9 +1886,8 @@ const toyData = [
     { id: 67, name: "아띠래빗 까꿍놀이 아기 병풍 + 토끼 거울 세트", imgIcon: "⛺", freeTime: "30분", milestone: "tummy", theme: "sos-meal", tags: "#까꿍놀이 #시각자극", battery: "필요 없음", batteryLink: "", fomo: "거실 매트 위에 병풍처럼 둘러 주면 아기만의 놀이 공간이 생겨요. 엎드려서 거울 보고 동물 그림 보느라 한동안 혼자 잘 놀아요.", coupangLink: "", relatedPlayIds: ["p02", "p32"] },
     { id: 68, name: "립프로그 아이스크림 카트 디럭스 한영버전 소꿉놀이 세트", imgIcon: "🌮", freeTime: "40분", milestone: "walk", from: 24, theme: "sos-meal", tags: "#주방놀이 #서서놀기", battery: "AA 3개", batteryLink: "", fomo: "아이스크림을 푸고 건네느라 혼자 쫑알거리며 주방 사장님이 돼요.", coupangLink: "", relatedPlayIds: ["p120"] },
 
-    { id: 69, name: "뽀로로 뮤직 플레이하우스", imgIcon: "🐧", freeTime: "50분", milestone: "stand", theme: "sos-sleep", tags: "#러닝홈 #잡고서기", battery: "AA 3개", batteryLink: "", fomo: "잡고 서기 시작할 때 많이 사는 놀이집이에요. 문을 열고 닫고, 초인종 누르고, 변기 물 내리는 소리까지 나서 이것저것 만지느라 한참 서서 놀아요.", coupangLink: "", relatedPlayIds: ["p20", "p38"] },
+    { id: 69, name: "뽀로로 뮤직 플레이 하우스", imgIcon: "🐧", freeTime: "50분", milestone: "stand", theme: "sos-sleep", tags: "#러닝홈 #잡고서기", battery: "AA 3개", batteryLink: "", fomo: "잡고 서기 시작할 때 많이 사는 놀이집이에요. 문을 열고 닫고, 초인종 누르고, 변기 물 내리는 소리까지 나서 이것저것 만지느라 한참 서서 놀아요.", coupangLink: "", relatedPlayIds: ["p20", "p38"] },
     { id: 70, name: "이케아 BUSA 터널", imgIcon: "🕳️", freeTime: "30분", milestone: "crawl", theme: "sos-sleep", tags: "#터널통과 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "이불로 만든 터널보다 튼튼해요. 만 원대인데 기어 다니는 아기가 들어갔다 나왔다 하며 한참 놀아요. 안 쓸 땐 접어서 보관하세요.", coupangLink: "", relatedPlayIds: ["p19", "p08"] },
-    { id: 71, name: "아이팜 볼풀장 & 컬러공 세트", imgIcon: "🎱", freeTime: "40분", milestone: "crawl", theme: "sos-sleep", tags: "#볼풀 #던지기놀이", battery: "필요 없음", batteryLink: "", fomo: "거실 한구석에 만들어 주면 안에서 뒹굴고 공 던지느라 나올 생각을 안 해요. 실컷 놀고 나면 밤에 잠도 잘 와요.", coupangLink: "", relatedPlayIds: ["p06"] },
     { id: 72, name: "폴더 놀이매트 (알집/파크론)", imgIcon: "🧩", freeTime: "상시", milestone: "all", theme: "sos-sleep", tags: "#층간소음 #거실바닥", battery: "필요 없음", batteryLink: "", fomo: "장난감은 아니지만 거실에 제일 먼저 까는 물건이에요. 장난감 떨어뜨리는 소리, 뛰는 소리가 아랫집에 덜 울리고 넘어져도 덜 아파요. 두꺼울수록 엄마 무릎도 편해요.", coupangLink: "", relatedPlayIds: ["p04", "p34", "p36"] },
     { id: 73, name: "리틀타익스 코지 쿠페 (지붕카)", imgIcon: "🚙", freeTime: "30분", milestone: "walk", from: 18, theme: "sos-sleep", tags: "#발구르기 #붕붕카", battery: "필요 없음", batteryLink: "", fomo: "발로 밀고 다니며 거실을 몇 바퀴씩 돌아요. 현관 계단 · 문턱 근처에서는 타지 않게 해 주세요.", coupangLink: "", relatedPlayIds: ["p121", "p10", "p11"] },
     { id: 74, name: "베이비아인슈타인 어라운드 위고 쏘서", imgIcon: "🎹", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#음악놀이 #쏘서에서테이블까지", battery: "AA 3개", batteryLink: "", fomo: "앉아서 노는 쏘서로 시작해서, 잡고 서면 테이블을 빙 돌며 피아노를 눌러요. 자리를 꽤 차지하니 둘 곳을 먼저 재 보세요.", coupangLink: "", relatedPlayIds: ["p11"] },
@@ -1903,26 +1898,23 @@ const toyData = [
     { id: 76, name: "포그내 맥스플로우라이트 3in1 아기띠", imgIcon: "🎒", freeTime: "외출 시", milestone: "all", theme: "sos-out", tags: "#허리받침 #외출용", battery: "필요 없음", batteryLink: "", fomo: "장난감으로 안 될 때는 안아 주는 게 제일이에요. 아기띠 매고 둥가둥가 걸으면 안에서 잠드는 아기가 많아요. 힙시트 분리형이라 오래 써요. 잠들면 코와 입이 천에 묻히지 않았는지 봐 주세요.", coupangLink: "", relatedPlayIds: ["p30"] },
     { id: 77, name: "르메이어 차량용 유아 안전 와이드 카시트 후방 거울", imgIcon: "🪞", freeTime: "30분", milestone: "newborn", theme: "sos-out", tags: "#뒤보기카시트 #엄마얼굴", battery: "필요 없음", batteryLink: "", fomo: "뒤보기 카시트에서 불안해할 때, 거울로 눈을 맞추면 덜 울어요. 카시트 설명서에 거울을 달아도 된다고 나와 있는지 먼저 보시고, 급정거해도 날아오지 않게 단단히 묶어 주세요.", coupangLink: "", relatedPlayIds: ["p30"] },
     { id: 78, name: "맨해튼토이 윈켈 치발기", imgIcon: "🪐", freeTime: "20분", milestone: "newborn", theme: "sos-out", tags: "#유모차에걸기 #가벼움", battery: "필요 없음", batteryLink: "", fomo: "튜브 모양이라 손 힘이 약한 신생아도 잘 쥐어요. 가벼워서 유모차에 매달아 두면 외출할 때 좋아요.", coupangLink: "", relatedPlayIds: ["p21", "p23"] },
-    { id: 79, name: "재스퍼스 워터매직매트 유아 색칠 도안", imgIcon: "🖌️", freeTime: "30분", milestone: "stand", theme: "sos-out", tags: "#물로색칠 #다시쓰기", battery: "필요 없음", batteryLink: "", fomo: "물만 채운 펜으로 칠하면 색이 나타나요. 마르면 지워져서 몇 번이고 다시 쓸 수 있고, 옷에 묻어도 물이라 괜찮아요.", coupangLink: "", relatedPlayIds: ["p04"] },
-    { id: 80, name: "핑크퐁 말문트기 펜", imgIcon: "🦈", freeTime: "30분", milestone: "stand", theme: "sos-out", tags: "#콕콕찍기 #낱말듣기", battery: "AAA 2개", batteryLink: "", fomo: "찍기만 하면 노래와 단어가 나와요. 식당이나 친척 집 놀러 갈 때 챙겨가면 조용히 콕콕 찍고 놀아요.", coupangLink: "", relatedPlayIds: ["p16"] },
+    { id: 80, name: "핑크퐁 말문트기 펜", imgIcon: "🦈", freeTime: "30분", milestone: "walk", from: 36, theme: "sos-out", tags: "#콕콕찍기 #낱말듣기", battery: "AAA 2개", batteryLink: "", fomo: "찍기만 하면 노래와 단어가 나와요. 식당이나 친척 집 놀러 갈 때 챙겨가면 조용히 콕콕 찍고 놀아요.", coupangLink: "", relatedPlayIds: ["p16"] },
 
     { id: 81, name: "하베브릭스 6 in 1 변신큐브", imgIcon: "🧊", freeTime: "25분", milestone: "flip", theme: "sos-shower", tags: "#다면놀이", battery: "AAA 3개", batteryLink: "", fomo: "면마다 톱니바퀴, 드럼, 핸들 등 다른 장치가 있어서 질릴 틈이 없어요. 화장실 문 앞에 놔두고 씻으러 가면 한 면씩 돌려가며 놀아요.", coupangLink: "", relatedPlayIds: ["p01"] },
     { id: 82, name: "블루래빗 원목 자석 낚시놀이", imgIcon: "🎣", freeTime: "25분", milestone: "walk", from: 48, theme: "sos-shower", tags: "#집중력 #소근육", battery: "필요 없음", batteryLink: "", fomo: "낚싯대 끝 자석을 물고기 입에 맞추느라 한참 집중해요. 엄마가 씻을 때 화장실 문을 열어 두고 문 앞에 깔아 주면 조용히 혼자 놀아요. 자석이 빠진 건 바로 버리세요.", coupangLink: "", relatedPlayIds: ["p32"] },
     { id: 83, name: "이케아 릴라보 원목 기차 놀이 세트 장난감", imgIcon: "🚂", freeTime: "30분", milestone: "walk", from: 36, theme: "sos-shower", tags: "#원목기차 #레일잇기", battery: "필요 없음", batteryLink: "", fomo: "기찻길을 이어 붙이고 자석 기차를 굴리는 놀이. 부품이 단순해서 부서질 염려도 없고, 아빠가 레일을 짜주면 아이는 계속 굴리며 놀아요.", coupangLink: "", relatedPlayIds: ["p18"] },
     { id: 84, name: "아이존 뽀로로 까꿍 오뚝이", imgIcon: "🐧", freeTime: "15분", milestone: "tummy", theme: "sos-shower", tags: "#배밀이용 #딸랑딸랑", battery: "필요 없음", batteryLink: "", fomo: "때리면 넘어졌다가 다시 일어나는 오뚝이. 배밀이 시작한 아기가 이거 때려눕히려고 용을 쓰는 동안 엄마는 맘 편히 샤워할 수 있어요.", coupangLink: "", relatedPlayIds: ["p08", "p15"] },
     { id: 85, name: "멜리사앤더그 사운드 퍼즐", imgIcon: "🧩", freeTime: "20분", milestone: "walk", from: 24, theme: "sos-shower", tags: "#동물소리 #모양맞추기", battery: "AAA 2개", batteryLink: "", fomo: "나무 퍼즐을 제자리에 끼우면 동물 소리나 자동차 소리가 나요. 다 뺄 때까지 엄마를 안 찾고 집중하는 기특한 혼놀템.", coupangLink: "", relatedPlayIds: ["p32"] },
-    { id: 86, name: "치코 댄싱 오락실", imgIcon: "💃", freeTime: "25분", milestone: "stand", theme: "sos-shower", tags: "#음악놀이 #불빛", battery: "AA 3개", batteryLink: "", fomo: "현란한 불빛과 비트로 아기를 춤추게 만들어요. 거실에 틀어두면 음악에 맞춰 씰룩거리느라 화장실로 쫓아오지 않아요.", coupangLink: "", relatedPlayIds: ["p16"] },
 
     { id: 87, name: "노시부 프로 전동 콧물흡입기", imgIcon: "👃", freeTime: "필요할 때", milestone: "newborn", theme: "bath-care", tags: "#콧물흡입 #육아가전", battery: "유선", batteryLink: "", fomo: "값은 나가지만 중고로도 잘 팔리는 편이에요. 입으로 빠는 흡입기를 쓰다가 결국 이걸로 바꾸는 집이 많아요.", coupangLink: "", relatedPlayIds: ["p42"] },
     { id: 88, name: "브라운 체온계 (IRT6520)", imgIcon: "🌡️", freeTime: "상시", milestone: "newborn", theme: "bath-care", tags: "#체온계", battery: "AA 2개", batteryLink: "", fomo: "접종열 오를 때, 감기 걸렸을 때 이게 없으면 엄마 멘탈이 박살 나요. 소아과에서도 많이 쓰는 고막 체온계예요.", coupangLink: "", relatedPlayIds: ["p30"] },
     { id: 89, name: "필립스아벤트 울트라 소프트 노리개젖꼭지", imgIcon: "🍼", freeTime: "수면", milestone: "newborn", theme: "bath-care", tags: "#진정 #수면의식", battery: "필요 없음", batteryLink: "", fomo: "보챌 때 물려 주면 진정하는 아기가 많아요. 아기마다 잘 무는 모양이 달라서 하나씩 물려 보고 골라요.", coupangLink: "", relatedPlayIds: ["p07", "p31"] },
     { id: 90, name: "그로미미 실리콘 목욕 물총", imgIcon: "🔫", freeTime: "15분", milestone: "crawl", theme: "bath-care", tags: "#분리세척 #속까지세척", battery: "필요 없음", batteryLink: "", fomo: "짜서 쓰는 보통 물총은 속에 물이 고여 곰팡이가 피기 쉬워요. 이건 쫙 열려서 안까지 씻고 말릴 수 있고, 실리콘이라 열탕 소독도 돼요.", coupangLink: "", relatedPlayIds: ["p40"] },
     { id: 91, name: "무스텔라 베이비 오일", imgIcon: "🧴", freeTime: "목욕 후", milestone: "newborn", theme: "bath-care", tags: "#목욕후마사지 #잠자리순서", battery: "필요 없음", batteryLink: "", fomo: "목욕 뒤 몸이 따뜻할 때 손에 덜어 마사지해 주면 은은한 향이 남아요. 매일 같은 순서로 하면 잘 시간인 걸 아기도 알아채요. 욕조 물에 풀면 몸이 미끄러워지니 목욕이 끝난 뒤에 쓰세요.", coupangLink: "", relatedPlayIds: ["p42", "p29"] },
-    { id: 92, name: "하바(HABA) 대형 비즈코스터", imgIcon: "🎢", freeTime: "30분", milestone: "crawl", theme: "sos-shower", tags: "#소근육 #원목", battery: "필요 없음", batteryLink: "", fomo: "병원이나 키즈카페에서 자주 보는 그 장난감이에요. 구슬을 철사 따라 옮기며 앉아서 한참 집중해요.", coupangLink: "", relatedPlayIds: ["p04"] },
-    { id: 93, name: "숲소리 열린 장난감 블록 66p", imgIcon: "🧱", freeTime: "30분", milestone: "crawl", theme: "sos-sleep", tags: "#원목블록 #둥근모서리", battery: "필요 없음", batteryLink: "", fomo: "알록달록 플라스틱 블록이 지겨울 때 원목 블록으로 바꿔 보세요. 모서리가 둥글어서 던져도 덜 다쳐요.", coupangLink: "", relatedPlayIds: ["p35"] },
+    { id: 93, name: "숲소리 천연블럭 66P", imgIcon: "🧱", freeTime: "30분", milestone: "walk", theme: "sos-sleep", tags: "#원목블록 #둥근모서리", battery: "필요 없음", batteryLink: "", fomo: "알록달록 플라스틱 블록이 지겨울 때 원목 블록으로 바꿔 보세요. 모서리가 둥글어서 던져도 덜 다쳐요.", coupangLink: "", relatedPlayIds: ["p35"] },
 
 // 🌟 요즘 많이 사는 것 7종
-    { id: 94, name: "코코지 하우스 & 아띠", imgIcon: "🏠", freeTime: "40분", milestone: "stand", theme: "sos-out", tags: "#청각발달 #동요·동화", battery: "유선 충전", batteryLink: "", fomo: "캐릭터 피규어(아띠)를 하우스에 올리면 동화와 동요가 나와요. 영상 없이 아기 귀를 즐겁게 해주고, 엄마는 밥을 먹을 수 있어요.", coupangLink: "", relatedPlayIds: ["p73"] },
+    { id: 94, name: "코코지 하우스 & 아띠", imgIcon: "🏠", freeTime: "40분", milestone: "stand", theme: "sos-out", tags: "#청각발달 #동요·동화", battery: "유선 충전", batteryLink: "", fomo: "캐릭터 피규어(아띠)를 하우스에 올리면 동화와 동요가 나와요. 영상 없이 아기 귀를 즐겁게 해주고, 엄마는 밥을 먹을 수 있어요. ⚠️ 제조사 안내대로 36개월 전에는 아띠를 입에 넣지 않게 곁에서 봐 주세요.", coupangLink: "", relatedPlayIds: ["p73"] },
     { id: 95, upto: 18, name: "아가드 꿀벌 쿵방지 쿠션", imgIcon: "🐝", freeTime: "상시", milestone: "stand", theme: "sos-sleep", tags: "#뒷쿵방지 #앉기·걸음마때", battery: "필요 없음", batteryLink: "", fomo: "잡고 일어서기 시작하면 뒤로 넘어지며 머리를 찧는 일이 잦아요. 등에 메어 두면 뒤로 넘어질 때 머리가 바닥에 덜 부딪혀요. 그래도 곁에서 봐 주셔야 해요.", coupangLink: "", relatedPlayIds: ["p74"] },
     { id: 96, name: "두두스토리 전집 (그림자 극장)", imgIcon: "🔦", freeTime: "30분", milestone: "all", theme: "sos-sleep", tags: "#수면의식 #잠자리순서", battery: "AAA 2개", batteryLink: "", fomo: "자기 전 불 끄고 천장에 그림자 동화를 비춰 주면 누워서 가만히 봐요. 매일 같은 순서로 보여 주면 잠자리 순서로 자리 잡기 좋아요.", coupangLink: "", relatedPlayIds: ["p75"] },
     /* 97번 '무독성 워터비즈(수정토)' 는 뺐다. 독성이 문제가 아니라, 삼키면 배 속에서 불어나 장을 막는다.
