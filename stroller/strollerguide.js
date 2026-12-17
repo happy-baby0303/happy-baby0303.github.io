@@ -186,7 +186,13 @@
         var name = esc(babyName());
 
         var txt;
-        if (m < 4) {
+        var unborn = (typeof window.curatorAgeText === "function" && window.curatorAgeText() === "출산 준비");
+        if (unborn) {
+            /* 배 속 아기에게 '지금 0개월이에요' 라고 했다 (빌드 270) */
+            txt = "<b>" + esc(nm("가")) + " 태어나 목을 가누기 전까지는</b> " +
+                  "<b>등받이가 거의 평평하게 눕는 것</b>이어야 해요. 각도가 서면 고개가 앞으로 꺾여 숨길이 눌려요. " +
+                  "휴대용은 이 시기에 맞지 않는 게 많아요.";
+        } else if (m < 4) {
             txt = "<b>" + esc(nm("는")) + " 지금 " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이에요.</b> 목을 가누기 전에는 " +
                   "<b>등받이가 거의 평평하게 눕는 것</b>이어야 해요. 각도가 서면 고개가 앞으로 꺾여 숨길이 눌려요. " +
                   "휴대용은 이 시기에 맞지 않는 게 많아요.";
@@ -194,7 +200,7 @@
             txt = "<b>" + esc(nm("는")) + " 지금 " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이에요.</b> 앉기 시작하면 고를 폭이 넓어져요. " +
                   "다만 <b>완전히 눕는 각도</b>는 낮잠 잘 때 여전히 쓰이니 아예 없는 건 피하시는 게 좋아요.";
         } else if (m < 24) {
-            txt = "<b>" + esc(nm("는")) + " 지금 " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이에요.</b> 이 시기부터 <b>무게가 제일 중요해져요.</b> " +
+            txt = "<b>" + esc(nm("는")) + " 지금 " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이에요.</b> 돌이 지나면 <b>무게가 제일 중요해져요.</b> " +
                   "걷다 안기다를 반복해서, 접어서 드는 일이 하루에도 여러 번 생기거든요.";
         } else {
             txt = "<b>" + esc(nm("는")) + " 지금 " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이에요.</b> 유모차를 오래 타지는 않지만 " +

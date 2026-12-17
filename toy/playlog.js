@@ -148,6 +148,11 @@
         return m < 0 ? 0 : m;
     }
 
+    /* 배 속 아기 — 생일 칸에 예정일을 넣은 집 (큐레이터 맨 위 뱃지가 '출산 준비' 라고 적는 그 기준) */
+    function unbornNow() {
+        try { return typeof window.curatorAgeText === "function" && window.curatorAgeText() === "출산 준비"; } catch (e) { return false; }
+    }
+
     function stageNow() {
         var m = monthsOld();
         if (m === null) return MS[2];
@@ -182,6 +187,7 @@
     function html() {
         var st = monthStats();
         var s = stageNow(), m = monthsOld();
+        var unborn = unbornNow();
         var canNow = plays().filter(function (p) {
             return p.targetAge && p.targetAge.indexOf(s.id) > -1;
         }).length;
@@ -237,7 +243,10 @@
             '<div style="font-size:12.5px; font-weight:900; color:' + DARK + '; margin-bottom:8px;">' +
                 /* ⚠️ 시기 나눔이 '잡고 서기(10개월~)' 에서 끝나서, 25개월 아이에게도 '잡고 서기 시기예요' 라고 했다.
                       걷는 아이(13개월~)는 시기 이름 대신 개월수로 말한다 — '걷기 시기예요' 는 두 돌 넘은 아이에게 어색하다 */
-                (s.id === "walk" && m !== null
+                /* 배 속 아기에게 '지금 신생아 시기예요 · 0개월' 이라고 했다 (빌드 270) */
+                (unborn
+                    ? '🌱 ' + esc(nm("가")) + ' 태어나면 <span style="color:' + PURPLE + ';">신생아</span> 놀이부터 해요'
+                    : s.id === "walk" && m !== null
                     ? '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>이에요'
                     : '🌱 ' + esc(nm("는")) + ' 지금 <span style="color:' + PURPLE + ';">' + s.name + '</span> 시기예요' +
                       (m !== null ? ' <span style="font-weight:700; color:' + GRAY + ';">· ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월</span>' : '')) + '</div>' +
@@ -247,7 +256,7 @@
                 /* ⚠️ 처음엔 '66개 중에 0개 해보셨어요' 라고 떴다. 0개일 때는 있는 놀이 수만 */
                 (doneNow ? '지금 할 수 있는 놀이 <b>' + canNow + '개</b> 중에 <b style="color:' + PURPLE + ';">' +
                            doneNow + '개</b> 해 보셨어요'
-                         : '지금 할 수 있는 놀이가 <b>' + canNow + '개</b> 있어요') +
+                         : (unborn ? '태어나서 바로 할 수 있는 놀이가 <b>' : '지금 할 수 있는 놀이가 <b>') + canNow + '개</b> 있어요') +
                 (nextStage && canNext ? '<br><b>' + nextStage.name + '</b> 시기가 되면 <b>' + canNext + '개</b>가 더 열려요.' : '') +   // '잡고 서기가 되면' 이었다
             '</div>' +
 
@@ -277,7 +286,9 @@
                           ? '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + ';">외 ' +
                             (closeLeft.length - 4) + '개</div>' : '') +
                   '</div></div>'
-                : (cs.next
+                /* ⚠️ 신생아 시기에만 하는 놀이는 0개다(전부 터미타임까지 이어진다). 그래서 놀이 기록이 하나도 없는 신생아에게
+                      '✅ 이 시기에만 할 수 있는 놀이는 다 해보셨어요' 가 떴다. 그런 놀이가 있을 때만 (빌드 270) */
+                : (cs.next && cs.list.length
                     ? '<div style="margin-top:12px; font-size:12px; font-weight:800; color:#1F6F52; ' +
                       'line-height:1.6;">✅ 이 시기에만 할 수 있는 놀이는 다 해보셨어요.</div>'
                     : '')) +

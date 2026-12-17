@@ -48,6 +48,11 @@
         return m < 0 ? 0 : m;
     }
 
+    /* 배 속 아기 — 생일 칸에 예정일을 넣은 집 (맨 위 뱃지 '출산 준비' 와 같은 기준) */
+    function unborn() {
+        try { return typeof window.curatorAgeText === "function" && window.curatorAgeText() === "출산 준비"; } catch (e) { return false; }
+    }
+
     /* ---------- 순서 ----------
        흔히 권하는 차례를 따른다.
        쌀 → 채소 → 소고기(철분) → 닭 → 과일 → 흰살생선 → 노른자 → 두부
@@ -155,7 +160,7 @@
         /* '사흘 지켜보기' 는 진짜 테스트만 센다. 예전에 먹여본 재료를 오늘 날짜로 적었다고
            "3일 더 지켜보세요" 가 뜨면 안 된다. */
         var real = recs.filter(function (r) { return !r.past; });
-        return { next: next, skipped: skipped, fridge: !!(next && inFridge(next.n)), left: pool.length, pass: Object.keys(pass), last: real[0] || null };
+        return { next: next, skipped: skipped, fridge: !!(next && inFridge(next.n)), left: pool.length, pass: Object.keys(pass), last: real[0] || null, count: recs.length };
     }
 
     /* ---------- 화면 ---------- */
@@ -180,6 +185,27 @@
         var r = pick();
         var m = monthsOld();
         var name = esc(babyName());
+
+        /* 아직 이유식 전(배 속 · 3개월 전) — 권할 재료가 하나도 없어서 '✅ 여기 담아 둔 재료는 다 먹여 보셨어요' 가 떴다 (빌드 270) */
+        if (unborn() || (m !== null && m < 3)) {
+            return '<div id="' + ID + '" style="background:#FBF8F3; border:1px solid #EDE6DE; ' +
+                'border-radius:16px; padding:16px; margin-bottom:14px; font-size:13px; ' +
+                'font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
+                '이유식을 시작하면 여기서 <b>다음에 먹여 볼 재료</b>를 하나씩 골라 드려요. 보통 6개월 무렵 쌀미음부터예요.</div>';
+        }
+
+        /* 7개월이 넘었는데 적어 둔 재료가 하나도 없으면, 24개월 아이에게도 '쌀 · 첫 이유식은 쌀미음으로' 를 권했다.
+           바로 위 '지금까지 먹여본 재료 등록하기' 를 먼저 하게 한다 (빌드 270) */
+        if (m !== null && m >= 7 && !r.count) {
+            return '<div id="' + ID + '" style="background:#FFFFFF; border:1px solid #EDE6DE; ' +
+                'border-radius:16px; padding:18px 16px; margin-bottom:14px;">' +
+                '<div style="font-size:11.5px; font-weight:900; color:' + GRAY + '; ' +
+                    'letter-spacing:1px; margin-bottom:8px;">다음엔 뭘 먹여볼까요</div>' +
+                '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
+                    m + '개월이면 먹어 본 재료가 이미 여럿일 거예요. <b>위 칸에 먹여 본 재료를 먼저 등록해 주세요.</b> ' +
+                    '그걸 빼고 다음 재료를 골라 드려요.</div>' +
+            '</div>';
+        }
 
         // 사흘이 안 지났으면 다음을 권하지 않는다
         if (r.last && r.last.status !== "fail") {
@@ -211,7 +237,8 @@
                     esc(x.n) + '</div>' +
                 (m !== null ? '<span style="font-size:11px; font-weight:800; color:' + GREEN + '; ' +
                     'background:#EAF7F1; border-radius:7px; padding:4px 8px;">' +
-                    m + '개월이면 괜찮아요</span>' : '') +
+                    /* 한 달 앞서 미리 보여 주는 재료에 '3개월이면 괜찮아요' 라고 적었다 (쌀은 4개월부터) */
+                    (m < x.m ? x.m + '개월부터 괜찮아요' : m + '개월이면 괜찮아요') + '</span>' : '') +
             '</div>' +
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; ' +

@@ -493,7 +493,11 @@
        한 그릇에 셋을 담았더니 bottletabs 가 그릇째 '쓰면서' 칸으로 옮겨 접어버렸다. 그릇을 둘로 나눈다. */
     function paintGuide() {
         var host = document.getElementById(HOST);
-        if (host) host.innerHTML = casesHTML() + howManyHTML();
+        if (!host) return;
+        /* 돌이 지나면 '젖병은 이제 줄여 가는 때예요' 를 먼저. 20개월 아이에게도 맨 위가
+           '어떤 상황이신가요 (젖병을 안 물어요 · 모유랑 같이 쓰려고요…)' 였다 (빌드 270) */
+        var m = monthsOld();
+        host.innerHTML = (m !== null && m >= 12) ? howManyHTML() + casesHTML() : casesHTML() + howManyHTML();
     }
     function paintNipple() {
         var box = document.getElementById(NIP_HOST);

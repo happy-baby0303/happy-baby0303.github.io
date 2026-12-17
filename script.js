@@ -2600,7 +2600,8 @@ window.openChecklistModal = function(theme = 'basic') {
         baseData.push(
             { id: 'r_laundry', label: '젖은 옷 바로 세탁기에 (가방에 두면 다음 날 쉰내가 나요)', checked: false },
             { id: 'r_bottle', label: '젖병·빨대컵 씻어서 소독 (밤에 하려면 이미 지쳐 있어요)', checked: false },
-            { id: 'r_food', label: '남은 이유식·간식 냉장고에 (가방 안에서 상하면 그 가방도 빨아야 해요)', checked: false }
+            /* ⚠️ '남은 이유식 냉장고에' 였다. 먹다 남은 이유식은 보관하지 말고 버린다 (식약처 안내 · 빌드 270) */
+            { id: 'r_food', label: '먹다 남은 이유식은 버리기 (숟가락이 닿았거나 밖에서 몇 시간 지난 건 다시 넣지 않아요) · 안 뜯은 과자만 제자리에', checked: false }
         );
 
         if (window.currentChecklistTheme === 'comeback' && localStorage.getItem('tosil_last_outing_theme') === 'water') {

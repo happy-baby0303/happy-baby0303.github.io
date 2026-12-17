@@ -162,10 +162,23 @@
     /* 개월수로 고른 단계 이름 — 13개월부터는 '걷는 아이' 단계가 따로 있다 (빌드 267. 그 전엔 25개월에 '잡고 서기 놀이' 라고 했다) */
     function msName(ms) { return NAME[ms]; }
 
+    /* '발달은 개월수로 오지 않아요' 뒤에 드는 예 — 지금 시기 것으로.
+       ⚠️ 20개월 아이에게도 '5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도' 를 들었다 (빌드 270) */
+    var EXAMPLE = {
+        newborn: "5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도 있어요.",
+        tummy:   "5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도 있어요.",
+        flip:    "5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도 있어요.",
+        crawl:   "7개월에 기는 아기도, 기지 않고 바로 일어서는 아기도 있어요.",
+        stand:   "8개월에 잡고 서는 아기도, 돌 무렵에 서는 아기도 있어요.",
+        walk:    "돌 전에 걷는 아기도, 15개월이 넘어 걷는 아기도 있어요."
+    };
+
     function html() {
         var plus = isPlus();
         var ms = monthStage(), mo = monthsOld();
         var st = stampStage();
+        /* 배 속 아기(생일 칸에 예정일)에게 '지금은 0개월이라서' 라고 했다 (빌드 270) */
+        var unborn = (function () { try { return typeof window.curatorAgeText === "function" && window.curatorAgeText() === "출산 준비"; } catch (e) { return false; } })();
 
         if (mo === null) return "";
 
@@ -175,9 +188,9 @@
                     'word-break:keep-all; margin-bottom:6px;">개월수 말고 ' + esc(nm("")) + ' 기준으로</div>' +
                 '<div style="font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
                     'line-height:1.75; word-break:keep-all;">' +
-                    '지금은 <b>' + mo + '개월</b>이라서 <b>' + msName(ms, mo) + '</b> 놀이를 드리고 있어요.<br>' +
-                    '그런데 발달은 개월수로 오지 않아요. ' +
-                    '5개월에 뒤집는 아기도, 9개월에 뒤집는 아기도 있어요.</div>' +
+                    (unborn ? '태어나면 바로 할 수 있는 <b>신생아</b> 놀이를 미리 보여 드리고 있어요.<br>'
+                            : '지금은 <b>' + mo + '개월</b>이라서 <b>' + msName(ms, mo) + '</b> 놀이를 드리고 있어요.<br>') +
+                    '그런데 발달은 개월수로 오지 않아요. ' + (EXAMPLE[ms] || EXAMPLE.flip) + '</div>' +
                 '<div style="margin-top:13px; background:#FFF9E6; border:1px solid #F5E1A4; ' +
                     'border-radius:13px; padding:15px;">' +
                     '<div style="font-size:13px; font-weight:900; color:' + GOLD + ';">' +
@@ -199,7 +212,8 @@
                     'line-height:1.75; word-break:keep-all;">' +
                     '배냇함 도감에 <b>뒤집기 · 배밀이 · 잡고 서기 · 첫걸음</b> 도장을 찍으시면, ' +
                     '개월수 대신 그걸 보고 놀이를 골라드려요.<br>' +
-                    '지금은 <b>' + mo + '개월</b> 기준으로 <b>' + msName(ms, mo) + '</b> 놀이를 드리고 있어요.</div>' +
+                    (unborn ? '태어나면 <b>신생아</b> 놀이부터 드려요.</div>'
+                            : '지금은 <b>' + mo + '개월</b> 기준으로 <b>' + msName(ms, mo) + '</b> 놀이를 드리고 있어요.</div>') +
                 /* 한 화면에 검은 막대가 셋이라 무거웠다. 이 칸의 단추는 테두리만. */
                 '<div onclick="location.href=\'../index.html\'" ' +
                     'style="margin-top:12px; text-align:center; padding:13px; background:#FFFFFF; ' +

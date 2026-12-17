@@ -299,7 +299,8 @@
         return '<div style="background:#EAF7F1; border:1px solid #A7DFC8; border-radius:14px; ' +
             'padding:16px; margin-top:10px;">' +
             '<div style="font-size:13.5px; font-weight:900; color:#1F6F52;">' +
-                '\uD83E\uDD5B 이제 생우유를 시작하셔도 되는 때예요</div>' +
+                /* 15개월이 넘으면 '이제 시작해도 되는 때' 가 아니다 — 24개월 아이에게도 그렇게 적었다 (빌드 270) */
+                '\uD83E\uDD5B ' + (m >= 15 ? '생우유는 돌부터 괜찮아요' : '이제 생우유를 시작하셔도 되는 때예요') + '</div>' +
             '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.75; word-break:keep-all;">' +
                 '한 번에 바꾸지 말고 <b>분유에 조금씩 섞어가며</b> 넘어가는 집이 많아요. ' +

@@ -379,12 +379,54 @@
 
     function paint() {
         var a = document.getElementById("fg-cook");
-        if (a) a.innerHTML = mixCard();
+        if (a) a.innerHTML = notYetCard() + mixCard();
 
         var b = document.getElementById("fg-aller");
         if (b) b.innerHTML = statusLine() +
             fold("rule",  "🚦", "새 재료는 사흘씩", "하나씩, 아침에, 사흘 이상", ruleBody()) +
             (liteNow() ? "" : fold("sign",  "🚨", "알레르기 이상 신호", "언제 병원에 가야 하는지", signBody()));
+    }
+
+    /* ---------- 아직 이유식 전 ----------
+       배 속 아기 · 3개월 전 아기에게도 레시피 탭 맨 위가 '미음 · 우리 아기 4끼' 였고 그 밑이 추천 식단이라,
+       지금 시작하라는 말처럼 읽혔다. 언제쯤인지 먼저 말하고, 미음 카드는 접어 둔다 (빌드 270).
+       말은 홈 '오늘 챙길 것' · 바꿀 때 알림과 같게 — 5개월에 '보통 6개월 무렵 쌀미음부터 시작해요' (homefix.js · nextstep.js) */
+    function unborn() {
+        try { return typeof window.curatorAgeText === "function" && window.curatorAgeText() === "출산 준비"; } catch (e) { return false; }
+    }
+    function beforeSolids() {
+        var m = monthsOld();
+        return unborn() || (m !== null && m < 4);
+    }
+    /* (교정) 생일에서 6개월 뒤 그달. 해가 바뀌면 해도 적는다 */
+    function startMonthText() {
+        var s = window.BabyAge ? window.BabyAge.key() : localStorage.getItem("tosil_startDate");
+        var p = String(s || "").split("-").map(Number);
+        if (p.length !== 3 || !p[0]) return "";
+        var d = new Date(p[0], p[1] - 1 + 6, 1);
+        return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + "년 " : "") + (d.getMonth() + 1) + "월";
+    }
+    function notYetCard() {
+        if (!beforeSolids()) return "";
+        var when = startMonthText();
+        var who = esc(typeof window.babyNm === "function" ? window.babyNm("는") : babyName() + "는");
+        return '<div class="matrix-panel" style="margin-bottom:16px;">' +
+            '<div class="matrix-header">이유식은 아직이에요</div>' +
+            '<div style="font-size:13.5px; font-weight:600; color:#7A6F68; line-height:1.75; word-break:keep-all; margin-top:-6px;">' +
+                '보통 <b>6개월 무렵</b> 쌀미음부터 시작해요.' +
+                (when ? ' ' + who + ' <b>' + when + '</b>쯤이에요.' : '') + '</div>' +
+            '<div style="background:#FBF8F3; border:1px solid #EDE6DE; border-radius:14px; padding:14px 16px; margin-top:14px; ' +
+                'font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
+                '목을 잘 가누고, 잡아 주면 앉아 있고, 어른이 먹는 걸 보며 입을 오물거리면 시작할 때가 가까워요.</div>' +
+            '<div style="font-size:12.5px; font-weight:600; color:' + GRAY + '; margin-top:12px; line-height:1.7; word-break:keep-all;">' +
+                '5개월이 되면 홈에서 먼저 알려 드려요.</div>' +
+        '</div>';
+    }
+    /* 접었을 때 한 줄 — 시작 전엔 '초기에 쓰던' 이 아니다 */
+    function mixSubText() {
+        var m = monthsOld();
+        if (beforeSolids()) return "처음 시작할 때 쓰는 쌀가루 : 물 비율";
+        return (m !== null && m < 7) ? "초기 쌀가루 : 물 비율" : "초기에 쓰던 쌀가루 : 물 비율";
     }
 
     /* ---------- 미음 만들기 — 셋을 하나로 ---------- */
@@ -394,6 +436,7 @@
     var mixOpen = null;
     function mixStartsOpen() {
         var m = monthsOld();
+        if (beforeSolids()) return false;      // 시작 전엔 위에 '이유식은 아직이에요' 가 있고, 미음 카드는 접어 둔다 (빌드 270)
         if (m === null || m < 7) return true;
         var st = localStorage.getItem("tosil_feedingStage") || "";
         return st.indexOf("초기") > -1 && m <= 8;
@@ -406,7 +449,7 @@
                 '<div style="display:flex; align-items:center; gap:11px;">' +
                     '<div style="flex:1; min-width:0;">' +
                         '<div style="font-size:14.5px; font-weight:900; color:' + DARK + ';">미음 만들기</div>' +
-                        '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + '; margin-top:2px;">초기에 쓰던 쌀가루 : 물 비율</div>' +
+                        '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + '; margin-top:2px;">' + mixSubText() + '</div>' +
                     '</div>' +
                     '<div style="font-size:13px; font-weight:800; color:' + GRAY + ';">펼치기 ▾</div>' +
                 '</div>' +

@@ -29,7 +29,12 @@ function applyGlobalBabyProfile() {
     else if (months <= 6) { ageFilter = 'early'; ageText = '이유식 초기'; }
     else if (months <= 9) { ageFilter = 'mid'; ageText = '이유식 중기'; }
     else if (months <= 11) { ageFilter = 'late'; ageText = '이유식 후기'; }
-    else { ageFilter = 'done'; ageText = '이유식 완료기'; }
+    else {
+        ageFilter = 'done';
+        /* 15개월부터는 '유아식' — 본 앱 큐레이터 칸('유아식 (싱겁게 반찬)') 과 같은 경계. 아기 정보 '지금 먹는 것' 을
+           유아식으로 적은 집도. ⚠️ 30개월 아이에게도 '이유식 완료기' 라고 적었다 (빌드 270). 레시피는 그대로 완료기 것 */
+        ageText = (months >= 15 || /유아식/.test(localStorage.getItem('tosil_feedingStage') || '')) ? '유아식' : '이유식 완료기';
+    }
 
     const foodAge = document.getElementById('food-age');
     if(foodAge) foodAge.value = ageFilter;
@@ -51,6 +56,15 @@ function applyGlobalBabyProfile() {
     else document.querySelectorAll('.dynamic-age-badge').forEach(b => {
         b.innerText = `${window.BabyAge ? window.BabyAge.pre('생후 ') : '생후 '}${months}개월 · ${ageText}`;
     });
+
+    /* 제목 아래 한 줄 — 시작 전(배 속 · 3개월 전)과 유아식에는 '새 재료는 하나씩, 사흘씩' 이 맞지 않는다 (빌드 270) */
+    const sub = document.getElementById('food-hero-sub');
+    if (sub) {
+        const unborn = typeof window.curatorAgeText === 'function' && window.curatorAgeText() === '출산 준비';
+        sub.textContent = (unborn || months < 4) ? '지금은 미리 둘러보는 때예요'
+                        : ageText === '유아식' ? '간은 싱겁게, 어른 밥으로 조금씩 옮겨 가요'
+                        : '새 재료는 하나씩, 사흘씩 지켜봐요';
+    }
 }
 
 // 찜하기 (하트 누르기)

@@ -589,7 +589,7 @@
         var sheet = function () { if (typeof window.showCopySheet === "function") window.showCopySheet(text, "길게 눌러 복사해 주세요"); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text)
-                .then(function () { alert("주행 계획을 복사했어요. 운전하실 분께 보내 주세요 \uD83E\uDD0D"); })
+                .then(function () { alert("주행 계획을 복사했어요. 출발 전에 운전하실 분께 보내 주세요 \uD83E\uDD0D"); })
                 .catch(sheet);
         } else sheet();
     };
@@ -613,7 +613,9 @@
                         'line-height:1.8; word-break:keep-all;">' +
                         '출발 시각과 걸리는 시간만 넣으면 <b>쉬는 시각을 시간표로</b> 만들어드려요. ' +
                         esc(nm("의")) + ' 개월수에 맞춰 간격도 달라져요.<br>' +
-                        '<b>카톡으로 보내면 운전하시는 분이 봐요.</b> 뒷자리에서 말로 하는 것보다 확실해요.<br><br>' +
+                        /* ⚠️ '카톡으로 보내면 운전하시는 분이 봐요' 는 운전하면서 폰을 보라는 말로 읽혔다 (빌드 270) */
+                        '<b>출발 전에 카톡으로 보내 두세요.</b> 운전하는 사람은 가는 길에 폰을 보면 안 되니까, ' +
+                        '쉴 시각은 같이 탄 사람이 알려 주세요.<br><br>' +
                         '<span style="font-weight:800;">지켜야 할 안전 수칙은 위 카드에 전부 열려 있어요.</span></div>' +
                 '</div></div>';
         }
@@ -764,7 +766,7 @@
             '<div onclick="window.shareDrivePlan()" style="margin-top:13px; text-align:center; ' +
                 'padding:15px; background:#FEE500; color:#191919; border-radius:13px; ' +
                 'font-size:13.5px; font-weight:900; cursor:pointer;">' +
-                '\uD83D\uDCAC 운전하실 분께 카톡으로 보내기</div>';
+                '\uD83D\uDCAC 출발 전에 운전하실 분께 카톡 보내기</div>';
 
         return out + '</div>';
     }
