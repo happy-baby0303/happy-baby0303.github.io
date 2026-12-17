@@ -7,6 +7,17 @@
       시험을 안 받은 제품은 "미참여" 라고 그대로 적는다.
       좋아 보이게 등급을 올려 적지 않는다. */
 
+/* 빌드 271 — ADAC 원문과 판매처 표기로 다시 맞췄다 (2026-12 확인).
+     · 주니어(부스터) 두 개(맥시코시 코어 프로 · 싸이벡스 솔루션 T)에 '지지대(레그)' 가 적혀 있었다.
+       부스터는 바닥 기둥이 없다. 아이는 차 안전벨트로 매고, ISOFIX 는 있으면 의자를 붙잡아 두는 용도다.
+       그래서 '카니발 · 3열' 을 고르면 '레그형이라 안 맞아요' 로 점수가 깎였다.
+     · '코어 프로 주니어 리클라이닝' — 제품 이름은 '코어 프로 아이사이즈' 다. ADAC 원문에 눕히는 기능은 없다.
+     · 브라이텍스 베르사픽스 — ADAC 2024년 10월 시험 2.5. '미참여' 라고 적혀 있었다.
+     · 싸이벡스 솔루션 T 아이픽스 — ADAC 2.0 (1.9 로 적혀 있었다).
+     · 클라우드 T · 이지고 모듈러 1.7 은 전용 베이스와 같이 단 점수다 (베이스 없이 안전벨트로 달면 2.1 · 2.0).
+     · 다이치 이지캐리2 — 안전벨트로만 단다 (R44, 일반형). 'ISOFIX + 레그' 가 같이 적혀 있었다.
+     · 에어보스 — 판매 이름은 '인펜트' 다.
+   reportUrl 이 있으면 카드의 'ADAC 시험 결과' 가 검색 대신 ADAC 원문으로 간다. */
 const carseatData = [
     // --------------------------------------------------------
     // 온라인에서 흔히 사는 제품 — 앱은 가격비교(네이버 쇼핑)만 잇는다. 예전 쿠팡 파트너스 링크(linkUrl)는 비웠다
@@ -18,6 +29,7 @@ const carseatData = [
         rotation: "yes", safety: ["isize", "adac"], price: "mid",
         bodySpec: "📏 40~105cm / ⚖️ 최대 19kg",
         specs: { adacScore: "1.8 (좋음)", reboundStopper: "컴팩트 베이스" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음')
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/tests/kindersicherheit/kindersitztest/details/640/joie-i-spin-360",
         desc: "회전형 중에 많이 팔리는 제품이에요. 하단 베이스가 슬림해서 아반떼, K3 같은 준중형 차량 뒷좌석에 장착해도 앞좌석 공간이 꽤 확보돼요.",
         purchasePlatform: "coupang", linkUrl: "", searchKeyword: "조이 아이스핀 360"
     },
@@ -43,24 +55,26 @@ const carseatData = [
     },
     {
         id: "cs04", brand: "브라이텍스", name: "베르사픽스",
-        age: ["toddler", "junior"], install: ["isofix_tether"], carSize: ["suv", "sedan", "carnival"],
-        rotation: "no", safety: ["kc"], price: "high", // 국내 KC 인증
-        bodySpec: "📏 15개월~12세 / ⚖️ 9~36kg",
-        specs: { adacScore: "미참여 · 유럽 인증", reboundStopper: "V-Tether (탑테더)" },
+        age: ["toddler", "junior"], install: ["isofix_tether", "isofix_belt"], carSize: ["suv", "sedan", "carnival"],
+        rotation: "no", safety: ["isize", "adac", "kc"], price: "high", // 국내 KC 인증
+        bodySpec: "📏 76~150cm / ⚖️ 15개월~12세",
+        specs: { adacScore: "2.5 (좋음)", reboundStopper: "V-Tether (탑테더)" },   // ADAC 2024-10: 76~105cm ISOFIX + 탑테더, 100~150cm 차 안전벨트
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/britax-roemer/britax-roemer-versafix-id-865/",
         desc: "바닥 지지대(레그)가 없는 탑테더 방식이라, 바닥에 수납함이 있는 카니발이나 대형 SUV 뒷좌석에 맞아요.",
         purchasePlatform: "coupang", linkUrl: "", searchKeyword: "브라이텍스 베르사픽스"
     },
     {
-        id: "cs05", brand: "맥시코시", name: "코어 프로 주니어 리클라이닝",
-        age: ["junior"], install: ["isofix_leg"], carSize: ["sedan", "suv", "carnival"],
+        id: "cs05", brand: "맥시코시", name: "코어 프로 아이사이즈",
+        age: ["junior"], install: ["isofix_belt", "belt"], carSize: ["sedan", "suv", "carnival"],
         rotation: "no", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 100~150cm",
         specs: { adacScore: "2.1 (좋음)", reboundStopper: "Click Assist 라이트 시스템" },
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/tests/kindersicherheit/kindersitztest/details/666/maxi-cosi-kore-pro/",
         desc: "버클 쪽에 불이 들어와서 어두운 지하주차장에서도 아이가 혼자 안전벨트를 매기 쉬워요.",
         purchasePlatform: "coupang", linkUrl: "", searchKeyword: "맥시코시 코어 프로"
     },
     {
-        id: "cs06", brand: "에어보스", name: "신생아 다기능 인펀트 카시트",
+        id: "cs06", brand: "에어보스", name: "신생아 다기능 인펜트 카시트",
         age: ["newborn"], install: ["belt"], carSize: ["compact", "sedan", "suv", "carnival"],
         rotation: "no", safety: ["kc"], price: "low",
         bodySpec: "📏 신생아 전용 / ⚖️ 최대 13kg",
@@ -79,7 +93,7 @@ const carseatData = [
     },
     {
         id: "cs08", brand: "다이치", name: "이지캐리2 (휴대용)",
-        age: ["toddler", "junior"], install: ["belt", "isofix_leg"], carSize: ["compact", "sedan", "suv", "carnival"],
+        age: ["toddler", "junior"], install: ["belt"], carSize: ["compact", "sedan", "suv", "carnival"],
         rotation: "no", safety: ["kc"], price: "low",
         bodySpec: "📏 12개월~5세 / ⚖️ 9~18kg",
         specs: { adacScore: 	"미참여", reboundStopper: "백팩 폴딩 시스템" },
@@ -106,15 +120,17 @@ const carseatData = [
         rotation: "yes", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 40~105cm",
         specs: { adacScore: "2.1 (좋음)", reboundStopper: "리바운드 스토퍼 (충돌 뒤 튕김을 줄임)" },
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/britax-roemer/britax-roemer-dualfix-i-size-id-549/",
         desc: "오래 팔린 독일 브랜드예요. 값이 나가는 만큼 오래 쓰는 쪽에 가깝고, 정품 확인과 A/S를 생각하면 공식몰이 안전해요.",
         purchasePlatform: "official", linkUrl: "https://brand.naver.com/safian", searchKeyword: "브라이텍스 듀얼픽스 공식몰"
     },
     {
         id: "cs11", brand: "싸이벡스", name: "솔루션 T 아이픽스 (주니어)",
-        age: ["junior"], install: ["isofix_leg"], carSize: ["sedan", "suv", "carnival"],
+        age: ["junior"], install: ["isofix_belt", "belt"], carSize: ["sedan", "suv", "carnival"],
         rotation: "no", safety: ["isize", "adac"], price: "high",
-        bodySpec: "📏 100~150cm / ⚖️ 15~50kg",
-        specs: { adacScore: "1.9 (좋음)", reboundStopper: "헤드레스트 각도 조절" },
+        bodySpec: "📏 100~150cm / ⚖️ 3~12세쯤",
+        specs: { adacScore: "2.0 (좋음)", reboundStopper: "헤드레스트 각도 조절" },
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/cybex/cybex-solution-t-i-fix-id-829/",
         desc: "주니어 카시트에서 자주 비교되는 제품이에요. 차에서 아이가 잠들었을 때 머리가 앞으로 쏠리는 걸 줄이도록 헤드레스트 각도를 조절할 수 있어요.",
         purchasePlatform: "official", linkUrl: "https://cybex-online.com/ko-kr", searchKeyword: "싸이벡스 솔루션 T 아이픽스"
     },
@@ -123,7 +139,8 @@ const carseatData = [
         age: ["newborn"], install: ["isofix_leg", "belt"], carSize: ["sedan", "suv", "carnival"],
         rotation: "yes", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 45~87cm",
-        specs: { adacScore: "1.7 (좋음)", reboundStopper: "유모차에서 평평하게 눕힘" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음')
+        specs: { adacScore: "1.7 (베이스 T와 같이 · 좋음)", reboundStopper: "유모차에서 평평하게 눕힘" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음') · 베이스 없이 벨트로는 2.1
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/cybex/cybex-cloud-t-plus-base-t-id-812/",
         desc: "부가부, 스토케 같은 디럭스 유모차에 그대로 얹히는 바구니 카시트예요. 차 밖에서는 요람처럼 180도 눕혀져요.",
         purchasePlatform: "official", linkUrl: "https://cybex-online.com/ko-kr/car-seats/cloud-t-isize", searchKeyword: "싸이벡스 클라우드 T"
     },
@@ -133,6 +150,7 @@ const carseatData = [
         rotation: "yes", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 40~105cm",
         specs: { adacScore: "2.1 (좋음)", reboundStopper: "측면 보호대 자동 펼침" },
+        reportUrl: "https://www.adac.de/rund-ums-fahrzeug/tests/kindersicherheit/kindersitztest/details/684/nuna-prym/",
         desc: "네덜란드 브랜드예요. 아이를 태우면 측면 보호대(SIP)가 자동으로 펼쳐지는 구조예요.",
         purchasePlatform: "official", linkUrl: "https://nunababy.com/kr", searchKeyword: "뉴나 프라임"
     },
@@ -141,7 +159,7 @@ const carseatData = [
         age: ["newborn"], install: ["isofix_leg", "belt"], carSize: ["suv", "sedan", "carnival"],
         rotation: "no", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 40~75cm",
-        specs: { adacScore: "1.7 (좋음)", reboundStopper: "스토케 유모차 어댑터 프리 결합" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음')
+        specs: { adacScore: "1.7 (전용 베이스와 같이 · 좋음)", reboundStopper: "스토케 유모차 어댑터 프리 결합" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음') · 베이스 없이는 2.0
         desc: "스토케 유모차를 쓰신다면 어댑터 없이 프레임에 바로 꽂혀요.",
         purchasePlatform: "official", linkUrl: "https://www.stokke.com/KOR/ko-kr/", searchKeyword: "스토케 이지고 모듈러"
     }

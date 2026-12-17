@@ -17,7 +17,8 @@ try {
 // 버튼 끝 화살표. '〉' 글자는 글꼴마다 높이가 달라 줄이 어긋난다.
 const CS_CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px; flex-shrink:0;" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // 장착 방식 이름. 카드 제목엔 '장착 방식' 이라고 써놓고 정작 방식은 안 보여줬다.
-const CS_INSTALL = { isofix_leg: 'ISOFIX + 지지대(레그)', isofix_tether: 'ISOFIX + 탑테더(끈)', belt: '안전벨트' };
+/* isofix_belt — 주니어(부스터): 아이는 차 안전벨트로 매고, ISOFIX 는 있으면 의자를 붙잡아 둔다 (빌드 271) */
+const CS_INSTALL = { isofix_leg: 'ISOFIX + 지지대(레그)', isofix_tether: 'ISOFIX + 탑테더(끈)', isofix_belt: '차\u00a0안전벨트로 매요 (ISOFIX가 있으면 같이 고정)', belt: '안전벨트' };
 // '📏 40~105cm / ⚖️ 최대 19kg' → ['키 40~105cm', '몸무게 최대 19kg']
 function csSpecParts(item) {
     return String(item.bodySpec || '').split('/').map(s => {
@@ -188,7 +189,13 @@ function generateReportHTML(item) {
     if (item.safety.includes('kc')) certLines.push('KC 안전인증');
     const adacJoined = !item.specs.adacScore.includes('미참여');
     const adacText = adacJoined ? `ADAC 점수 ${item.specs.adacScore}` : 'ADAC 시험 미참여';
-    const installText = (item.install || []).map(k => CS_INSTALL[k] || k).join(' · ');
+    /* 부스터는 'ISOFIX 가 없는 차' 로도 찾히게 belt 를 같이 갖는다. 카드에는 같은 말이 두 번 안 나오게.
+       하네스로 쓰다가 주니어가 되면 차 안전벨트로 바뀌는 제품(베르사픽스)은 '주니어 때는' 이라고 붙인다.
+       '차 / 안전벨트' 로 줄이 갈리지 않게 붙임 띄어쓰기(\u00a0) */
+    const ins = item.install || [];
+    const harness = ins.some(k => k === 'isofix_leg' || k === 'isofix_tether');
+    const installText = ins.filter(k => !(k === 'belt' && ins.includes('isofix_belt')))
+        .map(k => (k === 'isofix_belt' && harness) ? '주니어 때는 차\u00a0안전벨트' : (CS_INSTALL[k] || k)).join(' · ');
 
     const isOfficial = (item.reportUrl && item.reportUrl !== "#" && item.reportUrl.trim() !== "");
     const labelText = isOfficial ? "ADAC 시험 결과 원문 보기" : "ADAC 시험 결과 찾아보기";
