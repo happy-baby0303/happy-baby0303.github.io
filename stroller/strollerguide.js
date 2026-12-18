@@ -147,30 +147,42 @@
     }
 
     /* ==========================================================
-       기내반입 — 데이터의 "기내 ⭕" 를 그대로 믿게 두면 안 된다
+       비행기 — 국내 항공사 기내 기준 (276)
        ----------------------------------------------------------
-       49종 중 기내 ⭕ 가 6종인데, 그중 5종은 세 변 합이
-       115cm(LCC 일반 기준)를 넘는다. 118~124cm 다.
-
-       유모차는 게이트 수하물로 따로 봐주는 항공사가 있어서
-       "안 된다" 고 잘라 말할 수도 없다. 항공사마다 다르다.
-       그래서 단정하지 않고 확인하게 만든다.
-
-       공항에서 거부당하면 100만원짜리를 화물칸에 부쳐야 하고,
-       유모차는 화물칸에서 제일 잘 망가지는 물건이다.
+       예전 글은 '기내반입 표시는 참고용이에요 … 유모차는 화물칸에서 제일 잘 망가지는 물건이에요' 였다.
+       표시(⭕ · ❌)는 손으로 매긴 것이었고, 화물칸 이야기는 근거가 없었다.
+       이제 항공사가 밝힌 것만 적는다 (2026년 12월 확인).
+         · 아시아나항공 — 삼면의 합 115cm 이내 유모차는 기내 반입 (기내 보관이 될 때만, 안 되면 위탁)
+         · 대한항공 — 세 변 합 115cm 이하 · 일자형으로 완전히 접히는 휴대용. 넘으면 탑승구까지 쓰고 위탁
+         · 제주항공 — 일자형으로 접히는 소형 유아차만, 삼변의 합 115cm 이내
+         · 유아 동반 무료 수하물에 접이식 유모차 1개 · 맡길 때 컵홀더 같은 액세서리는 떼어 둔다 (대한항공)
+       목록에서 가장 작게 접히는 것도 115cm 를 넘어서, 그 이름과 숫자를 같이 보여 준다.
        ---------------------------------------------------------- */
 
     function cabinNoteHTML() {
+        var best = null;
+        try {
+            strollerData.forEach(function (s) {
+                var c = window.strollerCabin ? window.strollerCabin(s) : null;
+                if (c && c.known && (!best || c.sum < best.c.sum)) best = { s: s, c: c };
+            });
+        } catch (e) {}
+        var near = (best && !best.c.ok)
+            ? '이 목록에서 가장 작게 접히는 <b>' + esc(best.s.name) + '도 ' + best.c.sum + 'cm</b>예요. '
+            : '';
         return '<div style="background:#FFF9E6; border:1px solid #FDE68A; border-radius:14px; ' +
             'padding:15px 16px; margin-bottom:20px;">' +
             '<div style="font-size:13.5px; font-weight:900; color:var(--sg-gold); margin-bottom:7px;">' +
-                '✈️ 기내반입 표시는 참고용이에요</div>' +
+                '비행기 기내 기준은 접은 세 변 합 115cm예요</div>' +
             '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.75; word-break:keep-all;">' +
-                '항공사마다 규격과 정책이 달라요. 일반 기내 수하물은 보통 <b>세 변 합 115cm</b> 안쪽인데, ' +
-                '유모차는 게이트까지 끌고 가서 부치는 걸 따로 봐주는 곳도 있어요.<br><br>' +
-                '<b>표를 끊기 전에 그 항공사에 한 번 물어보세요.</b> 공항에서 거부당하면 화물칸으로 가는데, ' +
-                '유모차는 화물칸에서 제일 잘 망가지는 물건이에요.</div>' +
+                '아시아나는 이 크기 안이면 들고 탈 수 있고, 대한항공 · 제주항공은 <b>일자형으로 접히는 것</b>만 받아요. ' +
+                '기내 자리가 없으면 크기가 맞아도 맡겨요.<br><br>' +
+                near +
+                '넘으면 <b>탑승구까지 밀고 가서</b> 맡기면 되고, 아기와 함께면 유모차 1개는 <b>무료</b>예요.' +
+                '<div style="margin-top:9px; font-size:11px; font-weight:700; color:' + GRAY + ';">' +
+                    '확인한 곳 · 대한항공 · 아시아나항공 · 제주항공 안내 (2026년 12월)</div>' +
+            '</div>' +
         '</div>';
     }
 
@@ -252,14 +264,13 @@
         console.log("안전 카드 펼침:", open);
         console.log("붙었나:", !!document.getElementById(HOST));
         try {
-            var big = strollerData.filter(function (s) {
-                return s.specs && s.specs.cabin && s.specs.cabin.indexOf("⭕") > -1 &&
-                       s.foldedDims && s.foldedDims.reduce(function (a, b) { return a + b; }, 0) > 115;
-            });
-            console.log("─ 기내 ⭕ 인데 세 변 합 115cm 초과 ─");
-            big.forEach(function (s) {
-                console.log("   " + s.name + "  " + s.foldedDims.join("+") + " = " +
-                            s.foldedDims.reduce(function (a, b) { return a + b; }, 0) + "cm");
+            /* 276: 손으로 매긴 cabin 표시는 지웠다 — 접은 크기로 계산한 것을 작은 순으로 */
+            var rows = strollerData.map(function (s) { return { s: s, c: window.strollerCabin(s) }; })
+                .filter(function (r) { return r.c.known; })
+                .sort(function (a, b) { return a.c.sum - b.c.sum; });
+            console.log("─ 접은 세 변 합 (기내 기준 115cm) ─");
+            rows.slice(0, 10).forEach(function (r) {
+                console.log("   " + (r.c.ok ? "안 " : "넘음") + "  " + r.s.name + "  " + r.s.foldedDims.join("+") + " = " + r.c.sum + "cm");
             });
         } catch (e) {}
     };

@@ -368,7 +368,7 @@
                       Math.round((kg - weightOf(light)) * lifts * 10) / 10 + 'kg</b> 이 줄어요.'
                     : '') +
                 '<br><span style="color:' + GRAY + ';">무거운 게 나쁜 건 아니에요. ' +
-                '대개 <b>안정감과 맞바꾼 것</b>이에요.</span></div>';
+                '무엇이 다른지는 카드의 <b>자세한 사양</b>(바퀴 \u00b7 시트)에서 견줘 보세요.</span></div>';
         }
 
         /* 275: '접고 들 때 · 관절이 뻑뻑해요' 같은 말(joint)은 출처가 없어 데이터에서 뺐다 */
@@ -382,8 +382,8 @@
             'color:#7A6F68; line-height:1.9; word-break:keep-all;">' +
             '\u00b7 접기 전에 <b>아래 바구니 짐부터 빼세요.</b> 그 무게가 그대로 손목에 실려요<br>' +
             '\u00b7 트렁크에 넣을 땐 <b>무릎을 굽히고 몸에 붙여서.</b> 팔만 뻗으면 허리가 가요<br>' +
-            '\u00b7 <b>한 손으로 들지 마세요.</b> 손목이 제일 먼저 상해요<br>' +
-            '\u00b7 계단에선 뒷바퀴로 <b>쿵쿵 굴리지 말고</b> 들어 올리세요. 프레임이 상해요' +
+            '\u00b7 <b>한 손으로 들지 마세요.</b> 무게가 손목 하나에 몰려요<br>' +
+            '\u00b7 계단에선 바퀴로 <b>쿵쿵 굴리지 말고</b> 들어 올리세요. 바퀴와 프레임에 충격이 그대로 가요' +
         '</div></details>';
 
         return out + '</div>';
@@ -392,7 +392,8 @@
     /* ==========================================================
        2. 오늘은 뭘 갖고 나갈까 \u2014 두 대 쓰는 집이 매번 하는 고민
        ----------------------------------------------------------
-       \u26a0\ufe0f 판단은 숫자로만 한다. weight \u00b7 foldedDims \u00b7 type \u00b7 cabin.
+       \u26a0\ufe0f 판단은 숫자로만 한다. weight \u00b7 foldedDims \u00b7 type \u00b7 바구니 용량(fact.basket).
+          기내 반입은 data.js 의 strollerCabin (접은 세 변 합 115cm) \u2014 276.
           road \u00b7 trunk \u00b7 flight 는 자유 문장이라 우리가 해석하지 않고
           '제조사/조사 기준' 그대로 근거로만 보여준다.
        ---------------------------------------------------------- */
@@ -401,40 +402,43 @@
         { id: "walk",   icon: "\uD83D\uDEB6", label: "동네 산책",
           want: "comfort", why: "오래 태우고 다니니 <b>승차감과 등받이</b>가 중요해요" },
         { id: "mart",   icon: "\uD83D\uDED2", label: "마트 \u00b7 쇼핑",
-          want: "comfort", why: "짐이 늘어나요. <b>아래 바구니가 큰 쪽</b>이 편해요" },
+          want: "basket",  why: "짐이 늘어나요. <b>아래 바구니가 큰 쪽</b>이 편해요" },   // 276: 바구니를 말해 놓고 무게로 골랐다
         { id: "metro",  icon: "\uD83D\uDE87", label: "지하철 \u00b7 버스",
-          want: "light",  why: "계단과 개찰구가 있어요. <b>가벼운 쪽</b>이 손목을 지켜요" },
+          want: "light",  why: "계단에서는 접어서 들어야 해요. <b>가벼운 쪽</b>이 덜 힘들어요" },
         { id: "car",    icon: "\uD83D\uDE97", label: "차로 이동",
           want: "small",  why: "트렁크에 넣고 빼야 해요. <b>접었을 때 작은 쪽</b>이 나아요" },
         { id: "eat",    icon: "\uD83C\uDF7D\uFE0F", label: "식당 \u00b7 카페",
           want: "small",  why: "테이블 옆에 세워둬요. <b>덜 차지하는 쪽</b>이 눈치가 덜 보여요" },
         { id: "trip",   icon: "\u2708\uFE0F", label: "여행 \u00b7 비행기",
-          want: "cabin",  why: "기내 반입이 되면 <b>수하물로 안 부쳐도</b> 돼요" }
+          want: "cabin",  why: "작게 접히는 쪽이 공항 \u00b7 택시에서 다루기 쉬워요" }
     ];
 
     /* 한 대만 쓰실 때 \u2014 그 한 대의 약한 상황을 미리 알려준다.
        \u26a0\ufe0f "사세요" 라고 하지 않는다. "이럴 땐 이렇게 하세요" 까지다. */
     function soloHTML(o, x) {
         var tips = [];
+        /* 276: '계단과 개찰구가 힘들어요' — 개찰구는 무게와 상관이 없다. '그냥 부치면 프레임이 상해요' 는 근거가 없었다 */
         if (x.kg >= 10) {
             tips.push(["\uD83D\uDE87 지하철 \u00b7 버스",
-                "\u26a0\ufe0f " + x.kg + "kg이라 <b>계단과 개찰구가 힘들어요.</b> " +
-                "엘리베이터 있는 출구를 미리 찾아두시고, 혼자 들지 마세요."]);
+                x.kg + "kg이라 계단에서는 아기를 안고 <b>같이 들어야</b> 해요. " +
+                "엘리베이터 있는 출구를 미리 찾아 두세요."]);
         }
-        if (x.cabin.indexOf("\u274c") > -1) {
+        if (x.cab.known && !x.cab.ok) {
             tips.push(["\u2708\ufe0f 여행 \u00b7 비행기",
-                "<b>기내 반입이 안 돼요.</b> 게이트에서 부치는 방식이라 " +
-                "<b>전용 커버</b>를 챙기세요. 그냥 부치면 프레임이 상해요."]);
+                "접으면 세 변 합이 " + x.cab.sum + "cm라 국내 항공사 기내 기준(115cm)보다 커요. " +
+                "<b>탑승구까지 밀고 가서</b> 맡기면 돼요. 컵홀더 같은 액세서리는 떼어 두세요."]);
         }
         if (x.vol && x.vol > 180) {
             tips.push(["\uD83D\uDE97 차로 이동",
                 "접어도 " + x.dims.join("\u00d7") + "cm 예요. " +
                 "<b>내 차 트렁크에 들어가는지</b> 위 필터에서 차종을 골라 확인해보세요."]);
         }
+        /* 276: '휴대용은 등받이가 덜 눕는 것이 많아요' — 목록의 휴대용도 170도 넘게 눕는 것이 여럿이다. 제조사가 밝힌 각도로 */
         if (x.type === "휴대용") {
+            var deg = seatDeg(x.raw);
             tips.push(["\uD83D\uDE34 낮잠 시간",
-                "휴대용은 <b>등받이가 덜 눕는 것</b>이 많아요. " +
-                "잘 시간에 나가시면 각도를 최대한 눕히고 자주 확인해주세요."]);
+                (deg ? "등받이가 <b>" + deg + "도까지</b> 눕혀져요. " : "등받이가 얼마나 눕는지 <b>설명서</b>에서 봐 두세요. ") +
+                "잘 시간에 나가시면 끝까지 눕히고 자주 들여다보세요."]);
         }
         if (!tips.length) return "";
 
@@ -469,7 +473,22 @@
         save(o); paint();
     };
 
-    /* 등록한 유모차를 {이름, 무게, 부피, 기내, 종류, 원본} 으로 */
+    /* 276: 기내 반입 — data.js 의 계산 (국내 항공사 기준 접은 세 변 합 115cm) */
+    function cabOf(s) {
+        return (s && typeof window.strollerCabin === "function") ? window.strollerCabin(s) : { known: false, ok: false, sum: 0, over: 0 };
+    }
+    /* 276: 바구니 — 제조사가 밝힌 '10kg까지' 의 숫자. 'L' 만 적힌 것은 견줄 수 없다 */
+    function basketKg(s) {
+        var m = String((s && s.fact && s.fact.basket) || "").match(/([\d.]+)\s*kg/);
+        return m ? Number(m[1]) : null;
+    }
+    /* 276: 등받이가 몇 도까지 눕는지 — '등받이 95~175도' · '등받이 170도까지' 의 가장 큰 숫자 */
+    function seatDeg(s) {
+        var m = String((s && s.fact && s.fact.seat) || "").match(/등받이[^·]*?(\d{2,3})\s*도/);
+        return m ? Number(m[1]) : null;
+    }
+
+    /* 등록한 유모차를 {이름, 무게, 부피, 기내, 바구니, 종류, 원본} 으로 */
     function fleet(o) {
         var out = [];
         [o.name, o.name2].forEach(function (n) {
@@ -480,13 +499,13 @@
             out.push({
                 name: n, kg: weightOf(s), type: s.type,
                 vol: d.length === 3 ? (d[0] * d[1] * d[2]) / 1000 : null,   // 리터
-                dims: d, cabin: String((s.specs && s.specs.cabin) || ""),
+                dims: d, cab: cabOf(s), basket: basketKg(s),   // 276: 손으로 매긴 cabin 표시 대신 접은 크기로
                 wheel: (s.fact && s.fact.wheel) || "", raw: s   // 275: road · trunk · flight 는 출처가 없어 뺐다
             });
         });
         if (!out.length && o.custom && Number(o.customW)) {
             out.push({ name: o.custom, kg: Number(o.customW), type: "", vol: null,
-                       dims: [], cabin: "", wheel: "", raw: null });
+                       dims: [], cab: cabOf(null), basket: null, wheel: "", raw: null });
         }
         return out;
     }
@@ -534,11 +553,16 @@
                 return a.vol - b.vol;
             });
         } else if (g.want === "cabin") {
+            /* 276: 작게 접히는 쪽 (접은 세 변 합). 모르면 뒤로 */
             f.sort(function (a, b) {
-                /* △(항공사 확인) 도 ⚠️ 와 같은 뜻이다 — 기내 불가(❌)와 같이 줄 세우고 있었다 */
-                var ok = function (x) { return x.cabin.indexOf("\u2b55") > -1 ? 0 : (x.cabin.indexOf("\u26a0") > -1 || x.cabin.indexOf("\u25b3") > -1) ? 1 : 2; };
-                return ok(a) - ok(b) || a.kg - b.kg;
+                if (!a.cab.known) return 1;
+                if (!b.cab.known) return -1;
+                return a.cab.sum - b.cab.sum || a.kg - b.kg;
             });
+        } else if (g.want === "basket") {
+            /* 276: 바구니가 큰 쪽. 같거나 견줄 자료가 없으면 가벼운 쪽 (장 본 짐까지 들 일이 생긴다) */
+            var bOk = f[0].basket !== null && f[1].basket !== null && f[0].basket !== f[1].basket;
+            f.sort(function (a, b) { return bOk ? b.basket - a.basket : a.kg - b.kg; });
         } else {   // comfort \u2014 무거운 쪽이 대개 서스펜션이 좋다. 다만 단정하지 않는다
             f.sort(function (a, b) { return b.kg - a.kg; });
         }
@@ -550,9 +574,14 @@
         else if (g.want === "small" && pick.vol && other.vol) reason =
             pick.dims.join("\u00d7") + "cm \u00b7 " + other.name + "보다 부피가 " +
             Math.round((1 - pick.vol / other.vol) * 100) + "% 작아요";
-        else if (g.want === "cabin") reason = pick.cabin.indexOf("\u2b55") > -1 ? "기내 반입 대부분 돼요"   // '기내 ⭕' 기호가 그대로 떴다
-            : (pick.cabin.indexOf("\u26a0") > -1 || pick.cabin.indexOf("\u25b3") > -1) ? "기내 반입은 항공사마다 달라요"
-            : pick.cabin ? "기내 반입은 안 돼요" : "기내 여부는 항공사마다 달라요";
+        else if (g.want === "cabin") reason = !pick.cab.known ? "접은 크기 자료가 없어요"
+            : "접은 세 변 합 " + pick.cab.sum + "cm" +
+              (other.cab.known && other.cab.sum > pick.cab.sum ? " \u00b7 " + other.name + "(" + other.cab.sum + "cm)보다 작아요" : "");
+        else if (g.want === "basket") reason = (pick.basket !== null && other.basket !== null)
+            ? (pick.basket !== other.basket
+                ? "바구니 " + pick.basket + "kg까지 \u00b7 " + other.name + eun(other.name) + " " + other.basket + "kg"
+                : "바구니는 둘 다 " + pick.basket + "kg까지라 가벼운 쪽으로 \u00b7 " + pick.kg + "kg")
+            : "바구니 용량은 견줄 자료가 없어 가벼운 쪽으로 \u00b7 " + pick.kg + "kg";
         else reason = pick.kg + "kg" + (pick.wheel ? " \u00b7 " + pick.wheel : "");
 
         out += '<div style="margin-top:14px; background: #FFFFFF; border:1.5px solid #DDD9F5; ' +
@@ -567,17 +596,23 @@
 
         /* 고른 쪽의 약점도 같이 말한다. 안 그러면 광고가 된다. */
         var weak = "";
-        if (g.want === "light" && pick.type === "휴대용")
-            weak = "다만 휴대용은 <b>등받이가 덜 눕는 것</b>이 많아요. 낮잠 시간이면 " +
-                   esc(other.name) + " 쪽이 나아요.";
+        var pd = seatDeg(pick.raw), od = seatDeg(other.raw);   // 276: 제조사가 밝힌 등받이 각도
+        if (g.want === "light" && pd && od && pd < od)
+            weak = "다만 등받이가 <b>" + pd + "도까지</b>라 " + esc(other.name) + "(" + od + "도)보다 덜 눕혀져요. " +
+                   "낮잠 시간이면 " + esc(other.name) + " 쪽이 나아요.";
         else if (g.want === "small" && pick.kg > other.kg)
             weak = "다만 " + esc(other.name) + "보다 <b>" +
                    (Math.round((pick.kg - other.kg) * 10) / 10) + "kg 무거워요.</b> 드는 횟수가 많으면 다시 생각해보세요.";
         else if (g.want === "comfort" && pick.kg > other.kg)
             weak = "다만 <b>" + (Math.round((pick.kg - other.kg) * 10) / 10) +
                    "kg 더 무거워요.</b> 계단이 있으면 " + esc(other.name) + " 쪽이 몸이 편해요.";
-        else if (g.want === "cabin" && (pick.cabin.indexOf("\u26a0") > -1 || pick.cabin.indexOf("\u25b3") > -1))
-            weak = "\u26a0\ufe0f 항공사마다 규정이 달라요. <b>타시기 전에 꼭 확인</b>하세요.";
+        else if (g.want === "basket" && pick.kg > other.kg)
+            weak = "다만 " + esc(other.name) + "보다 <b>" +
+                   (Math.round((pick.kg - other.kg) * 10) / 10) + "kg 무거워요.</b> 계단이 있으면 " + esc(other.name) + " 쪽이 몸이 편해요.";
+        else if (g.want === "cabin" && pick.cab.known && !pick.cab.ok)
+            weak = (other.cab.known ? "둘 다 " : "") + "국내 항공사 기내 기준(115cm)보다 커요. <b>탑승구까지 밀고 가서</b> 맡기면 돼요.";
+        else if (g.want === "cabin" && pick.cab.ok)
+            weak = "아시아나는 이 크기면 돼요. 대한항공 \u00b7 제주항공은 <b>일자형으로 접히는 것</b>만 받아요.";
 
         if (weak) {
             out += '<div style="margin-top:10px; padding-top:10px; border-top:1px solid #F6F2EC; ' +
@@ -616,23 +651,37 @@
                 '<div style="margin-top:5px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                     'line-height:1.8; word-break:keep-all;">' +
                     '쓰고 계신 게 ' + kg + 'kg 절충형이라 <b>디럭스(보통 ' + dm + 'kg)보다 ' + Math.floor(dm - kg) + 'kg 넘게 가벼워요.</b> ' +
-                    '두 대 쓰시는 분들은 대부분 디럭스가 무거워서 휴대용을 하나 더 들여요.</div>' +
+                    '가벼운 휴대용을 하나 더 들일 까닭이 적어요.</div>' +   // 276: '두 대 쓰시는 분들은 대부분 …' 은 근거가 없었다
             '</div>';
         }
 
         /* 디럭스 + 걷기 시작 = 두 번째가 실제로 필요해지는 지점 */
         var need = (t === "디럭스" && kg >= 10 && m >= 10);
         if (!need) {
-            if (t === "휴대용" && m < 4) {
+            /* 276: '휴대용은 등받이가 충분히 눕지 않는 것이 많아요' 대신 이 유모차의 제조사 안내로 —
+                      '6개월부터' 면 그때까지는 신생아용 구성이 따로 있어야 하고, '신생아부터' 면 말할 것이 없다 */
+            var seatTxt = String((s.fact && s.fact.seat) || "");
+            var fromM = seatTxt.match(/^(\d+)개월부터/);
+            if (t === "휴대용" && m < 4 && fromM && Number(fromM[1]) > m) {
                 return '<div style="margin-top:16px; background:#FFF2F2; border:1px solid #FCA5A5; ' +
                     'border-radius:14px; padding:15px 16px;">' +
                     '<div style="font-size:13px; font-weight:900; color:' + RED + ';">' +
                         '\u26A0\uFE0F ' + esc(nm("는")) + ' 아직 ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월이에요</div>' +
                     '<div style="margin-top:5px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                         'line-height:1.8; word-break:keep-all;">' +
-                        '휴대용은 <b>등받이가 충분히 눕지 않는 것</b>이 많아요. ' +
-                        '목을 못 가누는 시기에는 각도가 서면 고개가 앞으로 꺾여요. ' +
-                        '<b>지금 쓰시는 것의 등받이 각도를 설명서에서 확인</b>해보세요.</div>' +
+                        esc(s.name) + '의 시트는 제조사 안내로 <b>' + fromM[1] + '개월부터</b>예요. ' +
+                        '그 전에는 <b>신생아용 구성</b>(뉴본팩 · 캐리콧)을 쓰세요. 설명서에 적힌 구성을 확인해 보세요.</div>' +
+                '</div>';
+            }
+            if (t === "휴대용" && m < 4 && !/신생아부터/.test(seatTxt)) {
+                return '<div style="margin-top:16px; background:#FFF2F2; border:1px solid #FCA5A5; ' +
+                    'border-radius:14px; padding:15px 16px;">' +
+                    '<div style="font-size:13px; font-weight:900; color:' + RED + ';">' +
+                        '\u26A0\uFE0F ' + esc(nm("는")) + ' 아직 ' + (window.BabyAge ? window.BabyAge.pre() : '') + m + '개월이에요</div>' +
+                    '<div style="margin-top:5px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
+                        'line-height:1.8; word-break:keep-all;">' +
+                        '목을 못 가누는 시기에는 등받이가 서면 고개가 앞으로 꺾여요. ' +
+                        '<b>몇 개월부터 태우는지, 등받이가 얼마나 눕는지 설명서에서 확인</b>해 보세요.</div>' +
                 '</div>';
             }
             return "";
@@ -698,7 +747,7 @@
                 (over ? ' <span style="color:' + GOLD + ';">' + over + '개</span>' : '') + '</div>' +
             '<div style="margin:-16px 0 12px; font-size:12.5px; font-weight:600; ' +
                 'color:' + GRAY + '; line-height:1.7; word-break:keep-all;">' +
-                '본 날만 눌러두시면 다음에 볼 때가 됐을 때 알려드려요. <b>고장은 대부분 브레이크와 바퀴에서</b> 시작해요.<br>' +
+                '본 날만 눌러두시면 다음에 볼 때가 됐을 때 알려드려요.<br>' +   // 276: '고장은 대부분 브레이크와 바퀴에서' 는 근거가 없었다
                 '<span style="font-size:11.5px;">예전에 봤으면 <b>다른 날 봤어요</b>를 눌러 날짜를 고르세요.</span></div>' +
 
             CARE.map(function (x) {

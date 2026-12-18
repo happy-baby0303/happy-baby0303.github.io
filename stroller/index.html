@@ -26,7 +26,7 @@
     <!-- ⚠️ 폰트는 style.css 의 @import 가 아니라 여기서. 본 앱과 같은 v1.3.8 로 고정. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="style.css?v=b17">
+    <link rel="stylesheet" href="style.css?v=b18">
     <!-- 처음 그리는 화면을 마지막 화면과 같게 (shared/settle.js 맨 위 설명).
          · 지난번에 보던 탭(?tab=use 로 오면 그 탭)을 스크립트가 돌기 전에 정한다 — 예전엔 '고르기' 가 먼저 그려졌다가 '쓰면서' 로 통째로 바뀌었다
          · 두 탭은 카드가 다 그려지고 탭 정리(strollertabs.js)가 끝날 때까지 자리 표시로 가린다.
@@ -159,8 +159,8 @@
                             <option value="all">운행 차종 선택</option>
                             <optgroup label="경차"><option value="ray">레이</option><option value="casper">캐스퍼/모닝</option></optgroup>
                             <optgroup label="세단"><option value="avante">아반떼/K3</option><option value="sonata">쏘나타/K5</option><option value="grandeur">그랜저/G80</option></optgroup>
-                            <optgroup label="SUV"><option value="seltos">셀토스/코나</option><option value="qm6">QM6/토레스</option><option value="sorento">쏘렌토/싼타페</option><option value="palisade">팰리세이드</option></optgroup>
-                            <optgroup label="대중교통"><option value="carnival">카니발(3열)</option><option value="flight">LCC 항공 / KTX 자주 탐</option></optgroup>
+                            <optgroup label="SUV · 승합"><option value="seltos">셀토스/코나</option><option value="qm6">QM6/토레스</option><option value="sorento">쏘렌토/싼타페</option><option value="palisade">팰리세이드</option><option value="carnival">카니발(3열)</option></optgroup>
+                            <optgroup label="차 없이"><option value="flight">비행기 자주 탐</option></optgroup>
                         </select>
                     </div>
                 </div>
@@ -217,7 +217,6 @@
                     <button class="stroller-filt-btn" data-filter="type-절충형">절충형</button>
                     <button class="stroller-filt-btn" data-filter="type-휴대용">휴대용</button>
                     <button class="stroller-filt-btn" data-filter="type-쌍둥이">쌍둥이/웨건</button>
-                    <button class="stroller-filt-btn" data-filter="type-트라이크">트라이크</button>
                 </div>
             </div>
             <div class="filter-row">
@@ -271,7 +270,7 @@
                 <div class="legal-footer">
             <!-- '※ 면책 조항 · 본 서비스의 … 바랍니다' 를 앱 말투로 (뜻은 그대로) — 이유식 · 놀이 · 젖병과 같게 -->
             <p><strong>배냇함 안내</strong><br>
-            유모차 무게 · 접은 크기 · 기내 반입과 차 트렁크 정보는 제조사 자료와 조사한 때를 기준으로 정리했어요. 연식 · 옵션 · 리뉴얼에 따라 실제와 다를 수 있어요. 특히 <strong>기내 반입 규정은 항공사마다 달라서</strong> 타기 전에 그 항공사에 꼭 물어보세요. 사기 전에도 제조사 사양을 한 번 더 확인해 주세요.</p>
+            유모차 무게 · 접은 크기와 차 트렁크 정보는 제조사 자료와 조사한 때를 기준으로 정리했어요. 연식 · 옵션 · 리뉴얼에 따라 실제와 다를 수 있어요. 기내 반입은 국내 항공사가 밝힌 기준(접은 세 변 합 115cm)으로 계산했어요. <strong>접는 모양 조건과 기내 자리는 항공사마다 달라서</strong> 타기 전에 그 항공사에 꼭 물어보세요. 사기 전에도 제조사 사양을 한 번 더 확인해 주세요.</p>
         </div>
 
     </main>
@@ -279,10 +278,10 @@
     <script src="../shared/safenet.js?v=b7"></script>
     <script src="../shared/babyswitch.js?v=3"></script>
     <script src="../shared/babyage.js?v=1"></script>
-    <script src="data.js?v=b13"></script>
-    <script src="app.js?v=b24"></script>
-    <script src="strollerguide.js?v=b12"></script>
-    <script src="strollerown.js?v=b18"></script>
+    <script src="data.js?v=b14"></script>
+    <script src="app.js?v=b25"></script>
+    <script src="strollerguide.js?v=b13"></script>
+    <script src="strollerown.js?v=b19"></script>
     <!-- ⚠️ strollerused.js 가 폴더에 있는데 이 줄이 없어서
          통째로 안 돌고 있었습니다. 중고 확인 · 리콜 안내가 전부 그 안에 있습니다. -->
     <script src="strollerused.js?v=b9"></script>
@@ -293,14 +292,14 @@
     <!-- 🚗 우리 차에 들어가나 — 차 바꿨을 때 · 렌터카 · 친정 차 -->
     <script src="strollertrunk.js?v=b10"></script>
     <!-- 🧭 오늘 어디 가세요 — 나가기 전에 보는 것. PLUS 의 중심 -->
-    <script src="strollergo.js?v=b12"></script>
+    <script src="strollergo.js?v=b13"></script>
     <script src="strollertabs.js?v=b13"></script>
     <script src="../shared/plusmark.js?v=b9"></script>
     <script src="../shared/plusgate.js?v=5"></script>
     <script src="../shared/favsync.js"></script>
     <!-- 다 쓴 물건 보내기 — 당근 글 · 물려줄 말 (쓰면서 챙길 것 맨 아래 카드) -->
     <script src="../shared/handoff.js?v=2"></script>
-    <script src="../shared/handoffcards.js?v=7"></script>
+    <script src="../shared/handoffcards.js?v=8"></script>
     <script src="../shared/curatorback.js?v=4"></script>
 
 <!-- 오른쪽 아래 '맨 위로' 단추 (보내기 단추와 안 겹치게 bottom: 100px) -->

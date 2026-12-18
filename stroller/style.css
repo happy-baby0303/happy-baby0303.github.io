@@ -150,7 +150,7 @@ body.dark-mode .gnb-item.active { color: #FFFFFF; }
 .spec-list { display: flex; flex-direction: column; gap: 14px; }
 .spec-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F6F2EC; padding-bottom: 12px; }
 .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
-.spec-label { font-size: 13.5px; color: #7A6F68; font-weight: 600; }
+.spec-label { font-size: 13.5px; color: #7A6F68; font-weight: 600; flex-shrink: 0; margin-right: 14px; }   /* 276: 값이 길면 이름이 꺾였다 */
 .spec-val { font-size: 14.5px; font-weight: 700; color: #4A413C; text-align: right; }
 .meter-container { background: #F6F2EC; height: 6px; width: 100%; border-radius: 3px; margin-top: 6px; overflow: hidden; }
 .meter-fill { height: 100%; border-radius: 3px; width: 0%; transition: width 0.8s ease; }
@@ -165,7 +165,7 @@ body.dark-mode .gnb-item.active { color: #FFFFFF; }
 .stroller-color { background: #7F77DD; }
 .v-bar-label { font-size: 12px; font-weight: 600; color: #A3958A; margin-top: 10px; line-height: 1.4; white-space: nowrap; } 
 .v-bar-label b { font-size: 15px; color: #4A413C; font-weight: 800; display: block; margin-top: 4px;}
-.size-visual-desc { font-size: 13.5px; font-weight: 700; color: #6A61CE; background: #F0EEFB; padding: 12px; border-radius: 10px; display: inline-block;}
+.size-visual-desc { font-size: 13px; font-weight: 700; color: #6A61CE; background: #F0EEFB; padding: 10px 12px; border-radius: 10px; display: inline-block; word-break: keep-all; }   /* 276: 360px 폰에서 끝말만 다음 줄로 */
 .size-visual-desc.warn { color: #E32636; background: #FEECEF; }
 
 .fact-list { display: flex; flex-direction: column; gap: 12px; }
@@ -641,6 +641,28 @@ body.dark-mode .fact-table { background: #554A43 !important; border-color: #5A4D
 body.dark-mode .fact-tr { border-color: #5A4D44 !important; }
 body.dark-mode .fact-td { color: #FBF8F3 !important; }
 body.dark-mode .fact-th, body.dark-mode .fact-th svg { color: #C4B5A9 !important; }
+/* 276: 기본 스펙 — 오른쪽에 값과 한 줄 설명 (펼친 너비 · 기내 반입) */
+.spec-row-wrap { flex-wrap: wrap; row-gap: 7px; }
+.spec-row-wrap .spec-sub { flex-basis: 100%; }
+.spec-sub { font-size: 12px; font-weight: 700; color: #A3958A; line-height: 1.55; word-break: keep-all; }
+.cabin-chip { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; word-break: keep-all; }
+.cabin-chip.ok { color: #6A61CE; background: #F0EEFB; }
+.cabin-chip.near { color: #B45309; background: #FFF9E6; }
+.cabin-chip.over { color: #E32636; background: #FEECEF; }
+.cabin-chip.none { color: #A3958A; background: #F6F2EC; }
+.tab-content > .ktx-alert-box:first-child { margin: 0 0 14px; }
+.cabin-near-note { background: #FFF9E6; border: 1px solid #F5E1A4; border-radius: 14px; padding: 14px 16px; font-size: 12.5px; font-weight: 600; color: #8A6D00; line-height: 1.7; word-break: keep-all; }
+body.dark-mode .spec-sub { color: #C4B5A9 !important; }
+body.dark-mode .cabin-chip.ok { background: #2E2A4A !important; color: #C3BDEF !important; }
+body.dark-mode .cabin-chip.near { background: #3D3420 !important; color: #F5E1A4 !important; }
+body.dark-mode .cabin-chip.over { background: #3F1D1D !important; color: #FCA5A5 !important; }
+body.dark-mode .cabin-chip.none { background: #554A43 !important; color: #C4B5A9 !important; }
+body.dark-mode .cabin-near-note { background: #3D3420 !important; border-color: #6B5B3A !important; color: #F5E1A4 !important; }
+/* 276: 트렁크 · 비행기 칸 — 어두운 화면에서 밝은 바탕은 그대로인데 글씨만 밝아져서 거의 안 보였다 */
+body.dark-mode .ktx-alert-box.pass { background: #16302A !important; border-color: #1F5C49 !important; color: #A7F3D0 !important; }
+body.dark-mode .ktx-alert-box.warn { background: #3D3420 !important; border-color: #6B5B3A !important; color: #F5E1A4 !important; }
+body.dark-mode .ktx-alert-box.fail { background: #3F1D1D !important; border-color: #7F2A2A !important; color: #FCA5A5 !important; }
+body.dark-mode .ktx-alert-box div, body.dark-mode .ktx-alert-box b { color: inherit !important; }
 /* 275: 어두운 화면에서 A/S 칸 글씨가 밝은 보라 바탕 위에서 거의 안 보였다 (흰 바탕 안 글씨를 밝게 바꾸는 규칙이 덮었다) */
 body.dark-mode .fact-item.as-good { background: #2E2A4A !important; border-color: #4A4478 !important; }
 body.dark-mode .fact-item.as-good .fact-title, body.dark-mode .fact-item.as-good .fact-desc { color: #C3BDEF !important; }

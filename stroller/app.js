@@ -252,15 +252,19 @@ function generateCardHtml(item) {
     // 2. 무게 및 크기 시각화
     const weightPercent = Math.min((item.specs.weight / 15) * 100, 100);
     const weightColor = item.specs.weight > 10 ? '#E32636' : (item.specs.weight > 6.5 ? '#F59E0B' : '#7F77DD');
-    let cabinStyle = item.specs.cabin.includes('⭕') ? 'color:#6A61CE; background:#F0EEFB;' : ((item.specs.cabin.includes('⚠️') || item.specs.cabin.includes('△')) ? 'color:#C46C00; background:#FFF9E6;' : 'color:#E32636; background:#FEECEF;');
-    /* 기내 반입 칸 — 데이터의 '기내 ❌' · '기내 ⚠️' · '기내 △ 항공사 확인 (세 변 합 121cm)' 이 그대로 떴다.
-       ⚠️ 와 △ 는 같은 뜻(항공사마다 다름)인데 기호가 둘이었다. 화면에서는 말로 적는다.
-       기호는 찾기 · 비교(strollerown · strollergo)가 그대로 쓰니 데이터는 건드리지 않는다. */
     const hasDims = Array.isArray(item.foldedDims) && item.foldedDims.length === 3;   // 275: 웨건 2종은 접은 크기를 못 찾았다 (null)
-    const dimSum = (item.foldedDims || []).reduce((a, b) => a + (Number(b) || 0), 0);
-    const cabinWord = item.specs.cabin.includes('⭕') ? '대부분 돼요'
-        : (item.specs.cabin.includes('⚠️') || item.specs.cabin.includes('△')) ? ('항공사마다 달라요' + (dimSum ? ` · 세 변 합 ${dimSum}cm` : ''))
-        : '안 돼요';
+    /* 276: 기내 반입 — 손으로 매긴 '기내 ⭕ · ⚠️ · ❌' 대신 접은 크기로 계산한다 (data.js strollerCabin).
+            국내 항공사 기내 기준은 모두 접은 세 변 합 115cm (아시아나 · 대한항공 · 제주항공 안내, 2026년 12월).
+            ⭕ 였던 요요2 · 유모카는 목록에서 빠졌고, 남은 38종 중 115cm 안에 드는 것은 없다 (가장 작은 요요5 가 119cm) */
+    const cab = window.strollerCabin(item);
+    const carSel = document.getElementById('mat-car') ? document.getElementById('mat-car').value : 'all';
+    const cabSub = (!cab.known || carSel === 'flight') ? ''   // 비행기를 고르면 탭 맨 위 칸이 같은 말을 한다
+        : cab.ok ? '기내 기준(115cm) 안이에요. 대한항공 · 제주항공은 일자형으로 접히는 것만 받아요'
+        : `기내 기준(115cm)보다 ${cab.over <= 20 ? cab.over + 'cm ' : ''}커요. 탑승구에서 맡겨요`;
+    const cabinRow = `<div class="spec-row spec-row-wrap"><span class="spec-label">기내 반입</span>` +
+        (!cab.known ? `<span class="cabin-chip none">접은 크기 자료 없음</span>`
+            : `<span class="cabin-chip ${cab.ok ? 'ok' : cab.over <= 20 ? 'near' : 'over'}">세 변 합 ${cab.sum}cm</span>`) +
+        (cabSub ? `<div class="spec-sub">${cabSub}</div>` : '') + `</div>`;
 
     const maxStrollerDim = hasDims ? Math.max(...item.foldedDims) : 0;
     let targetName = "20인치 기내용"; let targetDim = 55;
@@ -271,10 +275,12 @@ function generateCardHtml(item) {
     const carrierHeightPct = (targetDim / maxGraphHeight) * 100;
     /* 같은 길이면 '0cm 더 작음' 으로 나왔다 (55cm 휴대용 · 20인치 기내용) */
     const gap = maxStrollerDim - targetDim;
-    let diffDesc = gap > 0 ? `<div class="size-visual-desc warn">${targetName}보다 <b>${gap}cm 커요</b></div>`
-                 : gap < 0 ? `<div class="size-visual-desc">${targetName}보다 <b>${-gap}cm 작아요</b></div>`
+    /* 276: 가장 긴 변끼리 견주면서 '20인치 기내용보다 3cm 작아요' 라고 해서 기내에 들어가는 것처럼 읽혔다
+            (요요5 는 52cm 로 짧지만 폭 · 두께가 커서 세 변 합 119cm — 기내 기준 115cm 를 넘는다) → '짧아요 · 길어요' */
+    let diffDesc = gap > 0 ? `<div class="size-visual-desc warn">${targetName}보다 <b>${gap}cm 길어요</b></div>`
+                 : gap < 0 ? `<div class="size-visual-desc">${targetName}보다 <b>${-gap}cm 짧아요</b></div>`
                  : `<div class="size-visual-desc">${targetName}${/용$/.test(targetName) ? '과' : '와'} <b>길이가 같아요</b></div>`;   // 기내용과 · 캐리어와
-    const visualGraphHtml = !hasDims ? '' : `<div class="size-visual-box"><div class="size-visual-title">📐 캐리어 대비 체감 크기</div><div class="visual-chart"><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill carrier-color" data-height="${carrierHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🧳 ${targetName}<br><b>${targetDim}cm</b></div></div><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill stroller-color" data-height="${strollerHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🛒 이 모델<br><b>${maxStrollerDim}cm</b></div></div></div>${diffDesc}</div>`;
+    const visualGraphHtml = !hasDims ? '' : `<div class="size-visual-box"><div class="size-visual-title">가장 긴 변 · 캐리어 높이와 견주면</div><div class="visual-chart"><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill carrier-color" data-height="${carrierHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🧳 ${targetName}<br><b>${targetDim}cm</b></div></div><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill stroller-color" data-height="${strollerHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🛒 이 모델<br><b>${maxStrollerDim}cm</b></div></div></div>${diffDesc}</div>`;
 
     // 3. 고른 조건에 맞는지 — 카드 위 한 줄
     /* ⚠️ 조건을 골라도 맞는지 안 맞는지가 세 번째 탭 '카시트 호환' 안에 있었다. 누르기 전엔 안 보였다. */
@@ -289,27 +295,31 @@ function generateCardHtml(item) {
         verdictHtml = `<div class="stroller-verdict"><b style="color: ${titleColor};">${reportTitle}</b>${why ? ' · ' + why : ''}</div>`;
     }
 
-    // 4. KTX 및 게이트 
-    let ktxAlertHtml = '';
-    const car = document.getElementById('mat-car') ? document.getElementById('mat-car').value : 'all';
-    if (car === 'flight' && hasDims) {
-        const minDim = Math.min(...item.foldedDims);
-        if (minDim <= 25) ktxAlertHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>KTX·저가 항공 좌석 발밑에 들어가요</b><br>두께 ${minDim}cm라 앞좌석 발밑에 들어가요.</div></div>`;
-        else ktxAlertHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">🚨</div><div><b>좌석 발밑에는 안 들어가요</b><br>두께 ${minDim}cm라 짐칸에 둬야 해요.</div></div>`;
-    } else if (hasDims && car && car !== 'all' && car !== 'flight' && typeof carDB !== 'undefined' && carDB[car]) {
+    // 4. 고른 조건 — 트렁크 · 비행기
+    /* 276: 'KTX · 저가 항공 좌석 발밑에 들어가요 (두께 25cm 이하)' 는 근거가 없었다 — 좌석 밑 크기를 밝힌 자료를 못 찾았다.
+            비행기를 고르면 기내 기준(접은 세 변 합 115cm)으로만 본다.
+            이 칸은 '카시트 호환' 탭 안에 숨어 있어서 트렁크 결과를 보려면 탭을 하나 더 눌러야 했다 → 기본 스펙 맨 위로 */
+    let condHtml = '';
+    const car = carSel;
+    if (car === 'flight') {
+        if (cab.known) condHtml = cab.ok
+            ? `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>기내 기준 안이에요</b><br>접은 세 변 합 ${cab.sum}cm · 국내 항공사 기준 115cm</div></div>`
+            : `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>탑승구에서 맡겨요</b><br>접은 세 변 합 ${cab.sum}cm라 국내 항공사 기내 기준(115cm)보다 커요. 탑승구까지는 밀고 갈 수 있어요.</div></div>`;
+    } else if (hasDims && car && car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
         const carData = carDB[car];
         const dims = [...item.foldedDims].sort((a, b) => a - b);
         const minDim = dims[0], midDim = dims[1];
         const ratio = Math.round((getVolume(item.foldedDims) / carData.vol) * 100);
-        if (minDim > carData.limitDepth) ktxAlertHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">⚠️</div><div><b>트렁크에 안 들어가요</b><br>${carData.name} 트렁크 깊이보다 커요. 뒷좌석을 접어야 해요.</div></div>`;
-        else if (midDim > carData.limitHeight) ktxAlertHtml = `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>입구에 걸려요</b><br>${carData.name} 입구보다 높아요. 비스듬히 넣어야 해요.</div></div>`;
-        else ktxAlertHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>${carData.name} 트렁크에 들어가요</b><br>트렁크의 ${ratio}%를 차지해요.</div></div>`;
+        if (minDim > carData.limitDepth) condHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">⚠️</div><div><b>트렁크에 안 들어가요</b><br>${carData.name} 트렁크 깊이보다 커요. 뒷좌석을 접어야 해요.</div></div>`;
+        else if (midDim > carData.limitHeight) condHtml = `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>입구에 걸려요</b><br>${carData.name} 입구보다 높아요. 비스듬히 넣어야 해요.</div></div>`;
+        else condHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>${carData.name} 트렁크에 들어가요</b><br>트렁크의 ${ratio}%를 차지해요.</div></div>`;
     }
 
-    let gateHtml = '';
-    if (!item.width) gateHtml = '';
-    else if (item.width >= 65) { gateHtml = `<div class="gate-alert fail" style="margin-bottom:12px;">⚠️ 너비 ${item.width}cm: 일반 개찰구는 못 지나가요. 넓은 게이트를 쓰세요</div>`; } 
-    else { gateHtml = `<div class="gate-alert pass" style="margin-bottom:12px;">너비 ${item.width}cm: 일반 개찰구·좁은 엘리베이터도 지나가요</div>`; }
+    /* 276: 개찰구 — '너비 65cm 넘으면 일반 개찰구는 못 지나가요' · '일반 개찰구 · 좁은 엘리베이터도 지나가요' 는 근거가 없었다
+            (일반 개찰구 폭을 밝힌 공식 자료가 없다). 법이 정한 것만 적는다 —
+            교통약자법 시행규칙 [별표 1] 개찰구 통과 유효폭 0.8m 이상 · 법 제2조 영유아를 동반한 사람은 교통약자 */
+    const widthRow = !item.width ? '' : `<div class="spec-row spec-row-wrap"><span class="spec-label">펼친 너비</span><span class="spec-val">${item.width}cm</span>` +
+        `<div class="spec-sub">${item.width < 80 ? '지하철 교통약자용 개찰구(폭 80cm 이상)를 지나가요' : '교통약자용 개찰구 법 기준(폭 80cm)보다 넓어요'}</div></div>`;
 
     const tabsHtml = `<div class="card-tabs"><div id="btn-${cId}-spec" class="tab-btn active" onclick="forceSwitchTab(${cId}, 'spec')">기본 스펙</div><div id="btn-${cId}-fact" class="tab-btn" onclick="forceSwitchTab(${cId}, 'fact')">자세한 사양</div><div id="btn-${cId}-sim" class="tab-btn sim-tab-btn" onclick="forceSwitchTab(${cId}, 'sim')">카시트 호환</div></div>`;
 
@@ -409,12 +419,13 @@ function generateCardHtml(item) {
         <div style="min-height: 250px;">
             <!-- 📊 기본스펙 탭 -->
             <div id="content-${cId}-spec" class="tab-content" style="display:block;">
+                ${condHtml}
                 <div class="spec-list">
                     ${item.expand ? `<div class="spec-row"><span class="spec-label">👶 2인 확장성</span><span class="spec-val" style="color:${String(item.expand || '').indexOf('가능') === 0 ? '#1F9D6B' : '#A3958A'};">${String(item.expand || '').replace(/\s*[⭕❌]\s*/g, ' ').replace(/\s+/g, ' ').trim()}</span></div>` : ''}
                     <div class="spec-row"><span class="spec-label">무게</span><div style="text-align:right; width:60%;"><div class="spec-val" style="color:${weightColor};">${item.specs.weight}kg</div><div class="meter-container"><div class="meter-fill" data-width="${weightPercent}%" style="width:0%; background:${weightColor};"></div></div></div></div>
                     ${item.specs.folding ? `<div class="spec-row"><span class="spec-label">접는 방식</span><span class="spec-val">${item.specs.folding}</span></div>` : ''}
-                    <div class="spec-row"><span class="spec-label">기내 반입</span><span style="${cabinStyle} padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; text-align:right; word-break:keep-all;">${cabinWord}</span></div>
-                    ${gateHtml}
+                    ${widthRow}
+                    ${cabinRow}
                     ${visualGraphHtml}
                 </div>
             </div>
@@ -432,7 +443,6 @@ function generateCardHtml(item) {
             
             <!-- 카시트 호환 탭 -->
             <div id="content-${cId}-sim" class="tab-content" style="display:none;">
-                ${ktxAlertHtml}
                 <div class="adapter-container">
                     <div class="adapter-title">유모차에 카시트 끼우기</div>
                     <div class="adapter-list">
@@ -525,10 +535,13 @@ function renderList(isUserAction = false) {
 
         // 3. 🚗 차/비행기 물리적 한계
         if (car === 'flight') {
-            if (item.specs.cabin.includes('❌')) { 
-                score -= 50; reasons.push('기내 반입이 안 돼요 (화물로 부쳐야 해요)'); 
-            } else if (item.specs.cabin.includes('⚠️') || item.specs.cabin.includes('△')) {   // △(항공사 확인)도 같은 뜻 — 감점이 없었다
-                score -= 15; reasons.push('저가 항공사는 기내 반입을 거절할 수 있어요'); 
+            /* 276: 손으로 매긴 ❌ · ⚠️ 대신 접은 크기로. 넘어도 탑승구에서 맡기면 되니 크게 깎지 않고,
+                    많이 넘을수록 조금씩 더 깎아서 작게 접히는 것이 위로 오게 한다 (요요5 119cm −11 · 큰 디럭스 −40) */
+            const cb = window.strollerCabin(item);
+            if (!cb.known) { score -= 15; reasons.push('접은 크기 자료가 없어서 기내에 맞는지 몰라요'); }
+            else if (!cb.ok) {
+                score -= Math.min(40, 10 + Math.round(cb.over / 3));
+                reasons.push(`기내 기준(115cm)보다 커서 탑승구에서 맡겨요 (접은 세 변 합 ${cb.sum}cm)`);
             }
         } else if (car !== 'all' && typeof carDB !== 'undefined' && carDB[car] && !Array.isArray(item.foldedDims)) {
             score -= 10; reasons.push('접은 크기 자료가 없어서 트렁크에 맞는지 몰라요');
@@ -581,8 +594,9 @@ function renderList(isUserAction = false) {
     });
 
     const activeFilters = Array.from(document.querySelectorAll('.stroller-filt-btn.active')).map(btn => btn.getAttribute('data-filter'));
+    let cabinNear = null;   // 276: 기내 기준 안에 드는 것이 없을 때 대신 보여 줄 '가장 작게 접히는 셋'
     if (activeFilters.length > 0) {
-        processedData = processedData.filter(item => {
+        const passes = (item, skipCabin) => {
             const typeFilters = activeFilters.filter(f => f.startsWith('type-'));
             if (typeFilters.length > 0) {
                 const matchesType = typeFilters.some(f => {
@@ -596,13 +610,22 @@ function renderList(isUserAction = false) {
                 if (!matchesType) return false;
             }
             if (activeFilters.includes('spec-autofold') && !item.specs.folding.includes('오토')) return false;
-            if (activeFilters.includes('spec-cabin') && !item.specs.cabin.includes('⭕')) return false;
+            if (!skipCabin && activeFilters.includes('spec-cabin') && !window.strollerCabin(item).ok) return false;
             if (activeFilters.includes('spec-light') && item.specs.weight > 6.5) return false;
             if (activeFilters.includes('spec-heavy') && item.specs.weight < 10) return false;
             if (activeFilters.includes('price-under50') && item.price > 500000) return false;
             if (activeFilters.includes('price-over100') && item.price < 1000000) return false;
             return true;
-        });
+        };
+        const before = processedData;
+        processedData = before.filter(item => passes(item, false));
+        /* 276: 국내 항공사 기내 기준(접은 세 변 합 115cm) 안에 드는 유모차가 지금 목록에 없다 (가장 작은 요요5 도 119cm).
+                '기내 반입' 을 누르면 늘 빈 화면이었다 → 가장 작게 접히는 셋을 보여 주고, 넘으면 탑승구에서 맡긴다고 같이 적는다 */
+        if (!processedData.length && activeFilters.includes('spec-cabin')) {
+            cabinNear = before.filter(item => passes(item, true) && window.strollerCabin(item).known)
+                .sort((a, b) => window.strollerCabin(a).sum - window.strollerCabin(b).sum).slice(0, 3);
+            if (cabinNear.length) processedData = cabinNear;
+        }
     }
 
     /* 앉기 시작한 뒤로는 점수가 같으면 가벼운 것부터 — 미는 사람 몸이 먼저 상한다 (정보 탭: '이 시기부터 무게가 제일 중요해져요') */
@@ -610,13 +633,13 @@ function renderList(isUserAction = false) {
 
     if(processedData.length === 0) { 
         topArea.innerHTML = `
-            <div class="premium-empty-state" style="justify-content:center; padding: 40px;">
-                <div class="empty-text" style="text-align:center; margin-bottom: 20px;">
-                    <b>조건에 맞는 모델이 없어요.</b>
-                    <span>필터나 선택 사항을 조금 완화해 보세요.</span>
+            <div class="premium-empty-state" style="flex-direction:column; justify-content:center; padding: 32px 24px;">
+                <div class="empty-text" style="text-align:center;">
+                    <b>조건에 맞는 유모차가 없어요</b>
+                    <span>고른 조건을 하나 빼 보세요.</span>
                 </div>
                 <button onclick="resetAll()" style="padding: 12px 24px; background: #7F77DD; color: #FFF; border: none; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(127, 119, 221, 0.3);">
-                    🔄 필터 및 조건 초기화하기
+                    조건 모두 지우기
                 </button>
             </div>`; 
         otherArea.innerHTML = ''; topTitle.style.display = 'none'; showMoreBtn.style.display = 'none'; return; 
@@ -636,6 +659,11 @@ function renderList(isUserAction = false) {
     } else {
         topTitle.style.display = 'none'; showMoreBtn.style.display = 'none'; otherArea.innerHTML = '';
         topArea.innerHTML = processedData.map(x => generateCardHtml(x)).join('');
+    }
+
+    if (cabinNear && cabinNear.length) {
+        topArea.insertAdjacentHTML('afterbegin', `<div class="cabin-near-note"><b>국내 항공사 기내 기준(접은 세 변 합 115cm) 안에 드는 유모차는 목록에 없어요.</b> ` +
+            `가장 작게 접히는 ${cabinNear.length}종을 보여 드려요. 기준을 넘으면 탑승구까지 밀고 가서 맡기면 돼요.</div>`);
     }
 
     setTimeout(() => { document.querySelectorAll('.meter-fill, .v-bar-fill').forEach(el => { const height = el.getAttribute('data-height'); if(height) el.style.height = height; const width = el.getAttribute('data-width'); if(width) el.style.width = width; }); }, 50);

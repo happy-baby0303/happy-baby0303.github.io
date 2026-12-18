@@ -189,7 +189,9 @@
             var w = s.specs && Number(s.specs.weight);
             var d = Array.isArray(s.foldedDims) ? s.foldedDims.join("×") + "cm" : "";
             if (d || w) facts.push((d ? "접으면 " + d : "") + (d && w ? " · " : "") + (w ? w + "kg" : ""));
-            if (s.specs && /⭕|O\b/.test(String(s.specs.cabin || ""))) facts.push("기내 반입 돼요");
+            /* 276: 손으로 매긴 '기내 ⭕' 대신 접은 크기로 — 국내 항공사 기준(세 변 합 115cm) 안일 때만 적는다 */
+            var cb = (typeof window.strollerCabin === "function") ? window.strollerCabin(s) : null;
+            if (cb && cb.ok) facts.push("기내 반입 크기 (접은 세 변 합 " + cb.sum + "cm)");
         } else {
             var oc = getJSON(STR, {}) || {};                 // 목록에 없는 유모차 — 직접 적으신 무게만
             if (oc.custom && name === oc.custom && Number(oc.customW) > 0) facts.push(Number(oc.customW) + "kg");
