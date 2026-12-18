@@ -283,7 +283,7 @@ function generateCardHtml(item) {
     const car = document.getElementById('mat-car') ? document.getElementById('mat-car').value : 'all';
     if (car === 'flight') {
         const minDim = Math.min(...item.foldedDims);
-        if (minDim <= 25) ktxAlertHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🚄</div><div><b>KTX·저가 항공 좌석 발밑에 들어가요</b><br>두께 ${minDim}cm라 앞좌석 발밑에 들어가요.</div></div>`;
+        if (minDim <= 25) ktxAlertHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>KTX·저가 항공 좌석 발밑에 들어가요</b><br>두께 ${minDim}cm라 앞좌석 발밑에 들어가요.</div></div>`;
         else ktxAlertHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">🚨</div><div><b>좌석 발밑에는 안 들어가요</b><br>두께 ${minDim}cm라 짐칸에 둬야 해요.</div></div>`;
     } else if (car && car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
         const carData = carDB[car];
@@ -315,7 +315,12 @@ function generateCardHtml(item) {
     /* 'A/S 무난한 편' 제목 밑에 '글로벌 4년 보증 우수' 가 붙어 제목과 내용이 따로 놀았다 */
     const asTitle = (item.asInfo || {}).status === 'good' ? 'A/S' : ((item.asInfo || {}).status === 'warn' ? 'A/S 미리 볼 것' : 'A/S 주의');
     const asText = String((item.asInfo || {}).text || '').trim();
-    const asIcon = (item.asInfo || {}).status === 'good' ? '🛡️' : ((item.asInfo || {}).status === 'warn' ? '👀' : '⚠️');
+    /* 273: '써보면' 칸 그림. ⚠️ 이모지(🛣️ 🧼 🚪 🦴 🛡️ 👀)만 넣어 두었더니 marks.js 가 19px 아래 칸의 꾸밈 이모지를 지워서
+          흰 동그라미 · 보라 네모가 빈 채로 떴다. 배냇함 그림을 직접 넣는다. A/S 칸은 색 칸 위에 ✓ · ! 표시 */
+    const FACT_ICON = id => `<svg width="20" height="20" aria-hidden="true" style="display:block;"><use href="../shared/bn.svg#bn-${id}"/></svg>`;
+    const asIcon = (item.asInfo || {}).status === 'good'
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M5.5 12.6l4.2 4.1 8.8-9.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 5.5v8.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.4" r="1.8" fill="currentColor"/></svg>';
 
     // 6. 가격 · 후기 보기 ('최저가' 는 입증할 수 없는 말이라 쓰지 않는다)
     /* ⚠️ 여기 '쿠팡에서 가격 보기' (쿠팡 파트너스 수수료 링크)가 맨 위 버튼이었다. 고르는 걸 돕는 화면이 파는 화면처럼 보였다.
@@ -399,10 +404,10 @@ function generateCardHtml(item) {
                 <div class="fact-list">
                     <!-- 제목과 내용이 맞게: '비행기·카페에서' 밑에 '구형 개찰구 턱걸이', '미는 사람 손목·허리' 밑에 '디럭스치고 가벼움' 이 떴다.
                          '아쉬운 점' 칸에는 장점과 아쉬운 점이 섞여 있어서 '한 줄 정리' 로 부른다 -->
-                    <div class="fact-item"><div class="fact-icon">🛣️</div><div class="fact-info"><div class="fact-title">보도블럭에서</div><div class="fact-desc">${item.road}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">🧼</div><div class="fact-info"><div class="fact-title">분리 세척</div><div class="fact-desc">${item.wash}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">🚪</div><div class="fact-info"><div class="fact-title">좁은 곳 · 외출</div><div class="fact-desc">${item.flight}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">🦴</div><div class="fact-info"><div class="fact-title">접고 들 때</div><div class="fact-desc">${item.joint}</div></div></div>
+                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('stroller')}</div><div class="fact-info"><div class="fact-title">보도블럭에서</div><div class="fact-desc">${item.road}</div></div></div>
+                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('drop')}</div><div class="fact-info"><div class="fact-title">분리 세척</div><div class="fact-desc">${item.wash}</div></div></div>
+                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('door')}</div><div class="fact-info"><div class="fact-title">좁은 곳 · 외출</div><div class="fact-desc">${item.flight}</div></div></div>
+                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('hand')}</div><div class="fact-info"><div class="fact-title">접고 들 때</div><div class="fact-desc">${item.joint}</div></div></div>
                     ${asText && asText !== '-' ? `<div class="fact-item ${asClass}"><div class="fact-icon">${asIcon}</div><div class="fact-info"><div class="fact-title">${asTitle}</div><div class="fact-desc">${asText}</div></div></div>` : ''}
                 </div>
                 
