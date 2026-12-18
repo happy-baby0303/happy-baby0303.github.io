@@ -88,8 +88,26 @@
                Number(p[1]) + "월 " + Number(p[2]) + "일";
     }
 
+    /* 272: 목록에서 뺀 유모차(data.js STROLLER_GONE — 제조사 자료를 찾을 수 없었다)를 고르셨던 분.
+       첫 칸은 '목록에 없나요' 칸으로 이름만 옮긴다. 무게는 넘기지 않는다 — 우리가 적었던 무게부터 근거가 없었다.
+       두 번째 칸은 직접 적는 칸이 없어서 비운다. 왜 비었는지는 goneHTML 이 알려 준다 */
+    function migrateGone(o) {
+        var gone = window.STROLLER_GONE || [], hit = false;
+        if (o.name && gone.indexOf(o.name) > -1) {
+            if (!o.custom) { o.custom = o.name; o.customW = ""; }
+            o.goneNote = o.name; o.goneSlot = 1; o.name = ""; hit = true;
+        }
+        if (o.name2 && gone.indexOf(o.name2) > -1) {
+            if (!o.goneNote) { o.goneNote = o.name2; o.goneSlot = 2; }
+            o.name2 = ""; hit = true;
+        }
+        return hit;
+    }
     function own() {
-        try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+        var o;
+        try { o = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { o = {}; }
+        if (migrateGone(o)) save(o);
+        return o;
     }
     function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
 
@@ -109,6 +127,15 @@
             return n + ((j === 0 || j === 8) ? "로" : "으로");
         }
         return n + ("036MNmn".indexOf(ch) > -1 ? "으로" : "로");
+    }
+
+    /* 이름 뒤 '은 · 는' — 받침이 있으면 '은'. 숫자 · 영문은 읽는 소리로 (ro 와 같은 방식) */
+    function eun(name) {
+        var n = String(name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+        if (!n) return "";
+        var ch = n.charAt(n.length - 1), code = n.charCodeAt(n.length - 1);
+        if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? "은" : "는";
+        return "013678LMNRlmnr".indexOf(ch) > -1 ? "은" : "는";
     }
 
     /* 같은 목록에서 디럭스 무게 가운데값 (kg, 소수 한 자리) — '휴대용만큼 가볍다' 같은 말 대신 견줄 기준 */
@@ -759,9 +786,14 @@
             (s ? '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + ';">' +
                  esc(s.type) + ' \u00b7 ' + weightOf(s) + 'kg' +
                  (s.foldedDims ? ' \u00b7 접으면 ' + s.foldedDims.join('\u00d7') + 'cm' : '') + '</div>'
-               : '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + ';">' +
-                 (Number(own().customW) || 0) + 'kg</div>') +
+               /* ⚠️ 무게를 안 적은 '목록에 없는 유모차' 에 '0kg' 이 찍혔다 */
+               : (Number(o.customW) > 0
+                   ? '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + ';">' + Number(o.customW) + 'kg</div>'
+                   : (o.goneNote && o.goneSlot !== 2) ? ''      // 아래 안내(goneHTML)가 같은 말을 한다
+                   : '<div onclick="window.openStrollerSheet()" style="font-size:12px; font-weight:700; color:' + GRAY + '; ' +
+                         'cursor:pointer; line-height:1.7; word-break:keep-all;">무게를 적어 주시면 하루에 들어 올리는 무게를 알려 드려요</div>')) +
 
+            goneHTML(o) +
             liftHTML(o) + goingHTML(o) + secondHTML(o) +
 
             '<div style="margin-top:12px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
@@ -770,6 +802,25 @@
                 '마지막은 늘 <b>내 유모차 설명서</b>를 따라주세요.</div>' +
         '</div>';
     }
+
+    function goneHTML(o) {
+        if (!o.goneNote) return "";
+        var first = o.goneSlot !== 2;
+        return '<div style="margin-top:12px; background:#FFF9E6; border:1px solid #F5E1A4; border-radius:12px; ' +
+            'padding:12px 14px; font-size:12px; font-weight:700; color:' + GOLD + '; line-height:1.7; word-break:keep-all;">' +
+            '\'' + esc(o.goneNote) + '\'' + eun(o.goneNote) + ' 제조사 자료를 찾을 수 없어서 유모차 목록에서 뺐어요. ' +
+            (first ? '설명서에 적힌 무게를 적어 주시면 계속 계산해 드려요.' : '두 번째 유모차를 다시 골라 주세요.') +
+            '<div style="margin-top:8px; display:flex; gap:16px;">' +
+                '<span onclick="window.openStrollerSheet()" style="color:' + BLUE + '; font-weight:900; cursor:pointer;">' +
+                    (first ? '무게 적기' : '다시 고르기') + '</span>' +
+                '<span onclick="window.dismissStrollerGone()" style="color:' + GRAY + '; font-weight:800; cursor:pointer;">알겠어요</span>' +
+            '</div></div>';
+    }
+    window.dismissStrollerGone = function () {
+        var o = own();
+        delete o.goneNote; delete o.goneSlot;
+        save(o); paint();
+    };
 
     function teaseHTML() {
         return '<div class="matrix-panel" style="margin-bottom:20px;">' +

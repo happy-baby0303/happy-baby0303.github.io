@@ -160,7 +160,7 @@
     }
     function strollerNames() {
         var o = getJSON(STR, {}) || {};
-        return [o.name, o.name2].filter(function (x) { return !!String(x || "").trim(); });
+        return [o.name || o.custom, o.name2].filter(function (x) { return !!String(x || "").trim(); });   // 목록에 없는 유모차(custom)도
     }
     function strollerHTML() {
         var names = strollerNames(), m = monthsDev();
@@ -190,6 +190,9 @@
             var d = Array.isArray(s.foldedDims) ? s.foldedDims.join("×") + "cm" : "";
             if (d || w) facts.push((d ? "접으면 " + d : "") + (d && w ? " · " : "") + (w ? w + "kg" : ""));
             if (s.specs && /⭕|O\b/.test(String(s.specs.cabin || ""))) facts.push("기내 반입 돼요");
+        } else {
+            var oc = getJSON(STR, {}) || {};                 // 목록에 없는 유모차 — 직접 적으신 무게만
+            if (oc.custom && name === oc.custom && Number(oc.customW) > 0) facts.push(Number(oc.customW) + "kg");
         }
         window.Handoff.open({
             kind: "stroller", name: name,

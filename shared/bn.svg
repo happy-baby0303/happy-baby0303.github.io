@@ -498,4 +498,11 @@
     <path d="M9.5 20.5 H34.5 V29 Q34.5 38.5 25 38.5 H19 Q9.5 38.5 9.5 29 Z" fill="#F6C9C4" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M6 42.5 H38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
   </symbol>
+  <!-- 272: 놀이 터널 (장난감 70번 — 전엔 미끄럼틀 그림이 붙어 있었다) -->
+  <symbol id="bn-tunnel" viewBox="0 0 48 48">
+    <path d="M14 11 L40 14.5 A5 9.5 0 0 1 40 33.5 L14 37 Z" fill="#CFC8F2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M23.5 12.3 A5.6 11.6 0 0 1 23.5 35.7 M32.5 13.5 A5 10.5 0 0 1 32.5 34.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="14" cy="24" rx="8" ry="13" fill="#FFF8EA" stroke="currentColor" stroke-width="3"/>
+    <ellipse cx="14.6" cy="24.6" rx="4.6" ry="8.8" fill="currentColor" opacity="0.82"/>
+  </symbol>
 </svg>

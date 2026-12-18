@@ -624,7 +624,7 @@ const TOY_KIND = {
     32: 'drop', 33: 'activity', 34: 'ball', 35: 'note', 36: 'slide', 37: 'blocks', 38: 'spinner', 39: 'pencil', 40: 'tub', 41: 'bear',
     42: 'bubble', 43: 'drop', 44: 'bear', 45: 'activity', 46: 'car', 47: 'bubble', 48: 'drop', 49: 'tub', 50: 'seat', 51: 'drop',
     52: 'drop', 53: 'thermo', 54: 'tub', 55: 'onesie', 56: 'hand', 57: 'medkit', 58: 'medkit', 59: 'lotion', 60: 'poop', 61: 'seat',
-    62: 'seat', 63: 'activity', 64: 'duck', 65: 'seat', 66: 'bowl', 67: 'activity', 68: 'activity', 69: 'note', 70: 'slide', 71: 'ball',
+    62: 'seat', 63: 'activity', 64: 'duck', 65: 'seat', 66: 'bowl', 67: 'activity', 68: 'activity', 69: 'note', 70: 'tunnel', 71: 'ball',
     72: 'activity', 73: 'car', 74: 'seat', 76: 'bag', 77: 'car', 78: 'ring', 79: 'pencil', 80: 'word', 81: 'blocks', 82: 'activity',
     83: 'car', 84: 'bear', 85: 'blocks', 86: 'note', 87: 'medkit', 88: 'thermo', 89: 'bottle', 90: 'drop', 91: 'lotion', 92: 'activity',
     93: 'blocks', 94: 'note', 95: 'bear', 96: 'book', 98: 'ring', 99: 'bottle', 100: 'car',
@@ -633,7 +633,7 @@ const TOY_KIND = {
 const TOY_THEME_ICON = { 'bath-care': 'lotion', 'sos-sleep': 'moon', 'sos-meal': 'spoon', 'sos-out': 'bag', 'sos-shower': 'drop' };
 function toyIcon(toy) {
     const id = TOY_KIND[toy && toy.id] || TOY_THEME_ICON[toy && toy.theme] || 'bear';
-    return `<svg width="30" height="30" aria-hidden="true" style="display:block; color:#5B4636;"><use href="../shared/bn.svg#bn-${id}"/></svg>`;
+    return `<svg width="30" height="30" aria-hidden="true" style="display:block; color:#5B4636;"><use href="../shared/bn.svg?v=272#bn-${id}"/></svg>`;
 }
 
 /* '사진 보기' — 이 제품 사진을 네이버 이미지 검색에서 본다.

@@ -1,6 +1,6 @@
 // ==========================================
 // 🍼 배냇함 젖병 목록 (bottle/data.js)
-// (총 40종: 열탕/UV 소독 정보. 예전 쿠팡 파트너스 링크 칸(coupangLink)은 비웠다 — 배냇함은 수수료 링크를 걸지 않는다)
+// (총 35종: 열탕/UV 소독 정보. 예전 쿠팡 파트너스 링크 칸(coupangLink)은 비웠다 — 배냇함은 수수료 링크를 걸지 않는다)
 //
 // ⚠️ 소독 방법은 제조사가 정한 것을 그대로 옮긴다. 우리가 판단하지 않는다.
 //
@@ -17,6 +17,20 @@
 //    "가장 잘 맞아" · "예술적으로" 같은 말은 근거를 대야 하는 표현이고,
 //    근거 없이 쓰면 표시광고법 문제가 된다. 사실만 적는다.
 // ==========================================
+
+/* 빌드 272 — 판매처 · 제조사 자료로 다시 확인했다 (2026-12).
+     · 자료가 안 나와서 뺀 5종: 엠마요 실리콘 · 피프 유리 · 마더케이 '디아 PPSU'(디아는 마더케이 세제 브랜드) ·
+       베베리쉬 PPSU · 그로미미 '다크시티'(다크시리즈는 빨대컵이다). 이미 등록하신 분은 bottlegear.js 가 알려 준다.
+     · 베베그로우 — 유한킴벌리 '그린핑거 베베그로우' (2023, 전량 국내 생산). '더블하트 수입사였던 곳' 은 근거가 없다.
+     · 유피스 '소프트크린' — 그런 이름이 없다. 'PPSU 젖병' 이다.
+     · 쁘띠아띠 — 브랜드는 '프띠아띠', 제품은 '르퓨어 실리콘 젖병' 이다. '국산 · 이중 구조' 는 근거가 없다.
+     · 미니노어 — '안심' 은 제품 이름이 아니고, '유리가 두꺼운 편' 은 근거가 없다 (가볍다는 후기가 있다).
+     · 비박스 — '와이드', 빨대를 끼워 빨대컵으로 쓴다는 말, 더블하트 젖꼭지 호환은 근거가 없다. */
+const BOTTLE_GONE = {
+    b15: "엠마요 프리미엄 실리콘 젖병", b18: "피프 베이비 내열유리 젖병", b30: "마더케이 디아 PPSU",
+    b35: "베베리쉬 PPSU 와이드 젖병", b36: "그로미미 다크시티 에디션 PPSU"
+};
+window.BOTTLE_GONE = BOTTLE_GONE;
 
 const bottleData = [
     // ---------------- [기존 메이저 20종] ----------------
@@ -105,9 +119,9 @@ const bottleData = [
         id: "b10", brand: "베베그로우", name: "PPSU 젖병", 
         age: ["infant", "toddler"], rejection: "super", wash: "normal",
         material: "ppsu", price: "mid", antiColic: "strong", compatible: "yes", 
-        sterilization: "열탕(O) / UV(O)",
-        desc: "유한킴벌리(더블하트 수입사였던 곳)에서 만든 젖병이에요. 양쪽에 공기 밸브가 있어 공기를 덜 삼키게 만들었어요.",
-        searchKeyword: "베베그로우 젖병 세트",
+        sterilization: "열탕(O) / 식세기(O)",
+        desc: "유한킴벌리가 2023년에 내놓은 '그린핑거 베베그로우' 젖병이에요. 전부 국내에서 만들고, 젖꼭지에 공기 밸브가 두 개 있어요.",
+        searchKeyword: "그린핑거 베베그로우 젖병",
         coupangLink: ""
     },
     { 
@@ -147,15 +161,6 @@ const bottleData = [
         coupangLink: ""
     },
     { 
-        id: "b15", brand: "엠마요", name: "프리미엄 실리콘 젖병", 
-        age: ["infant", "toddler"], rejection: "super", wash: "easy",
-        material: "silicone", price: "high", antiColic: "normal", compatible: "no", 
-        sterilization: "열탕(O)",
-        desc: "실리콘 소재라 떨어뜨려도 깨지지 않아요.",
-        searchKeyword: "엠마요 실리콘 젖병 세트",
-        coupangLink: ""
-    },
-    { 
         id: "b16", brand: "누크", name: "네이처센스 유리 젖병", 
         age: ["newborn"], rejection: "super", wash: "uv",
         material: "glass", price: "mid", antiColic: "strong", compatible: "no", 
@@ -171,15 +176,6 @@ const bottleData = [
         sterilization: "열탕(O) / UV(장기사용시 끈적임 주의)",
         desc: "몸통 전체가 말랑한 실리콘이에요. 젖병 거부가 있을 때 많이 시도하는 편이지만, 무겁고 먼지가 잘 붙어요.",
         searchKeyword: "마마치 실리콘 젖병 세트",
-        coupangLink: ""
-    },
-    { 
-        id: "b18", brand: "피프", name: "베이비 내열유리 젖병", 
-        age: ["newborn"], rejection: "normal", wash: "uv",
-        material: "glass", price: "mid", antiColic: "normal", compatible: "yes", 
-        sterilization: "열탕(O) / UV(O)",
-        desc: "비교적 가벼운 일본산 내열유리 젖병이에요. 더블하트 젖꼭지와 호환돼요.",
-        searchKeyword: "피프 베이비 유리 젖병",
         coupangLink: ""
     },
     { 
@@ -248,11 +244,11 @@ const bottleData = [
         coupangLink: ""
     },
     { 
-        id: "b26", brand: "유피스 (Upis)", name: "소프트크린 PPSU", 
+        id: "b26", brand: "유피스 (Upis)", name: "PPSU 젖병", 
         age: ["infant", "toddler"], rejection: "normal", wash: "normal",
         material: "ppsu", price: "low", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O)",
-        desc: "오래된 국내 브랜드예요. 가격이 낮은 편이라 모유실감 젖꼭지를 끼워 여분 젖병으로 많이 써요.",
+        desc: "국내 브랜드 유피스의 PPSU 젖병이에요. 값이 낮은 편이에요.",
         searchKeyword: "유피스 ppsu 젖병",
         coupangLink: ""
     },
@@ -284,20 +280,11 @@ const bottleData = [
         coupangLink: ""
     },
     { 
-        id: "b30", brand: "마더케이", name: "디아 (DIA) PPSU", 
-        age: ["toddler"], rejection: "normal", wash: "normal",
-        material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
-        sterilization: "열탕(O) / UV(O)",
-        desc: "마더케이의 상위 라인이에요. 베이직보다 손에 쥐기 편한 모양이에요.",
-        searchKeyword: "마더케이 디아 젖병",
-        coupangLink: ""
-    },
-    { 
-        id: "b31", brand: "미니노어", name: "안심 유리 젖병", 
+        id: "b31", brand: "미니노어", name: "유리 젖병", 
         age: ["newborn", "infant"], rejection: "normal", wash: "uv",
         material: "glass", price: "high", antiColic: "normal", compatible: "no", 
         sterilization: "열탕(O) / UV(O)",
-        desc: "덴마크 브랜드의 유리 젖병이에요. 유리가 두꺼운 편이에요.",
+        desc: "덴마크 브랜드의 유리 젖병이에요. 덴마크에선 산부인과에서도 쓰는 젖병으로 소개돼요.",
         searchKeyword: "미니노어 유리 젖병",
         coupangLink: ""
     },
@@ -320,30 +307,12 @@ const bottleData = [
         coupangLink: ""
     },
     { 
-        id: "b34", brand: "쁘띠아띠", name: "소프트 실리콘 젖병", 
+        id: "b34", brand: "프띠아띠", name: "르퓨어 실리콘 젖병", 
         age: ["newborn", "infant"], rejection: "super", wash: "easy",
         material: "silicone", price: "high", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O)",
-        desc: "국산 실리콘 젖병이에요. 이음부도 실리콘 이중 구조라, 실리콘 젖병에서 흔한 새는 문제를 줄이도록 만들었어요.",
-        searchKeyword: "쁘띠아띠 실리콘 젖병",
-        coupangLink: ""
-    },
-    { 
-        id: "b35", brand: "베베리쉬", name: "PPSU 와이드 젖병", 
-        age: ["infant", "toddler"], rejection: "normal", wash: "normal",
-        material: "ppsu", price: "low", antiColic: "normal", compatible: "yes", 
-        sterilization: "열탕(O)",
-        desc: "아가방에서 만든 젖병이에요. 가격이 낮은 편이고, 입구가 넓으며 더블하트 젖꼭지와 호환돼요.",
-        searchKeyword: "베베리쉬 젖병",
-        coupangLink: ""
-    },
-    { 
-        id: "b36", brand: "그로미미", name: "다크시티 에디션 PPSU", 
-        age: ["toddler"], rejection: "normal", wash: "normal",
-        material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
-        sterilization: "열탕(O)",
-        desc: "육아용품에서는 드문 블랙·차콜 색을 입힌 그로미미 에디션이에요.",
-        searchKeyword: "그로미미 다크시티",
+        desc: "몸통이 말랑한 실리콘 젖병이에요. 젖꼭지는 단계별로 따로 팔아요.",
+        searchKeyword: "프띠아띠 르퓨어 실리콘 젖병",
         coupangLink: ""
     },
     { 
@@ -356,11 +325,11 @@ const bottleData = [
         coupangLink: ""
     },
     { 
-        id: "b38", brand: "비박스", name: "PPSU 와이드 젖병", 
+        id: "b38", brand: "비박스", name: "PPSU 젖병", 
         age: ["toddler"], rejection: "normal", wash: "easy",
-        material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
+        material: "ppsu", price: "mid", antiColic: "normal", compatible: "no", 
         sterilization: "열탕(O)",
-        desc: "빨대컵으로 알려진 비박스의 젖병이에요. 나중에 비박스 빨대를 끼워 빨대컵으로 이어 쓸 수 있어요.",
+        desc: "빨대컵으로 알려진 호주 브랜드 비박스의 PPSU 젖병이에요.",
         searchKeyword: "비박스 ppsu 젖병",
         coupangLink: ""
     },

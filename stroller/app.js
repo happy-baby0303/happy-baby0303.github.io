@@ -183,14 +183,22 @@ function renderVS() {
 
 function getVolume(dims) { return (dims[0] * dims[1] * dims[2]) / 1000; }
 
+/* 카시트 끼우기 칸 하나.
+   ⚠️ '호환 ❌' 이 '호환 불가' 배지 밑에 '호환' 한 단어로 떴다 (❌ 만 지워서) — 34칸이 그랬다.
+   ⚠️ '오토폴딩 구조상 불가' 는 ❌ 가 없어서 '잘 맞음' 배지가 붙었다 (리안 그램플러스). 맞춰 보기(strollermatch)는 '안 맞아요' 라고 했다.
+   배지도 이모지(✅ 🚨 ⚠️) 없이 색과 말로만 */
 function renderAdapterCard(brandName, textData) {
-    if(!textData) return '';
-    let statusClass = "good"; let icon = "✅"; let badgeText = "잘 맞음";
-    if (textData.includes("❌")) { statusClass = "bad"; icon = "🚨"; badgeText = "호환 불가"; }
-    else if (textData.includes("필요") || textData.includes("주의") || textData.includes("필수")) { statusClass = "warn"; icon = "⚠️"; badgeText = "조건부 호환"; }
-    let mainText = textData, subText = "";
-    if(textData.includes("(")) { let parts = textData.split("("); mainText = parts[0].trim(); subText = "(" + parts[1]; }
-    return `<div class="adapter-card"><div class="adapter-header"><div class="adapter-brand">${brandName}</div><div class="adapter-badge ${statusClass}">${icon} ${badgeText}</div></div><div class="adapter-main-desc">${mainText.replace(/[❌⭕🚨⚠️]/g, '')}</div>${subText ? `<div class="adapter-sub-desc">${subText.replace(/[❌⭕🚨⚠️]/g, '')}</div>` : ''}</div>`;
+    if (!textData) return '';
+    const t = String(textData);
+    let statusClass = 'good', badgeText = '잘 맞아요';
+    if (/❌|불가|미지원/.test(t)) { statusClass = 'bad'; badgeText = '안 맞아요'; }
+    else if (/필요|주의|필수|전용 어댑터/.test(t)) { statusClass = 'warn'; badgeText = '어댑터 필요'; }
+    const strip = s => s.replace(/❌|⭕|🚨|✅|⚠️|⚠/g, '').replace(/\s+/g, ' ').trim();
+    let mainText = t, subText = '';
+    if (t.includes('(')) { const parts = t.split('('); mainText = parts[0]; subText = '(' + parts.slice(1).join('('); }
+    mainText = strip(mainText); subText = strip(subText);
+    if (statusClass === 'bad' && /^(호환|호환 불가|불가|미지원|공식 미지원)?$/.test(mainText)) mainText = '이 규격 카시트는 못 끼워요';
+    return `<div class="adapter-card"><div class="adapter-header"><div class="adapter-brand">${brandName}</div><div class="adapter-badge ${statusClass}">${badgeText}</div></div><div class="adapter-main-desc">${mainText}</div>${subText ? `<div class="adapter-sub-desc">${subText}</div>` : ''}</div>`;
 }
 
 function toggleOthers() {
@@ -408,7 +416,7 @@ function generateCardHtml(item) {
             <div id="content-${cId}-sim" class="tab-content" style="display:none;">
                 ${ktxAlertHtml}
                 <div class="adapter-container">
-                    <div class="adapter-title">🔩 카시트 트래블 호환 부품</div>
+                    <div class="adapter-title">유모차에 카시트 끼우기</div>
                     <div class="adapter-list">
                         ${renderAdapterCard('싸이벡스/뉴나 규격', (item.adapter || {}).maxi)}
                         ${renderAdapterCard('스토케 비세이프 규격', (item.adapter || {}).stokke)}
@@ -793,7 +801,7 @@ window.shareStroller = shareStroller;
         var list = (typeof strollerData !== "undefined" && strollerData) ? strollerData : null;
         if (list && list.length) b.textContent = "유모차 " + list.length + "종";
     }
-    /* 타이머 없이 — 숫자가 바뀌면 글자 폭이 바뀐다. index.html 의 글자도 지금 수(50종)로 맞춰 둔다 (시험 t_cls44 가 견준다) */
+    /* 타이머 없이 — 숫자가 바뀌면 글자 폭이 바뀐다. index.html 의 글자도 지금 수(45종)로 맞춰 둔다 (시험 t_cls44 가 견준다) */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintCount);
     else paintCount();
 })();

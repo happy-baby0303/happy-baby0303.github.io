@@ -97,7 +97,36 @@
         try { return JSON.parse(localStorage.getItem(GEAR_KEY)) || {}; } catch (e) { return {}; }
     }
     function saveGear(g) { try { localStorage.setItem(GEAR_KEY, JSON.stringify(g)); } catch (e) {} }
-    function myBottles() { var g = gear(); return Array.isArray(g.bottles) ? g.bottles : []; }
+    /* 272: 목록에서 뺀 젖병(data.js BOTTLE_GONE)은 세지 않는다 — '젖병 3개' 라고 해 놓고 두 개만 보이면 안 된다 */
+    function myBottles() {
+        var g = gear(), a = Array.isArray(g.bottles) ? g.bottles : [], gone = window.BOTTLE_GONE || {};
+        return a.filter(function (id) { return !gone[id]; });
+    }
+    function eun(name) {
+        var n = String(name || "").trim();
+        if (!n) return "";
+        var ch = n.charAt(n.length - 1), code = n.charCodeAt(n.length - 1);
+        if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? "은" : "는";
+        return "013678LMNRlmnr".indexOf(ch) > -1 ? "은" : "는";
+    }
+    function goneHTML() {
+        var g = gear(), gone = window.BOTTLE_GONE || {};
+        var ids = (Array.isArray(g.bottles) ? g.bottles : []).filter(function (id) { return gone[id]; });
+        if (!ids.length) return "";
+        return '<div style="background:#FFF9E6; border:1px solid #F5E1A4; border-radius:12px; padding:12px 14px; ' +
+            'margin-bottom:14px; font-size:12px; font-weight:700; color:#8A6D00; line-height:1.7; word-break:keep-all;">' +
+            '등록하셨던 ' + ids.map(function (id) { return '\'' + esc(gone[id]) + '\''; }).join(', ') +
+            eun(gone[ids[ids.length - 1]]) + ' 제조사 자료를 찾을 수 없어서 목록에서 뺐어요. 쓰시는 젖병을 다시 골라 주세요.' +
+            '<div style="margin-top:8px; display:flex; gap:16px;">' +
+                '<span onclick="window.openGearSheet()" style="color:' + BLUE + '; font-weight:900; cursor:pointer;">다시 고르기</span>' +
+                '<span onclick="window.dropGoneBottles()" style="color:' + GRAY + '; font-weight:800; cursor:pointer;">알겠어요</span>' +
+            '</div></div>';
+    }
+    window.dropGoneBottles = function () {
+        var g = gear(), gone = window.BOTTLE_GONE || {};
+        g.bottles = (Array.isArray(g.bottles) ? g.bottles : []).filter(function (id) { return !gone[id]; });
+        saveGear(g); paint();
+    };
 
     /* ==========================================================
        1. 소독 방식 × 젖병 — data.js 의 sterilization 을 읽는다
@@ -420,6 +449,7 @@
                     'margin:-16px 0 16px; line-height:1.7; word-break:keep-all;">' +
                     '소독 방식과 쓰시는 젖병만 알려주시면, <b>안 맞는 조합</b>을 찾아드리고 ' +
                     '<b>갈 때</b>도 알려드려요. 한 번만 하시면 돼요.</div>' +
+                goneHTML() +
                 '<div onclick="window.openGearSheet()" style="text-align:center; padding:16px; ' +
                     'background:' + DARK + '; color:#FFFFFF; border-radius:14px; ' +
                     'font-size:14.5px; font-weight:900; cursor:pointer;">장비 알려주기</div>' +
@@ -450,6 +480,7 @@
                     'font-weight:800; color:' + BLUE + '; cursor:pointer;">고치기</div>' +
             '</div>' +
 
+            goneHTML() +
             '<div style="background:' + head.bg + '; border:1px solid ' + head.bd + '; ' +
                 'border-radius:14px; padding:15px 16px; margin-bottom:12px; ' +
                 'font-size:13.5px; font-weight:900; color:' + head.c + ';">' + esc(head.t) + '</div>' +

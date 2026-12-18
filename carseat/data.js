@@ -17,6 +17,11 @@
      · 클라우드 T · 이지고 모듈러 1.7 은 전용 베이스와 같이 단 점수다 (베이스 없이 안전벨트로 달면 2.1 · 2.0).
      · 다이치 이지캐리2 — 안전벨트로만 단다 (R44, 일반형). 'ISOFIX + 레그' 가 같이 적혀 있었다.
      · 에어보스 — 판매 이름은 '인펜트' 다.
+   빌드 272 — 남은 두 개를 마저 확인했다.
+     · 순성 아크 올인원 — 보도자료에 '하단 ISOFIX + 상단 탑 테더 2중 고정' 이라고 나온다.
+       지지대(레그)가 아니다. 그래서 카니발 · 3열을 고르면 레그형이라고 깎이던 점수도 맞지 않았다.
+     · 다이치 블리바 360 — '친환경 밤부 모달 소재' 를 뒷받침하는 자료가 없다.
+       판매처 상품정보에 적힌 건 지지대(서포트 레그)와 옆면 보호 패드다.
    reportUrl 이 있으면 카드의 'ADAC 시험 결과' 가 검색 대신 ADAC 원문으로 간다. */
 const carseatData = [
     // --------------------------------------------------------
@@ -35,7 +40,7 @@ const carseatData = [
     },
     {
         id: "cs02", brand: "순성", name: "아크 올인원 아이사이즈",
-        age: ["newborn", "toddler", "junior"], install: ["isofix_leg"], carSize: ["sedan", "suv", "carnival"],
+        age: ["newborn", "toddler", "junior"], install: ["isofix_tether"], carSize: ["sedan", "suv", "carnival"],
         rotation: "yes", safety: ["isize", "kc"], price: "low", // 국내 KC 인증
         bodySpec: "📏 40~145cm / ⚖️ 12세까지",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "성장 맞춤형 이너시트" },
@@ -105,8 +110,8 @@ const carseatData = [
         age: ["newborn", "toddler"], install: ["isofix_leg"], carSize: ["sedan", "suv"],
         rotation: "yes", safety: ["isize"], price: "mid",
         bodySpec: "📏 신생아~105cm / ⚖️ 18kg",
-        specs: { adacScore: "미참여", reboundStopper: "친환경 밤부 모달 소재" },
-        desc: "다이치의 회전형 카시트예요. 땀이 많은 아기를 생각해 통기성 있는 밤부 소재를 썼어요.",
+        specs: { adacScore: "미참여", reboundStopper: "지지대(서포트 레그) · 옆면 보호 패드" },
+        desc: "다이치의 회전형 카시트예요. 차 바닥을 받치는 지지대와 옆면 보호 패드가 달려 있어요.",
         purchasePlatform: "coupang", linkUrl: "",
         searchKeyword: "다이치 블리바 360"
     },

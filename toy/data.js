@@ -109,7 +109,7 @@ const playData = [
             "4. 엎드려 있는 것조차 힘들면 다리만 ㅅ자로 세워서 다리 밑으로 지나가게 하세요."
         ],
         dadRole: "엄마 대신 터널 되어 주기",
-        relatedToyId: 70
+        relatedToyId: null
     },
 
     // 🏋️ 몸으로 크게 노는 놀이
@@ -259,7 +259,7 @@ const playData = [
             "4. 아기가 이불 터널을 통과할 때 허벅지로 살짝 조여주면 꺄르르 넘어가요."
         ],
         dadRole: "아기가 터널 빠져나올 때 반대편에서 과장되게 반겨주기",
-        relatedToyId: 70
+        relatedToyId: null
     },
     { 
         id: "p20", title: "이불 속 까꿍 보물찾기", category: "lieDown", targetAge: ['flip', 'crawl'], 
@@ -1820,7 +1820,7 @@ const toyData = [
     { 
         id: 36, name: "쿠쿠토이즈 로켓 미끄럼틀", imgIcon: "🛝", freeTime: "40분", milestone: "stand", theme: "sos-sleep", 
         tags: "#실내미끄럼틀 #오르내리기", battery: "필요 없음", batteryLink: "", 
-        fomo: "실내에 두는 미끄럼틀이에요. 비 와서 못 나가는 날 오르내리며 체력을 빼요. ⚠️ 매트 위에 두시고, 오르내릴 때는 곁에 계셔야 해요.", coupangLink: "", relatedPlayIds: ["p122", "p09"] 
+        fomo: "실내에 두는 미끄럼틀이에요. 비 와서 못 나가는 날 오르내리며 체력을 빼요. ⚠️ 매트 위에 두시고, 오르내릴 때는 곁에 계셔야 해요. 쿠쿠토이즈 상품 페이지엔 사용 연령이 적혀 있지 않아요. 받으시면 상자에 적힌 나이부터 봐 주세요.", coupangLink: "", relatedPlayIds: ["p122", "p09"] 
     },
     { 
         id: 37, name: "맥킹덤 맥타일즈 자석블럭 200피스", imgIcon: "🧲", freeTime: "50분", milestone: "walk", from: 36, theme: "sos-meal", 
@@ -1842,7 +1842,7 @@ const toyData = [
     { 
         id: 41, name: "블루래빗 꼬꼬맘", imgIcon: "🐔", freeTime: "25분", milestone: "crawl", theme: "sos-sleep", 
         tags: "#터미타임 #배밀이", battery: "AA 3개", batteryLink: "", 
-        fomo: "엎드려 있을 때 앞에 두면 고개를 들어 쳐다봐요. 터미타임부터 배밀이, 기어가기까지 오래 써요.", coupangLink: "", relatedPlayIds: ["p15"] 
+        fomo: "엎드려 있을 때 앞에 두면 고개를 들어 쳐다봐요. 터미타임부터 배밀이, 기어가기까지 오래 써요. 판매처마다 적힌 사용 연령이 달라요(0세 · 12개월 이상). 받으시면 상자에 적힌 나이부터 봐 주세요.", coupangLink: "", relatedPlayIds: ["p15"] 
     },
     // ==========================================================
     // ✅ 딥링크가 이미 있는 제품들 (42~48)
@@ -1887,7 +1887,10 @@ const toyData = [
     { id: 68, name: "립프로그 아이스크림 카트 디럭스 한영버전 소꿉놀이 세트", imgIcon: "🌮", freeTime: "40분", milestone: "walk", from: 24, theme: "sos-meal", tags: "#주방놀이 #서서놀기", battery: "AA 3개", batteryLink: "", fomo: "아이스크림을 푸고 건네느라 혼자 쫑알거리며 주방 사장님이 돼요.", coupangLink: "", relatedPlayIds: ["p120"] },
 
     { id: 69, name: "뽀로로 뮤직 플레이 하우스", imgIcon: "🐧", freeTime: "50분", milestone: "stand", theme: "sos-sleep", tags: "#러닝홈 #잡고서기", battery: "AA 3개", batteryLink: "", fomo: "잡고 서기 시작할 때 많이 사는 놀이집이에요. 문을 열고 닫고, 초인종 누르고, 변기 물 내리는 소리까지 나서 이것저것 만지느라 한참 서서 놀아요.", coupangLink: "", relatedPlayIds: ["p20", "p38"] },
-    { id: 70, name: "이케아 BUSA 터널", imgIcon: "🕳️", freeTime: "30분", milestone: "crawl", theme: "sos-sleep", tags: "#터널통과 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "이불로 만든 터널보다 튼튼해요. 만 원대인데 기어 다니는 아기가 들어갔다 나왔다 하며 한참 놀아요. 안 쓸 땐 접어서 보관하세요.", coupangLink: "", relatedPlayIds: ["p19", "p08"] },
+    /* 272: BUSA 는 단종이다 (중고 글만 나온다). 지금 이케아에서 파는 놀이 터널은 DVÄRGMÅS 이고,
+       이케아가 '18개월부터' 라고 적어 둔다. 그래서 기는 시기(crawl)에서 걷는 시기로 옮기고 from: 18 을 단다.
+       기는 시기 놀이 두 개(p08 엄마 터널 · p19 이불 터널)가 이걸 '좋아하면' 으로 가리키던 것도 뗐다 */
+    { id: 70, name: "이케아 DVÄRGMÅS 놀이 터널", imgIcon: "🕳️", freeTime: "30분", milestone: "walk", from: 18, theme: "sos-sleep", tags: "#터널통과 #대근육발달", battery: "필요 없음", batteryLink: "", fomo: "길이 126cm 천 터널이에요. 들어갔다 나왔다 하며 한참 기어 다녀요. 안 쓸 땐 눌러서 납작하게 접어 두세요.", coupangLink: "", relatedPlayIds: ["p115"] },
     { id: 72, name: "폴더 놀이매트 (알집/파크론)", imgIcon: "🧩", freeTime: "상시", milestone: "all", theme: "sos-sleep", tags: "#층간소음 #거실바닥", battery: "필요 없음", batteryLink: "", fomo: "장난감은 아니지만 거실에 제일 먼저 까는 물건이에요. 장난감 떨어뜨리는 소리, 뛰는 소리가 아랫집에 덜 울리고 넘어져도 덜 아파요. 두꺼울수록 엄마 무릎도 편해요.", coupangLink: "", relatedPlayIds: ["p04", "p34", "p36"] },
     { id: 73, name: "리틀타익스 코지 쿠페 (지붕카)", imgIcon: "🚙", freeTime: "30분", milestone: "walk", from: 18, theme: "sos-sleep", tags: "#발구르기 #붕붕카", battery: "필요 없음", batteryLink: "", fomo: "발로 밀고 다니며 거실을 몇 바퀴씩 돌아요. 현관 계단 · 문턱 근처에서는 타지 않게 해 주세요.", coupangLink: "", relatedPlayIds: ["p121", "p10", "p11"] },
     { id: 74, name: "베이비아인슈타인 어라운드 위고 쏘서", imgIcon: "🎹", freeTime: "30분", milestone: "stand", theme: "sos-sleep", tags: "#음악놀이 #쏘서에서테이블까지", battery: "AA 3개", batteryLink: "", fomo: "앉아서 노는 쏘서로 시작해서, 잡고 서면 테이블을 빙 돌며 피아노를 눌러요. 자리를 꽤 차지하니 둘 곳을 먼저 재 보세요.", coupangLink: "", relatedPlayIds: ["p11"] },
