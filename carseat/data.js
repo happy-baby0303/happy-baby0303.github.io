@@ -146,7 +146,7 @@ const carseatData = [
         bodySpec: "📏 45~87cm",
         specs: { adacScore: "1.7 (베이스 T와 같이 · 좋음)", reboundStopper: "유모차에서 평평하게 눕힘" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음') · 베이스 없이 벨트로는 2.1
         reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/cybex/cybex-cloud-t-plus-base-t-id-812/",
-        desc: "부가부, 스토케 같은 디럭스 유모차에 그대로 얹히는 바구니 카시트예요. 차 밖에서는 요람처럼 180도 눕혀져요.",
+        desc: "유모차 어댑터를 끼우면 부가부 폭스 5 · 스토케 요요5 같은 유모차에 얹을 수 있어요. 유모차에 얹으면 평평하게 눕혀져요.",   // 277: '그대로 얹히는' 이 아니었다 — 어댑터가 있어야 하고, 익스플로리 X 목록엔 없다
         purchasePlatform: "official", linkUrl: "https://cybex-online.com/ko-kr/car-seats/cloud-t-isize", searchKeyword: "싸이벡스 클라우드 T"
     },
     {
@@ -164,8 +164,8 @@ const carseatData = [
         age: ["newborn"], install: ["isofix_leg", "belt"], carSize: ["suv", "sedan", "carnival"],
         rotation: "no", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 40~75cm",
-        specs: { adacScore: "1.7 (전용 베이스와 같이 · 좋음)", reboundStopper: "스토케 유모차 어댑터 프리 결합" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음') · 베이스 없이는 2.0
-        desc: "스토케 유모차를 쓰신다면 어댑터 없이 프레임에 바로 꽂혀요.",
+        specs: { adacScore: "1.7 (전용 베이스와 같이 · 좋음)", reboundStopper: "익스플로리 X에 어댑터 없이 결합" }, // ADAC 1.6 ~ 2.5 는 '좋음' (1.5 이하만 '매우 좋음') · 베이스 없이는 2.0
+        desc: "스토케 익스플로리 X에는 어댑터 없이 바로 꽂혀요. 요요5는 요요5 카시트 어댑터가 있어야 해요.",   // 277: '스토케 유모차라면 어댑터 없이' — 요요5 는 어댑터가 있어야 한다 (스토케 공식)
         purchasePlatform: "official", linkUrl: "https://www.stokke.com/KOR/ko-kr/", searchKeyword: "스토케 이지고 모듈러"
     }
 ];

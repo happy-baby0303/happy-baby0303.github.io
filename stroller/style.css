@@ -201,16 +201,33 @@ body.dark-mode .gnb-item.active { color: #FFFFFF; }
 
 .adapter-container { margin-top: 20px; }
 .adapter-title { font-size: 14px; font-weight: 800; color: #4A413C; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-.adapter-list { display: flex; flex-direction: column; gap: 10px; }
-.adapter-card { background: #FFF; border: 1px solid #EDE6DE; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-.adapter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.adapter-brand { font-size: 13px; font-weight: 800; color: #7A6F68; }
-.adapter-badge { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
-.adapter-badge.good { background: #F0EEFB; color: #6A61CE; }
-.adapter-badge.warn { background: #FFF9E6; color: #C46C00; }
-.adapter-badge.bad { background: #FEECEF; color: #E32636; }
-.adapter-main-desc { font-size: 14px; font-weight: 700; color: #4A413C; line-height: 1.4; }
-.adapter-sub-desc { font-size: 12.5px; font-weight: 600; color: #E32636; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #F6F2EC; }
+/* 277: 카시트 끼우기 — 제조사 어댑터 목록 (seatfit). '자세한 사양' 표와 같은 바탕 */
+.seatfit-card { background: #FBF8F3; border: 1px solid #EDE6DE; border-radius: 16px; padding: 16px 14px; }
+.seatfit-badge { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px; }
+.seatfit-badge.good, .seatfit-row b.good { background: #F0EEFB; color: #6A61CE; }
+.seatfit-badge.warn, .seatfit-row b.warn { background: #FFF4D6; color: #B45309; }
+.seatfit-badge.bad, .seatfit-row b.bad { background: #FEECEF; color: #E32636; }
+.seatfit-badge.none, .seatfit-row b.none { background: #EFE9E1; color: #7A6F68; }
+.seatfit-k { margin-top: 14px; font-size: 11.5px; font-weight: 800; color: #A3958A; }
+.seatfit-brands { margin-top: 4px; font-size: 13.5px; font-weight: 700; color: #4A413C; line-height: 1.6; word-break: keep-all; }
+.seatfit-brands.none { color: #A3958A; font-weight: 600; }
+.seatfit-rows { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; }
+.seatfit-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: #4A413C; word-break: keep-all; }
+.seatfit-row b { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+/* 360px 폰(갤럭시 기본 폭)에서 '스토케 이지고 모듈러 X1' 이 두 줄로 꺾였다 */
+@media (max-width: 380px) { .seatfit-row { font-size: 12px; gap: 8px; } .seatfit-row b { font-size: 11px; padding: 3px 7px; } }
+.seatfit-text, .seatfit-note { margin-top: 12px; font-size: 13px; font-weight: 600; color: #7A6F68; line-height: 1.65; word-break: keep-all; }
+.seatfit-tip { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #E5DDD3; font-size: 12px; font-weight: 600; color: #A3958A; line-height: 1.6; word-break: keep-all; }
+.fact-src .nw { white-space: nowrap; }   /* '(2026년 / 12월)' 로 갈라졌다 */
+body.dark-mode .adapter-title { color: #FBF8F3 !important; }
+body.dark-mode .seatfit-card { background: #554A43 !important; border-color: #5A4D44 !important; }
+body.dark-mode .seatfit-brands, body.dark-mode .seatfit-row { color: #FBF8F3 !important; }
+body.dark-mode .seatfit-text, body.dark-mode .seatfit-note, body.dark-mode .seatfit-k, body.dark-mode .seatfit-brands.none { color: #C4B5A9 !important; }
+body.dark-mode .seatfit-tip { color: #C4B5A9 !important; border-color: #6B5E55 !important; }
+body.dark-mode .seatfit-badge.good, body.dark-mode .seatfit-row b.good { background: #2E2A4A !important; color: #C3BDEF !important; }
+body.dark-mode .seatfit-badge.warn, body.dark-mode .seatfit-row b.warn { background: #3D3420 !important; color: #F5E1A4 !important; }
+body.dark-mode .seatfit-badge.bad, body.dark-mode .seatfit-row b.bad { background: #3F1D1D !important; color: #FCA5A5 !important; }
+body.dark-mode .seatfit-badge.none, body.dark-mode .seatfit-row b.none { background: #4A413C !important; color: #C4B5A9 !important; }
 
 /* 🌟 단점 박스 통일성 */
 .insight-box { 

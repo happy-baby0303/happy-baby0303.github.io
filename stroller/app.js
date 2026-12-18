@@ -193,22 +193,56 @@ function renderVS() {
 
 function getVolume(dims) { return (dims[0] * dims[1] * dims[2]) / 1000; }
 
-/* 카시트 끼우기 칸 하나.
-   ⚠️ '호환 ❌' 이 '호환 불가' 배지 밑에 '호환' 한 단어로 떴다 (❌ 만 지워서) — 34칸이 그랬다.
-   ⚠️ '오토폴딩 구조상 불가' 는 ❌ 가 없어서 '잘 맞음' 배지가 붙었다 (리안 그램플러스). 맞춰 보기(strollermatch)는 '안 맞아요' 라고 했다.
-   배지도 이모지(✅ 🚨 ⚠️) 없이 색과 말로만 */
-function renderAdapterCard(brandName, textData) {
-    if (!textData) return '';
-    const t = String(textData);
-    let statusClass = 'good', badgeText = '잘 맞아요';
-    if (/❌|불가|미지원/.test(t)) { statusClass = 'bad'; badgeText = '안 맞아요'; }
-    else if (/필요|주의|필수|전용 어댑터/.test(t)) { statusClass = 'warn'; badgeText = '어댑터 필요'; }
-    const strip = s => s.replace(/❌|⭕|🚨|✅|⚠️|⚠/g, '').replace(/\s+/g, ' ').trim();
-    let mainText = t, subText = '';
-    if (t.includes('(')) { const parts = t.split('('); mainText = parts[0]; subText = '(' + parts.slice(1).join('('); }
-    mainText = strip(mainText); subText = strip(subText);
-    if (statusClass === 'bad' && /^(호환|호환 불가|불가|미지원|공식 미지원)?$/.test(mainText)) mainText = '이 규격 카시트는 못 끼워요';
-    return `<div class="adapter-card"><div class="adapter-header"><div class="adapter-brand">${brandName}</div><div class="adapter-badge ${statusClass}">${badgeText}</div></div><div class="adapter-main-desc">${mainText}</div>${subText ? `<div class="adapter-sub-desc">${subText}</div>` : ''}</div>`;
+/* 277: 카시트 끼우기 — 제조사 어댑터 목록에서 확인한 것만 (data.js seatfit).
+   ⚠️ 예전엔 '싸이벡스/뉴나 규격' · '스토케 비세이프 규격' 두 칸에 손으로 적은 말을 그대로 띄웠다.
+      '전용 어댑터(7.5만) 필요' 는 값의 출처가 없었고, 퀴드3 은 '안 맞아요' 인데 '따로 사는 것' 에 카시트 어댑터가 있었다.
+   ⚠️ 같은 브랜드라도 모델마다 다르다 — 브랜드만 보고 '맞아요' 라고 하지 않는다.
+      카시트 탭의 바구니 카시트 둘(클라우드 T · 이지고 모듈러 X1)은 목록에 이름이 있는지까지 본다. */
+const SEATFIT_HOW = {
+    adapter:  ['warn', '어댑터를 따로 사요'],
+    included: ['good', '어댑터가 들어 있어요'],
+    direct:   ['good', '어댑터 없이 끼워요'],
+    strap:    ['good', '유모차 끈으로 묶어요'],
+    none:     ['bad',  '카시트를 못 얹어요'],
+    unknown:  ['none', '제조사 자료가 없어요']
+};
+const SEATFIT_SEATS = [['cs12', '싸이벡스 클라우드 T'], ['cs14', '스토케 이지고 모듈러 X1']];
+const SEATFIT_V = { y: ['good', '맞아요'], eu: ['warn', '유럽판만'], direct: ['good', '어댑터 없이'], n: ['bad', '목록에 없음'] };
+function renderSeatFit(item) {
+    const f = item.seatfit || { how: 'unknown' };
+    const how = SEATFIT_HOW[f.how] || SEATFIT_HOW.unknown;
+    const src = f.src ? `<div class="fact-src">확인한 곳 · ${f.src} <span class="nw">(2026년 12월)</span></div>` : '';
+    const dot = t => (t && !/\.$/.test(t)) ? t + '.' : t;   // 메모는 문장이라 마침표로 끝낸다 (아래 안내 줄과 같게)
+    let h = `<div class="seatfit-card"><span class="seatfit-badge ${how[0]}">${f.tag || how[1]}</span>`;
+    if (f.how === 'unknown') {
+        return h + `<div class="seatfit-text">제조사와 수입사 자료에서 카시트를 얹는 방법을 찾지 못했어요. 사기 전에 판매처에 두 제품 모델명을 대고 물어보세요.</div></div>`;
+    }
+    if (f.how === 'none') return h + `<div class="seatfit-text">${dot(f.note || '')}</div></div>` + src;
+    h += `<div class="seatfit-k">맞는 카시트 브랜드</div>` + (f.fits && f.fits.length
+        ? `<div class="seatfit-brands">${f.fits.join(' · ')}</div>`
+        : `<div class="seatfit-brands none">제조사가 목록을 내지 않았어요</div>`);
+    h += `<div class="seatfit-k">배냇함 카시트 목록의 바구니 카시트</div><div class="seatfit-rows">` + SEATFIT_SEATS.map(([id, nm]) => {
+        const v = SEATFIT_V[f[id]] || ['none', '확인 못 함'];
+        return `<div class="seatfit-row"><span>${nm}</span><b class="${v[0]}">${v[1]}</b></div>`;
+    }).join('') + `</div>`;
+    if (f.note) h += `<div class="seatfit-note">${dot(f.note)}</div>`;
+    return h + `<div class="seatfit-tip">같은 브랜드라도 모델마다 달라요. 어댑터를 사기 전에 우리 카시트 모델명이 목록에 있는지 확인하세요.</div></div>` + src;
+}
+
+/* 277: 시트 사양(fact.seat)에서 — 몇 개월부터 · 등받이 몇 도까지 · 몇 kg까지 (제조사가 밝힌 것만) */
+function seatInfo(item) {
+    const s = String((item.fact && item.fact.seat) || '');
+    const box = String(item.box || ''), extra = String(item.extra || '');
+    const deg = s.match(/등받이[^·]*?(\d{2,3})\s*도/);       // '등받이 97~149도' → 149 · '등받이 170도까지' → 170
+    const kg = s.match(/(\d{2}(?:\.\d)?)\s*kg/);              // 첫 값 — '15kg(36개월)까지 (유럽 기준 22kg)' 는 국내 기준 15
+    const r = { from: null, via: '', inBox: false, alt: '', deg: deg ? +deg[1] : null, maxKg: kg ? +kg[1] : null };
+    let m;
+    if ((m = s.match(/신생아는\s*(뉴본팩|배시넷|캐리콧)\(따로\)/))) { r.from = 'pack'; r.via = m[1]; }
+    else if ((m = s.match(/(배시넷|캐리콧)으로 신생아부터/))) { r.from = 'via'; r.via = m[1]; r.inBox = box.includes(m[1]); }
+    else if ((m = s.match(/개월 전엔\s*(코쿤|배시넷|캐리콧)/)) && !box.includes(m[1])) { r.from = 'cocoon'; r.via = m[1]; }
+    else if (/신생아부터/.test(s)) r.from = 0;
+    else if ((m = s.match(/(\d{1,2})개월부터/))) { r.from = +m[1]; const a = extra.match(/배시넷|캐리콧|뉴본팩/); r.alt = a ? a[0] : ''; }
+    return r;
 }
 
 function toggleOthers() {
@@ -438,17 +472,14 @@ function generateCardHtml(item) {
                     ${factRows ? `<div class="fact-table">${factRows}</div>` : ''}
                     ${asText && asText !== '-' ? `<div class="fact-item ${asClass}"><div class="fact-icon">${asIcon}</div><div class="fact-info"><div class="fact-title">${asTitle}</div><div class="fact-desc">${asText}</div></div></div>` : ''}
                 </div>
-                ${item.src ? `<div class="fact-src">확인한 곳 · ${item.src} (2026년 12월)</div>` : ''}
+                ${item.src ? `<div class="fact-src">확인한 곳 · ${item.src} <span class="nw">(2026년 12월)</span></div>` : ''}
             </div>
             
-            <!-- 카시트 호환 탭 -->
+            <!-- 카시트 호환 탭 (277: 제조사 어댑터 목록으로) -->
             <div id="content-${cId}-sim" class="tab-content" style="display:none;">
                 <div class="adapter-container">
                     <div class="adapter-title">유모차에 카시트 끼우기</div>
-                    <div class="adapter-list">
-                        ${renderAdapterCard('싸이벡스/뉴나 규격', (item.adapter || {}).maxi)}
-                        ${renderAdapterCard('스토케 비세이프 규격', (item.adapter || {}).stokke)}
-                    </div>
+                    ${renderSeatFit(item)}
                 </div>
             </div>
         </div>
@@ -560,23 +591,36 @@ function renderList(isUserAction = false) {
         }
 
         // 4. 👶 아기 성장 — 시기마다 기준이 다르다 (정보 탭 '지금 이 아기에게 맞는 종류' 와 같은 말)
-        const deg = parseInt(String(item.specs.angle).replace(/[^0-9]/g, ''), 10) || 0;   // '175도 조절' → 175 · '등받이 고정' → 0
+        /* 277: 손으로 매긴 등받이 각도(specs.angle) · 등받이 높이(backrest) 대신 제조사 시트 사양(fact.seat)으로.
+                ⚠️ angle 은 38종 중 27종이 '170도' · '175도' 였다. 일렉타는 '175도 조절' 이었는데 제조사는 155도까지.
+                ⚠️ '신생아 ~ 6개월' 이면 휴대용은 모두 −30 이었다 — 에어2 · 지니에스3 처럼 제조사가 신생아부터라고 밝힌 것도 깎였고,
+                   익스플로리 X(시트는 6개월부터) · 에그 3(캐리콧 따로) 같은 디럭스는 하나도 안 깎였다 → 몇 개월부터 태우는지로.
+                ⚠️ '큰 아기' 는 등받이 높이 50cm 미만이면 깎았는데 그 높이는 출처가 없었다 → 몇 kg까지 태우는지로.
+                모르는 것은 크게 깎지 않는다 (자료가 없다고만 적는다). */
+        const si = seatInfo(item);
         const kg = item.specs.weight;
-        if (baby === 'newborn' && (item.type === '휴대용' || item.type === '트라이크')) {
-            score -= 30; reasons.push('신생아에겐 디럭스·절충형보다 덜 눕고 덜 받쳐줘요');
-        } else if (baby === 'sitter' && deg < 160) {
-            /* 앉기 시작해도 낮잠은 유모차에서 눕혀서 잔다 — 아예 안 눕는 건 크게, 덜 눕는 건 조금 */
-            if (deg < 140) { score -= 30; reasons.push('등받이가 거의 안 눕혀져요 (낮잠 잘 땐 눕혀야 해요)'); }
-            else { score -= 10; reasons.push(`${deg}도까지만 눕혀져서 낮잠엔 조금 불편할 수 있어요`); }
+        if (baby === 'newborn') {
+            if (si.from === 'via' && !si.inBox) { score -= 15; reasons.push(`신생아 땐 ${si.via}을 따로 사야 해요`); }
+            else if (si.from === 'pack') { score -= 15; reasons.push(`신생아 땐 ${si.via}을 따로 사야 해요`); }
+            else if (si.from === 'cocoon') { score -= 10; reasons.push(`신생아 땐 ${si.via}을 권해요 (따로 사요)`); }
+            else if (typeof si.from === 'number' && si.from > 0) {
+                if (si.alt) { score -= 15; reasons.push(`시트는 ${si.from}개월부터라 그 전엔 ${si.alt}을 따로 사야 해요`); }
+                else { score -= 40; reasons.push(`${si.from}개월부터 태울 수 있어요`); }
+            } else if (si.from === null) { score -= 10; reasons.push('신생아부터 태워도 되는지 자료가 없어요'); }
+            if (si.from === 0 && si.deg && si.deg < 150) { score -= 10; reasons.push(`등받이가 ${si.deg}도까지라 덜 눕혀져요`); }
+        } else if (baby === 'sitter') {
+            /* 앉기 시작해도 낮잠은 유모차에서 눕혀서 잔다 — 제조사가 밝힌 각도가 있을 때만.
+               몇 개월부터 태우는지 모르면(웨건 둘 · 앱티카 · 찰리 · 플렉스 탭3) 조금 — 예전엔 웨건이 근거 없는 '등받이 고정' 으로 −30 이었다 */
+            if (si.deg && si.deg < 160) { score -= 10; reasons.push(`낮잠 잘 때 덜 눕혀져요 (등받이 ${si.deg}도까지)`); }
+            if (si.from === null) { score -= 10; reasons.push('몇 개월부터 태우는지 자료가 없어요'); }
         } else if (baby === 'toddler' || baby === 'walker') {
             if (baby === 'walker' && item.type !== '휴대용' && item.type !== '트라이크') {
                 score -= 20; reasons.push(`두 돌이 지나면 가벼운 휴대용 하나면 돼요 (${kg}kg)`);
             } else if (baby === 'toddler' && kg > 8.5) {
                 score -= (kg > 10 ? 30 : 10); reasons.push(`돌이 지나면 접어서 드는 일이 잦아요 (${kg}kg)`);
             }
-            if (deg < 140) { score -= 15; reasons.push('잠들면 눕힐 수가 없어요'); }
-        } else if (baby === 'giant' && item.backrest < 50) {
-            score -= 15; reasons.push('큰 아기에겐 등받이가 좁게 느껴질 수 있어요');
+        } else if (baby === 'giant' && si.maxKg && si.maxKg <= 15) {
+            score -= 20; reasons.push(`큰 아기는 일찍 못 타요 (${si.maxKg}kg까지)`);
         } else if (baby === 'twins' && !item.expand.includes('⭕') && item.type !== '쌍둥이' && item.type !== '웨건') {
             score -= 60; reasons.push('두 아이를 같이 태울 수 없어요');
         }

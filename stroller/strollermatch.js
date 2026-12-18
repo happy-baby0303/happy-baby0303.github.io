@@ -4,11 +4,9 @@
    '우리 유모차' PLUS 가 얇았다. 무게를 더해주고 끝났다.
    4,900원에 계산기 하나면 그건 못 판다.
 
-   그런데 data.js 를 뒤져보니 아무도 안 쓰는 값이 있었다.
-
-       adapter: { maxi: "전용 어댑터(7만) 필요", stokke: "직결 가능 ⭕" }
-
-   49종 전부에 들어 있는데 화면 어디에도 안 나온다.
+   277: 예전엔 data.js 의 adapter { maxi: "전용 어댑터(7만) 필요", stokke: "직결 가능 ⭕" } 를 읽었다.
+        손으로 적은 말이었다 — 값도 근거도 없었다. 제조사 어댑터 목록에서 확인한 seatfit 으로 바꿨다
+        (data.js 맨 위 설명).
 
    ⚠️ 이게 왜 이 앱만 할 수 있는 자리인가.
 
@@ -27,7 +25,7 @@
 
    ⚠️ 없는 조합을 지어내지 않는다.
       data.js 에 적힌 것만 말하고, 모르면 모른다고 한다.
-      "아마 될 거예요" 는 10만원짜리 어댑터를 잘못 사게 만든다.
+      "아마 될 거예요" 는 맞지 않는 어댑터를 사게 만든다.
 
    index.html 에서 strollerown.js 다음에 로드하세요.
    ============================================================ */
@@ -83,9 +81,15 @@
     function mySeatRaw() {
         try { return JSON.parse(localStorage.getItem("tosil_carseat_own")) || {}; } catch (e) { return {}; }
     }
+    /* 277: 목록에서 고른 카시트(id)가 먼저 — 카시트 탭(carseatown seatTitle)과 같은 순서.
+            ⚠️ 예전엔 '목록에 없나요' 칸에 전에 적어 둔 이름이 있으면 그걸 먼저 읽었다.
+               클라우드 T 를 골라 둬도 그 이름으로 판정해서, 화면의 카시트 이름과 판정이 서로 달랐다.
+            ⚠️ title 이 아직 안 적혔으면 'cs12' 같은 번호가 그대로 화면에 나왔다 */
+    var SEAT_TITLE = { cs06: "에어보스 신생아 다기능 인펜트 카시트", cs12: "싸이벡스 클라우드 T 아이사이즈", cs14: "스토케 이지고 모듈러 X1 by 비세이프" };
     function mySeatName() {
         var o = mySeatRaw();
-        return o.name || o.title || o.id || "";
+        if (o.id) return o.title || SEAT_TITLE[o.id] || o.name || "고르신 카시트";
+        return o.name || "";
     }
 
     /* ⚠️ 유모차에 얹히는 건 '바구니형(인펀트) 카시트' 뿐이다.
@@ -105,37 +109,73 @@
         return null;
     }
 
-    /* ---------- 판정 ----------
-       ⚠️ data.js 의 adapter 는 브랜드 계열로만 적혀 있다.
-          maxi   = 맥시코시 계열 (맥시코시·싸이벡스·뉴나 등 공통 규격을 쓰는 쪽)
-          stokke = 스토케 전용
-          우리가 더 세분하지 않는다. 적힌 대로만 말한다. -------- */
+    /* ---------- 판정 (277) ----------
+       ⚠️ 예전엔 브랜드만 보고 '맥시코시 계열' · '스토케' 두 갈래로 나눴다.
+          같은 브랜드라도 모델마다 다르다 — 부가부 폭스 5 목록엔 클라우드 T 가 있고, 어파베이비 미국판 어댑터 목록엔 없다.
+          카시트 탭의 바구니 카시트(클라우드 T · 이지고 모듈러 X1)는 목록에 이름이 있는지로 보고,
+          직접 적은 카시트는 이름에 그 둘이 들어 있으면 같게, 아니면 브랜드가 목록에 있는지까지만 본다. -------- */
 
-    function seatFamily(name) {
+    var SEAT_BRANDS = [
+        ["부가부", /부가부|bugaboo|터틀|turtle|오터|otter/i],
+        ["스토케", /스토케|stokke/i],
+        ["비세이프", /비세이프|besafe|be\s*safe|이지\s*고|izi\s*go/i],
+        ["맥시코시", /맥시\s*코시|maxi[\s-]*cosi|페블|pebble|카브리오|cabrio|코랄|coral/i],
+        ["싸이벡스", /싸이벡스|사이벡스|cybex|클라우드|cloud|아톤|에이톤|aton/i],
+        ["뉴나", /뉴나|nuna|피파|pipa/i],
+        ["브라이텍스", /브라이텍스|britax|뢰머|r(o|ö|oe)mer|베이비\s*세이프|baby[\s-]*safe/i],
+        ["조이", /조이|joie|아이\s*레벨|i-?level|아이\s*젬|i-?gemm|아이\s*스냅|i-?snug/i],
+        ["툴레", /툴레|thule|메이플|maple/i],
+        ["키디", /키디|kiddy/i],
+        ["악스키드", /악스키드|axkid/i],
+        ["클렉", /클렉|clek|리잉|liing/i],
+        ["어파베이비", /어파\s*베이비|uppababy|메사|mesa|아리아|aria/i],
+        ["오이스터", /오이스터|oyster/i],
+        ["아비오넛", /아비오넛|avionaut/i],
+        ["마운틴버기", /마운틴\s*버기|mountain\s*buggy/i],
+        ["페그페레고", /페그\s*페레고|peg\s*perego/i],
+        ["레카로", /레카로|recaro/i],
+        ["해밀턴", /해밀턴|hamilton|제노|zeno/i],
+        ["베이비조거", /베이비\s*조거|baby\s*jogger|시티\s*고|city\s*go/i],
+        ["그라코", /그라코|graco/i],
+        ["에그", /에그|\begg\b/i],
+        ["에어보스", /에어보스|airboss/i],
+        ["리안", /리안|ryan/i],
+        ["다이치", /다이치|daiichi/i],
+        ["순성", /순성|soonsung/i],
+        ["폴레드", /폴레드|polred/i],
+        ["치코", /치코|chicco/i]
+    ];
+    function seatBrand(name) {
         var n = String(name || "");
-        if (/스토케|stokke/i.test(n)) return "stokke";
-        if (/맥시코시|싸이벡스|뉴나|조이|브라이텍스|maxi|cybex|nuna/i.test(n)) return "maxi";
+        for (var i = 0; i < SEAT_BRANDS.length; i++) if (SEAT_BRANDS[i][1].test(n)) return SEAT_BRANDS[i][0];
+        return null;
+    }
+    /* 카시트 탭의 바구니 카시트 둘 — 직접 적은 이름에 들어 있어도 같은 카시트로 본다 */
+    function seatModel() {
+        var id = String(mySeatRaw().id || ""), n = mySeatName();
+        if (id === "cs12" || id === "cs14") return id;
+        if (id) return null;
+        if (/클라우드\s*t(\s|$|아이)|cloud\s*t(\s|$|-?i)/i.test(n)) return "cs12";
+        if (/(이지\s*고|izi\s*go)\s*(모듈러|modular)\s*x1/i.test(n)) return "cs14";
         return null;
     }
 
     function verdict(st, seat) {
-        var ad = st && st.adapter;
-        if (!ad) return null;
-        if (seat && seatKind() === "fixed") return { kind: "fixed" };
-
-        var fam = seatFamily(seat);
-        if (!fam) return { kind: "unknown", ad: ad };
-
-        var txt = String(ad[fam] || "");
-        if (!txt) return { kind: "unknown", ad: ad };
-
-        if (/직결|바로|프리|가능\s*⭕|⭕/.test(txt) && !/불가|❌/.test(txt))
-            return { kind: "ok", txt: txt, fam: fam };
-        if (/불가|❌|안 됨|미지원/.test(txt))
-            return { kind: "no", txt: txt, fam: fam };
-        if (/어댑터|필요/.test(txt))
-            return { kind: "adapter", txt: txt, fam: fam };
-        return { kind: "unknown", ad: ad };
+        var f = st && st.seatfit;
+        if (!f) return null;                                  // 목록에 없는 유모차 (직접 적은 이름)
+        if (!seat) return { kind: "noseat", f: f };
+        if (seatKind() === "fixed") return { kind: "fixed", f: f };
+        if (f.how === "none") return { kind: "none", f: f };
+        if (f.how === "unknown") return { kind: "unknown", f: f };
+        var m = seatModel(), v = m ? f[m] : null;
+        if (v === "direct") return { kind: "direct", f: f };
+        if (v === "y") return { kind: f.how === "included" ? "included" : (f.how === "adapter" ? "adapter" : "direct"), f: f };
+        if (v === "eu") return { kind: "eu", f: f };
+        if (v === "n") return { kind: "notlisted", f: f };
+        /* 목록에서 이름을 확인 못 한 것은 브랜드까지만 — '맞아요' 라고 하지 않는다 */
+        var b = m === "cs14" ? "비세이프" : (m === "cs12" ? "싸이벡스" : seatBrand(seat));
+        if (!b) return { kind: "unknown", f: f };
+        return { kind: (f.fits || []).indexOf(b) > -1 ? "brand" : "brandno", f: f, b: b };
     }
 
     /* ---------- 화면 ---------- */
@@ -146,55 +186,70 @@
 
         var seat = mySeatName();
         var v = verdict(st, seat);
-        if (!v) return "";                        // adapter 정보가 없는 제품
+        if (!v) return "";                        // 카시트 자료가 없는 제품 (직접 적은 이름)
 
         var plus = isPlus();
+        var f = v.f;
+        var who = "<b>" + esc(seat) + "</b>", sn = "<b>" + esc(st.name) + "</b>";
+        var src = f.src ? '<br><span style="color:' + GRAY + ';">확인한 곳 · ' + esc(f.src) + ' (2026년 12월)</span>' : "";
 
         var head, body, tone, bg, bd;
+        var OK = [GREEN, "#EAF7F1", "#A7DFC8"], MID = [GOLD, "#FFF9E6", "#FDE68A"], NO = [RED, "#FFF2F2", "#FCA5A5"], DIM = [GRAY, "#FBF8F3", "#EDE6DE"];
+        var pal = DIM;
 
-        if (!seat) {
-            tone = GRAY; bg = "#FBF8F3"; bd = "#EDE6DE";
+        if (v.kind === "noseat") {
             head = "카시트를 얹을 수 있나요";
             body = "카시트 탭에서 <b>우리 카시트</b>를 골라두시면, " +
                    "이 유모차에 <b>얹히는지</b> 알려드릴게요.<br>" +
                    "차에서 잠든 아기를 안 깨우고 옮길 수 있는지가 여기서 갈려요.";
         } else if (v.kind === "fixed") {
-            tone = GRAY; bg = "#FBF8F3"; bd = "#EDE6DE";
-            head = "이 카시트는 안 얹혀요";   // 배지와 한 줄에 들어가게 짧게 ('얹힙니다' 가 있어야 PLUS 배지가 붙는다)
-            body = "<b>" + esc(seat) + "</b>" + pp(seat, "은/는") + " 차에 고정해서 쓰는 카시트예요. " +
+            head = "이 카시트는 안 얹혀요";   // 배지와 한 줄에 들어가게 짧게
+            body = who + pp(seat, "은/는") + " 차에 고정해서 쓰는 카시트예요. " +
                    "유모차에 얹는 건 <b>신생아용 바구니 카시트</b>뿐이라, 어떤 어댑터를 사도 연결되지 않아요.<br>" +
                    "차에서 잠들면 아기를 안아서 옮기셔야 해요. 어댑터는 사지 마세요.";
-        } else if (v.kind === "ok") {
-            tone = GREEN; bg = "#EAF7F1"; bd = "#A7DFC8";
-            head = "얹혀요 · 어댑터 없이";
-            body = "<b>" + esc(seat) + "</b>" + pp(seat, "을/를") + " <b>" + esc(st.name) + "</b>에 바로 꽂을 수 있어요.<br>" +
+        } else if (v.kind === "direct") {
+            pal = OK; head = "어댑터 없이 얹혀요";
+            body = who + pp(seat, "을/를") + " " + sn + "에 바로 꽂을 수 있어요.<br>" +
                    "<b>차에서 잠들었으면 카시트째 들어 올려</b> 유모차에 얹으세요. " +
-                   "아기를 안 깨우고 옮기는 가장 쉬운 방법이에요.<br>" +
-                   '<span style="color:' + GRAY + ';">' + esc(v.txt) + '</span>';
+                   "아기를 안 깨우고 옮기는 가장 쉬운 방법이에요." + src;
+        } else if (v.kind === "included") {
+            pal = OK; head = "들어 있는 어댑터로 얹혀요";
+            body = sn + "에 들어 있는 카시트 어댑터로 " + who + pp(seat, "을/를") + " 얹을 수 있어요. " +
+                   "제조사 목록에 있는 조합이에요.<br>" +
+                   "<b>차에서 잠들었으면 카시트째 들어 올려</b> 유모차에 얹으세요." + src;
         } else if (v.kind === "adapter") {
-            tone = GOLD; bg = "#FFF9E6"; bd = "#FDE68A";
-            head = "어댑터가 있으면 얹혀요";
-            body = "<b>" + esc(seat) + "</b>" + pp(seat, "과/와") + " <b>" + esc(st.name) + "</b>" + pp(st.name, "은/는") + " " +
-                   "<b>따로 파는 어댑터</b>가 있어야 연결돼요.<br>" +
-                   '<span style="color:' + GRAY + ';">' + esc(v.txt) + '</span><br><br>' +
-                   "⚠️ 사기 전에 <b>두 제품 모델명을 함께</b> 제조사에 물어보세요. " +
-                   "같은 브랜드여도 연식에 따라 규격이 달라요.";
-        } else if (v.kind === "no") {
-            tone = RED; bg = "#FFF2F2"; bd = "#FCA5A5";
-            head = "이 조합은 안 얹혀요";
-            body = "<b>" + esc(seat) + "</b>" + pp(seat, "은/는") + " <b>" + esc(st.name) + "</b>에 연결되지 않아요. " +
-                   "어댑터를 사도 안 돼요.<br>" +
-                   '<span style="color:' + GRAY + ';">' + esc(v.txt) + '</span><br><br>' +
-                   "차에서 잠들면 <b>아기를 안아서</b> 옮기셔야 해요. " +
-                   "다음에 한쪽을 바꾸실 때 이 조합을 기억해 두세요.";
+            pal = MID; head = "어댑터를 사면 얹혀요";
+            body = who + pp(seat, "은/는") + " " + sn + " 어댑터 목록에 있어요. " +
+                   "<b>어댑터는 따로 사야 해요.</b><br>" +
+                   "살 때 두 제품 모델명을 같이 대고 맞는 어댑터인지 확인하세요." + src;
+        } else if (v.kind === "eu") {
+            pal = MID; head = "유럽판 어댑터로 얹혀요";
+            body = sn + " 어댑터는 나라마다 달라요. <b>유럽판</b> 목록엔 " + who + pp(seat, "이/가") + " 있고, " +
+                   "미국판 목록엔 없어요.<br>" +
+                   "어댑터를 살 때 유럽판인지 판매처에 확인하세요." + src;
+        } else if (v.kind === "notlisted") {
+            pal = NO; head = "어댑터 목록에 없어요";
+            body = sn + " 제조사 목록에 " + who + pp(seat, "이/가") + " 없어요. " +
+                   "제조사가 이 조합을 확인하지 않았다는 뜻이에요.<br>" +
+                   "<b>어댑터를 사기 전에</b> 제조사에 꼭 물어보세요." + src;
+        } else if (v.kind === "none") {
+            pal = NO; head = "이 유모차엔 못 얹어요";
+            body = sn + pp(st.name, "은/는") + " 카시트를 얹는 구조가 없어요.<br>" +
+                   "차에서 잠들면 <b>아기를 안아서</b> 옮기셔야 해요." + src;
+        } else if (v.kind === "brand") {
+            pal = MID; head = "모델을 확인하세요";
+            body = sn + " 목록에 <b>" + esc(v.b) + "</b> 카시트가 있어요. " +
+                   "다만 모델마다 달라서, " + who + pp(seat, "이/가") + " 그 안에 있는지 모델명으로 확인하세요." + src;
+        } else if (v.kind === "brandno") {
+            head = "확인한 목록에 없어요";
+            body = "배냇함이 확인한 " + sn + " 어댑터 목록에 <b>" + esc(v.b) + "</b> 카시트가 없어요.<br>" +
+                   "사기 전에 제조사에 두 제품 모델명을 대고 물어보세요." + src;
         } else {
-            tone = GRAY; bg = "#FBF8F3"; bd = "#EDE6DE";
-            head = "이 조합은 아직 자료가 없어요";
-            body = "<b>" + esc(seat) + "</b>" + pp(seat, "과/와") + " <b>" + esc(st.name) + "</b>의 연결은 " +
-                   "배냇함이 모은 자료에 없어요.<br>" +
-                   "<b>아마 될 거예요</b>라고 말씀드렸다가 10만 원짜리 어댑터를 잘못 사시게 될 수 있어요. " +
-                   "두 제조사 중 한 곳에 모델명을 대고 물어보시는 게 확실해요.";
+            head = "아직 자료가 없어요";
+            body = sn + "의 카시트 호환 자료를 찾지 못했어요.<br>" +
+                   "판매처에 두 제품 모델명을 대고 물어보시는 게 확실해요.";
         }
+        tone = pal[0]; bg = pal[1]; bd = pal[2];
 
         /* 무료 유저에게는 판정을 가린다. 이게 PLUS 의 값어치다. */
         if (!plus && seat) {
@@ -212,8 +267,7 @@
                         '이 조합이 되는지 PLUS에서 알려드려요</div>' +
                     '<div style="margin-top:5px; font-size:12px; font-weight:600; color:' + GOLD + '; ' +
                         'line-height:1.75; word-break:keep-all;">' +
-                        '어댑터가 필요한지, 사도 안 되는지까지요. ' +
-                        '<b>잘못 사면 7~10만 원이에요.</b></div>' +
+                        '어댑터가 필요한지, 제조사 목록에 있는 조합인지까지요.</div>' +
                 '</div>' +
             '</div>';
         }
@@ -293,8 +347,8 @@
         var st = myStroller(), seat = mySeatName();
         console.log("내 유모차:", st ? st.name : "안 고름");
         console.log("내 카시트:", seat || "안 고름");
-        console.log("adapter 값:", st && st.adapter ? st.adapter : "없음");
-        console.log("카시트 계열:", seatFamily(seat) || "모름");
+        console.log("seatfit:", st && st.seatfit ? st.seatfit : "없음");
+        console.log("카시트 모델:", seatModel() || "-", "· 브랜드:", seatBrand(seat) || "모름");
         console.log("판정:", verdict(st, seat));
         console.log("PLUS:", isPlus());
     };
