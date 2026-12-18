@@ -20,7 +20,7 @@
    그건 살 때 한 번 보고 잊는다.
 
    ⚠️ 새 데이터를 안 만든다.
-      width · weight · road · folding · flight · trunk · joint · foldedDims
+      width · weight · folding · foldedDims · fact.wheel (275: road · flight · trunk · joint 는 출처가 없어 데이터에서 뺐다)
       전부 data.js 에 이미 있다. 그런데 '고르기' 탭에서만 쓰였다.
       살 때 쓰고 버리던 걸 매번 나갈 때 쓰게 한다.
 
@@ -143,7 +143,6 @@
             add(GRAY, "엘리베이터",
                 "주말 백화점 엘리베이터는 유모차로 두세 번 보내는 게 보통이에요. " +
                 "<b>시간을 넉넉히</b> 잡으세요.");
-            if (st.trunk) add(GRAY, "주차", esc(st.trunk) + " · 지하주차장에서 바로 밀고 들어가면 제일 편해요.");
 
         } else if (where === "metro") {
             if (w !== null) {
@@ -167,8 +166,9 @@
                 (hardFold ? " 이 제품은 <b>" + esc(fold) + "</b> 이라 버스 안에서는 어려워요." : ""));
 
         } else if (where === "park") {
-            /* ' · 산책로에 잘 맞아요' 를 늘 붙였더니 '과속방지턱 같은 턱에서는 아주 조심해야 해요 · 산책로에 잘 맞아요' 가 됐다 */
-            if (st.road) add(/조심|주의|튀어|실내|고른 길|대리석|전해지/.test(st.road) ? GOLD : GREEN, "노면", esc(st.road));
+            /* 275: '노면' 줄은 출처 없는 말(road)이었다. 제조사가 밝힌 바퀴 · 서스펜션만 적는다 */
+            var wheel = st.fact && st.fact.wheel;
+            if (wheel) add(GRAY, "바퀴", esc(wheel));
             add(GRAY, "챙길 것",
                 "그늘이 없는 구간에서는 <b>차양을 펴고</b> 다니세요. " +
                 "담요로 덮으면 안쪽 온도가 빠르게 올라가요.");
@@ -194,7 +194,6 @@
             if (typeof window.refreshStrollerTrunk === "function")
                 add(GRAY, "트렁크", "아래 <b>우리 차에 들어가나</b> 카드에서 차종별로 재보실 수 있어요.");
             if (hardFold) add(GOLD, "접기", esc(fold) + " · 주차장에서 아기 안고 하기엔 손이 많이 가요.");
-            if (st.joint) add(GOLD, "들어 올릴 때", esc(st.joint));
             if (typeof window.strollerMatchDebug === "function")
                 add(GRAY, "카시트", "카시트가 얹히면 <b>잠든 아기를 안 깨우고</b> 옮길 수 있어요.");
 
@@ -211,7 +210,6 @@
                     ? (fdSum ? "접으면 세 변 합이 " + fdSum + "cm예요. 국내 항공사 기내 짐은 보통 115cm까지라 " : "") + "<b>표를 끊기 전에 항공사에 물어보세요.</b>"
                     : "<b>게이트에서 부치셔야</b> 해요. 유모차는 화물칸에서 제일 잘 망가지는 물건이에요. " +
                       "<b>커버를 씌우면</b> 손상이 줄어들어요.");
-            if (st.flight) add(GRAY, "현지에서", esc(st.flight));
             if (w !== null && w >= 8)
                 add(GOLD, w + "kg",
                     "공항은 걷는 거리가 길어요. 무거우면 <b>가벼운 휴대용을 따로</b> 쓰는 집도 많아요.");

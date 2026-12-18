@@ -371,13 +371,7 @@
                 '대개 <b>안정감과 맞바꾼 것</b>이에요.</span></div>';
         }
 
-        var s = byName(o.name);
-        /* '⚠️ 가벼워요' 처럼 좋은 말에도 경고 표시가 붙었다. 조심할 말일 때만 ⚠️ */
-        if (s && s.joint) {
-            var jWarn = /무거|힘이|뻑뻑|조심|부담|숙여|두 손|튕기|손목에/.test(s.joint);
-            out += '<div style="margin-top:11px; font-size:12px; font-weight:700; color:' + (jWarn ? GOLD : GRAY) + '; ' +
-                'line-height:1.7;">' + (jWarn ? '\u26A0\uFE0F ' : '\uD83E\uDDB4 접고 들 때 \u00b7 ') + esc(s.joint) + '</div>';
-        }
+        /* 275: '접고 들 때 · 관절이 뻑뻑해요' 같은 말(joint)은 출처가 없어 데이터에서 뺐다 */
 
         /* \u26a0\ufe0f 늘 보이면 카드가 무거워진다. 아플 때만 펴보면 되는 내용이다. */
         out += '<details style="margin-top:13px; background: #FFFFFF; border:1px solid #EDE6DE; ' +
@@ -487,12 +481,12 @@
                 name: n, kg: weightOf(s), type: s.type,
                 vol: d.length === 3 ? (d[0] * d[1] * d[2]) / 1000 : null,   // 리터
                 dims: d, cabin: String((s.specs && s.specs.cabin) || ""),
-                road: s.road || "", trunk: s.trunk || "", flight: s.flight || "", raw: s
+                wheel: (s.fact && s.fact.wheel) || "", raw: s   // 275: road · trunk · flight 는 출처가 없어 뺐다
             });
         });
         if (!out.length && o.custom && Number(o.customW)) {
             out.push({ name: o.custom, kg: Number(o.customW), type: "", vol: null,
-                       dims: [], cabin: "", road: "", trunk: "", flight: "", raw: null });
+                       dims: [], cabin: "", wheel: "", raw: null });
         }
         return out;
     }
@@ -559,7 +553,7 @@
         else if (g.want === "cabin") reason = pick.cabin.indexOf("\u2b55") > -1 ? "기내 반입 대부분 돼요"   // '기내 ⭕' 기호가 그대로 떴다
             : (pick.cabin.indexOf("\u26a0") > -1 || pick.cabin.indexOf("\u25b3") > -1) ? "기내 반입은 항공사마다 달라요"
             : pick.cabin ? "기내 반입은 안 돼요" : "기내 여부는 항공사마다 달라요";
-        else reason = pick.kg + "kg \u00b7 " + (pick.road || "승차감 정보 없음");
+        else reason = pick.kg + "kg" + (pick.wheel ? " \u00b7 " + pick.wheel : "");
 
         out += '<div style="margin-top:14px; background: #FFFFFF; border:1.5px solid #DDD9F5; ' +
             'border-radius:14px; padding:16px;">' +
@@ -593,13 +587,7 @@
 
         out += '</div>';
 
-        /* 근거는 조사 기준 그대로 */
-        var note = (g.want === "car" || g.want === "small") ? pick.trunk
-                 : (g.want === "cabin") ? pick.flight : pick.road;
-        if (note) {
-            out += '<div style="margin-top:10px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
-                'line-height:1.7; word-break:keep-all;">\uD83D\uDCCC 조사 기준 \u00b7 ' + esc(note) + '</div>';
-        }
+        /* 275: '📌 조사 기준 · 세단 트렁크에 실려요' 같은 줄은 출처가 없는 말(trunk · flight · road)이라 뺐다 */
 
         return out + '</div>';
     }
@@ -808,7 +796,7 @@
         var first = o.goneSlot !== 2;
         return '<div style="margin-top:12px; background:#FFF9E6; border:1px solid #F5E1A4; border-radius:12px; ' +
             'padding:12px 14px; font-size:12px; font-weight:700; color:' + GOLD + '; line-height:1.7; word-break:keep-all;">' +
-            '\'' + esc(o.goneNote) + '\'' + eun(o.goneNote) + ' 제조사 자료를 찾을 수 없어서 유모차 목록에서 뺐어요. ' +
+            '\'' + esc(o.goneNote) + '\'' + eun(o.goneNote) + ((window.STROLLER_GONE_WHY || {})[o.goneNote] === '단종' ? ' 단종돼서' : ' 제조사 자료를 찾을 수 없어서') + ' 유모차 목록에서 뺐어요. ' +
             (first ? '설명서에 적힌 무게를 적어 주시면 계속 계산해 드려요.' : '두 번째 유모차를 다시 골라 주세요.') +
             '<div style="margin-top:8px; display:flex; gap:16px;">' +
                 '<span onclick="window.openStrollerSheet()" style="color:' + BLUE + '; font-weight:900; cursor:pointer;">' +

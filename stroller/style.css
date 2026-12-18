@@ -619,6 +619,42 @@ body.dark-mode .size-visual-desc {
 .stroller-key .receipt-row:last-child { margin-bottom: 0; }
 .stroller-key .key-val { font-size: 16px; font-weight: 900; color: #4A413C; letter-spacing: -0.3px; }
 .stroller-key .key-note { text-align: right; margin: -6px 0 10px; }
+/* 275: 접은 크기가 어떤 상태인지 (시트를 단 채 · 프레임만) — 마지막 줄 밑에 붙는다 */
+.stroller-key .receipt-row + .key-note:last-child { margin: -4px 0 0; }
+.stroller-key .key-val.key-none { font-size: 13.5px; font-weight: 700; color: #A3958A; }
+/* 275: 이름 밑 한 줄 — 후속 모델 · 몇 년형 */
+.stroller-note { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #A3958A; line-height: 1.5; word-break: keep-all; }
+/* 275: 가격 · 구성 칸 */
+.stroller-buy .buy-line { display: flex; gap: 10px; margin-top: 10px; font-size: 12.5px; line-height: 1.55; }
+.stroller-buy .buy-line:first-child { margin-top: 0; }
+.stroller-buy .buy-k { flex-shrink: 0; width: 74px; color: #A3958A; font-weight: 700; }
+.stroller-buy .buy-v { flex: 1; min-width: 0; color: #4A413C; font-weight: 700; word-break: keep-all; }
+.stroller-buy .buy-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #DCD3C8; }
+/* 275: 자세한 사양 — 한 상자에 줄로 */
+.fact-table { background: #FBF8F3; border: 1px solid #EDE6DE; border-radius: 16px; padding: 2px 16px; }
+.fact-tr { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid #EFE8DF; align-items: flex-start; }
+.fact-tr:last-child { border-bottom: none; }
+.fact-th { flex-shrink: 0; width: 82px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #A3958A; line-height: 1.55; }
+.fact-th svg { flex-shrink: 0; color: #8A7A6E; }
+.fact-td { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: #4A413C; line-height: 1.55; word-break: keep-all; }
+body.dark-mode .fact-table { background: #554A43 !important; border-color: #5A4D44 !important; }
+body.dark-mode .fact-tr { border-color: #5A4D44 !important; }
+body.dark-mode .fact-td { color: #FBF8F3 !important; }
+body.dark-mode .fact-th, body.dark-mode .fact-th svg { color: #C4B5A9 !important; }
+/* 275: 어두운 화면에서 A/S 칸 글씨가 밝은 보라 바탕 위에서 거의 안 보였다 (흰 바탕 안 글씨를 밝게 바꾸는 규칙이 덮었다) */
+body.dark-mode .fact-item.as-good { background: #2E2A4A !important; border-color: #4A4478 !important; }
+body.dark-mode .fact-item.as-good .fact-title, body.dark-mode .fact-item.as-good .fact-desc { color: #C3BDEF !important; }
+body.dark-mode .fact-item.as-warn { background: #3D3420 !important; border-color: #6B5B3A !important; }
+body.dark-mode .fact-item.as-warn .fact-title, body.dark-mode .fact-item.as-warn .fact-desc { color: #F5E1A4 !important; }
+body.dark-mode .fact-item.as-bad { background: #3F1D1D !important; border-color: #7F2A2A !important; }
+body.dark-mode .fact-item.as-bad .fact-title, body.dark-mode .fact-item.as-bad .fact-desc { color: #FCA5A5 !important; }
+/* 275: 자세한 사양 — 어디서 본 사양인지 */
+.fact-src { margin-top: 14px; font-size: 11.5px; font-weight: 600; color: #A3958A; line-height: 1.55; word-break: keep-all; }
+/* 275: 찜 화면 — 목록에서 뺀 찜 */
+.stroller-gone-note { margin-bottom: 14px; padding: 12px 14px; background: #FFF9E6; border: 1px solid #F5E1A4; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #8A6D1F; line-height: 1.7; word-break: keep-all; }
+body.dark-mode .stroller-buy .buy-v { color: #FBF8F3 !important; }
+body.dark-mode .stroller-buy .buy-k, body.dark-mode .stroller-note, body.dark-mode .fact-src { color: #C4B5A9 !important; }
+body.dark-mode .stroller-gone-note { background: #4A4136 !important; border-color: #6B5B3A !important; color: #F5E1A4 !important; }
 .stroller-more-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 13px 0; background: #FFFFFF; border: 1px solid #EDE6DE; border-radius: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #7A6F68; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stroller-more-btn:active { background: #F6F2EC; }
 .stroller-more-btn svg { transition: transform .2s; flex-shrink: 0; }

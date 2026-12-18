@@ -128,14 +128,24 @@ function renderFavorites() {
     if(showMoreBtn) showMoreBtn.style.display = 'none';
     if(otherArea) otherArea.style.display = 'none';
 
-    if (favorites.length === 0) {
+    if (favorites.length === 0 || (!strollerData.some(item => favorites.includes(item.id || item.name)) && !favorites.some(n => (window.STROLLER_GONE_WHY || {})[n]))) {
         topArea.innerHTML = `<div class="premium-empty-state" style="justify-content:center; padding: 40px;"><div class="empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="display:block; margin:0 auto; color:#C9BFB4;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></div><div class="empty-text" style="text-align:center;"><b>아직 찜한 유모차가 없어요</b><span>마음에 드는 유모차에서 찜하기를 눌러 보세요.</span></div></div>`;
         return;
     }
 
     let favItems = strollerData.filter(item => favorites.includes(item.id || item.name));
+    /* 275: 목록에서 뺀 유모차(단종 · 자료 없음)를 찜해 두셨으면 조용히 사라지지 않게 알려 준다 */
+    const goneWhy = window.STROLLER_GONE_WHY || {}, goneNext = window.STROLLER_NEXT || {};
+    const goneFav = favorites.filter(n => goneWhy[n]);
 
     let htmlOutput = `<div style="font-size: 16px; font-weight: 800; color: #4A413C; margin-bottom: 16px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"><path d="M12 20.3s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.4-7.6 10.4z" fill="#E5484D" stroke="#E5484D" stroke-width="2.2" stroke-linejoin="round"/></svg>찜한 유모차 ${favItems.length}개</div>`;
+    if (goneFav.length) {
+        /* 받침이 있으면 앞말 · 없으면 뒷말 (숫자 · 영문은 읽는 소리로 — 0 영 · 1 일 · 3 삼 · 6 육 · 7 칠 · 8 팔 · L · M · N · R) */
+        const bat = (w) => { const t = String(w).replace(/\s*\([^)]*\)\s*$/, '').trim(), c = t.charCodeAt(t.length - 1);
+            return (c >= 0xAC00 && c <= 0xD7A3) ? (c - 0xAC00) % 28 !== 0 : '013678LMNRlmnr'.indexOf(t.charAt(t.length - 1)) > -1; };
+        htmlOutput += `<div class="stroller-gone-note">` + goneFav.map(n => `'${n}'${bat(n) ? '은' : '는'} ${goneWhy[n] === '단종' ? '단종돼서' : '제조사 사양을 찾을 수 없어서'} 목록에서 뺐어요.` +
+            (goneNext[n] ? ` 후속 모델은 '${goneNext[n]}'${bat(goneNext[n]) ? '이에요' : '예요'}.` : '')).join('<br>') + `</div>`;
+    }
     htmlOutput += favItems.map(item => generateCardHtml(item)).join('');
     topArea.innerHTML = htmlOutput;
 
@@ -170,10 +180,10 @@ function renderVS() {
                     <th style="color:#7F77DD; font-weight:900; padding:10px; width: 37%;">${i1.name}</th>
                     <th style="color:#6B31F6; font-weight:900; padding:10px; width: 37%;">${i2.name}</th>
                 </tr>
-                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">💰 공식가</td><td>${i1.price.toLocaleString()}원</td><td>${i2.price.toLocaleString()}원</td></tr>
-                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">💸 추가비용</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${((i1.hiddenTax || {}).cost || 0).toLocaleString()}원</td><td style="color:#E32636; font-size:12px; font-weight:700;">+${((i2.hiddenTax || {}).cost || 0).toLocaleString()}원</td></tr>
-                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">🪶 무게</td><td>${i1.specs.weight}kg</td><td>${i2.specs.weight}kg</td></tr>
-                <tr><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">👶 2인확장</td><td>${i1.expand.includes('⭕')?'가능':'불가'}</td><td>${i2.expand.includes('⭕')?'가능':'불가'}</td></tr>
+                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">참고 가격</td><td>${i1.price.toLocaleString()}원</td><td>${i2.price.toLocaleString()}원</td></tr>
+                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">무게</td><td>${i1.specs.weight}kg</td><td>${i2.specs.weight}kg</td></tr>
+                <tr style="border-bottom: 1px solid #F7F3ED;"><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">접은 크기</td><td>${Array.isArray(i1.foldedDims) ? i1.foldedDims.join('×') + 'cm' : '-'}</td><td>${Array.isArray(i2.foldedDims) ? i2.foldedDims.join('×') + 'cm' : '-'}</td></tr>
+                <tr><td class="vs-label" style="padding:12px 4px; font-weight:800; color:#7A6F68;">두 아이</td><td>${String(i1.expand || '').includes('⭕') || /쌍둥이|웨건/.test(i1.type) ? '태워요' : '-'}</td><td>${String(i2.expand || '').includes('⭕') || /쌍둥이|웨건/.test(i2.type) ? '태워요' : '-'}</td></tr>
             </table>
         </div>
     `;
@@ -246,12 +256,13 @@ function generateCardHtml(item) {
     /* 기내 반입 칸 — 데이터의 '기내 ❌' · '기내 ⚠️' · '기내 △ 항공사 확인 (세 변 합 121cm)' 이 그대로 떴다.
        ⚠️ 와 △ 는 같은 뜻(항공사마다 다름)인데 기호가 둘이었다. 화면에서는 말로 적는다.
        기호는 찾기 · 비교(strollerown · strollergo)가 그대로 쓰니 데이터는 건드리지 않는다. */
+    const hasDims = Array.isArray(item.foldedDims) && item.foldedDims.length === 3;   // 275: 웨건 2종은 접은 크기를 못 찾았다 (null)
     const dimSum = (item.foldedDims || []).reduce((a, b) => a + (Number(b) || 0), 0);
     const cabinWord = item.specs.cabin.includes('⭕') ? '대부분 돼요'
         : (item.specs.cabin.includes('⚠️') || item.specs.cabin.includes('△')) ? ('항공사마다 달라요' + (dimSum ? ` · 세 변 합 ${dimSum}cm` : ''))
         : '안 돼요';
 
-    const maxStrollerDim = Math.max(...item.foldedDims);
+    const maxStrollerDim = hasDims ? Math.max(...item.foldedDims) : 0;
     let targetName = "20인치 기내용"; let targetDim = 55;
     if (maxStrollerDim > 70) { targetName = "28인치 캐리어"; targetDim = 75; }
     else if (maxStrollerDim > 55) { targetName = "24인치 캐리어"; targetDim = 65; }
@@ -263,7 +274,7 @@ function generateCardHtml(item) {
     let diffDesc = gap > 0 ? `<div class="size-visual-desc warn">${targetName}보다 <b>${gap}cm 커요</b></div>`
                  : gap < 0 ? `<div class="size-visual-desc">${targetName}보다 <b>${-gap}cm 작아요</b></div>`
                  : `<div class="size-visual-desc">${targetName}${/용$/.test(targetName) ? '과' : '와'} <b>길이가 같아요</b></div>`;   // 기내용과 · 캐리어와
-    const visualGraphHtml = `<div class="size-visual-box"><div class="size-visual-title">📐 캐리어 대비 체감 크기</div><div class="visual-chart"><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill carrier-color" data-height="${carrierHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🧳 ${targetName}<br><b>${targetDim}cm</b></div></div><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill stroller-color" data-height="${strollerHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🛒 이 모델<br><b>${maxStrollerDim}cm</b></div></div></div>${diffDesc}</div>`;
+    const visualGraphHtml = !hasDims ? '' : `<div class="size-visual-box"><div class="size-visual-title">📐 캐리어 대비 체감 크기</div><div class="visual-chart"><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill carrier-color" data-height="${carrierHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🧳 ${targetName}<br><b>${targetDim}cm</b></div></div><div class="v-bar-group"><div class="v-bar-bg"><div class="v-bar-fill stroller-color" data-height="${strollerHeightPct}%" style="height:0%;"></div></div><div class="v-bar-label">🛒 이 모델<br><b>${maxStrollerDim}cm</b></div></div></div>${diffDesc}</div>`;
 
     // 3. 고른 조건에 맞는지 — 카드 위 한 줄
     /* ⚠️ 조건을 골라도 맞는지 안 맞는지가 세 번째 탭 '카시트 호환' 안에 있었다. 누르기 전엔 안 보였다. */
@@ -281,11 +292,11 @@ function generateCardHtml(item) {
     // 4. KTX 및 게이트 
     let ktxAlertHtml = '';
     const car = document.getElementById('mat-car') ? document.getElementById('mat-car').value : 'all';
-    if (car === 'flight') {
+    if (car === 'flight' && hasDims) {
         const minDim = Math.min(...item.foldedDims);
         if (minDim <= 25) ktxAlertHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>KTX·저가 항공 좌석 발밑에 들어가요</b><br>두께 ${minDim}cm라 앞좌석 발밑에 들어가요.</div></div>`;
         else ktxAlertHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">🚨</div><div><b>좌석 발밑에는 안 들어가요</b><br>두께 ${minDim}cm라 짐칸에 둬야 해요.</div></div>`;
-    } else if (car && car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
+    } else if (hasDims && car && car !== 'all' && car !== 'flight' && typeof carDB !== 'undefined' && carDB[car]) {
         const carData = carDB[car];
         const dims = [...item.foldedDims].sort((a, b) => a - b);
         const minDim = dims[0], midDim = dims[1];
@@ -296,20 +307,23 @@ function generateCardHtml(item) {
     }
 
     let gateHtml = '';
-    if (item.width >= 65) { gateHtml = `<div class="gate-alert fail" style="margin-bottom:12px;">⚠️ 너비 ${item.width}cm: 일반 개찰구는 못 지나가요. 넓은 게이트를 쓰세요</div>`; } 
+    if (!item.width) gateHtml = '';
+    else if (item.width >= 65) { gateHtml = `<div class="gate-alert fail" style="margin-bottom:12px;">⚠️ 너비 ${item.width}cm: 일반 개찰구는 못 지나가요. 넓은 게이트를 쓰세요</div>`; } 
     else { gateHtml = `<div class="gate-alert pass" style="margin-bottom:12px;">너비 ${item.width}cm: 일반 개찰구·좁은 엘리베이터도 지나가요</div>`; }
 
-    const tabsHtml = `<div class="card-tabs"><div id="btn-${cId}-spec" class="tab-btn active" onclick="forceSwitchTab(${cId}, 'spec')">기본 스펙</div><div id="btn-${cId}-fact" class="tab-btn" onclick="forceSwitchTab(${cId}, 'fact')">써보면</div><div id="btn-${cId}-sim" class="tab-btn sim-tab-btn" onclick="forceSwitchTab(${cId}, 'sim')">카시트 호환</div></div>`;
+    const tabsHtml = `<div class="card-tabs"><div id="btn-${cId}-spec" class="tab-btn active" onclick="forceSwitchTab(${cId}, 'spec')">기본 스펙</div><div id="btn-${cId}-fact" class="tab-btn" onclick="forceSwitchTab(${cId}, 'fact')">자세한 사양</div><div id="btn-${cId}-sim" class="tab-btn sim-tab-btn" onclick="forceSwitchTab(${cId}, 'sim')">카시트 호환</div></div>`;
 
-    // 5. 가격 영수증
-    const realPrice = item.price + ((item.hiddenTax || {}).cost || 0);
-    let taxHtml = `<div class="receipt-box"><div class="receipt-row"><span>공식 출고가</span><span>${item.price.toLocaleString()}원</span></div>`;
-    if ((item.hiddenTax || {}).cost > 0) {
-        taxHtml += `<div class="receipt-row" style="color:#E32636;"><span>+ 따로 사는 것</span><span>+${item.hiddenTax.cost.toLocaleString()}원</span></div><div class="receipt-desc">※ ${String(item.hiddenTax.items).replace(/\s*필수\s*$/, '')}</div>`;
-    } else {
-        taxHtml += `<div class="receipt-desc" style="color:#059669;">※ 따로 살 것 없음</div>`;
+    // 5. 구성
+    /* 275: '공식 출고가' 라고 적었지만 판매가 · 추정가가 섞여 있었다. '따로 사는 것 +23만 원' 같은 금액도 근거가 없었다.
+            값은 위 한눈에 칸에 '참고 가격' 으로, 어디서 본 값인지 같이 적는다 (여기서 또 적으면 같은 값이 두 번 뜬다).
+            여기는 금액 없이 무엇이 들었고 무엇을 따로 사는지만. 둘 다 모르면 칸을 안 그린다 */
+    let buyHtml = '';
+    if (item.box || item.extra) {
+        buyHtml = '<div class="receipt-box stroller-buy">';
+        if (item.box) buyHtml += `<div class="buy-line"><span class="buy-k">기본 구성</span><span class="buy-v">${item.box}</span></div>`;
+        if (item.extra) buyHtml += `<div class="buy-line"><span class="buy-k">따로 사는 것</span><span class="buy-v">${item.extra}</span></div>`;
+        buyHtml += `<div class="receipt-desc buy-foot">구성은 판매처마다 달라요. 지금 값은 아래 '가격 비교해 보기'에서 보세요.</div></div>`;
     }
-    taxHtml += `<div class="receipt-total"><span>합치면</span><span style="color:#7F77DD;">${realPrice.toLocaleString()}원</span></div></div>`;
 
     const asClass = (item.asInfo || {}).status === 'good' ? 'as-good' : ((item.asInfo || {}).status === 'warn' ? 'as-warn' : 'as-bad');
     /* 'A/S 무난한 편' 제목 밑에 '글로벌 4년 보증 우수' 가 붙어 제목과 내용이 따로 놀았다 */
@@ -318,6 +332,11 @@ function generateCardHtml(item) {
     /* 273: '써보면' 칸 그림. ⚠️ 이모지(🛣️ 🧼 🚪 🦴 🛡️ 👀)만 넣어 두었더니 marks.js 가 19px 아래 칸의 꾸밈 이모지를 지워서
           흰 동그라미 · 보라 네모가 빈 채로 떴다. 배냇함 그림을 직접 넣는다. A/S 칸은 색 칸 위에 ✓ · ! 표시 */
     const FACT_ICON = id => `<svg width="20" height="20" aria-hidden="true" style="display:block;"><use href="../shared/bn.svg#bn-${id}"/></svg>`;
+    /* 275: 사양 하나에 큰 상자 하나씩이면 '10kg까지' 한 줄에 화면 반을 썼다 — 한 상자에 줄로 */
+    const f = item.fact || {};
+    const factRow = (icon, title, text) => text ? `<div class="fact-tr"><span class="fact-th"><svg width="17" height="17" aria-hidden="true"><use href="../shared/bn.svg#bn-${icon}"/></svg>${title}</span><span class="fact-td">${text}</span></div>` : '';
+    const factRows = factRow('stroller', '바퀴', f.wheel) + factRow('seat', item.type === '웨건' ? '자리' : '시트', f.seat) + factRow('parcel', '싣는 무게', f.load) +
+        factRow('hand', '접기', f.fold) + factRow('bag', '바구니', f.basket) + factRow('drop', '세탁', f.care);
     const asIcon = (item.asInfo || {}).status === 'good'
         ? '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M5.5 12.6l4.2 4.1 8.8-9.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         : '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;"><path d="M12 5.5v8.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.4" r="1.8" fill="currentColor"/></svg>';
@@ -345,15 +364,15 @@ function generateCardHtml(item) {
     `;
 
 
-    // 7. 한눈에 — 가격(따로 사는 것까지 합친 값) · 무게 · 접은 크기
-    const dimsTxt = (item.foldedDims || []).length ? item.foldedDims.join('×') + 'cm' : '-';
-    const extraCost = (item.hiddenTax || {}).cost > 0 ? item.hiddenTax.cost : 0;
+    // 7. 한눈에 — 참고 가격(어디서 본 값) · 무게 · 접은 크기
+    const dimsTxt = hasDims ? item.foldedDims.join('×') + 'cm' : '자료 없음';
     const keyHtml = `
         <div class="receipt-box stroller-key">
-            <div class="receipt-row"><span>가격</span><span class="key-val" style="color: #7F77DD;">${realPrice.toLocaleString()}원</span></div>
-            ${extraCost ? `<div class="receipt-desc key-note">따로 사야 하는 것 ${extraCost.toLocaleString()}원 포함</div>` : ''}
+            <div class="receipt-row"><span>참고 가격</span><span class="key-val" style="color: #7F77DD;">${item.price.toLocaleString()}원</span></div>
+            <div class="receipt-desc key-note">${item.priceNote ? item.priceNote + ' · 2026년 12월' : '판매처마다 달라요'}</div>
             <div class="receipt-row"><span>무게</span><span class="key-val">${item.specs.weight}kg</span></div>
-            <div class="receipt-row"><span>접은 크기</span><span class="key-val">${dimsTxt}</span></div>
+            <div class="receipt-row"><span>접은 크기</span><span class="key-val${hasDims ? '' : ' key-none'}">${dimsTxt}</span></div>
+            ${item.foldedNote ? `<div class="receipt-desc key-note">${item.foldedNote}</div>` : ''}
         </div>`;
 
     // 8. 최종 렌더링
@@ -374,6 +393,7 @@ function generateCardHtml(item) {
                 <div style="font-size:22px; font-weight:900; letter-spacing:-0.5px; color:#4A413C; word-break:keep-all; line-height:1.3;">
                     ${item.name}
                 </div>
+                ${item.note ? `<div class="stroller-note">${item.note}</div>` : ''}
                 ${photoLinkHtml(item.name + ' 유모차')}
             </div>
 
@@ -381,40 +401,33 @@ function generateCardHtml(item) {
         ${keyHtml}
         <button type="button" class="stroller-more-btn" aria-expanded="false" onclick="toggleStrollerMore(this)"><span class="more-label">자세히 보기</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 
-        <!-- 자세히 보기: 출고가 내역 · 기본 스펙 · 써보면 · 카시트 호환 · 가격 보기 -->
+        <!-- 자세히 보기: 가격 · 구성 · 기본 스펙 · 자세한 사양 · 카시트 호환 · 가격 보기 -->
         <div class="stroller-more" hidden>
-        ${taxHtml}
+        ${buyHtml}
         ${tabsHtml}
         
         <div style="min-height: 250px;">
             <!-- 📊 기본스펙 탭 -->
             <div id="content-${cId}-spec" class="tab-content" style="display:block;">
                 <div class="spec-list">
-                    <div class="spec-row"><span class="spec-label">👶 2인 확장성</span><span class="spec-val" style="color:${String(item.expand || '').indexOf('가능') === 0 ? '#1F9D6B' : '#A3958A'};">${String(item.expand || '').replace(/\s*[⭕❌]\s*/g, ' ').replace(/\s+/g, ' ').trim()}</span></div>
-                    <div class="spec-row"><span class="spec-label">본체 실측 무게</span><div style="text-align:right; width:60%;"><div class="spec-val" style="color:${weightColor};">${item.specs.weight}kg</div><div class="meter-container"><div class="meter-fill" data-width="${weightPercent}%" style="width:0%; background:${weightColor};"></div></div></div></div>
-                    <div class="spec-row"><span class="spec-label">접는 방식</span><span class="spec-val">${item.specs.folding}</span></div>
+                    ${item.expand ? `<div class="spec-row"><span class="spec-label">👶 2인 확장성</span><span class="spec-val" style="color:${String(item.expand || '').indexOf('가능') === 0 ? '#1F9D6B' : '#A3958A'};">${String(item.expand || '').replace(/\s*[⭕❌]\s*/g, ' ').replace(/\s+/g, ' ').trim()}</span></div>` : ''}
+                    <div class="spec-row"><span class="spec-label">무게</span><div style="text-align:right; width:60%;"><div class="spec-val" style="color:${weightColor};">${item.specs.weight}kg</div><div class="meter-container"><div class="meter-fill" data-width="${weightPercent}%" style="width:0%; background:${weightColor};"></div></div></div></div>
+                    ${item.specs.folding ? `<div class="spec-row"><span class="spec-label">접는 방식</span><span class="spec-val">${item.specs.folding}</span></div>` : ''}
                     <div class="spec-row"><span class="spec-label">기내 반입</span><span style="${cabinStyle} padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; text-align:right; word-break:keep-all;">${cabinWord}</span></div>
                     ${gateHtml}
                     ${visualGraphHtml}
                 </div>
             </div>
             
-            <!-- 써보면 탭 -->
+            <!-- 자세한 사양 탭 -->
+            <!-- 275: '보도블럭에서 · 분리 세척 · 좁은 곳 · 접고 들 때 · 한 줄 정리' 는 써 본 것처럼 적었지만 출처가 없었다.
+                      제조사 · 판매처 사양에 적힌 것만 적고, 어디서 봤는지 밑에 밝힌다. 모르는 줄은 그리지 않는다 -->
             <div id="content-${cId}-fact" class="tab-content" style="display:none;">
                 <div class="fact-list">
-                    <!-- 제목과 내용이 맞게: '비행기·카페에서' 밑에 '구형 개찰구 턱걸이', '미는 사람 손목·허리' 밑에 '디럭스치고 가벼움' 이 떴다.
-                         '아쉬운 점' 칸에는 장점과 아쉬운 점이 섞여 있어서 '한 줄 정리' 로 부른다 -->
-                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('stroller')}</div><div class="fact-info"><div class="fact-title">보도블럭에서</div><div class="fact-desc">${item.road}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('drop')}</div><div class="fact-info"><div class="fact-title">분리 세척</div><div class="fact-desc">${item.wash}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('door')}</div><div class="fact-info"><div class="fact-title">좁은 곳 · 외출</div><div class="fact-desc">${item.flight}</div></div></div>
-                    <div class="fact-item"><div class="fact-icon">${FACT_ICON('hand')}</div><div class="fact-info"><div class="fact-title">접고 들 때</div><div class="fact-desc">${item.joint}</div></div></div>
+                    ${factRows ? `<div class="fact-table">${factRows}</div>` : ''}
                     ${asText && asText !== '-' ? `<div class="fact-item ${asClass}"><div class="fact-icon">${asIcon}</div><div class="fact-info"><div class="fact-title">${asTitle}</div><div class="fact-desc">${asText}</div></div></div>` : ''}
                 </div>
-                
-                <div class="insight-box" style="margin-top: 16px;">
-                    <div class="title">한 줄 정리</div>
-                    <div class="text">${item.flaw}</div>
-                </div>
+                ${item.src ? `<div class="fact-src">확인한 곳 · ${item.src} (2026년 12월)</div>` : ''}
             </div>
             
             <!-- 카시트 호환 탭 -->
@@ -493,9 +506,9 @@ function renderList(isUserAction = false) {
         let score = 100;
         let reasons = [];
 
-       // 1. 💰 절대 조건: 예산 (자비 없는 칼각 컷팅! - 숨겨진 추가비용까지 합산해서 계산)
-        const realTotalPrice = item.price + ((item.hiddenTax || {}).cost || 0);
-        const overWhy = `예산을 넘어요 (${((item.hiddenTax || {}).cost || 0) > 0 ? '따로 사야 하는 것까지 ' : ''}${(realTotalPrice/10000).toFixed(0)}만 원)`;
+       // 1. 예산 — 참고 가격으로 (275: 근거 없던 '따로 사는 것' 금액은 더하지 않는다)
+        const realTotalPrice = item.price;
+        const overWhy = `예산을 넘어요 (참고 가격 ${(realTotalPrice/10000).toFixed(0)}만 원)`;
         
         if (budget === 'under40' && realTotalPrice > 400000) {
             score -= 100; reasons.push(overWhy);
@@ -517,6 +530,8 @@ function renderList(isUserAction = false) {
             } else if (item.specs.cabin.includes('⚠️') || item.specs.cabin.includes('△')) {   // △(항공사 확인)도 같은 뜻 — 감점이 없었다
                 score -= 15; reasons.push('저가 항공사는 기내 반입을 거절할 수 있어요'); 
             }
+        } else if (car !== 'all' && typeof carDB !== 'undefined' && carDB[car] && !Array.isArray(item.foldedDims)) {
+            score -= 10; reasons.push('접은 크기 자료가 없어서 트렁크에 맞는지 몰라요');
         } else if (car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
             const cd = carDB[car];
             const dims = [...item.foldedDims].sort((a, b) => a - b);
@@ -737,7 +752,7 @@ function shareStroller(name) {
     const bits = item ? [item.type,
                          item.specs && item.specs.weight ? item.specs.weight + 'kg' : '',
                          Array.isArray(item.foldedDims) ? '접으면 ' + item.foldedDims.join('×') + 'cm' : '',
-                         item.price ? '출고가 ' + item.price.toLocaleString() + '원' : ''].filter(Boolean).join(' · ') : '';
+                         item.price ? '참고 가격 ' + item.price.toLocaleString() + '원' : ''].filter(Boolean).join(' · ') : '';
     if (typeof Kakao !== 'undefined' && Kakao.isInitialized()) {
         Kakao.Share.sendDefault({
             objectType: 'feed',
@@ -806,7 +821,7 @@ window.shareStroller = shareStroller;
         var list = (typeof strollerData !== "undefined" && strollerData) ? strollerData : null;
         if (list && list.length) b.textContent = "유모차 " + list.length + "종";
     }
-    /* 타이머 없이 — 숫자가 바뀌면 글자 폭이 바뀐다. index.html 의 글자도 지금 수(45종)로 맞춰 둔다 (시험 t_cls44 가 견준다) */
+    /* 타이머 없이 — 숫자가 바뀌면 글자 폭이 바뀐다. index.html 의 글자도 지금 수(38종)로 맞춰 둔다 (시험 t_cls44 가 견준다) */
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintCount);
     else paintCount();
 })();
