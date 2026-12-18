@@ -193,6 +193,41 @@ function renderVS() {
 
 function getVolume(dims) { return (dims[0] * dims[1] * dims[2]) / 1000; }
 
+/* 278: 트렁크 — 차종별 추정 치수 대신. PLUS 로 잰 트렁크(깊이 · 폭 · 입구 높이)가 있으면 data.js trunkFit 으로,
+        없으면 접은 크기만 말한다 ('들어가요 · 입구에 걸려요' 라고 하지 않는다) */
+function strollerIsPlus() {
+    try { if (typeof window.isPremiumUser === 'function') return !!window.isPremiumUser(); } catch (e) {}
+    if (!localStorage.getItem('firebase_uid')) return false;
+    return localStorage.getItem('tosil_is_founder') === 'true' || localStorage.getItem('tosil_plan_cache') === 'premium' || localStorage.getItem('tosil_is_master') === 'true';
+}
+function trunkMine() {
+    return (strollerIsPlus() && typeof window.myTrunk === 'function') ? window.myTrunk() : null;
+}
+const TRUNK_GA = { d: '깊이가', w: '폭이', h: '입구 높이가' };
+function trunkFrameNote(item) {
+    /* 익스플로리 X · 에그 3 — 접은 크기가 시트를 뗀 프레임만 잰 값이다 (foldedNote) */
+    return /(프레임|섀시)만/.test(String(item.foldedNote || '')) ? '<span class="trunk-sub">시트를 뗀 프레임 크기예요. 뗀 시트도 같이 실어야 해요.</span>' : '';
+}
+function trunkPlace(f) {
+    return `<span class="nw">깊이 쪽 ${f.at.d}</span> · <span class="nw">폭 쪽 ${f.at.w}</span> · <span class="nw">높이 ${f.at.h}cm로</span> 넣으면`;
+}
+function trunkBox(item) {
+    if (!Array.isArray(item.foldedDims) || item.foldedDims.length !== 3) {
+        return `<div class="ktx-alert-box info"><div class="ktx-icon">📏</div><div><b>접은 크기 자료가 없어요</b><span class="trunk-sub">판매처에 접은 크기를 물어보고, 트렁크를 줄자로 재서 견줘 보세요.</span></div></div>`;
+    }
+    const dims = item.foldedDims;
+    const mine = trunkMine();
+    const f = mine ? window.trunkFit(dims, mine) : null;
+    const frame = trunkFrameNote(item);
+    if (f && f.kind === 'ok') return `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>잰 트렁크에 들어가요</b><br>${trunkPlace(f)} 세 방향 모두 ${window.trunkCm(f.min)}cm 이상 남아요.${frame}</div></div>`;
+    if (f && f.kind === 'tight') return `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>잰 트렁크에 빠듯해요</b><br>${trunkPlace(f)} ${window.TRUNK_SIDE[f.near[0]]} 여유가 ${window.trunkCm(f.left[f.near[0]])}cm밖에 안 돼요.${frame}</div></div>`;
+    if (f) return `<div class="ktx-alert-box fail"><div class="ktx-icon">⚠️</div><div><b>잰 트렁크엔 안 들어가요</b><br>어느 방향으로 넣어도 ${TRUNK_GA[f.short[0]]} ${window.trunkCm(f.left[f.short[0]])}cm 모자라요.${frame}</div></div>`;
+    const ask = strollerIsPlus()
+        ? `<span class="trunk-btn" onclick="window.setTrunkSize && window.setTrunkSize()">트렁크 재서 넣기</span>`
+        : `<span class="trunk-plus">잰 값으로 맞춰 보기는 PLUS에서</span>`;
+    return `<div class="ktx-alert-box info"><div class="ktx-icon">📏</div><div><b>접으면 ${dims.join('×')}cm</b>${frame}<span class="trunk-sub">트렁크는 차마다 모양이 달라요. <span class="nw">깊이 · 폭 · 입구 높이</span>를 재서 넣으면 들어가는지 계산해 드려요.</span>${ask}</div></div>`;
+}
+
 /* 277: 카시트 끼우기 — 제조사 어댑터 목록에서 확인한 것만 (data.js seatfit).
    ⚠️ 예전엔 '싸이벡스/뉴나 규격' · '스토케 비세이프 규격' 두 칸에 손으로 적은 말을 그대로 띄웠다.
       '전용 어댑터(7.5만) 필요' 는 값의 출처가 없었고, 퀴드3 은 '안 맞아요' 인데 '따로 사는 것' 에 카시트 어댑터가 있었다.
@@ -339,14 +374,9 @@ function generateCardHtml(item) {
         if (cab.known) condHtml = cab.ok
             ? `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>기내 기준 안이에요</b><br>접은 세 변 합 ${cab.sum}cm · 국내 항공사 기준 115cm</div></div>`
             : `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>탑승구에서 맡겨요</b><br>접은 세 변 합 ${cab.sum}cm라 국내 항공사 기내 기준(115cm)보다 커요. 탑승구까지는 밀고 갈 수 있어요.</div></div>`;
-    } else if (hasDims && car && car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
-        const carData = carDB[car];
-        const dims = [...item.foldedDims].sort((a, b) => a - b);
-        const minDim = dims[0], midDim = dims[1];
-        const ratio = Math.round((getVolume(item.foldedDims) / carData.vol) * 100);
-        if (minDim > carData.limitDepth) condHtml = `<div class="ktx-alert-box fail"><div class="ktx-icon">⚠️</div><div><b>트렁크에 안 들어가요</b><br>${carData.name} 트렁크 깊이보다 커요. 뒷좌석을 접어야 해요.</div></div>`;
-        else if (midDim > carData.limitHeight) condHtml = `<div class="ktx-alert-box warn"><div class="ktx-icon">⚠️</div><div><b>입구에 걸려요</b><br>${carData.name} 입구보다 높아요. 비스듬히 넣어야 해요.</div></div>`;
-        else condHtml = `<div class="ktx-alert-box pass"><div class="ktx-icon">🟢</div><div><b>${carData.name} 트렁크에 들어가요</b><br>트렁크의 ${ratio}%를 차지해요.</div></div>`;
+    } else if (car === 'trunk') {
+        /* 278: 차종별 추정 치수로 '트렁크에 안 들어가요 · 입구에 걸려요 · 비스듬히 넣어야 해요' 라고 하던 칸 */
+        condHtml = trunkBox(item);
     }
 
     /* 276: 개찰구 — '너비 65cm 넘으면 일반 개찰구는 못 지나가요' · '일반 개찰구 · 좁은 엘리베이터도 지나가요' 는 근거가 없었다
@@ -541,6 +571,7 @@ function renderList(isUserAction = false) {
     }
 
     // 💡 강력한 감점 알고리즘 적용
+    const myTrunkCm = car === 'trunk' ? trunkMine() : null;   // 278: PLUS 로 잰 트렁크 (깊이 · 폭 · 입구 높이)
     let processedData = strollerData.map((item, index) => {
         if (!isMatrixActive) return { ...item, originalIndex: index, matchRate: null, matchReasons: [] };
 
@@ -574,19 +605,15 @@ function renderList(isUserAction = false) {
                 score -= Math.min(40, 10 + Math.round(cb.over / 3));
                 reasons.push(`기내 기준(115cm)보다 커서 탑승구에서 맡겨요 (접은 세 변 합 ${cb.sum}cm)`);
             }
-        } else if (car !== 'all' && typeof carDB !== 'undefined' && carDB[car] && !Array.isArray(item.foldedDims)) {
-            score -= 10; reasons.push('접은 크기 자료가 없어서 트렁크에 맞는지 몰라요');
-        } else if (car !== 'all' && typeof carDB !== 'undefined' && carDB[car]) {
-            const cd = carDB[car];
-            const dims = [...item.foldedDims].sort((a, b) => a - b);
-            
-            // 정밀 테트리스 검사
-            if (dims[0] > cd.limitDepth) {
-                score -= 50; reasons.push(`${cd.name} 트렁크에 안 들어가요 (뒷좌석을 접어야 해요)`);
-            } else if (dims[1] > cd.limitHeight) {
-                score -= 20; reasons.push(`${cd.name} 트렁크 입구에 걸려요 (비스듬히 넣어야 해요)`);
-            } else if (getVolume(item.foldedDims) / cd.vol > 0.6) {
-                score -= 10; reasons.push(`트렁크의 60% 넘게 차지해요 (짐 실을 자리가 좁아요)`);
+        } else if (car === 'trunk') {
+            /* 278: 차종별 추정 치수 대신 — 잰 트렁크가 있으면(PLUS) 그 값으로, 없으면 작게 접히는 순으로만 */
+            if (!Array.isArray(item.foldedDims)) { score -= 10; reasons.push('접은 크기 자료가 없어요'); }
+            else {
+                const tf = myTrunkCm ? window.trunkFit(item.foldedDims, myTrunkCm) : null;
+                const v = Math.round(getVolume(item.foldedDims));
+                if (tf && tf.kind === 'no') { score -= 50; reasons.push(`잰 트렁크엔 안 들어가요 (${TRUNK_GA[tf.short[0]]} ${window.trunkCm(tf.left[tf.short[0]])}cm 모자라요)`); }
+                else if (tf && tf.kind === 'tight') { score -= 10; reasons.push(`잰 트렁크에 빠듯해요 (${window.TRUNK_SIDE[tf.near[0]]} 여유 ${window.trunkCm(tf.left[tf.near[0]])}cm)`); }
+                else if (!tf) { score -= Math.min(35, Math.round(v / 12)); reasons.push(`접은 부피 ${v}L`); }
             }
         }
 
@@ -775,7 +802,8 @@ window.onload = () => {
 
     const urlParams = new URLSearchParams(window.location.search);
     if(urlParams.has('env')) document.getElementById('mat-env').value = urlParams.get('env');
-    if(urlParams.has('car')) document.getElementById('mat-car').value = urlParams.get('car');
+    /* 278: 예전 주소의 차종(car=avante …)은 '차 트렁크' 로 — 차종 목록을 뺐다 */
+    if(urlParams.has('car')) { let c = urlParams.get('car'); if (c !== 'flight' && c !== 'all') c = 'trunk'; document.getElementById('mat-car').value = c; }
     if(urlParams.has('baby')) document.getElementById('mat-baby').value = urlParams.get('baby');
     if(urlParams.has('parent')) document.getElementById('mat-parent').value = urlParams.get('parent');
     if(urlParams.has('budget')) document.getElementById('mat-budget').value = urlParams.get('budget');

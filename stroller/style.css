@@ -244,6 +244,12 @@ body.dark-mode .seatfit-badge.none, body.dark-mode .seatfit-row b.none { backgro
 .ktx-alert-box.pass { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
 .ktx-alert-box.fail { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
 .ktx-alert-box.warn { background: #FFF9E6; border: 1px solid #FDE08B; color: #C46C00; }
+/* 278: 트렁크 — 잰 값이 없을 때는 판정 없이 접은 크기만 (중립 색) */
+.ktx-alert-box.info { background: #FBF8F3; border: 1px solid #EDE6DE; color: #4A413C; }
+.ktx-alert-box .trunk-btn { display: inline-block; margin-top: 10px; padding: 9px 13px; border-radius: 10px; background: #4A413C; color: #FFFFFF; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+.ktx-alert-box .trunk-plus { display: block; margin-top: 8px; font-size: 12px; font-weight: 800; color: #8A6D00; }
+.ktx-alert-box .trunk-sub { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #7A6F68; line-height: 1.6; }
+.ktx-alert-box .nw { white-space: nowrap; }
 .ktx-icon { font-size: 20px; }
 
 /* 🌟 신규: 지하철/엘리베이터 통과 알림 UI */
@@ -679,6 +685,10 @@ body.dark-mode .cabin-near-note { background: #3D3420 !important; border-color: 
 body.dark-mode .ktx-alert-box.pass { background: #16302A !important; border-color: #1F5C49 !important; color: #A7F3D0 !important; }
 body.dark-mode .ktx-alert-box.warn { background: #3D3420 !important; border-color: #6B5B3A !important; color: #F5E1A4 !important; }
 body.dark-mode .ktx-alert-box.fail { background: #3F1D1D !important; border-color: #7F2A2A !important; color: #FCA5A5 !important; }
+body.dark-mode .ktx-alert-box.info { background: #3E3531 !important; border-color: #5A4D44 !important; color: #FBF8F3 !important; }
+body.dark-mode .ktx-alert-box .trunk-btn { background: #FBF8F3 !important; color: #4A413C !important; }
+body.dark-mode .ktx-alert-box .trunk-plus { color: #F5E1A4 !important; }
+body.dark-mode .ktx-alert-box .trunk-sub { color: #D9CFC6 !important; }
 body.dark-mode .ktx-alert-box div, body.dark-mode .ktx-alert-box b { color: inherit !important; }
 /* 275: 어두운 화면에서 A/S 칸 글씨가 밝은 보라 바탕 위에서 거의 안 보였다 (흰 바탕 안 글씨를 밝게 바꾸는 규칙이 덮었다) */
 body.dark-mode .fact-item.as-good { background: #2E2A4A !important; border-color: #4A4478 !important; }

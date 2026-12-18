@@ -19,14 +19,14 @@
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="배냇함 | 내 차에 들어가는 유모차 찾기">
-    <meta property="og:description" content="아기 개월수와 우리 집 계단, 차 트렁크에 맞는 유모차를 골라 드려요.">
+    <meta property="og:description" content="아기 개월 수, 우리 집 계단, 차 트렁크에 싣는 일까지 따져서 유모차를 골라 드려요.">
     <meta property="og:image" content="https://happy-baby0303.github.io/icon-512.png">
     <meta property="og:url" content="https://happy-baby0303.github.io/stroller/index.html">
 
     <!-- ⚠️ 폰트는 style.css 의 @import 가 아니라 여기서. 본 앱과 같은 v1.3.8 로 고정. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="style.css?v=b19">
+    <link rel="stylesheet" href="style.css?v=b20">
     <!-- 처음 그리는 화면을 마지막 화면과 같게 (shared/settle.js 맨 위 설명).
          · 지난번에 보던 탭(?tab=use 로 오면 그 탭)을 스크립트가 돌기 전에 정한다 — 예전엔 '고르기' 가 먼저 그려졌다가 '쓰면서' 로 통째로 바뀌었다
          · 두 탭은 카드가 다 그려지고 탭 정리(strollertabs.js)가 끝날 때까지 자리 표시로 가린다.
@@ -123,7 +123,7 @@
     </div>
     
     <p style="margin: 0; font-size: 13.5px; font-weight: 600; color: #A3958A;">
-        개월수 · 계단 · 차 트렁크에 맞는 유모차 찾기
+        개월 수 · 계단 · 트렁크로 유모차 찾기
     </p>
 </div>
 
@@ -153,14 +153,13 @@
                     </div>
                 </div>
                 <div class="matrix-item">
-                    <label>🚗 우리 차 트렁크</label>
+                    <label>🚗 접어서 자주 싣는 곳</label>
                     <div class="custom-select-wrapper">
                         <select id="mat-car" onchange="runMatrixEngine(true)">
-                            <option value="all">운행 차종 선택</option>
-                            <optgroup label="경차"><option value="ray">레이</option><option value="casper">캐스퍼/모닝</option></optgroup>
-                            <optgroup label="세단"><option value="avante">아반떼/K3</option><option value="sonata">쏘나타/K5</option><option value="grandeur">그랜저/G80</option></optgroup>
-                            <optgroup label="SUV · 승합"><option value="seltos">셀토스/코나</option><option value="qm6">QM6/토레스</option><option value="sorento">쏘렌토/싼타페</option><option value="palisade">팰리세이드</option><option value="carnival">카니발(3열)</option></optgroup>
-                            <optgroup label="차 없이"><option value="flight">비행기 자주 탐</option></optgroup>
+                            <!-- 278: 차종 목록(레이 ~ 카니발)을 뺐다. 차종별 트렁크 깊이 · 입구 높이는 제조사가 공개하지 않아 손으로 넣은 추정값이었다 -->
+                            <option value="all">상관없어요</option>
+                            <option value="trunk">차 트렁크</option>
+                            <option value="flight">비행기 (기내 기준 115cm)</option>
                         </select>
                     </div>
                 </div>
@@ -270,7 +269,7 @@
                 <div class="legal-footer">
             <!-- '※ 면책 조항 · 본 서비스의 … 바랍니다' 를 앱 말투로 (뜻은 그대로) — 이유식 · 놀이 · 젖병과 같게 -->
             <p><strong>배냇함 안내</strong><br>
-            유모차 무게 · 접은 크기와 차 트렁크 정보는 제조사 자료와 조사한 때를 기준으로 정리했어요. 연식 · 옵션 · 리뉴얼에 따라 실제와 다를 수 있어요. 기내 반입은 국내 항공사가 밝힌 기준(접은 세 변 합 115cm)으로 계산했어요. <strong>접는 모양 조건과 기내 자리는 항공사마다 달라서</strong> 타기 전에 그 항공사에 꼭 물어보세요. 사기 전에도 제조사 사양을 한 번 더 확인해 주세요.</p>
+            유모차 무게 · 접은 크기는 제조사 자료와 조사한 때를 기준으로 정리했어요. 트렁크는 차마다 모양이 달라서 차종 이름으로 짐작하지 않고, 줄자로 잰 값으로만 계산해요. 연식 · 옵션 · 리뉴얼에 따라 실제와 다를 수 있어요. 기내 반입은 국내 항공사가 밝힌 기준(접은 세 변 합 115cm)으로 계산했어요. <strong>접는 모양 조건과 기내 자리는 항공사마다 달라서</strong> 타기 전에 그 항공사에 꼭 물어보세요. 사기 전에도 제조사 사양을 한 번 더 확인해 주세요.</p>
         </div>
 
     </main>
@@ -278,21 +277,21 @@
     <script src="../shared/safenet.js?v=b7"></script>
     <script src="../shared/babyswitch.js?v=3"></script>
     <script src="../shared/babyage.js?v=1"></script>
-    <script src="data.js?v=b15"></script>
-    <script src="app.js?v=b26"></script>
+    <script src="data.js?v=b16"></script>
+    <script src="app.js?v=b27"></script>
     <script src="strollerguide.js?v=b13"></script>
-    <script src="strollerown.js?v=b19"></script>
+    <script src="strollerown.js?v=b20"></script>
     <!-- ⚠️ strollerused.js 가 폴더에 있는데 이 줄이 없어서
          통째로 안 돌고 있었습니다. 중고 확인 · 리콜 안내가 전부 그 안에 있습니다. -->
-    <script src="strollerused.js?v=b9"></script>
+    <script src="strollerused.js?v=b10"></script>
     <!-- ⚖️ 최대 사용 체중 — 아기 몸무게와 견줘서 알려준다 -->
     <script src="strollerlimit.js?v=b10"></script>
     <!-- 🔗 우리 카시트가 이 유모차에 얹히나 — PLUS -->
     <script src="strollermatch.js?v=b10"></script>
     <!-- 🚗 우리 차에 들어가나 — 차 바꿨을 때 · 렌터카 · 친정 차 -->
-    <script src="strollertrunk.js?v=b10"></script>
+    <script src="strollertrunk.js?v=b11"></script>
     <!-- 🧭 오늘 어디 가세요 — 나가기 전에 보는 것. PLUS 의 중심 -->
-    <script src="strollergo.js?v=b13"></script>
+    <script src="strollergo.js?v=b14"></script>
     <script src="strollertabs.js?v=b13"></script>
     <script src="../shared/plusmark.js?v=b10"></script>
     <script src="../shared/plusgate.js?v=5"></script>

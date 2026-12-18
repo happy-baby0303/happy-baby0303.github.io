@@ -190,7 +190,7 @@
 
         } else if (where === "car") {
             if (typeof window.refreshStrollerTrunk === "function")
-                add(GRAY, "트렁크", "아래 <b>우리 차에 들어가나</b> 카드에서 차종별로 재보실 수 있어요.");
+                add(GRAY, "트렁크", "아래 <b>우리 차에 들어가나</b>에 트렁크를 재서 넣으면 들어가는지 계산해 드려요.");
             if (hardFold) add(GOLD, "접기", esc(fold) + " · 주차장에서 아기 안고 하기엔 손이 많이 가요.");
             if (typeof window.strollerMatchDebug === "function")
                 add(GRAY, "카시트", "카시트가 얹히면 <b>잠든 아기를 안 깨우고</b> 옮길 수 있어요.");

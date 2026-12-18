@@ -1,45 +1,36 @@
 /* ============================================================
    배냇함 PLUS — 우리 차에 들어가나 (strollertrunk.js)
 
-   유모차 큐레이터의 간판 기능이 '3D 트렁크 테트리스' 다.
-   그런데 그건 '고르기' 탭에만 있다. 살 때 한 번 쓰고 끝이다.
-
-   정작 부모가 다시 묻는 순간은 산 뒤에 온다.
+   부모가 다시 묻는 순간은 산 뒤에 온다.
 
        차를 바꿨을 때        "지금 유모차가 새 차에 들어가나"
-       렌터카 · 카셰어링     "쏘카 아반떼 빌렸는데 실리나"
+       렌터카 · 카셰어링     "빌린 차에 실리나"
        친정 차로 갈 때       "장인어른 차에 될까"
-       짐이 많을 때          "유모차 넣고 캐리어도 들어가나"
 
-   그때마다 다시 '고르기' 탭에 들어가서 49종에서 내 걸 찾아
-   차종을 다시 고르는 사람은 없다. 그냥 가서 부딪혀 본다.
-
-   ⚠️ 새로 계산하지 않는다.
-      carDB(트렁크 치수)와 foldedDims(접었을 때 크기)는 이미 있다.
-      '우리 유모차' 도 이미 등록돼 있다. 셋을 잇기만 한다.
+   278: 예전엔 차종 목록(carDB)으로 '미리 재 보기' 를 했다.
+        그 트렁크 깊이 · 입구 높이는 제조사가 공개하지 않는 값이라 손으로 넣은 추정값이었고,
+        고르기 탭과 서로 다르게 계산해서 360개 조합 중 154개가 엇갈렸다 (캐스퍼 + 요요5 — 고르기 '들어가요' · 여기 '어려워요').
+        → 부모가 줄자로 잰 깊이 · 폭 · 입구 높이로만 계산한다. 계산은 data.js trunkFit 하나 — 고르기 탭과 같은 함수다.
 
    ⚠️ "들어갑니다" 라고 단정하지 않는다.
-      같은 차종도 연식·트림·옵션(스페어타이어·서브우퍼)에 따라 다르다.
-      치수로 재서 '될 것 같다 / 빠듯하다 / 어렵다' 까지만 말한다.
+      잰 값이 맞아도 바퀴 자리 · 트렁크 문 모양에 따라 다르다. '들어갈 것 같아요 / 빠듯해요 / 어려워요' 까지만 말한다.
 
-   ⚠️ 시트를 빼야 접히는 제품은 그걸 같이 말한다.
-      치수만 맞아도 매번 시트를 분리해야 하면 그건 다른 얘기다.
+   ⚠️ 시트를 떼고 프레임만 접는 제품은 그걸 같이 말한다 (foldedNote — 그 크기는 프레임만 잰 값이다).
 
-   index.html 에서 strollermatch.js 다음에 로드하세요.
+   index.html 에서 strollermatch.js 다음에 로드하세요. (data.js 의 myTrunk · trunkFit 을 쓴다)
    ============================================================ */
 (function () {
     'use strict';
 
     var ID   = "stroller-trunk";
-    var KEY  = "tosil_stroller_car";
     var GRAY = "#A3958A", DARK = "#4A413C", GREEN = "#1F9D6B", GOLD = "#8A6D00", RED = "#C62828";
+    var GA   = { d: "깊이가", w: "폭이", h: "입구 높이가" };
 
     function esc(s) {
         return String(s == null ? "" : s)
             .replace(/&/g, "&amp;").replace(/</g, "&lt;")
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-
 
     // 받침에 맞는 조사만 돌려준다 — 제품 이름이 숫자·영문으로 끝나도 (Z2 → 를 · 폭스5 → 를 · 3 → 을)
     function pp(w, pair) {
@@ -60,206 +51,164 @@
             || localStorage.getItem("tosil_is_master") === "true";
     }
 
-    function cars() {
-        try { if (typeof carDB !== "undefined" && carDB) return carDB; } catch (e) {}
-        return window.carDB || {};
-    }
     function strollers() {
         try { if (typeof strollerData !== "undefined" && strollerData) return strollerData; } catch (e) {}
         return window.strollerData || [];
     }
 
-    function myStroller() {
+    /* 우리 유모차 — 두 대까지 (strollerown 의 name · name2). 접은 크기를 아는 것만 */
+    function owned() {
         var o = {};
         try { o = JSON.parse(localStorage.getItem("tosil_stroller_own")) || {}; } catch (e) {}
-        var n = o.name || o.name2 || "";
-        if (!n) return null;
-        return strollers().filter(function (s) { return s.name === n; })[0] || null;
+        return [o.name, o.name2].filter(function (n, i, a) { return n && a.indexOf(n) === i; })
+            .map(function (n) { return strollers().filter(function (s) { return s.name === n; })[0]; })
+            .filter(function (s) { return s && Array.isArray(s.foldedDims) && s.foldedDims.length === 3; });
     }
 
-    function myCar() { return localStorage.getItem(KEY) || ""; }
+    function part() { return (typeof window.myTrunkPart === "function") ? window.myTrunkPart() : { d: null, w: null, h: null }; }
+    function mine() { return (typeof window.myTrunk === "function") ? window.myTrunk() : null; }
 
-    /* ⚠️ carDB 의 트렁크 치수는 웹에서 모은 값이다. 제조사 공식 제원이 아니다.
-          같은 차종도 연식·트림·스페어타이어·서브우퍼 유무로 달라진다.
-
-          우리 숫자가 틀리면 "들어갑니다" 를 믿고 갔다가 트렁크 앞에서 낭패를 본다.
-          그래서 직접 잰 값을 받아 그걸 먼저 쓴다.
-          줄자 한 번이면 우리 추정치보다 정확하다. */
-    var MY_DEPTH = "tosil_trunk_depth";
-
-    function myDepth() {
-        var v = parseFloat(localStorage.getItem(MY_DEPTH));
-        return (isFinite(v) && v > 20 && v < 250) ? v : null;
-    }
-
-    /* ⚠️ 브라우저 기본 창(prompt)이었다. 아래에서 올라오는 숫자 창으로 (shared/curatorui.js).
-          20cm 아래 · 250cm 위는 잘못 잰 값이라 받지 않는다 (myDepth 가 어차피 버리던 값). 비우고 저장하면 지운다. */
-    window.setTrunkDepth = function () {
-        var cur = myDepth();
-        window.askNumber({
-            title: "트렁크 안쪽 깊이를 알려 주세요",
-            sub: "뒷좌석 등받이부터 트렁크 문까지, 가장 긴 쪽을 줄자로 재 주세요.",
-            value: cur === null ? "" : cur, unit: "cm", min: 20, max: 250,
-            onDone: function (v) {
-                try {
-                    if (v === null) localStorage.removeItem(MY_DEPTH);
-                    else localStorage.setItem(MY_DEPTH, String(v));
-                } catch (e) {}
-                paint();
-            }
-        });
+    /* 줄자로 재는 곳 — 세 번 차례로 묻는다 (아래에서 올라오는 숫자 창, shared/curatorui.js) */
+    var STEPS = [
+        { k: "d", title: "트렁크 깊이를 재 주세요",
+          sub: "트렁크 바닥에서, 뒷좌석 등받이부터 트렁크 입구 안쪽 끝까지 재 주세요." },
+        { k: "w", title: "트렁크 폭을 재 주세요",
+          sub: "왼쪽 오른쪽 사이에서 가장 좁은 곳을 재 주세요. 바퀴 자리가 튀어나와 있으면 그 사이예요." },
+        { k: "h", title: "트렁크 입구 높이를 재 주세요",
+          sub: "트렁크 바닥부터 입구 위쪽 끝까지, 가장 낮은 곳을 재 주세요. 선반 덮개를 쓰면 덮개까지 재 주세요." }
+    ];
+    window.setTrunkSize = function () {
+        if (typeof window.askNumber !== "function") return;
+        var cur = part(), i = 0;
+        (function next() {
+            if (i >= STEPS.length) { refreshAll(); return; }
+            var s = STEPS[i];
+            window.askNumber({
+                title: s.title + " (" + (i + 1) + "/3)", sub: s.sub,
+                value: cur[s.k] === null ? "" : cur[s.k], unit: "cm", min: 20, max: 250, decimal: true,
+                yes: i < STEPS.length - 1 ? "다음" : "다 됐어요",
+                onDone: function (v) {
+                    try {
+                        if (v === null) localStorage.removeItem(window.TRUNK_KEYS[s.k]);
+                        else localStorage.setItem(window.TRUNK_KEYS[s.k], String(v));
+                    } catch (e) {}
+                    i++;
+                    setTimeout(next, 260);      // 앞 창이 닫히고 나서
+                }
+            });
+        })();
     };
+    /* 예전 '깊이만 재기' 단추가 남아 있을 수 있어서 — 같은 곳으로 */
+    window.setTrunkDepth = window.setTrunkSize;
 
-
-    window.setStrollerCar = function (key) {
-        try {
-            if (key) localStorage.setItem(KEY, key);
-            else localStorage.removeItem(KEY);
-        } catch (e) {}
+    function refreshAll() {
         paint();
-    };
-
-    /* ---------- 판정 ----------
-       접은 유모차를 눕혀 넣는다고 본다.
-       제일 긴 변이 트렁크 '깊이' 를 넘으면 안 되고,
-       제일 짧은 변이 입구 '높이' 를 넘으면 안 된다. -------- */
-
-    function fit(st, carKey) {
-        var car = cars()[carKey];
-        if (!car || !st || !Array.isArray(st.foldedDims) || st.foldedDims.length < 3) return null;
-
-        var d = st.foldedDims.slice().sort(function (a, b) { return b - a; });   // 큰 순
-        var longest = d[0], shortest = d[2];
-
-        var mine = myDepth();
-        var depth = (mine !== null) ? mine : car.limitDepth;
-
-        var depthLeft  = depth - longest;
-        var heightLeft = car.limitHeight - shortest;
-
-        var kind;
-        if (depthLeft < 0 || heightLeft < 0) kind = "no";
-        else if (depthLeft < 8 || heightLeft < 5) kind = "tight";
-        else kind = "ok";
-
-        return {
-            kind: kind, car: car, dims: d, measured: (mine !== null),
-            depthLeft: Math.round(depthLeft), heightLeft: Math.round(heightLeft)
-        };
+        try { if (typeof runMatrixEngine === "function") runMatrixEngine(false); } catch (e) {}   // 고르기 탭 카드도 잰 값으로
     }
 
     /* ---------- 화면 ---------- */
 
-    function carPicker(cur) {
-        var db = cars();
-        return '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;">' +
-            Object.keys(db).map(function (k) {
-                var on = (k === cur);
-                return '<div onclick="window.setStrollerCar(\'' + k + '\')" ' +
-                    'style="padding:9px 12px; border-radius:11px; cursor:pointer; ' +
-                    'font-size:12.5px; font-weight:800; ' +
-                    (on ? 'background:' + DARK + '; color:#FFFFFF; border:1px solid ' + DARK + ';'
-                        : 'background:#FBF8F3; color:#7A6F68; border:1px solid #EDE6DE;') + '">' +
-                    esc(db[k].name) + '</div>';
-            }).join("") +
-        '</div>';
+    var NW = '<span style="white-space:nowrap;">';
+    function place(f) {
+        return NW + "깊이 쪽 <b>" + f.at.d + "</b></span> · " + NW + "폭 쪽 <b>" + f.at.w + "</b></span> · " +
+               NW + "높이 <b>" + f.at.h + "cm</b>로</span> 넣으면";
+    }
+    function sentence(st, f) {
+        if (f.kind === "ok")
+            return place(f) + " 세 방향 모두 <b>" + window.trunkCm(f.min) + "cm</b> 이상 남아요.";
+        if (f.kind === "tight")
+            return place(f) + " " + window.TRUNK_SIDE[f.near[0]] + " 여유가 <b>" + window.trunkCm(f.left[f.near[0]]) + "cm</b>밖에 안 돼요.";
+        return "어느 방향으로 넣어도 " + GA[f.short[0]] + " <b>" + window.trunkCm(f.left[f.short[0]]) + "cm</b> 모자라요.";
+    }
+    /* 시트를 떼고 프레임만 접는 제품(익스플로리 X · 에그 3)은 foldedDims 가 프레임만 잰 크기다 — 시트 자리는 따로 */
+    function frameOnly(s) { return /(프레임|섀시)만/.test(String(s.foldedNote || "")); }
+    function line(s, f) {
+        return sentence(s, f) + (frameOnly(s)
+            ? ' <span style="color:' + GOLD + ';">시트를 뗀 프레임 크기로 계산했어요. 뗀 시트도 같이 실어야 해요.</span>' : "");
+    }
+    /* 깊이만 모자라면 — 뒷좌석을 접으면 깊이가 늘어난다. 입구 높이 · 폭이 모자라면 뒷좌석을 접어도 그대로라 말하지 않는다 */
+    function depthOnly(f) { return f && f.kind === "no" && f.short.length === 1 && f.short[0] === "d"; }
+    function head(kind) { return kind === "ok" ? "들어갈 것 같아요" : kind === "tight" ? "빠듯해요" : "이 차엔 어려워요"; }
+
+    function btn(label) {
+        return '<span onclick="window.setTrunkSize()" style="display:inline-block; margin-top:12px; ' +
+            'padding:11px 15px; background:' + DARK + '; color:#FFFFFF; border-radius:11px; ' +
+            'font-size:13px; font-weight:900; cursor:pointer;">' + label + '</span>';
     }
 
     function html() {
-        var st = myStroller();
-        if (!st || !Array.isArray(st.foldedDims)) return "";
+        var list = owned();
+        if (!list.length) return "";
+        var st = list[0];
+        var dims = esc(st.foldedDims.join(" × "));
 
-        var plus = isPlus();
-        var carKey = myCar();
-
-        if (!plus) {
+        if (!isPlus()) {
             return '<div id="' + ID + '" class="matrix-panel" style="margin-bottom:14px;">' +
                 '<div class="matrix-header" data-plus-head style="font-size:14.5px; font-weight:900; ' +
                     'color:' + DARK + ';">우리 차에 들어가나</div>' +
                 '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
                     'line-height:1.75; word-break:keep-all;">' +
                     '차를 바꿨거나, 렌터카를 빌렸거나, 친정 차로 갈 때.<br>' +
-                    '<b>' + esc(st.name) + '</b> 접은 크기로 <b>차종별로 재드려요.</b>' +
+                    '<b>' + esc(st.name) + '</b>' + pp(st.name, "이/가") + ' 우리 차 트렁크에 들어가는지 계산해 드려요.' +
                 '</div>' +
                 '<div style="margin-top:13px; background:#FFF9E6; border:1px solid #F5E1A4; ' +
                     'border-radius:13px; padding:15px;">' +
                     '<div style="font-size:13px; font-weight:900; color:' + GOLD + ';">' +
-                        '차종 10개로 미리 재보기는 PLUS에서</div>' +
+                        '트렁크 재서 맞춰 보기는 PLUS에서</div>' +
                     '<div style="margin-top:5px; font-size:12px; font-weight:600; color:' + GOLD + '; ' +
                         'line-height:1.75; word-break:keep-all;">' +
-                        '가서 트렁크 열고 안 들어가는 걸 아는 것만큼 난감한 게 없어요.</div>' +
+                        '차마다 트렁크 모양이 달라서, 차종 이름으로 짐작하지 않고 줄자로 잰 값으로만 계산해요.</div>' +
                 '</div>' +
             '</div>';
         }
 
-        var r = carKey ? fit(st, carKey) : null;
-        var body, tone = GRAY, bg = "", bd = "";
-
-        if (!r) {
-            body = '<div style="font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
-                'line-height:1.75; word-break:keep-all;">' +
-                '<b>' + esc(st.name) + '</b>' + pp(st.name, "은/는") + ' 접으면 ' +
-                esc(st.foldedDims.join(" × ")) + 'cm 예요.<br>' +
-                '어느 차에 실을지 골라주세요.</div>' + carPicker(carKey);
-        } else {
-            var head;
-            if (r.kind === "ok") {
-                tone = GREEN; bg = "#EAF7F1"; bd = "#A7DFC8";
-                head = "들어갈 것 같아요";
-                body = '<b>' + esc(r.car.name) + '</b> 트렁크에 <b>' + esc(st.name) + '</b>.<br>' +
-                       '깊이로 <b>' + r.depthLeft + 'cm</b>, 높이로 <b>' + r.heightLeft + 'cm</b> 남아요.';
-            } else if (r.kind === "tight") {
-                tone = GOLD; bg = "#FFF9E6"; bd = "#FDE68A";
-                head = "빠듯해요";
-                body = '<b>' + esc(r.car.name) + '</b>에 <b>' + esc(st.name) + '</b>' + pp(st.name, "은/는") + ' ' +
-                       '깊이 <b>' + r.depthLeft + 'cm</b> · 높이 <b>' + r.heightLeft + 'cm</b> 여유뿐이에요.<br>' +
-                       '들어가도 <b>다른 짐은 못 넣어요.</b> 장 보는 날은 뒷좌석을 비워두세요.';
-            } else {
-                tone = RED; bg = "#FFF2F2"; bd = "#FCA5A5";
-                head = "이 차엔 어려워요";
-                body = '<b>' + esc(st.name) + '</b> 접은 크기가 <b>' + esc(r.car.name) + '</b> 트렁크보다 커요.<br>' +
-                       '뒷좌석을 접거나, 나들이용 가벼운 유모차를 따로 두는 쪽이 현실적이에요.';
-            }
-
-            /* ⚠️ 시트를 빼야 접히는 제품은 치수가 맞아도 얘기가 다르다. */
-            var hardFold = /분리|불가|번거/.test(String(st.specs && st.specs.folding || ""));
-            if (hardFold && r.kind !== "no") {
-                body += '<br><br><span style="color:' + GOLD + ';">⚠️ 이 제품은 <b>' +
-                        esc(st.specs.folding) + '</b> 이에요. ' +
-                        '치수는 맞아도 매번 시트를 빼야 해요.</span>';
-            }
-
-            body = '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; ' +
-                   'line-height:1.8; word-break:keep-all;">' + body + '</div>' +
-                   (r.measured
-                        ? '<div style="margin-top:12px; padding:12px 14px; background:#EAF7F1; ' +
-                          'border:1px solid #A7DFC8; border-radius:12px; font-size:11.5px; ' +
-                          'font-weight:700; color:#1F6F52; line-height:1.7;">' +
-                          '✅ <b>직접 재신 ' + myDepth() + 'cm</b> 로 계산했어요. ' +
-                          '<span onclick="window.setTrunkDepth()" style="text-decoration:underline; ' +
-                          'cursor:pointer;">다시 재기</span></div>'
-                        : '<div style="margin-top:12px; padding:13px 14px; background:#FFF9E6; ' +
-                          'border:1px solid #FDE68A; border-radius:12px; font-size:11.5px; ' +
-                          'font-weight:700; color:' + GOLD + '; line-height:1.75; word-break:keep-all;">' +
-                          '⚠️ 이 트렁크 치수는 <b>배냇함이 모은 추정값</b>이에요. 제조사 공식 제원이 아니에요.<br>' +
-                          '연식·트림·스페어타이어에 따라 달라서, <b>줄자로 한 번 재면 훨씬 정확해요.</b><br>' +
-                          '<span onclick="window.setTrunkDepth()" style="display:inline-block; margin-top:9px; ' +
-                          'padding:10px 14px; background:' + DARK + '; color:#FFFFFF; border-radius:10px; ' +
-                          'font-weight:900; cursor:pointer;">우리 차 깊이 직접 재서 넣기</span></div>') +
-                   carPicker(carKey);
-
-            return '<div id="' + ID + '" class="matrix-panel" style="background:' + bg + '; ' +
-                'border:1px solid ' + bd + '; margin-bottom:14px;">' +
+        var t = mine();
+        if (!t) {
+            var p = part(), have = ["d", "w", "h"].filter(function (k) { return p[k]; });
+            return '<div id="' + ID + '" class="matrix-panel" style="margin-bottom:14px;">' +
                 '<div class="matrix-header" data-plus-head style="font-size:14.5px; font-weight:900; ' +
-                    'color:' + tone + ';">' + esc(head) + '</div>' +
-                '<div style="margin-top:6px;">' + body + '</div>' +
+                    'color:' + DARK + ';">우리 차에 들어가나</div>' +
+                '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
+                    'line-height:1.8; word-break:keep-all;">' +
+                    '<b>' + esc(st.name) + '</b>' + pp(st.name, "은/는") + ' 접으면 <b>' + dims + 'cm</b>예요.<br>' +
+                    '트렁크 ' + NW + '<b>깊이 · 폭 · 입구 높이</b></span>를 줄자로 재 주시면, 어느 방향으로 넣어야 들어가는지 계산해 드려요.' +
+                    (have.length
+                        ? '<br><span style="color:' + GRAY + ';">재 두신 값 — ' +
+                          have.map(function (k) { return window.TRUNK_SIDE[k] + " " + p[k] + "cm"; }).join(" · ") +
+                          '. 나머지도 재 주세요.</span>'
+                        : '') +
+                '</div>' +
+                btn(have.length ? "이어서 재기" : "트렁크 재서 넣기") +
             '</div>';
         }
 
-        return '<div id="' + ID + '" class="matrix-panel" style="margin-bottom:14px;">' +
+        var f = window.trunkFit(st.foldedDims, t);
+        var tone = f.kind === "ok" ? GREEN : f.kind === "tight" ? GOLD : RED;
+        var bg = f.kind === "ok" ? "#EAF7F1" : f.kind === "tight" ? "#FFF9E6" : "#FFF2F2";
+        var bd = f.kind === "ok" ? "#A7DFC8" : f.kind === "tight" ? "#FDE68A" : "#FCA5A5";
+        var body = '<b>' + esc(st.name) + '</b> — ' + line(st, f);
+
+        /* 두 대째 */
+        var f2 = null;
+        if (list[1]) {
+            f2 = window.trunkFit(list[1].foldedDims, t);
+            body += '<br><br><b>' + esc(list[1].name) + '</b>' + pp(list[1].name, "은/는") + ' ' + head(f2.kind) + ' — ' + line(list[1], f2);
+        }
+        if (depthOnly(f) || depthOnly(f2))
+            body += '<br><br>뒷좌석을 접을 수 있는 차면, 접은 채로 <b>깊이</b>를 다시 재 보세요.';
+
+        return '<div id="' + ID + '" class="matrix-panel" style="background:' + bg + '; ' +
+            'border:1px solid ' + bd + '; margin-bottom:14px;">' +
             '<div class="matrix-header" data-plus-head style="font-size:14.5px; font-weight:900; ' +
-                'color:' + DARK + ';">우리 차에 들어가나</div>' +
-            '<div style="margin-top:6px;">' + body + '</div>' +
+                'color:' + tone + ';">' + head(f.kind) + '</div>' +
+            '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
+                'line-height:1.8; word-break:keep-all;">' + body + '</div>' +
+            '<div style="margin-top:12px; padding-top:11px; border-top:1px dashed #E5DDD3; font-size:11.5px; ' +
+                'font-weight:700; color:' + GRAY + '; line-height:1.7; word-break:keep-all;">' +
+                '잰 트렁크 — 깊이 ' + t.d + ' · 폭 ' + t.w + ' · 입구 높이 ' + t.h + 'cm · ' +
+                '<span onclick="window.setTrunkSize()" style="text-decoration:underline; cursor:pointer; white-space:nowrap;">다시 재기</span><br>' +
+                '바퀴 자리 · 트렁크 문 모양에 따라 실제와 다를 수 있어요. 처음 한 번은 직접 넣어 보세요.' +
+            '</div>' +
         '</div>';
     }
 
@@ -268,14 +217,14 @@
           위 카드 높이가 바뀌면 화면이 들썩였다. 적어둔 값이 바뀌었을 때만 다시 그린다. */
     var lastSig = null;
     function sig() {
-        return [localStorage.getItem("tosil_stroller_own"), localStorage.getItem("tosil_carseat_own"),
-                localStorage.getItem("tosil_stroller_car"), localStorage.getItem("tosil_trunk_depth"),
+        return [localStorage.getItem("tosil_stroller_own"),
+                localStorage.getItem(window.TRUNK_KEYS.d), localStorage.getItem(window.TRUNK_KEYS.w), localStorage.getItem(window.TRUNK_KEYS.h),
                 localStorage.getItem("tosil_plan_cache"), localStorage.getItem("tosil_is_founder"),
                 localStorage.getItem("tosil_is_master"), localStorage.getItem("firebase_uid")].join("|");
     }
     function paintIfChanged() {
         if (document.hidden) return;
-        if (sig() === lastSig && (document.getElementById(ID) || !myStroller())) return;
+        if (sig() === lastSig && (document.getElementById(ID) || !owned().length)) return;
         paint();
     }
 
@@ -302,7 +251,7 @@
     window.refreshStrollerTrunk = paint;
 
     function boot() {
-        paint();                    // 타이머 없이 — index.html 에 박아 둔 자리에 바로 (예전 1.1초 뒤에 따로 붙어서 순서가 붙는 때에 따라 바뀌었다)
+        paint();                    // 타이머 없이 — index.html 에 박아 둔 자리에 바로
         setTimeout(paint, 2600);
         setInterval(paintIfChanged, 6000);
         ["pickMyStroller", "closeStrollerSheet", "switchStrollerTab"].forEach(function (n) {
@@ -318,19 +267,9 @@
     else boot();
 
     window.strollerTrunkDebug = function () {
-        var st = myStroller();
-        console.log("내 유모차:", st ? st.name : "안 고름");
-        console.log("접은 크기:", st ? st.foldedDims : "-");
-        console.log("고른 차:", myCar() || "없음");
-        console.log("판정:", myCar() ? fit(st, myCar()) : "-");
-        if (st) {
-            console.log("── 차종별 ──");
-            Object.keys(cars()).forEach(function (k) {
-                var r = fit(st, k);
-                if (r) console.log("   " + cars()[k].name.padEnd(12) +
-                    (r.kind === "ok" ? "✅ 들어감" : r.kind === "tight" ? "🟡 빠듯" : "🔴 어려움") +
-                    "  깊이 " + r.depthLeft + " / 높이 " + r.heightLeft);
-            });
-        }
+        var list = owned(), t = mine();
+        console.log("우리 유모차:", list.map(function (s) { return s.name + " " + s.foldedDims.join("×"); }).join(" · ") || "안 고름");
+        console.log("잰 트렁크:", part());
+        list.forEach(function (s) { console.log("판정:", s.name, t ? window.trunkFit(s.foldedDims, t) : "잰 값이 모자라요"); });
     };
 })();

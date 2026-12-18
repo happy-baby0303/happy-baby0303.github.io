@@ -2,38 +2,47 @@
 // 🗄️ 배냇함 DB (데이터 전담 파일 V13.6 - 링크 철통 방어 패치 및 최신화 완료)
 // ==========================================
 
-/* ⚠️ 트렁크 수치의 출처를 적어둔다. 나중에 고칠 사람을 위해서다.
-
-     vol (리터)
-       제조사가 공개하는 값이다. 10개 중 8개가 공식 제원과 맞았다.
-       틀린 둘을 고쳤다.
-         팰리세이드  1297 → 509   (1297 은 3열까지 접은 값이다.
-                                  다른 차는 전부 안 접은 값이라 기준이 달랐다)
-         캐스퍼       301 → 233   (2열을 밀면 늘어나지만 기본은 233 이다)
-
-     limitDepth / limitHeight (cm)
-       ⚠️ 제조사가 발표하지 않는다. 자동차 매체도 줄자로 직접 잰다.
-          탑라이더 기사에도 "트렁크의 길이도 줄자를 이용해 직접 측정했다" 고 나온다.
-
-          찾은 실측값 하나 — 오토뷰 쏘렌토: 세로 110cm · 높이 84cm
-          우리 값은 105 / 80 이다. 방향은 맞지만 정확하진 않다.
-
-          그래서 strollertrunk.js 는 이 값을 '추정치' 라고 화면에 밝히고,
-          부모가 직접 잰 값이 있으면 그걸 먼저 쓴다.
-          줄자 한 번이 우리 추정보다 정확하다. */
-
-const carDB = {
-    'ray': { name: '기아 레이', limitDepth: 35, limitHeight: 80, vol: 319 },
-    'casper': { name: '캐스퍼/모닝', limitDepth: 45, limitHeight: 70, vol: 233 },
-    'avante': { name: '아반떼(K3)', limitDepth: 100, limitHeight: 45, vol: 474 },
-    'sonata': { name: '쏘나타(K5)', limitDepth: 105, limitHeight: 48, vol: 510 },
-    'grandeur': { name: '그랜저/G80', limitDepth: 110, limitHeight: 50, vol: 480 },
-    'seltos': { name: '셀토스/코나', limitDepth: 80, limitHeight: 70, vol: 498 },
-    'qm6': { name: '르노 QM6', limitDepth: 95, limitHeight: 75, vol: 676 },
-    'sorento': { name: '쏘렌토/싼타페', limitDepth: 105, limitHeight: 80, vol: 705 },
-    'palisade': { name: '팰리세이드', limitDepth: 115, limitHeight: 85, vol: 509 },
-    'carnival': { name: '카니발(3열)', limitDepth: 30, limitHeight: 100, vol: 400 } // 3열 펴면 트렁크 극악임
+/* 278: 차종별 트렁크 치수(carDB)를 뺐다 — 줄자로 잰 우리 차 트렁크로만 계산한다.
+   ⚠️ limitDepth · limitHeight 는 제조사가 공개하지 않는 값이다. 손으로 넣은 추정값이었다
+      (오토뷰: 제조사는 용량(L)만 발표하고, 가로 · 세로 · 높이는 매체가 직접 잰다).
+   ⚠️ 그 추정값을 고르기 탭(가장 짧은 변 ↔ 깊이)과 PLUS(가장 긴 변 ↔ 깊이)가 서로 다르게 써서
+      360개 조합 중 154개가 엇갈렸다 — 캐스퍼 + 요요5 는 고르기 '들어가요' · PLUS '어려워요'.
+   ⚠️ 목록도 오래됐다 — 아반떼는 2026년 8월 신형(CN8 · VDA 479L) · QM6 는 2025년 11월 판매 종료.
+      같은 차도 연료마다 다르다 (쏘나타 가솔린 480L · LPG 360L, 제원표).
+   → 부모가 잰 깊이 · 폭 · 입구 높이(cm)로, 접은 유모차를 여섯 방향으로 돌려 보며 계산한다.
+     고르기 탭과 PLUS 가 이 함수 하나를 같이 쓴다 — 같은 유모차 · 같은 트렁크면 같은 답. */
+window.TRUNK_KEYS = { d: "tosil_trunk_depth", w: "tosil_trunk_width", h: "tosil_trunk_height" };
+window.TRUNK_SIDE = { d: "깊이", w: "폭", h: "입구 높이" };
+window.TRUNK_ROOM_CM = 5;      // 세 방향 모두 이만큼 이상 남으면 '들어갈 것 같아요', 덜 남으면 '빠듯해요'
+window.myTrunkPart = function () {
+    var out = {};
+    ["d", "w", "h"].forEach(function (k) {
+        var v = NaN;
+        try { v = parseFloat(localStorage.getItem(window.TRUNK_KEYS[k])); } catch (e) {}
+        out[k] = (isFinite(v) && v >= 20 && v <= 250) ? v : null;      // 20cm 아래 · 250cm 위는 잘못 잰 값
+    });
+    return out;
 };
+window.myTrunk = function () {
+    var t = window.myTrunkPart();
+    return (t.d && t.w && t.h) ? t : null;
+};
+window.trunkFit = function (dims, t) {
+    if (!Array.isArray(dims) || dims.length < 3 || !t || !(t.d > 0 && t.w > 0 && t.h > 0)) return null;
+    var P = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]], best = null;
+    P.forEach(function (p) {
+        var at = { d: dims[p[0]], w: dims[p[1]], h: dims[p[2]] };      // 유모차의 어느 변을 깊이 · 폭 · 높이 쪽으로
+        var left = { d: t.d - at.d, w: t.w - at.w, h: t.h - at.h };
+        var min = Math.min(left.d, left.w, left.h);
+        if (!best || min > best.min) best = { min: min, at: at, left: left };   // 가장 여유가 많은 방향
+    });
+    best.kind = best.min < 0 ? "no" : (best.min < window.TRUNK_ROOM_CM ? "tight" : "ok");
+    var bySlack = function (a, b) { return best.left[a] - best.left[b]; };     // 가장 모자라는 쪽 · 가장 빠듯한 쪽이 먼저
+    best.short = ["d", "w", "h"].filter(function (k) { return best.left[k] < 0; }).sort(bySlack);
+    best.near = ["d", "w", "h"].filter(function (k) { return best.left[k] >= 0 && best.left[k] < window.TRUNK_ROOM_CM; }).sort(bySlack);
+    return best;
+};
+window.trunkCm = function (v) { return Math.round(Math.abs(v) * 10) / 10; };
 
 /* ⚠️ 수수료를 받는 링크가 달린 화면이다.
       "최고" · "완벽" 같은 말은 근거를 대야 하는 표현이고,

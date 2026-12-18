@@ -38,7 +38,7 @@
     var SCOPES = {
         home: {
             doc: 'curator_home', base: 'tosil_curhome_base', baby: false,
-            keys: ['tosil_stroller_own', 'tosil_stroller_car', 'tosil_trunk_depth', 'tosil_stroller_limit']
+            keys: ['tosil_stroller_own', 'tosil_stroller_car', 'tosil_trunk_depth', 'tosil_trunk_width', 'tosil_trunk_height', 'tosil_stroller_limit']
         },
         baby: {
             doc: 'curator_state', base: 'tosil_curstate_base', baby: true,
