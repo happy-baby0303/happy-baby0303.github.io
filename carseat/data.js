@@ -161,6 +161,7 @@ const carseatData = [
     },
     {
         id: "cs14", brand: "스토케", name: "이지고 모듈러 X1 by 비세이프",
+        gone: "스토케가 단종 제품으로 올린 카시트예요. 이미 쓰시는 분을 위해 남겨 둬요",   // 279: 스토케 고객센터 'Discontinued products list' (2026-12 확인) · 지원 페이지에 ca. 2019 - ca. 2024
         age: ["newborn"], install: ["isofix_leg", "belt"], carSize: ["suv", "sedan", "carnival"],
         rotation: "no", safety: ["isize", "adac"], price: "high",
         bodySpec: "📏 40~75cm",

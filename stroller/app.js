@@ -241,7 +241,7 @@ const SEATFIT_HOW = {
     none:     ['bad',  '카시트를 못 얹어요'],
     unknown:  ['none', '제조사 자료가 없어요']
 };
-const SEATFIT_SEATS = [['cs12', '싸이벡스 클라우드 T'], ['cs14', '스토케 이지고 모듈러 X1']];
+const SEATFIT_SEATS = [['cs12', '싸이벡스 클라우드 T'], ['cs14', '이지고 모듈러 X1 (단종)']];   // 279: X1 은 스토케 단종 제품 목록에 있다
 const SEATFIT_V = { y: ['good', '맞아요'], eu: ['warn', '유럽판만'], direct: ['good', '어댑터 없이'], n: ['bad', '목록에 없음'] };
 function renderSeatFit(item) {
     const f = item.seatfit || { how: 'unknown' };

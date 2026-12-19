@@ -216,7 +216,8 @@ function generateReportHTML(item) {
            </div>` : '';
 
     // 구매 버튼. '최저가' 는 입증할 수 없는 말이라 쓰지 않는다.
-    let purchaseBtn = item.purchasePlatform === 'coupang' 
+    /* 279: 단종된 카시트(item.gone)는 사러 가는 단추를 달지 않는다 — '공식 스토어에서 보기' 가 안 파는 제품의 첫 화면으로 갔다 */
+    let purchaseBtn = item.gone ? '' : item.purchasePlatform === 'coupang' 
         ? `<div style="margin-top: 24px;">
                <a href="${buyUrl}" target="_blank" rel="noopener" class="buy-btn shop" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 0; background: #4A413C; color: #FFF; border: 1px solid #4A413C; box-shadow: 0 4px 14px rgba(0,0,0,0.1); font-size: 15px; padding: 18px 0; border-radius: 14px; font-weight: 900; text-decoration: none; transition: 0.2s;">
                    가격 비교해 보기${CS_CHEVRON}
@@ -243,6 +244,7 @@ function generateReportHTML(item) {
                     <div style="font-size:22px; font-weight:900; letter-spacing:-0.5px; color:#4A413C; word-break:keep-all; line-height:1.4;">
                         <span style="color:#A3958A; font-weight:800;">${item.brand}</span> ${item.name}
                     </div>
+                    ${item.gone ? `<div class="cs-gone-note">${item.gone}</div>` : ''}
                     ${photoLinkHtml(item.brand + ' ' + item.name + ' 카시트')}
                 </div>
                 
@@ -352,7 +354,8 @@ function runCarseatEngine() {
         return { ...item, matchRate: score, matchReasons: reasons };
     }).filter(Boolean);
 
-    if (isFilterActive) processedData.sort((a, b) => b.matchRate - a.matchRate);
+    /* 279: 단종된 카시트(item.gone)는 점수와 상관없이 맨 뒤로 — 맞는 조건은 그대로 맞다고 말하고, 단종은 이름 밑에 적는다 */
+    if (isFilterActive) processedData.sort((a, b) => ((a.gone ? 1 : 0) - (b.gone ? 1 : 0)) || (b.matchRate - a.matchRate));
 
     if (processedData.length === 0 || (isFilterActive && processedData[0].matchRate < 50)) {
         resultArea.innerHTML = `<div class="premium-empty-state"><div class="empty-text"><b>고르신 조건을 다 맞추는 카시트가 없어요</b><span>장착 방식이나 인증 조건을 하나 풀어보세요.</span></div><button onclick="resetFilters()" style="margin-top:16px; padding:13px 22px; background:#4A413C; color:#FFF; border:none; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer;">조건 지우기</button></div>`;
