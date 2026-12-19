@@ -129,7 +129,8 @@
         /* ⚠️ 글자가 조금만 겹쳐도 '해본 재료' 로 쳤다. '배추' 를 해봤으면 '배' 를,
               '찹쌀' 을 해봤으면 '쌀' 을 영영 안 권했다. 이름을 다듬어 같은 것만 같다고 본다.
               ('소고기 안심' → 소고기 · '노른자' → 달걀 노른자 는 해본 것으로 친다) */
-        var nz = function (s) { return String(s || "").replace(/\([^)]*\)/g, "").replace(/\s+/g, ""); };
+        /* 283: '계란' 으로 적은 것도 '달걀' 로 본다 (이 목록은 '달걀') */
+        var nz = function (s) { return String(s || "").replace(/\([^)]*\)/g, "").replace(/\s+/g, "").replace(/계란/g, "달걀"); };
         var keys = Object.keys(pass).concat(Object.keys(fail)).map(nz);
         var known = function (n) {
             var t = nz(n);
@@ -143,8 +144,12 @@
             return false;
         };
 
+        /* 283: 반응이 있었던 재료와 같은 무리는 권하지 않는다 — 흰자에 반응이 있었는데 '달걀' 을,
+                대구살에 반응이 있었는데 '가자미' 를 권했다 (shared/foodfamily.js) */
+        var failNames = Object.keys(fail), FF = window.FoodFamily;
         var pool = ORDER.filter(function (x) {
             if (known(x.n)) return false;
+            if (FF && failNames.length && FF.hit(x.n, failNames, function () { return false; })) return false;
             if (m !== null && m + 1 < x.m) return false;      // 아직 이른 것
             return true;
         });

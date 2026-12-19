@@ -510,6 +510,13 @@ function runFoodEngine() {
         return;
     }
 
+    /* 283: 달력에 '반응 있었어요' 로 적은 재료가 든 레시피는 뺀다 — 같은 무리까지 (shared/foodfamily.js).
+            재료 기록을 반응으로 바꿀 때 '레시피 추천에서 빠져요' 라고 해 놓고 레시피 탭은 빼지 않았다 */
+    const FF = window.FoodFamily || null;
+    const failedFoods = FF ? FF.failed() : [];
+    const cutBy = [];
+    let failedCut = 0;
+
     let filtered = babyFoodData.filter(item => {
         if (item.age !== age) return false;
         if (goal !== 'all' && item.goal !== goal) return false;
@@ -598,6 +605,14 @@ function runFoodEngine() {
             if (!hasAllFridgeItems) return false;
         }
 
+        if (failedFoods.length) {
+            const hitName = FF.hit(item.name + " " + item.ingredients, failedFoods, (t, w) => foodHas(t, w, foodNameOwner(w)));
+            if (hitName) {
+                failedCut++;
+                if (cutBy.indexOf(hitName) === -1) cutBy.push(hitName);
+                return false;
+            }
+        }
         return true;
     });
 
@@ -632,6 +647,7 @@ function runFoodEngine() {
                <button onclick="window.Fridge.fromTerms()" style="margin-top:14px; padding:12px 18px; border:none; border-radius:12px; background:#4A413C; color:#FFF; font-size:14px; font-weight:800; cursor:pointer;">적은 재료 냉장고에 담기</button>` +
                (other ? `<button onclick="document.getElementById('food-age').value='${other.age}'; runFoodEngine();" style="margin-top:8px; padding:11px 18px; border:1px solid #DCD3C8; border-radius:12px; background:#FFF; color:#7A6F68; font-size:13.5px; font-weight:800; cursor:pointer;">${STAGE_KO[other.age]} 레시피 ${other.n}개 보기</button>` : '') +
                `</div>`;
+            foodFailedNote(resultArea, cutBy, failedCut);
             return;
         }
         resultArea.innerHTML = other
@@ -666,7 +682,17 @@ function runFoodEngine() {
         resultArea.innerHTML = htmlOutput;
         foodScrollToFilter();
     }
+    foodFailedNote(resultArea, cutBy, failedCut);   // 283
 } // <-- runFoodEngine() 함수가 끝나는 닫는 괄호
+
+/* 283: 반응이 있었던 재료 때문에 뺀 레시피가 있으면 — 왜 안 보이는지 한 줄 */
+function foodFailedNote(box, names, n) {
+    if (!box || !n || !names.length) return;
+    const shown = names.slice(0, 2).map(foodEsc).join('·') + (names.length > 2 ? ` 외 ${names.length - 2}가지` : '');
+    box.insertAdjacentHTML('afterbegin',
+        `<div class="food-failed-note" style="font-size:12px; font-weight:600; color:#8A7F76; line-height:1.6; word-break:keep-all; margin:0 2px 12px;">` +
+        `반응이 있었던 재료(<b>${shown}</b>)가 든 레시피 ${n}개는 뺐어요.</div>`);
+}
 
 /* ⚠️ 무조건 스크롤하면 안 된다.
       탭을 누를 때도 runFoodEngine 이 다시 돌아서,
@@ -1740,6 +1766,17 @@ function calcReverseFood() {
 window.currentWeeklyPlan = [];
 window.availableRecipePool = [];
 
+/* 283: 식단 레시피에 이 큰 알레르기 재료가 들었나 — 달걀 · 땅콩은 이름이 달라도 (계란 · 달걀 · 노른자 / 땅콩버터 · 땅콩가루).
+        우유 · 생선처럼 여러 음식을 묶은 건 글자 그대로만 본다 (치즈를 먹여 봤는데 '우유' 때문에 치즈 레시피까지 막지 않게) */
+function planHas(r, u) {
+    const t = r.name + ' ' + r.ingredients;
+    if (t.indexOf(u) > -1) return true;
+    const re = window.FoodFamily ? window.FoodFamily.oneFood(u) : null;
+    return !!(re && re.test(t));
+}
+/* 화면에 보일 이름 — 다음 재료 카드 · 재료 카드가 '달걀' 이라 맞춘다 */
+function planShow(u) { return u === '계란' ? '달걀' : u; }
+
 window.generatePremiumMealPlan = function() {
     const inventory = JSON.parse(localStorage.getItem('tosil_open_records')) || []; 
     const calendarData = JSON.parse(localStorage.getItem('tosil_food_calendar')) || {}; 
@@ -1750,30 +1787,51 @@ window.generatePremiumMealPlan = function() {
 
     const bannedFoods = allergyData.filter(r => (r.type === 'test' || (r.ingredient && !r.menu)) && r.status === 'fail').map(r => r.ingredient); 
     const safeFoods = allergyData.filter(r => (r.type === 'test' || (r.ingredient && !r.menu)) && r.status === 'pass').map(r => r.ingredient);
+    /* 283: 이름이 달라도 같은 재료 (shared/foodfamily.js).
+            다음 재료 카드는 '달걀' 로 적는데 여기선 '계란' 글자로만 찾았다 — 달걀을 먹여 봤어도 계란 테스트를 또 넣었고,
+            '달걀' 에 반응이 있었던 아기에게 '계란' 이 든 레시피로 테스트를 넣을 수 있었다.
+            반응이 있었던 재료는 무리째(노른자 → 달걀 · 흰자 · 메추리알, 대구살 → 다른 생선) 빼고, 먹여 본 건 같은 것만 더한다 */
+    const FF = window.FoodFamily || null;
+    if (FF) {
+        FF.keysOf(bannedFoods).forEach(k => { if (bannedFoods.indexOf(k) === -1) bannedFoods.push(k); });
+        FF.widen(safeFoods).forEach(k => { if (safeFoods.indexOf(k) === -1) safeFoods.push(k); });
+    }
+    const isBanned = (r) => FF ? !!FF.hit(r.name + ' ' + r.ingredients, bannedFoods)
+                               : bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b));
 
-    // 💡 [니치 디테일 1] 알레르기 유발 9대 위험 재료 중, 아직 '무사통과(pass)' 기록이 없는 미지의 재료들 추출!
+    // 알레르기가 잘 생기는 재료 중 아직 먹여 본 기록이 없는 것 (반응이 있었던 것도 뺀다)
     const dangerIngredients = ['계란', '밀가루', '치즈', '우유', '땅콩', '새우', '생선', '두부', '대두'];
     const untestedDangers = dangerIngredients.filter(f => !bannedFoods.includes(f) && !safeFoods.includes(f));
-    const newTestFood = untestedDangers.length > 0 ? untestedDangers[0] : null;
+    window.currentPlanUntested = untestedDangers;   // 283: 카드의 '처음' 표시가 쓴다
+    /* 283: 테스트할 큰 알레르기 재료와 메뉴 — 아직 안 먹여 본 것 중, 그 재료 하나만 새로 드는 메뉴가 있는 것부터.
+            예전엔 계란과 밀가루가 같이 든 메뉴로 '계란 테스트' 를 할 수 있었다. 반응이 와도 뭐 때문인지 모른다 */
+    const testPick = (function () {
+        const pool = babyFoodData.filter(r => r.age === currentAge && !isBanned(r));
+        for (const u of untestedDangers) {
+            const r = pool.find(x => planHas(x, u) && !untestedDangers.some(v => v !== u && planHas(x, v)));
+            if (r) return { food: u, recipe: r };
+        }
+        return null;
+    })();
 
     const urgentFoods = inventory.filter(item => {
         if (!item.openDate || !item.limitDays) return false;
         const [y, m, d] = item.openDate.split('-');
         const passedDays = Math.floor((new Date().getTime() - new Date(y, m - 1, d).getTime()) / (1000 * 60 * 60 * 24));
         const daysLeft = item.limitDays - passedDays;
-        return daysLeft <= 2 && daysLeft >= 0 && !bannedFoods.includes(item.name || "");
+        return daysLeft <= 2 && daysLeft >= 0 && !(FF ? FF.hit(item.name || "", bannedFoods, (t, n) => t === n) : bannedFoods.includes(item.name || ""));
     }).map(item => item.name);
 
-    // 💡 [니치 디테일 2] "진짜 완벽하게 안전한" 레시피만 걸러내기 (bannedFoods + untestedDangers 모두 차단!!)
+    // 반응이 있었던 재료(같은 무리까지) · 아직 안 먹여 본 큰 알레르기 재료가 든 레시피는 뺀다
     let safeValidRecipes = babyFoodData.filter(r => {
         if (r.age !== currentAge) return false; // 월령 필터
-        if (bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b))) return false; // 알레르기 발생 재료 차단
-        if (untestedDangers.some(u => r.name.includes(u) || r.ingredients.includes(u))) return false; // 아직 안 먹어본 위험재료 철벽 차단
+        if (isBanned(r)) return false;           // 반응이 있었던 재료
+        if (untestedDangers.some(u => planHas(r, u))) return false; // 아직 안 먹여 본 큰 알레르기 재료
         return true;
     });
 
-    // 만약 너무 빡빡해서 레시피가 안 나오면 알레르기 발생 재료만 뺀 걸로 폴백
-    if (safeValidRecipes.length === 0) safeValidRecipes = babyFoodData.filter(r => r.age === currentAge && !bannedFoods.some(b => r.name.includes(b)));
+    // 그래도 하나도 없으면 반응이 있었던 재료만 뺀 것으로 (283: 예전엔 이름만 봐서 재료에 든 건 새어 나왔다)
+    if (safeValidRecipes.length === 0) safeValidRecipes = babyFoodData.filter(r => r.age === currentAge && !isBanned(r));
     
     window.availableRecipePool = [...safeValidRecipes];
 
@@ -1852,16 +1910,19 @@ window.generatePremiumMealPlan = function() {
          .trim()
     ).filter(n => n && !SKIP_ING.some(s => n.indexOf(s) > -1));
 
-    const newOnes = (r) => ingNames(r).filter(n =>
-        !safeFoods.some(s => n.indexOf(s) > -1 || s.indexOf(n) > -1));
+    /* 283: '계란 노른자' 와 '달걀 노른자' 는 같은 것 (먹여 본 재료 칩 · 다음 재료 카드는 '달걀') */
+    const eggName = (s) => String(s).replace(/계란/g, '달걀');
+    const newOnes = (r) => ingNames(r).filter(n => {
+        const a = eggName(n);
+        return !safeFoods.some(s => { const b = eggName(s); return a.indexOf(b) > -1 || b.indexOf(a) > -1; });
+    });
 
     if (needBlocks) {
         let pool = recipePool;
         if (!pool.length) {
             const stage = (currentAge === 'early' || currentAge === 'mid') ? currentAge
                         : (babyMonths !== null && babyMonths < 7 ? 'early' : 'mid');
-            pool = babyFoodData.filter(r => r.age === stage
-                && !bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b)));
+            pool = babyFoodData.filter(r => r.age === stage && !isBanned(r));
         }
         /* 냉장고가 있으면 이 순서로 (없으면 예전처럼 새 재료가 적은 순)
              0 먹어 본 재료만 · 냉장고 재료로   1 새 재료 하나 · 그 새 재료가 냉장고에 있다 (사흘 덩어리로 들인다)
@@ -1914,14 +1975,13 @@ window.generatePremiumMealPlan = function() {
         // 💡 새 테스트 날짜(수요일)에는 "전체 DB"에서 테스트 재료가 들어간 레시피를 찾음
                 // 새 재료는 사흘을 지켜봐야 한다. 수·목·금 같은 것으로 이어 붙인다.
         // 이틀 뒤에 반응이 오는 경우가 있어서, 중간에 다른 새 재료가 끼면 원인을 못 찾는다.
-        if (!dailyMenu.recipe && index >= 2 && index <= 4 && newTestFood) { 
-            let testPool = babyFoodData.filter(r => r.age === currentAge && !bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b)));
-            let found = testPool.find(r => r.name.includes(newTestFood) || r.ingredients.includes(newTestFood));
+        if (!dailyMenu.recipe && index >= 2 && index <= 4 && testPick) { 
+            let found = testPick.recipe;
                         if (found) { 
                 dailyMenu.recipe = found; 
                 // ⚠️ type 은 건드리지 않는다. 카드 색을 정하는 조건이 이 글자를 그대로 본다.
                 dailyMenu.type = '새 알레르기 테스트';
-                dailyMenu.testStage = (index === 2) ? '첫날 · ' + newTestFood
+                dailyMenu.testStage = (index === 2) ? '첫날 · ' + planShow(testPick.food)
                                     : (index === 3) ? '2일째 · 지켜보기'
                                                     : '3일째 · 마지막';
             }
@@ -2124,15 +2184,14 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
         else if (day.recipe.goal === 'weight') goalBadge = '<span style="color:#059669; font-weight:900; font-size:11.5px;">#든든</span>';
 
         let allergenBadge = '';
-        const dangerIngredients = ['계란', '밀가루', '치즈', '우유', '땅콩', '새우', '생선', '두부', '대두'];
-        let foundAllergens = dangerIngredients.filter(a => day.recipe.ingredients.includes(a));
-        
-        // 💡 [디테일 2] 테스트 날짜일 때는 요일 옆 뱃지를 아예 안 띄웁니다! (중복 제거)
+        /* 283: 아직 안 먹여 본 큰 알레르기 재료가 든 메뉴에만 붙인다. 이미 먹여 본 달걀에 '⚠️계란주의' 가 붙으면
+                '탈 없이 넘어간 달걀은 꾸준히 주세요' 와 어긋난다. 테스트 날은 카드 줄에 이미 적혀 있어서 안 붙인다 */
+        const foundAllergens = (window.currentPlanUntested || []).filter(a => planHas(day.recipe, a)).map(planShow);
         if(foundAllergens.length > 0 && !day.type.includes('테스트')) {
             allergenBadge = `
                 <span onclick="event.stopPropagation(); showAllergyInfo('${foundAllergens[0]}')" 
                       style="display:inline-block; color:#D32F2F; background:#FFF0F1; border:1px solid #FECACA; padding:3px 8px; border-radius:8px; font-size:10px; font-weight:900; cursor:pointer; vertical-align: middle;">
-                    ⚠️${foundAllergens[0]}주의
+                    ${foundAllergens[0]} 처음
                 </span>`;
         }
 

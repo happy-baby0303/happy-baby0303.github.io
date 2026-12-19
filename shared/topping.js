@@ -203,7 +203,11 @@
 
         function warnHTML(r) {
             var n = clean(r.n);
-            return n && t.fail[n] ? '<div class="tp-warn">' + esc(josa(n, '은', '는')) + ' 전에 알레르기 반응이 있었던 재료예요. 먹이기 전에 한 번 더 확인해 주세요.</div>' : '';
+            if (!n) return '';
+            if (t.fail[n]) return '<div class="tp-warn">' + esc(josa(n, '은', '는')) + ' 전에 알레르기 반응이 있었던 재료예요. 먹이기 전에 한 번 더 확인해 주세요.</div>';
+            /* 283: 이름이 달라도 같은 무리 — '달걀' 에 반응이 있었는데 '노른자' 를 적으면 아무 말이 없었다 (shared/foodfamily.js) */
+            var FF = window.FoodFamily, same = FF ? FF.hit(n, Object.keys(t.fail), function () { return false; }) : null;
+            return same ? '<div class="tp-warn">전에 ' + esc(same) + '에 알레르기 반응이 있었어요. ' + esc(josa(n, '은', '는')) + ' 같은 종류라 먹이기 전에 한 번 더 확인해 주세요.</div>' : '';
         }
         function rowHTML(r, i) {
             return '<div class="tp-row" data-i="' + i + '">' +

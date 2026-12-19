@@ -291,29 +291,9 @@
        필요할 때만 펼쳐지게 한다.
        ---------------------------------------------------------- */
 
-    var BASICS = [
-        ["1", "재료 손질", "소고기는 <b>찬물에 20분</b>쯤 담가 핏물을 빼요. 채소는 질긴 줄기·씨·껍질을 도려내고 이파리나 과육만 쓰세요."],
-        ["2", "익혀서 곱게 갈기", "고기는 푹 삶고 <b>삶은 물은 버리지 마세요.</b> 그게 육수예요. 채소는 1분 데치거나 쪄요."],
-        ["3", "⭐ 찬물에 가루를 먼저", "여기가 제일 많이 실패해요. <b>뜨거운 물에 쌀가루를 넣으면 수제비처럼 떡져요.</b> 다 식은 물에 넣고 덩어리 없이 풀어주세요."],
-        ["4", "센 불 → 끓으면 약불 5~7분", "파르르 끓어오르면 <b>곧바로 제일 약한 불</b>로. 주걱으로 바닥을 긁듯이 계속 저어주세요."],
-        ["5", "고운 체에 거르기", "초기에는 <b>필수</b>예요. 곱게 갈아도 목에 걸리는 조각이 남아요."],
-        ["6", "식혀서 소분", "한 김 식으면 나눠 담아 <b>2시간 안에</b> 냉장·냉동하세요. 냉장은 고기가 들었으면 <b>하루</b>, 곡류·채소만이면 <b>이틀</b>. 냉동은 <b>한 달</b>을 넘기지 마세요."]   /* 282: '냉장 2일' — 고기가 든 건 하루 (일리노이대 확장교육 · 미국 농무부 기준) */
-    ];
-
-    function basicsBody() {
-        return BASICS.map(function (s) {
-            return '<div style="display:flex; gap:11px; padding:13px 0; border-bottom:1px solid #F6F2EC;">' +
-                '<div style="width:24px; height:24px; flex-shrink:0; border-radius:50%; ' +
-                    'background:' + (s[0] === "3" ? "var(--fg-gold)" : BLUE) + '; color:#FFFFFF; ' +
-                    'display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">' +
-                    s[0] + '</div>' +
-                '<div style="flex:1; min-width:0;">' +
-                    '<div style="font-size:13.5px; font-weight:900; color:' + DARK + '; margin-bottom:4px;">' + s[1] + '</div>' +
-                    '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' + s[2] + '</div>' +
-                '</div>' +
-            '</div>';
-        }).join("");
-    }
+    /* 283: 여기 있던 '만들기 기본' 여섯 칸(BASICS · basicsBody)은 빌드 232 에서 화면을 둘로 나눌 때 빠진 뒤
+            어디에서도 그리지 않았다 (282 에서 고친 보관 문구도 화면에 안 나왔다). 걷어내고,
+            보관 한 줄은 몇 끼 분량을 계산해 주는 '미음 만들기' 카드 끝으로 옮겼다 (mixCard). */
 
     function signBody() {
         return '<div style="background:#FFF2F2; border:1px solid #FCA5A5; border-radius:12px; padding:14px; margin-bottom:9px;">' +
@@ -513,6 +493,11 @@
                 (t.id === 'spoon'
                     ? '숟가락이 크든 작든 상관없어요. <b>같은 숟가락으로 가루 1 : 물 12</b>만 지키면 돼요.'
                     : '쌀가루는 <b>밥숟가락으로 깎아서</b> 뜨세요. 숟가락이 더 크거나 작으면 물 양도 달라져요.') + '</div>' +
+
+            /* 283: 몇 끼 분량을 만들면 남는 걸 어떻게 두는지가 바로 다음 질문이다.
+                    익힌 곡류는 냉장 이틀 · 냉동 한 달 (일리노이대 확장교육), 상하기 쉬운 음식은 2시간 안에 냉장 (FDA) */
+            '<div style="font-size:11.5px; font-weight:700; color:' + GRAY + '; line-height:1.7; word-break:keep-all; margin-top:12px;">' +
+                '남은 미음은 한 김 식혀 <b>2시간 안에</b> 냉장·냉동하세요. 냉장은 <b>이틀</b>, 냉동은 <b>한 달</b> 안에 먹여요.</div>' +
 
         '</div>';
     }

@@ -319,10 +319,12 @@
             var stage = document.getElementById("food-age");
             var age = stage ? stage.value : null;
             var passed = passedNames();
+            var bad = window.FoodFamily ? window.FoodFamily.failed() : [];   // 283: 반응이 있었던 재료 (같은 무리까지)
             (babyFoodData || []).forEach(function (r, i) {
                 if (age && age !== "all" && r.age !== age) return;
                 if (exclude.indexOf(r.name) > -1) return;
                 if (String(r.ingredients).indexOf(name) === -1) return;
+                if (bad.length && window.FoodFamily.hit(r.name + " " + r.ingredients, bad)) return;   // 283: 반응 재료가 든 건 권하지 않는다
                 cand.push({ name: r.name, n: newCount(r, passed), seen: (shown || []).indexOf(r.name) > -1, i: i });
             });
         } catch (e) {}
