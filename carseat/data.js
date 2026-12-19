@@ -22,7 +22,8 @@
        지지대(레그)가 아니다. 그래서 카니발 · 3열을 고르면 레그형이라고 깎이던 점수도 맞지 않았다.
      · 다이치 블리바 360 — '친환경 밤부 모달 소재' 를 뒷받침하는 자료가 없다.
        판매처 상품정보에 적힌 건 지지대(서포트 레그)와 옆면 보호 패드다.
-   reportUrl 이 있으면 카드의 'ADAC 시험 결과' 가 검색 대신 ADAC 원문으로 간다. */
+   reportUrl 이 있으면 카드의 'ADAC 시험 결과' 가 검색 대신 ADAC 원문으로 간다.
+   빌드 280 — carSize · compactOk 는 점수에 쓰지 않는다 (확인한 자료가 아니었다). 차 크기를 고르면 확인할 곳만 알려 준다 (app.js CAR_NOTE). */
 const carseatData = [
     // --------------------------------------------------------
     // 온라인에서 흔히 사는 제품 — 앱은 가격비교(네이버 쇼핑)만 잇는다. 예전 쿠팡 파트너스 링크(linkUrl)는 비웠다
@@ -55,7 +56,7 @@ const carseatData = [
         rotation: "yes", safety: ["kc"], price: "low", // 국내 KC 인증
         bodySpec: "📏 신생아~160cm / ⚖️ 체중: ~36kg",
         specs: { adacScore: "미참여 · KC 인증", reboundStopper: "락킹벨트 (안전벨트로도 장착)" },
-        desc: "ISOFIX가 없는 구형 차량에도 안전벨트로 달 수 있어요. 탑테더 방식이라 카니발이나 팰리세이드 3열에도 설치하기 좋아요.",
+        desc: "ISOFIX가 없는 차에도 안전벨트로 달 수 있어요. 바닥 지지대 없이 탑테더(끈)로 고정해요.",   // 280: '카니발이나 팰리세이드 3열에도 좋아요' — 확인한 자료가 없다
         purchasePlatform: "coupang", linkUrl: "", searchKeyword: "폴레드 올에이지 360" 
     },
     {
@@ -65,7 +66,7 @@ const carseatData = [
         bodySpec: "📏 76~150cm / ⚖️ 15개월~12세",
         specs: { adacScore: "2.5 (좋음)", reboundStopper: "V-Tether (탑테더)" },   // ADAC 2024-10: 76~105cm ISOFIX + 탑테더, 100~150cm 차 안전벨트
         reportUrl: "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/britax-roemer/britax-roemer-versafix-id-865/",
-        desc: "바닥 지지대(레그)가 없는 탑테더 방식이라, 바닥에 수납함이 있는 카니발이나 대형 SUV 뒷좌석에 맞아요.",
+        desc: "바닥 지지대(레그) 없이 탑테더(끈)로 고정해서, 뒷좌석 바닥에 수납함이 있는 자리에도 달 수 있어요.",
         purchasePlatform: "coupang", linkUrl: "", searchKeyword: "브라이텍스 베르사픽스"
     },
     {

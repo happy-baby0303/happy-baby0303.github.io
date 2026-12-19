@@ -367,7 +367,7 @@
                     '\u2600\uFE0F 여름이에요 \u00b7 쿨시트는 순정부터</div>' +
                 '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                     'word-break:keep-all;">' +
-                    '두꺼운 패드는 겨울 패딩과 <b>같은 이유로</b> 하네스를 헐겁게 만들어요. ' +
+                    '카시트와 같이 오지 않은 두꺼운 패드는 겨울 외투처럼 <b>하네스를 헐겁게 만들 수 있어요.</b> ' +
                     '아래 <b>쿨시트 사기 전에</b> 카드를 먼저 보세요. ' +
                     '<a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" ' +
                     'target="_blank" rel="noopener" style="color:#6A61CE; font-weight:800;">' +
@@ -425,7 +425,7 @@
             '<div style="margin-top:5px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.75; word-break:keep-all;">' +
                 (leftCm > 0 ? '키 상한까지 <b>' + leftCm + 'cm</b> 남았어요. ' : '') +
-                '그다음은 <b>주니어 카시트</b>이고, 한 번 사면 대개 <b>만 12세까지</b> 써요.' +
+                '그다음은 <b>주니어 카시트</b>예요. 언제까지 쓰는지는 제품마다 <b>키 기준</b>으로 적혀 있어요.' +
                 (v ? '' : '<br><span style="color:' + GRAY + ';">키를 한 번 더 재서 적어주시면 ' +
                           '<b>몇 개월 뒤인지</b>까지 알려드릴게요.</span>') +
             '</div>' +
@@ -453,8 +453,8 @@
     var INSTALL_NOTE = {
         isofix_leg: {
             name: "ISOFIX + 바닥 기둥 (서포트 레그)",
-            warn: "새 차 뒷좌석 <b>바닥에 수납함이 있으면 기둥을 쓰면 안 돼요.</b> " +
-                  "뚜껑이 부서지면서 카시트가 내려앉아요. 카니발\u00b7팰리세이드 같은 차가 그래요."
+            warn: "새 차 뒷좌석 <b>바닥에 수납함이 있으면 뚜껑 위에 기둥을 세우지 마세요.</b> " +
+                  "큰 충돌 때 뚜껑이 부서질 수 있다고 차 \u00b7 카시트 설명서에 나와요."
         },
         isofix_tether: {
             name: "ISOFIX + 탑테더",
@@ -468,8 +468,8 @@
         },
         belt: {
             name: "안전벨트 고정",
-            warn: "새 차에 <b>ISOFIX 고리가 있으면</b> 그쪽이 더 단단해요. " +
-                  "등받이와 방석 사이를 손으로 더듬어 쇠고리가 잡히는지 보세요."
+            warn: "새 차에 <b>ISOFIX 고리가 있는지</b> 보세요. " +
+                  "등받이와 방석 사이를 손으로 더듬으면 쇠고리가 잡혀요. 있으면 ISOFIX로 다는 카시트도 고를 수 있어요."
         }
     };
 
@@ -635,7 +635,7 @@
                                      v.toFixed(1) + 'cm씩 자라고 계세요)</span>';
                           })()) +
                     '<br>몸무게가 남아도 <b>키가 먼저 차면 바꿔야 해요.</b> ' +
-                    '머리 윗부분이 등받이 위로 2.5cm 안쪽까지 오면 그때예요.</div>';
+                    '머리 위치 기준이 따로 있는 제품도 있으니 <b>설명서</b>를 같이 보세요.</div>';
         } else if (h && !autoMax) {
             out += '<div style="font-size:12px; font-weight:600; color:' + GRAY + '; line-height:1.7; ' +
                 'word-break:keep-all;">이 제품은 키 기준이 안 적혀 있어요. ' +
@@ -678,12 +678,12 @@
                 rleft > 0 ? rleft + "cm 남음" : "상한을 넘었어요",
                 rleft > 0
                     ? "<b>더 오래 뒤를 볼수록 안전해요.</b> 다리가 접히는 건 문제가 안 돼요."
-                    : "이제 앞보기로 돌리셔도 되는 키예요. 그래도 서두르실 필요는 없어요.",
+                    : "<b>뒤보기 키 한계를 넘었어요.</b> 앞보기로 바꾸거나, 뒤보기 한계가 더 높은 카시트로 바꾸세요.",
                 rleft > 0 ? GREEN : GOLD);
         } else if (m !== null && m < 15) {
             out += row("앞보기 전환",
                 (15 - m) + "개월 남음",
-                "15개월 전에는 반드시 뒤보기예요. 그리고 <b>15개월은 최소한이지 권장이 아니에요.</b> " +
+                "i-Size 카시트는 15개월 전에는 앞보기를 할 수 없어요. 그 뒤에도 <b>키 · 몸무게 한계까지 뒤보기</b>로 두라고 미국소아과학회가 권해요. " +
                 "위에 뒤보기 상한 키를 적어주시면 더 정확히 세어드려요.",
                 RED);
         }
@@ -699,10 +699,10 @@
         out += row("어깨끈 높이 확인",
             hd === null ? "아직 안 적음" : hd + "일 전",
             (hd === null
-                ? "아이가 크면 어깨끈을 다시 맞춰야 하는데, 대부분 그냥 써요. 맞추신 날을 눌러두세요."
+                ? "아이가 크면 어깨끈을 다시 맞춰야 해요. 맞추신 날을 눌러두세요."
                 : (grew !== null && grew > 0 ? "그동안 <b>" + grew + "cm</b> 자랐어요. " : "") +
                   (hd >= HARNESS_DAYS
-                      ? "<b>한 번 보실 때가 됐어요.</b> 뒤보기는 어깨보다 아래, 앞보기는 어깨 높이나 그 위예요."
+                      ? "<b>한 번 보실 때가 됐어요.</b> 뒤보기는 어깨와 같거나 조금 아래, 앞보기는 어깨와 같거나 조금 위예요."
                       : "다음에 볼 때는 " + (HARNESS_DAYS - hd) + "일쯤 뒤예요.")),
             hd !== null && hd >= HARNESS_DAYS ? GOLD : "#7A6F68");
 
@@ -714,7 +714,7 @@
             out += row("유효기간",
                 dleft > 0 ? "D-" + dleft : "지났어요",
                 dleft > 0
-                    ? "플라스틱이 삭아요. <b>중고로 넘기실 때도 이 날짜를 알려주세요.</b>"
+                    ? "<b>중고로 넘기실 때도 이 날짜를 알려주세요.</b>"
                     : "<b>만료된 카시트는 쓰지 마시고 중고로 팔지도 마세요.</b>",
                 dleft > 180 ? "#7A6F68" : RED);
         }
@@ -769,14 +769,14 @@
             '<div style="background:#FFF2F2; border:1px solid #FCA5A5; border-radius:14px; ' +
                 'padding:15px 16px; margin:-16px 0 12px; font-size:13px; font-weight:600; ' +
                 'color:#7A6F68; line-height:1.8; word-break:keep-all;">' +
-                '\u26A0\uFE0F <b>두꺼운 패드는 하네스를 헐겁게 만들어요.</b> ' +
-                '충돌 순간 그 두께가 눌리면서 끈에 여유가 생겨요. ' +
-                '패딩을 벗기고 태우라는 것과 <b>같은 이유</b>예요.</div>' +
+                '\u26A0\uFE0F <b>카시트와 같이 오지 않은 용품은 그 카시트와 함께 충돌 시험을 거치지 않았어요.</b> ' +
+                '두꺼운 패드는 충돌 때 눌려서 하네스에 여유가 생길 수 있어요. ' +
+                '두꺼운 외투를 벗기고 태우라는 것과 <b>같은 이유</b>예요.</div>' +
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                 'word-break:keep-all; margin-bottom:12px;">' +
                 '\u2705 <b>' + (brand ? esc(brand) + ' 순정' : '먼저 순정') + '부터 찾아보세요.</b> ' +
-                '제조사가 만든 건 두께와 버클 구멍 위치를 맞춰서 내요.</div>' +
+                '그 카시트 제조사가 낸 용품은 그 카시트에 쓰라고 나온 거예요.</div>' +
 
             '<a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" ' +
                 'target="_blank" rel="noopener" style="display:block; text-align:center; padding:13px; ' +
@@ -793,7 +793,7 @@
                 '\u2462 어깨끈 구멍 위치가 <b>원래 자리와 같나</b>' +
             '</div>' +
             '<div style="margin-top:11px; font-size:12px; font-weight:800; color:' + RED + '; ' +
-                'line-height:1.7;">하나라도 아니면 반품하세요. 아까워하지 마시고요.</div>' +
+                'line-height:1.7;">하나라도 아니면 쓰지 마세요.</div>' +
         '</div>';
     }
 
@@ -807,16 +807,15 @@
                     '\uD83D\uDEA8 운전 중에는 먹이지 마세요</div>' +
                 '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                     'word-break:keep-all;">' +
-                    '뒤보기라 백미러로도 안 보여요. ' +
-                    '<b>조용해지면 잘 먹는 게 아니라 막힌 걸 수도 있어요.</b><br>' +
-                    '배고파서 우는 거면 <b>차를 세우세요.</b> 5분 서는 게 제일 빠른 길이에요.</div>' +
+                    '운전하면서는 아이를 제대로 볼 수 없어서 <b>사레가 들려도 바로 돌볼 수 없어요.</b><br>' +
+                    '배고파서 우는 거면 <b>차를 세우고</b> 먹이세요.</div>' +
             '</div>' +
 
             /* 여기 있던 '놀이 탭에 카시트에서 버티는 것들을 모아뒀어요 ›' 는 장난감 큐레이터로 갔다.
                거기 '식당·카시트' 테마에는 플라스틱 사운드북 · 운전 핸들이 있어서 바로 위 말과 반대였다. 그래서 뺐다. */
             '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                 'word-break:keep-all;">' +
-                '\u26A0\uFE0F 급정거하면 <b>딱딱한 건 흉기가 돼요.</b> ' +
+                '\u26A0\uFE0F 급정거 \u00b7 충돌 때 <b>단단한 물건은 날아올 수 있어요.</b> ' +
                 '플라스틱 사운드북, 태블릿 거치대는 빼세요. ' +
                 '천 책, 헝겊 인형, 말랑한 치발기처럼 <b>천이나 말랑한 것</b>만 손에 쥐여 주세요.</div>' +
         '</div>';
@@ -830,7 +829,7 @@
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                 'margin:-16px 0 12px; word-break:keep-all;">' +
                 '\u26A0\uFE0F <b>가벼운 접촉사고라도 카시트는 교체 대상일 수 있어요.</b> ' +
-                '겉이 멀쩡해도 안쪽 구조가 상해요. 눈에 안 보여요.<br>' +
+                '겉이 멀쩡해도 안쪽이 상했을 수 있어요.<br>' +
                 '바꿔야 하는지는 <b>\uD83D\uDEA8 사고가 났다면</b> 카드에서 다섯 가지로 확인하세요.</div>' +
 
             '<div style="background: #FBF8F3; border:1px solid #EDE6DE; border-radius:14px; ' +
@@ -840,7 +839,7 @@
                 '\u25A1 사고 접수 번호를 적어두세요<br>' +
                 '\u25A1 보험사에 <b>카시트 교체 청구가 되는지</b> 물어보세요<br>' +
                 '\u25A1 제조사 고객센터에 사고 사실을 알리세요<br>' +
-                '\u25A1 그 카시트는 <b>다시 쓰지 마시고, 중고로 팔지도 마세요</b>' +
+                '\u25A1 바꾸기로 했다면 그 카시트는 <b>다시 쓰지도, 중고로 팔지도 마세요</b>' +
             '</div>' +
 
             '<div style="margin-top:11px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
@@ -855,12 +854,14 @@
             '<div class="matrix-header">토했을 때</div>' +
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.8; ' +
                 'margin:-16px 0 12px; word-break:keep-all;">' +
-                '<b>하네스에 세제를 쓰지 마세요.</b> 세제나 유연제가 닿으면 섬유가 약해져요. ' +
+                /* 280: '하네스에 세제를 쓰지 마세요' — 치코 · 그라코 · 브라이텍스는 순한 비누와 물로 겉을 닦으라고 한다.
+                        안 되는 건 담그기 · 세탁기 · 표백제 같은 센 세제 (끈이 약해질 수 있다) */
+                '<b>하네스는 담그거나 세탁기에 넣지 마세요.</b> 물에 담그거나 표백제 같은 센 세제를 쓰면 끈이 약해질 수 있다고 제조사들이 안내해요. ' +
                 '충돌 때 아이를 붙잡아야 하는 그 끈이에요.</div>' +
             '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:2; ' +
                 'word-break:keep-all;">' +
-                '\u2705 미지근한 물에 적신 천으로 <b>닦기만</b> 하세요<br>' +
-                '\u274C 세탁기 \u00b7 세제 \u00b7 유연제 \u00b7 표백제 \u00b7 건조기<br>' +
+                '\u2705 하네스는 젖은 천으로 <b>겉만 닦기</b> (순한 비누를 허락하는 제품도 있어요 \u00b7 설명서 확인)<br>' +
+                '\u274C 하네스 담그기 \u00b7 세탁기 \u00b7 표백제 \u00b7 센 세제 \u00b7 건조기<br>' +
                 '\u2705 커버는 분리해서 세탁 (방법은 설명서 확인)' +
             '</div>' +
         '</div>';

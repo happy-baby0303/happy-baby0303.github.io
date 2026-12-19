@@ -188,7 +188,7 @@ function generateReportHTML(item) {
     if (item.safety.includes('isize')) certLines.push('i-Size(R129) 인증');
     if (item.safety.includes('kc')) certLines.push('KC 안전인증');
     const adacJoined = !item.specs.adacScore.includes('미참여');
-    const adacText = adacJoined ? `ADAC 점수 ${item.specs.adacScore}` : 'ADAC 시험 미참여';
+    const adacText = adacJoined ? `ADAC 점수 ${item.specs.adacScore}` : 'ADAC 시험 결과 없음';   // 280: ADAC 는 직접 사서 시험한다 — '미참여' 가 아니다
     /* 부스터는 'ISOFIX 가 없는 차' 로도 찾히게 belt 를 같이 갖는다. 카드에는 같은 말이 두 번 안 나오게.
        하네스로 쓰다가 주니어가 되면 차 안전벨트로 바뀌는 제품(베르사픽스)은 '주니어 때는' 이라고 붙인다.
        '차 / 안전벨트' 로 줄이 갈리지 않게 붙임 띄어쓰기(\u00a0) */
@@ -298,27 +298,26 @@ function runCarseatEngine() {
     
     const warningBanner = document.getElementById('vehicle-warning-banner');
     
-    // 바닥 수납함이 있는 차를 고르면 지지대 주의 안내
-    if (carSize === 'carnival') {
-        warningBanner.innerHTML = `
-            <div style="background: #FFF0F1; border: 1px solid #F04452; border-radius: 12px; padding: 16px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 10px;">
-                <span style="font-size: 18px;">⚠️</span>
-                <div>
-                    <div style="font-size: 14px; font-weight: 900; color: #D32F2F; margin-bottom: 4px;">바닥 수납함이 있는 자리 주의</div>
-                    <div style="font-size: 12.5px; font-weight: 600; color: #7A6F68; line-height: 1.4;">
-                        카니발처럼 바닥에 수납함이 있는 자리는 뚜껑 위에 지지대(레그)를 세우면 충돌 때 받쳐주지 못해요. <b>탑테더(끈으로 묶는 방식)</b>로 다시고, 차 설명서에서 카시트를 달 수 있는 자리를 먼저 확인하세요.
-                    </div>
-                </div>
-            </div>
-        `;
+    /* 280: 차 크기는 점수에 넣지 않는다. 카시트마다 맞는 차를 적은 carSize · compactOk 는 확인한 자료가 아니었고,
+            '카니발처럼 바닥에 수납함이 있는 자리' 도 카니발에 수납함이 있다는 자료를 못 찾았다 (그런데 지지대 카시트를 50점 깎았다).
+            차 크기를 고르면 맞는지 확인할 곳만 알려 준다 */
+    const CAR_NOTE = {
+        compact: ['작은 차는 앞좌석 공간부터 보세요', '뒤보기 카시트는 앞좌석 공간을 차지해요. 우리 차에 맞는지는 차종마다 달라서 점수에 넣지 않았어요. <b>매장에서 우리 차에 달아 보거나</b> 제조사 차종 호환 목록을 확인하세요.'],
+        sedan: ['우리 차에 맞는지는 차종마다 달라요', '그래서 점수에 넣지 않았어요. 제조사 차종 호환 목록이나 매장에서 <b>우리 차에 맞는지</b> 확인하세요.'],
+        suv: ['우리 차에 맞는지는 차종마다 달라요', '그래서 점수에 넣지 않았어요. 제조사 차종 호환 목록이나 매장에서 <b>우리 차에 맞는지</b> 확인하세요.'],
+        carnival: ['바닥에 수납함이 있는지 먼저 보세요', '승합차 · 대형 SUV는 뒷좌석 바닥에 수납함이 있는 차가 있어요. 있으면 <b>뚜껑 위에 지지대(레그)를 세우지 마세요.</b> 큰 충돌 때 뚜껑이 부서질 수 있다고 차 · 카시트 설명서에 나와요.']
+    };
+    if (warningBanner && CAR_NOTE[carSize]) {
+        const cn = CAR_NOTE[carSize], warn = carSize === 'carnival';
+        warningBanner.innerHTML = `<div class="car-note${warn ? ' warn' : ''}"><div class="car-note-t">${cn[0]}</div><div class="car-note-d">${cn[1]}</div></div>`;
         warningBanner.style.display = 'block';
-    } else {
-        if(warningBanner) warningBanner.style.display = 'none';
+    } else if (warningBanner) {
+        warningBanner.style.display = 'none';
     }
 
     const resultArea = document.getElementById('carseat-result-area');
-    const isFilterActive = (age !== 'all' || carSize !== 'all' || install !== 'all' || safety !== 'all');
-    window.__seatOnlyAge = (age !== 'all' && carSize === 'all' && install === 'all' && safety === 'all');
+    const isFilterActive = (age !== 'all' || install !== 'all' || safety !== 'all');   // 280: 차 크기는 점수에 안 넣는다
+    window.__seatOnlyAge = (age !== 'all' && install === 'all' && safety === 'all');
 
     let processedData = carseatData.map(item => {
         if (!isFilterActive) return { ...item, matchRate: null, matchReasons: [] };
@@ -335,18 +334,7 @@ function runCarseatEngine() {
             score -= 20; reasons.push('고르신 안전 인증이 없어요'); 
         }
 
-        // 4. 🚙 차량 크기 & 특수 조건
-        if (carSize === 'carnival' && item.install.includes('isofix_leg')) {
-            score -= 50; reasons.push('지지대(레그)형이라 바닥 수납함이 있는 자리에는 맞지 않아요 (탑테더 방식 권장)');
-        }
-        if (carSize === 'compact') {
-            if (item.age.includes('toddler') && !item.compactOk) { 
-                score -= 20; reasons.push('작은 차에 달면 앞좌석이 많이 좁아질 수 있어요');
-            }
-        }
-        if (carSize !== 'all' && !item.carSize.includes(carSize)) {
-            score -= 10; reasons.push('고르신 차 크기에서는 자리가 빠듯할 수 있어요');
-        }
+        // 4. 차 크기 — 280: 점수에서 뺐다 (위 CAR_NOTE). carSize · compactOk 는 확인한 자료가 아니었다
 
         if(score < 0) score = 0;
         if(score === 100) reasons.push('고르신 조건에 다 맞아요');
