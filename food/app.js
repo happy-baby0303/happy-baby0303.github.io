@@ -302,7 +302,7 @@ function foodIngredientCard(found) {
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                     <span style="width:11px; height:11px; border-radius:50%; background:${tone.dot}; flex-shrink:0;"></span>
-                    <span style="font-weight:900; font-size:17px; color:#4A413C; word-break:keep-all;">${foodEsc(found.name)}</span>
+                    <span style="font-weight:900; font-size:17px; color:#4A413C; word-break:keep-all;">${foodEsc(FOOD_SHOW[found.name] || found.name)}</span>
                 </div>
                 <span style="flex-shrink:0; font-size:12px; font-weight:800; color:${tone.ink}; background:#FFFFFF; border:1px solid ${tone.line}; padding:5px 9px; border-radius:999px;">${foodEsc(found.label || tone.label)}</span>
             </div>
@@ -336,7 +336,7 @@ function foodIngredientCard(found) {
         });
         const shown = list.slice(0, 6);
         html += `<div style="margin-top:18px;">
-            <div style="font-size:14.5px; font-weight:900; color:#4A413C; margin-bottom:10px;">${foodEsc(found.name)}${foodIga(found.name)} 들어간 레시피 <span style="color:#7F77DD;">${list.length}</span></div>` +
+            <div style="font-size:14.5px; font-weight:900; color:#4A413C; margin-bottom:10px;">${foodEsc(FOOD_SHOW[found.name] || found.name)}${foodIga(FOOD_SHOW[found.name] || found.name)} 들어간 레시피 <span style="color:#7F77DD;">${list.length}</span></div>` +
             shown.map(x => `
             <div onclick="foodGoRecipe(${foodArg(x.r.name)}, ${foodArg(x.term)})" style="cursor:pointer; display:flex; align-items:center; gap:10px; padding:12px 13px; border:1px solid #EDE6DE; background:#FFFFFF; border-radius:12px; margin-bottom:7px;">
                 <span style="flex-shrink:0; font-size:11.5px; font-weight:800; color:${x.r.age === now ? '#FFFFFF' : '#7A6F68'}; background:${x.r.age === now ? '#7F77DD' : '#F6F2EC'}; padding:3px 8px; border-radius:6px;">${FOOD_STAGE_SHORT[x.r.age]}</span>
@@ -485,6 +485,18 @@ function runFoodEngine() {
 
     const age = document.getElementById('food-age').value;
     const goal = document.getElementById('food-goal').value;
+    /* 282: '요즘 고민' 을 고르면 무엇을 보여 주는지 한 줄. 효능을 약속하지 않고, 언제 소아과에 가야 하는지 적는다
+            (변비 — NHS: 섬유질 · 물 / 퀘벡 공중보건원: 오래가거나 피가 섞이거나 체중이 안 늘면 진료) */
+    const goalNote = document.getElementById('food-goal-note');
+    if (goalNote) {
+        const GOAL_NOTE = {
+            iron: '소고기·닭고기·달걀노른자·두부·시금치처럼 <b>철분이 든 재료</b>를 넣은 메뉴예요.',
+            poop: '채소·과일·오트밀처럼 <b>섬유질이 든 재료</b>를 넣은 메뉴예요. 물도 같이 챙겨 주세요. 며칠째 응가를 못 하거나 피가 섞여 나오면 소아과로 가세요.',
+            weight: '고기·생선·감자·단호박·아보카도처럼 <b>든든한 재료</b>를 넣은 메뉴예요. 체중이 잘 늘지 않으면 소아과에서 성장 곡선부터 봐 주세요.'
+        };
+        goalNote.innerHTML = GOAL_NOTE[goal] || '';
+        goalNote.style.display = GOAL_NOTE[goal] ? 'block' : 'none';
+    }
     const fridgeInput = document.getElementById('fridge-search').value.trim();
     
     // 오직 알레르기 직접 입력창의 글씨만 읽어옵니다!
@@ -2106,10 +2118,10 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
 
         // 💡 [디테일 1] 철분 듬뿍을 빨간색 ➔ 파란색(#7F77DD)으로 변경하여 경고와 차별화!
         let goalBadge = '';
-        if (day.recipe.goal === 'iron') goalBadge = '<span style="color:#7F77DD; font-weight:900; font-size:11.5px;">#철분듬뿍</span>';
-        else if (day.recipe.goal === 'poop') goalBadge = '<span style="color:#B45309; font-weight:900; font-size:11.5px;">#장튼튼</span>';
-        else if (day.recipe.goal === 'weight') goalBadge = '<span style="color:#059669; font-weight:900; font-size:11.5px;">#체중쑥쑥</span>';
-        else goalBadge = '<span style="color:#7A6F68; font-weight:900; font-size:11.5px;">#영양만점</span>';
+        /* 282: '#철분듬뿍 · #장튼튼 · #체중쑥쑥 · #영양만점' — 효능이나 양을 약속하는 말이었다. 들어 있는 재료로 */
+        if (day.recipe.goal === 'iron') goalBadge = '<span style="color:#7F77DD; font-weight:900; font-size:11.5px;">#철분</span>';
+        else if (day.recipe.goal === 'poop') goalBadge = '<span style="color:#B45309; font-weight:900; font-size:11.5px;">#섬유질</span>';
+        else if (day.recipe.goal === 'weight') goalBadge = '<span style="color:#059669; font-weight:900; font-size:11.5px;">#든든</span>';
 
         let allergenBadge = '';
         const dangerIngredients = ['계란', '밀가루', '치즈', '우유', '땅콩', '새우', '생선', '두부', '대두'];
@@ -2184,8 +2196,8 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
     
     // 가장 많이 포함된 식단에 맞춰 타이틀과 테마 색상 자동 변경! (철분은 파란색으로 통일)
     if (ironCnt >= 3) { reportTitle = "철분 챙기는 식단"; reportColor = "#7F77DD"; reportBg = "#F2F0FC"; } 
-    else if (weightCnt >= 3) { reportTitle = "든든하게 살 오르는 식단"; reportColor = "#059669"; reportBg = "#ECFDF5"; }
-    else if (poopCnt >= 3) { reportTitle = "응가 편한 식단"; reportColor = "#B45309"; reportBg = "#FFF9E6"; }
+    else if (weightCnt >= 3) { reportTitle = "든든한 재료가 많은 식단"; reportColor = "#059669"; reportBg = "#ECFDF5"; }   // 282: '살 오르는' — 효능
+    else if (poopCnt >= 3) { reportTitle = "섬유질 챙기는 식단"; reportColor = "#B45309"; reportBg = "#FFF9E6"; }   // 282: '응가 편한' — 효능
 
     // 아코디언(details)으로 깔끔하게 접어두면서, 누르면 상세 횟수가 나오도록!
     html += `
@@ -2199,7 +2211,7 @@ window.drawAutoPilotUI = function(highlightIndex = -1) {
                     이번 주는 ${reportTitle}이에요
                 </div>
                 <div style="font-size: 13px; font-weight: 600; color: #7A6F68;">
-                    철분 챙기기 ${ironCnt}번 · 응가 돕기 ${poopCnt}번 · 체중 늘리기 ${weightCnt}번
+                    철분 든 메뉴 ${ironCnt}번 · 섬유질 든 메뉴 ${poopCnt}번 · 든든한 메뉴 ${weightCnt}번
                 </div>
             </div>
         </details>
