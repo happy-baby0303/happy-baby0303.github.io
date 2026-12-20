@@ -2853,10 +2853,10 @@ function updateMainAISensors(months, realMonths) {
     if (carMonths < 15) txtCarseat.innerText = "뒤보기 필수 (15개월까지)";
     else txtCarseat.innerText = "토들러용 (뒤보기 오래)";
 
-    if (months <= 3) txtBottle.innerText = "신생아 (배앓이 덜한 젖병)";
-    else if (months <= 5) txtBottle.innerText = "젖꼭지 단계 바꿀 때";
-    else if (months <= 8) txtBottle.innerText = "컵 처음 보여줄 때";
-    else if (months <= 11) txtBottle.innerText = "빨대컵 연습할 때";
+    if (months <= 3) txtBottle.innerText = "신생아 (느리게 나오는 젖꼭지)";   // 284: 배앓이용 젖병이 배앓이를 줄인다는 근거가 없다
+    else if (months <= 5) txtBottle.innerText = "젖꼭지 단계 맞는지 볼 때";   // 284: 단계는 개월수가 아니라 먹는 모습으로
+    else if (months <= 8) txtBottle.innerText = "컵 처음 내밀 때";
+    else if (months <= 11) txtBottle.innerText = "젖병 한 번을 컵으로";
     else txtBottle.innerText = "젖병 졸업할 때";
 
     if (months < 4) txtFood.innerText = "준비기 (아직 이유식 전)";
@@ -2879,7 +2879,7 @@ function setDefaultMainAISensors() {
     if(document.getElementById('main-txt-stroller')) {
         document.getElementById('main-txt-stroller').innerText = "개월수에 맞는 유모차 보기";
         document.getElementById('main-txt-carseat').innerText = "단계별 안전 규격 카시트 보기";
-        document.getElementById('main-txt-bottle').innerText = "배앓이 방지 젖병과 젖꼭지 보기";
+        document.getElementById('main-txt-bottle').innerText = "젖병과 젖꼭지 단계 보기";
         document.getElementById('main-txt-food').innerText = "개월수에 맞는 이유식 레시피 보기";
         document.getElementById('main-txt-toy').innerText = "부모의 자유시간 확보용 장난감";
     }

@@ -127,13 +127,13 @@
             add("food_start", monthAt(dev, 5), "🥄 이유식 준비를 시작해 볼 때예요",
                 ga + " " + pre + "5개월이 됐어요. 보통 6개월 무렵 쌀미음부터 시작해요", "food/index.html");
         add("cup_6", monthAt(dev, 6), "🥤 컵을 처음 쥐여 줄 때예요",
-            "이유식을 시작하면서 컵도 같이 쥐어 보게 하는 집이 많아요", "bottle/index.html?tab=tools");
+            "미국소아과학회는 이유식을 시작할 때 컵도 같이 써 보라고 해요", "bottle/index.html?tab=tools");
         if (!/중후기|유아식/.test(fs))
             add("food_mid", monthAt(dev, 7), "🥣 이유식 중기로 넘어갈 때예요",
                 pre + "7~9개월이에요. 알갱이를 조금씩 키워요", "food/index.html");
         if (!get("tosil_bottle_cup"))
-            add("cup_9", monthAt(dev, 9), "🥤 빨대컵으로 물을 줘 볼 때예요",
-                "흘리는 게 당연한 시기예요. 처음엔 몇 모금이면 충분해요", "bottle/index.html?tab=tools");
+            add("cup_9", monthAt(dev, 9), "🥤 젖병 한 번을 컵으로 바꿔 볼 때예요",
+                "조금 먹는 때 한 번만 컵으로 바꿔요. 흘리는 게 당연한 시기예요", "bottle/index.html?tab=tools");
         if (!/유아식/.test(fs)) {
             add("food_late", monthAt(dev, 10), "🍚 이유식 후기로 넘어갈 때예요",
                 pre + "10~11개월이에요. 진밥 쪽으로 조금씩 되게 지어요", "food/index.html");
@@ -142,7 +142,7 @@
         }
         /* 완료기와 같은 날 겹치지 않게 닷새 뒤 */
         add("milk_12", monthAt(dev, 12, 5), "🥛 생우유를 시작해도 되는 때예요",
-            "한 번에 바꾸지 말고 천천히 바꿔 가요", "bottle/index.html?tab=tools");
+            "하루 480~720ml(2~3컵)를 넘지 않게 주세요", "bottle/index.html?tab=tools");
 
         /* 놀이 시기 — 도장을 안 찍는 집만 (찍는 집은 도장을 찍는 순간 앱이 열려 있다). 이유식과 겹치지 않게 사흘 뒤 */
         if (!hasStamps()) {

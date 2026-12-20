@@ -39,7 +39,7 @@ const bottleData = [
         age: ["newborn", "infant", "toddler"], rejection: "super", wash: "normal",
         material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(권장) / UV(제조사 비권장)",
-        desc: "국내에서 오래 팔린 제품이라 젖꼭지 거부가 적다는 후기가 많아요. 제조사는 열탕 소독만 권장해요.",
+        desc: "더블하트 '모유실감' 젖꼭지를 쓰는 3세대 PPSU 젖병이에요. 제조사는 열탕 소독만 권장해요.",
         searchKeyword: "더블하트 3세대 젖병 트윈팩",
         coupangLink: ""
     },
@@ -66,7 +66,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "super", wash: "easy",
         material: "silicone", price: "high", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O) / 전자레인지(O) / UV(오래 돌리면 끈적해짐)",
-        desc: "젖꼭지가 말랑해 혼합수유나 젖병 거부에 많이 찾는 제품이에요. 제조사는 UV 소독을 권하지 않아요.",
+        desc: "몸통과 젖꼭지가 말랑한 실리콘이에요. 제조사는 UV 소독을 권하지 않아요.",
         searchKeyword: "코모토모 실리콘 젖병 2팩",
         coupangLink: ""
     },
@@ -75,7 +75,7 @@ const bottleData = [
         age: ["newborn", "infant", "toddler"], rejection: "super", wash: "normal",
         material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O) / UV(가능하나 변색 올 수 있음)",
-        desc: "더블하트 모유실감 젖꼭지와 호환돼요. 디자인이 깔끔한 편이에요.",
+        desc: "더블하트 모유실감 젖꼭지와 호환돼요.",
         searchKeyword: "모윰 리얼핏 젖병 세트",
         coupangLink: ""
     },
@@ -93,7 +93,7 @@ const bottleData = [
         age: ["toddler"], rejection: "normal", wash: "normal",
         material: "ppsu", price: "mid", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O) / UV(변색주의)",
-        desc: "6개월 이후 아기가 쥐고 먹기 편한 모양이에요. 같은 브랜드 빨대를 꽂아 빨대컵으로 이어 쓸 수 있어요.",
+        desc: "같은 브랜드 손잡이와 빨대를 끼우면 빨대컵으로 이어 쓸 수 있어요.",
         searchKeyword: "그로미미 젖병 트윈팩",
         coupangLink: ""
     },
@@ -111,7 +111,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "normal", wash: "normal",
         material: "ppsu", price: "low", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O) / UV(O)",
-        desc: "가격이 낮은 편이고, 모유실감 계열 젖꼭지와 호환돼 부담 없이 쓰기 좋아요.",
+        desc: "가격이 낮은 편이고, 모유실감 계열 젖꼭지와 호환돼요.",
         searchKeyword: "마더케이 ppsu 젖병 더블팩",
         coupangLink: ""
     },
@@ -138,7 +138,7 @@ const bottleData = [
         age: ["newborn"], rejection: "super", wash: "uv",
         material: "glass", price: "high", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
-        desc: "모유실감과 비슷한 느낌의 젖꼭지로 알려진 유리 젖병이에요. 해외 직구로 많이 찾던 제품이에요.",
+        desc: "미국 수유용품 브랜드 란시노의 내열유리 젖병이에요.",
         searchKeyword: "란시노 유리 젖병 세트",
         coupangLink: ""
     },
@@ -147,7 +147,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "normal", wash: "uv",
         material: "glass", price: "mid", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O) / UV(O)",
-        desc: "여러 나라에서 오래 팔린 제품이에요. 꽃잎 모양 젖꼭지가 함몰을 줄이도록 설계돼 있어요.",
+        desc: "젖꼭지에 꽃잎 모양 주름이 있어요. 빨 때 젖꼭지가 쭈그러들지 않게 만들었다고 제조사가 설명해요.",
         searchKeyword: "아벤트 내추럴 유리젖병 세트",
         coupangLink: ""
     },
@@ -165,7 +165,7 @@ const bottleData = [
         age: ["newborn"], rejection: "super", wash: "uv",
         material: "glass", price: "mid", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
-        desc: "젖꼭지에 유출공이 여러 개라 모유가 나오는 방식에 가깝게 설계돼 있어요.",
+        desc: "젖꼭지에 구멍이 여러 개 있어요. 제조사는 젖이 나오는 방식을 본떴다고 설명해요.",
         searchKeyword: "누크 네이처센스 유리 젖병 세트",
         coupangLink: ""
     },
@@ -174,7 +174,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "super", wash: "easy",
         material: "silicone", price: "high", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O) / UV(장기사용시 끈적임 주의)",
-        desc: "몸통 전체가 말랑한 실리콘이에요. 젖병 거부가 있을 때 많이 시도하는 편이지만, 무겁고 먼지가 잘 붙어요.",
+        desc: "몸통 전체가 말랑한 실리콘이에요. 실리콘이라 먼지가 잘 붙는 편이에요.",
         searchKeyword: "마마치 실리콘 젖병 세트",
         coupangLink: ""
     },
@@ -212,7 +212,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "normal", wash: "easy",
         material: "ppsu", price: "high", antiColic: "strong", compatible: "no", 
         sterilization: "열탕(O) / 식세기(O)",
-        desc: "신생아부터 영아기까지 쓸 수 있는 용량별 세트예요. 출산 준비물이나 선물로 많이 찾아요.",
+        desc: "150ml와 240ml가 함께 든 용량별 세트예요.",
         searchKeyword: "헤겐 젖병 150 240 세트",
         coupangLink: ""
     },
@@ -221,7 +221,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "super", wash: "easy",
         material: "pp", price: "low", antiColic: "super", compatible: "no", 
         sterilization: "열탕(O)",
-        desc: "영국에서 오래 팔린 젖병이에요. 젖꼭지가 넓은 모양이고, 온도를 색으로 보여주는 튜브가 달려 있어요.",
+        desc: "영국 브랜드 토미티피의 젖병이에요. 젖꼭지가 넓은 모양이고, 온도를 색으로 보여주는 튜브가 달려 있어요.",
         searchKeyword: "토미티피 배앓이 젖병",
         coupangLink: ""
     },
@@ -239,7 +239,7 @@ const bottleData = [
         age: ["newborn"], rejection: "normal", wash: "uv",
         material: "glass", price: "mid", antiColic: "super", compatible: "no", 
         sterilization: "열탕(O) / 식세기(O) / UV(O)",
-        desc: "와이드넥보다 입구가 좁아 분유를 넣고 씻기는 불편하지만, 입이 작은 신생아나 이른둥이가 물기에는 편한 편이에요.",
+        desc: "와이드넥보다 입구가 좁아서 분유를 넣고 씻기가 더 번거로워요.",
         searchKeyword: "닥터브라운 내로우넥 유리젖병",
         coupangLink: ""
     },
@@ -266,7 +266,7 @@ const bottleData = [
         age: ["newborn"], rejection: "normal", wash: "uv",
         material: "glass", price: "mid", antiColic: "normal", compatible: "yes", 
         sterilization: "열탕(O) / UV(O)",
-        desc: "유축기로 알려진 스펙트라의 유리 젖병이에요. 눈금이 잘 안 지워지는 편이고, 더블하트 젖꼭지와 호환돼요.",
+        desc: "유축기를 만드는 스펙트라의 유리 젖병이에요. 더블하트 젖꼭지와 호환돼요.",
         searchKeyword: "스펙트라 유리 젖병",
         coupangLink: ""
     },
@@ -284,7 +284,7 @@ const bottleData = [
         age: ["newborn", "infant"], rejection: "normal", wash: "uv",
         material: "glass", price: "high", antiColic: "normal", compatible: "no", 
         sterilization: "열탕(O) / UV(O)",
-        desc: "덴마크 브랜드의 유리 젖병이에요. 덴마크에선 산부인과에서도 쓰는 젖병으로 소개돼요.",
+        desc: "덴마크 브랜드 미니노어의 유리 젖병이에요.",
         searchKeyword: "미니노어 유리 젖병",
         coupangLink: ""
     },
@@ -329,7 +329,7 @@ const bottleData = [
         age: ["toddler"], rejection: "normal", wash: "easy",
         material: "ppsu", price: "mid", antiColic: "normal", compatible: "no", 
         sterilization: "열탕(O)",
-        desc: "빨대컵으로 알려진 호주 브랜드 비박스의 PPSU 젖병이에요.",
+        desc: "빨대컵을 만드는 호주 브랜드 비박스의 PPSU 젖병이에요.",
         searchKeyword: "비박스 ppsu 젖병",
         coupangLink: ""
     },

@@ -98,24 +98,24 @@
           set: { "filter-rejection": "super", "filter-compatible": "yes" },
           /* ⚠️ '성공률도 비슷합니다' 는 근거를 댈 수 없는 말이라 뺐다 */
           tip: "젖병 전체를 바꾸기 전에 <b>젖꼭지만</b> 먼저 바꿔보세요. 훨씬 싸요. " +
-               "배가 아주 고플 때보다 <b>살짝 고플 때</b> 물리는 게 잘 먹혀요. " +
+               "너무 배고플 때보다 <b>기분 좋고 덜 배고플 때</b> 대 보세요. " +
                "<span onclick=\"window.switchBottleTab && window.switchBottleTab('tools')\" " +
                "style=\"text-decoration:underline; cursor:pointer;\">하루에 하나씩 해볼 방법 보기</span>" },
 
         { id: "colic", icon: "😣", label: "먹고 나서 자주 울어요",
-          set: { "filter-anticolic": "super" },
-          tip: "공기를 덜 삼키게는 할 수 있어요. 다만 <b>젖병으로 배앓이가 사라지지는 않아요.</b> " +
-               "생후 3~4개월이면 대개 잦아들어요. 열이나 구토, 피 섞인 변이 같이 오면 젖병 문제가 아니라 진료가 먼저예요." },
+          set: {},   // 284: 배앓이용 젖병만 골라 주지 않는다 — 배앓이를 줄인다는 근거가 없다 (아일랜드 보건청)
+          tip: "배앓이에 좋다는 젖병도 <b>효과가 있다는 근거는 없어요.</b> 먹일 때 아기를 세워 안고, 먹고 나서 트림을 시켜 주세요. " +
+               "배앓이는 대개 생후 3~4개월이면 좋아져요. 열이나 구토, 피 섞인 변이 같이 오면 젖병 문제가 아니라 진료가 먼저예요." },
 
         { id: "mixed", icon: "🍼", label: "모유랑 같이 쓰려고요",
           set: { "filter-compatible": "yes", "filter-rejection": "super" },
-          tip: "젖과 젖병을 오가면 아기가 헷갈릴 수 있어요. <b>모유실감 계열</b>이 무난하고, " +
-               "젖병을 늦게 시작할수록 거부가 심해지는 편이라 필요하시면 미루지 마세요." },
+          tip: "젖과 같이 쓸 땐 <b>느리게 나오는 젖꼭지</b>가 젖이 나오는 속도와 비슷해요. " +
+               "모유 수유가 자리잡은 뒤(보통 3~4주) 시작하고, 복직 전이라면 2주쯤 여유를 두고 연습하세요." },
 
         { id: "wash", icon: "🧼", label: "설거지가 힘들어요",
           set: { "filter-sterilization": "easy" },
           tip: "고를 때 볼 건 두 가지예요. <b>입구가 넓은가</b>, <b>부품이 몇 개인가</b>. " +
-               "배앓이 방지 젖병일수록 부품이 많아서 손이 더 가요. 새벽 수유 때 이게 제일 커요." },
+               "배앓이 방지 젖병일수록 부품이 많아서 손이 더 가요. 새벽 수유 때는 이 차이가 커요." },
 
         /* 🌡️(온도계)는 UV 와 상관이 없다 */
         { id: "uv", icon: "🔆", label: "UV 소독기를 써요",
@@ -274,7 +274,7 @@
         return '<div class="matrix-panel" style="margin-bottom:20px;">' +
             '<div class="matrix-header">젖병은 이제 줄여 가는 때예요</div>' +
             '<div style="font-size:13.5px; font-weight:600; color:#7A6F68; line-height:1.75; word-break:keep-all; margin-top:-6px;">' +
-                '돌이 지나면 컵으로 넘어가는 집이 많아요. 한 번에 끊지 말고 <b>낮 젖병부터 하나씩</b> 줄여 가요.</div>' +
+                '미국소아과학회는 돌부터 젖병을 천천히 줄여 <b>18개월 전에</b> 컵으로 넘어가라고 해요. 한 번에 끊지 말고 <b>낮 젖병부터 하나씩</b> 줄여 가요.</div>' +
             '<div style="background:#FBF8F3; border:1px solid #EDE6DE; border-radius:14px; padding:14px 16px; margin-top:14px; ' +
                 'font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
                 '새로 살 건 젖병보다 <b>손잡이 컵 · 빨대컵</b>이에요. 쓰던 젖병이 망가졌다면 그 개수만 채우세요.</div>' +
@@ -322,7 +322,7 @@
 
         var basis = real
             ? "최근 " + real.days + "일 기록 기준 하루 <b>" + real.avg + "번</b> 수유"
-            : (m === null ? "일반적인 기준" : (window.BabyAge ? window.BabyAge.pre("생후 ") : "생후 ") + m + "개월 평균 하루 " + feeds + "번쯤");
+            : (m === null ? "일반적인 기준" : (window.BabyAge ? window.BabyAge.pre("생후 ") : "생후 ") + m + "개월이면 하루 " + feeds + "번쯤으로 잡았어요");
 
         var chip = function (v, t) {
             var on = (howMode === v);
@@ -416,10 +416,10 @@
     };
 
     /* ⚠️ 네 가지를 ' · ' 로 한 줄에 이어 붙였더니 항목이 줄 중간에서 끊겨 읽기 어려웠다. 한 줄에 하나씩. */
-    var NIP_UP = ["한 번 먹는 데 <b>20분 넘게</b> 걸려요", "빨다가 지쳐서 잠들어요",
+    var NIP_UP = ["한 번 먹는 데 <b>30분 넘게</b> 걸려요", "빨다가 지쳐서 잠들어요",
                   "젖꼭지가 쭈그러들었다 펴져요", "먹는 중에 화를 내요"];
     var NIP_DOWN = ["<b>사레</b>가 자주 들려요", "입가로 줄줄 흘러요",
-                    "<b>5분도 안 돼</b> 끝나요", "먹고 나서 자주 게워요"];
+                    "<b>허겁지겁</b> 금방 끝나요", "먹고 나서 자주 게워요"];
 
     function lines(arr) {
         return arr.map(function (t) {
@@ -470,7 +470,7 @@
                 'padding:15px 16px; font-size:13px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.75; word-break:keep-all;">' +
                 '🔁 <b>젖병은 그대로 두고 젖꼭지만</b> 바꾸면 돼요. 훨씬 싸요.<br>' +
-                '실리콘 젖꼭지는 <b>두 달쯤</b> 쓰면 갈아주는 게 좋고, 찢어지거나 끈적이면 바로 바꾸세요. ' +
+                '젖꼭지는 제조사마다 <b>2~3달마다</b> 갈라고 해요(치코 2달 · 필립스 아벤트 3달). 쓰기 전에 잡아당겨 보고, 찢어지거나 끈적이면 바로 바꾸세요. ' +
                 '떨어져 나간 조각을 아기가 삼킬 수 있어요.</div>' +
 
             /* ⚠️ 여기 있던 '오늘 젖꼭지 갈았어요' 단추는 흰 바탕에 흰 글씨라 빈 칸으로 보였다.

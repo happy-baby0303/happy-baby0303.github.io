@@ -247,7 +247,7 @@ function generateCardHTML(item, rank) {
             
             ${/^(MAM|누비|누크|닥터브라운|란시노|스와비넥스|아벤트|치코|코모토모|토미티피|트위스트쉐이크|헤겐|비박스)/.test(String(item.brand || '')) ? `
             <div class="buy-note" style="font-size: 11px; color: #A3958A; font-weight: 600; text-align: center; margin-top: 12px; line-height: 1.5; word-break: keep-all;">
-                ※ 해외 직구 상품은 교환·환불이 까다로울 수 있어요. 주문 전에 판매자를 확인하세요.
+                ※ 해외 브랜드는 정식 수입품과 해외 직구가 함께 팔려요. 직구는 교환·환불이 까다로울 수 있으니 주문 전에 판매자를 확인하세요.
             </div>` : ''}
         `;
     } else {
@@ -291,7 +291,7 @@ function generateCardHTML(item, rank) {
             <!-- 세부 스펙 스탯 -->
             <div style="background: #FBF8F3; padding: 16px; border-radius: 14px; border: 1px solid #EDE6DE; margin-bottom: 16px;">
                 <ul style="margin: 0; padding-left: 20px; font-size: 13.5px; color: #7A6F68; line-height: 1.6; font-weight: 600;">
-                    <li style="margin-bottom:6px;"><b>젖병 거부:</b> ${item.rejection === 'super' ? '거부가 심할 때 많이 바꿔보는 제품이에요' : '무난한 편이에요'}</li>
+                    ${item.rejection === 'super' ? '<li style="margin-bottom:6px;"><b>젖병 거부:</b> 거부가 심할 때 바꿔 볼 후보로 골라 뒀어요</li>' : ''}
                     <li style="margin-bottom:6px;"><b>젖꼭지 호환:</b> ${item.compatible === 'yes' ? '더블하트·모유실감 젖꼭지와 맞아요' : '전용 젖꼭지를 쓰세요'}</li>
                     <li><b>소독·세척:</b> ${bottleSterilLabel(item.sterilization)}</li>
                 </ul>
