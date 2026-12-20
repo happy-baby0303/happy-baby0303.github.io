@@ -66,19 +66,24 @@ def items_of(data):
     return its or []
 
 
+SESSION = requests.Session()
+
+
 def call(key, op, **params):
-    """한 번 실패하면 잠깐 쉬고 한 번 더. 두 번 다 실패하면 이유만 남긴다 (주소 · 키는 찍지 않는다)."""
+    """실패하면 쉬었다가 다시 — 네 번까지. 이유만 남긴다 (주소 · 키는 찍지 않는다).
+       ⚠️ 깃허브에서 관광공사 서버로 가는 연결이 자주 끊긴다 (주말 행사 로봇 로그에도 ConnectionError 가 줄줄이 있다).
+          첫 시험(12-20)에서는 '등록되지 않은 서비스키' 도 섞여 왔다 — 같은 키로 행사 로봇은 잘 돈다."""
     global used
     p = dict(APP)
     p.update(params)
     p["serviceKey"] = key
     last = None
-    for _ in range(2):
+    for attempt in range(4):
         if used >= BUDGET:
             raise OutOfBudget()
         used += 1
         try:
-            r = requests.get(BASE + op, params=p, timeout=25)
+            r = SESSION.get(BASE + op, params=p, timeout=30)
         except requests.RequestException as e:
             last = "%s 연결 실패: %s" % (op, type(e).__name__)
         else:
@@ -89,9 +94,25 @@ def call(key, op, **params):
                     last = "%s 응답이 JSON 이 아님: %s" % (op, " ".join(r.text.split())[:160])
             else:
                 last = "%s HTTP %s: %s" % (op, r.status_code, " ".join(r.text.split())[:160])
-        time.sleep(1.2)
+        time.sleep(2.0 * (attempt + 1))
     fails[op] += 1
     raise RuntimeError(last)
+
+
+def preflight(key):
+    """행사 로봇이 쓰는 기능(searchFestival2)과 이번에 쓸 기능(areaBasedList2)을 한 번씩 불러 본다."""
+    today = time.strftime("%Y%m%d")
+    res = {}
+    for op, params in (("searchFestival2", {"eventStartDate": today, "numOfRows": "1", "pageNo": "1"}),
+                       ("areaBasedList2", {"contentTypeId": "12", "numOfRows": "1", "pageNo": "1"})):
+        try:
+            data = call(key, op, **params)
+            res[op] = (True, "됨 — 전체 %s개" % body_of(data).get("totalCount"))
+        except RuntimeError as e:
+            res[op] = (False, "안 됨 — %s" % e)
+    for op, (ok, msg) in res.items():
+        print("미리 확인 %s: %s" % (op, msg))
+    return res
 
 
 # ---------------------------------------------------------------- 지역
@@ -276,6 +297,15 @@ def main():
         print("DATA_GO_KR_KEY 가 없어서 시험을 못 합니다.")
         sys.exit(1)
 
+    pre = preflight(key)
+    if not pre["areaBasedList2"][0]:
+        why = ("행사 기능은 되는데 장소 목록(areaBasedList2)만 안 돼요 — 활용신청 범위를 확인해야 해요"
+               if pre["searchFestival2"][0] else "관광공사 서버 연결이 안 돼요 — 잠시 뒤 다시 돌려요")
+        print("멈춤:", why)
+        with open(os.path.join(outdir, "report.md"), "w", encoding="utf-8") as f:
+            f.write("# 나들이 장소 시험 수집 — 멈춤\n\n%s\n\n%s\n" % (why, json.dumps(pre, ensure_ascii=False)))
+        sys.exit(0)
+
     cls_names, cls_sample = class_names(key)
 
     raw, totals = [], {}
@@ -410,7 +440,7 @@ def main():
     for g, gn in GROUP_NAME.items():
         ok = [c for c in sampled if c["group"] == g and (c["carriage_yes"] or c["nurse_txt"])]
         L.append("\n### %s (%d곳)\n" % (gn, len(ok)))
-        for c in ok[:10]:
+        for c in ok[:15]:
             sig = []
             if c["carriage_yes"]:
                 sig.append("유모차 대여: " + c["carriage"][:30])
@@ -431,7 +461,17 @@ def main():
     with open(os.path.join(outdir, "probe.json"), "w", encoding="utf-8") as f:
         json.dump({"used": used, "budget": BUDGET, "totals": totals, "fails": dict(fails),
                    "cls_sample": cls_sample, "cands": cands, "sampled": sampled}, f, ensure_ascii=False, indent=1)
-    print("\n".join(L[:40]))
+    print("===== REPORT =====")
+    print("\n".join(L))
+    print("===== SAMPLE =====")
+    for c in sampled:
+        print("PROBE|" + json.dumps({k: c.get(k) for k in ("title", "group", "city", "kind", "type", "carriage", "carriage_yes",
+                                                         "nurse_txt", "rest", "time", "age", "nurse2023", "info_names")},
+                                    ensure_ascii=False))
+    print("===== CITY =====")
+    for g in GROUP_NAME:
+        cc = collections.Counter((c["city"], c["kind"]) for c in by_g.get(g, []) if c["city"])
+        print("CITY|" + json.dumps({"group": g, "rows": [[k[0], k[1], v] for k, v in cc.most_common()]}, ensure_ascii=False))
     print("out/report.md · out/probe.json 저장")
 
 
