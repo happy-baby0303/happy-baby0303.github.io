@@ -99,19 +99,77 @@ def call(key, op, **params):
     raise RuntimeError(last)
 
 
+def try_once(key, op, **params):
+    """권한 점검용 — 두 번까지만 묻는다. (됨?, 한 줄 설명, 받은 자료)"""
+    global used
+    p = dict(APP)
+    p.update(params)
+    p["serviceKey"] = key
+    last = ""
+    for attempt in range(2):
+        used += 1
+        try:
+            r = SESSION.get(BASE + op, params=p, timeout=30)
+        except requests.RequestException as e:
+            last = "연결 실패 %s" % type(e).__name__
+        else:
+            txt = " ".join(r.text.split())
+            if r.status_code == 200:
+                try:
+                    data = r.json()
+                except ValueError:
+                    last = "JSON 아님: " + txt[:120]
+                else:
+                    head = (data.get("response", {}).get("header", {}) or {})
+                    code = str(head.get("resultCode", ""))
+                    if code in ("0000", "00", ""):
+                        return True, "됨 (전체 %s)" % body_of(data).get("totalCount"), data
+                    last = "결과코드 %s %s" % (code, head.get("resultMsg", ""))
+            else:
+                m = re.search(r"returnAuthMsg\W+([^\"]+)", txt) or re.search(r"errMsg\W+([^\"]+)", txt)
+                last = "HTTP %s %s" % (r.status_code, m.group(1).strip() if m else txt[:100])
+                if "NOT_REGISTERED" in txt or "등록되지 않은" in txt:
+                    if attempt == 0:
+                        time.sleep(2.0)
+                        continue
+                    return False, last, None
+        time.sleep(2.0 * (attempt + 1))
+    return False, last, None
+
+
+OPS_KO = {"searchFestival2": "행사정보조회", "areaBasedList2": "지역기반 관광정보조회", "locationBasedList2": "위치기반 관광정보조회",
+          "searchKeyword2": "키워드 검색 조회", "detailCommon2": "공통정보조회", "detailIntro2": "소개정보조회",
+          "detailInfo2": "반복정보조회", "detailImage2": "이미지정보조회", "areaCode2": "지역코드조회",
+          "ldongCode2": "법정동코드조회", "lclsSystmCode2": "분류체계 코드조회", "areaBasedSyncList2": "관광정보 동기화 목록 조회"}
+
+
 def preflight(key):
-    """행사 로봇이 쓰는 기능(searchFestival2)과 이번에 쓸 기능(areaBasedList2)을 한 번씩 불러 본다."""
+    """이 키로 KorService2 의 어떤 기능이 되는지 하나씩 불러 본다 (행사 로봇이 쓰는 셋은 된다)."""
     today = time.strftime("%Y%m%d")
     res = {}
-    for op, params in (("searchFestival2", {"eventStartDate": today, "numOfRows": "1", "pageNo": "1"}),
-                       ("areaBasedList2", {"contentTypeId": "12", "numOfRows": "1", "pageNo": "1"})):
-        try:
-            data = call(key, op, **params)
-            res[op] = (True, "됨 — 전체 %s개" % body_of(data).get("totalCount"))
-        except RuntimeError as e:
-            res[op] = (False, "안 됨 — %s" % e)
+    ok, msg, data = try_once(key, "searchFestival2", eventStartDate=today, numOfRows="1", pageNo="1")
+    res["searchFestival2"] = (ok, msg)
+    fid = (items_of(data)[0].get("contentid") if (ok and items_of(data)) else "") or "141375"
+    tests = [
+        ("areaBasedList2", {"contentTypeId": "12", "numOfRows": "1", "pageNo": "1"}),
+        ("locationBasedList2", {"mapX": "126.9780", "mapY": "37.5665", "radius": "2000", "numOfRows": "1", "pageNo": "1"}),
+        ("searchKeyword2", {"keyword": "박물관", "numOfRows": "1", "pageNo": "1"}),
+        ("detailCommon2", {"contentId": fid}),
+        ("detailIntro2", {"contentId": fid, "contentTypeId": "15"}),
+        ("detailInfo2", {"contentId": fid, "contentTypeId": "15"}),
+        ("detailImage2", {"contentId": fid}),
+        ("areaCode2", {"numOfRows": "1", "pageNo": "1"}),
+        ("ldongCode2", {"numOfRows": "1", "pageNo": "1"}),
+        ("lclsSystmCode2", {"numOfRows": "1", "pageNo": "1"}),
+        ("areaBasedSyncList2", {"numOfRows": "1", "pageNo": "1"}),
+    ]
+    for op, params in tests:
+        ok, msg, _ = try_once(key, op, **params)
+        res[op] = (ok, msg)
+        time.sleep(SLEEP)
+    print("===== 권한 점검 =====")
     for op, (ok, msg) in res.items():
-        print("미리 확인 %s: %s" % (op, msg))
+        print("CHECK|%s|%s|%s|%s" % (op, OPS_KO.get(op, ""), "O" if ok else "X", msg))
     return res
 
 
