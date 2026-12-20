@@ -1,0 +1,34 @@
+name: 나들이 장소 시험 수집 (앱은 그대로)
+
+# 관광공사 자료로 지역마다 아기랑 갈 만한 곳이 몇 곳인지 센다.
+# 결과는 산출물(place-probe)로만 남기고 places.json 은 건드리지 않는다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/probe_places.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - run: pip install requests
+    - name: 관광공사 자료로 지역별 장소 세기
+      env:
+        DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        PROBE_BUDGET: '900'
+      run: python tools/probe_places.py out
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: place-probe
+        path: out/
+        retention-days: 30
