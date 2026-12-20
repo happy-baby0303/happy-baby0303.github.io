@@ -289,7 +289,7 @@
                     '사두신 것 ' + have.length + '개, 다 쓰고 계세요</div>' +
                 '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
                     'line-height:1.7; word-break:keep-all;">' +
-                    '한 달 안에 전부 한 번씩은 나왔어요. 이거 쉬운 일 아니에요.</div>' +
+                    '한 달 안에 전부 한 번씩은 꺼내 놀았어요.</div>' +
                 sideLine +
             '</div>';
         }

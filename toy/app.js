@@ -596,6 +596,8 @@ function renderToys(filteredData) {
 }
 
 /* ⏳ 혼자 노는 시간 — '20분' 처럼 놀이 시간이 적힌 장난감만 값이 있다.
+   ⚠️ 이 숫자는 제조사나 연구가 낸 게 아니라 배냇함이 어림한 값이다. 카드에도 '배냇함 어림' 이라고 적는다 (빌드 285).
+      졸리점퍼 · 점퍼루 · 엑서쏘서가 '30분' 이었다 — 제조사(졸리점퍼)는 한 번에 15분, 필라델피아 어린이병원은 15~20분.
    ⚠️ 목욕 · 위생 · 살림 용품은 이 칸(freeTime)에 '상시' · '목욕 시간' · '엄마 손목 구원' 같은 말이 들어 있다.
       그대로 '⏳ 혼자 노는 시간 — 보통 상시쯤 · 아이마다 달라요' 로 떴다 (체온계 · 욕조 · 변기 · 아기띠 …).
       손톱 갈이 · 콧물 흡입기 · 칫솔의 '5분' · '3분' 은 하는 데 걸리는 시간이지 혼자 노는 시간이 아니다.
@@ -658,7 +660,7 @@ function generateToyHTML(toy, favs) {
           '유선' · '유선 충전' (콧물흡입기 · 코코지) 에도 '건전지가 따로 필요해요 (유선)' 이 떴다. */
     const chips = [];
     if (toy.from != null) chips.push(`<span class="toy-chip toy-chip-age">${toy.from}개월부터 · 제조사 기준</span>`);
-    if (toyPlayTime(toy)) chips.push(`<span class="toy-chip toy-chip-time">혼자 노는 시간 보통 ${toyPlayTime(toy)}쯤</span>`);
+    if (toyPlayTime(toy)) chips.push(`<span class="toy-chip toy-chip-time">혼자 노는 시간 ${toyPlayTime(toy)}쯤 · 배냇함 어림</span>`);
     if (toy.battery && !/없음|유선/.test(toy.battery)) chips.push(`<span class="toy-chip toy-chip-batt">건전지 따로 · ${toy.battery}</span>`);
     const chipsHtml = chips.length ? `<div class="toy-chips">${chips.join('')}</div>` : '';
 
@@ -801,7 +803,7 @@ function shareToHusbandToy(id) {
     const toy = toyData.find(t => t.id == id);
     if (!toy) return;
     const link = 'https://happy-baby0303.github.io/toy/index.html?toy=' + encodeURIComponent(toy.id);
-    const sub = toyPlayTime(toy) ? `혼자 노는 시간 보통 ${toyPlayTime(toy)}쯤` : '';   // '보통 상시쯤' 이 가지 않게
+    const sub = toyPlayTime(toy) ? `혼자 노는 시간 ${toyPlayTime(toy)}쯤 (배냇함 어림)` : '';   // '보통 상시쯤' 이 가지 않게
     const shareText = `이 장난감 어때?\n${toy.name}${sub ? '\n' + sub : ''}\n${link}`;
     if (typeof Kakao === 'undefined' || !Kakao.isInitialized()) {
         navigator.clipboard.writeText(shareText)

@@ -160,7 +160,7 @@
     /* ---------- 목표 고르는 창 ---------- */
 
     var GOALS = [
-        { id: "sleep",       t: "밤에 좀 더 자게",        s: "낮에 몸으로 크게 노는 놀이를 앞으로" },
+        { id: "sleep",       t: "밤잠이 고민일 때",       s: "낮에 몸으로 크게 노는 놀이를 앞으로" },
         { id: "digestion",   t: "응가가 안 나올 때",      s: "배 마사지 · 몸 움직이는 놀이를 앞으로" },
         { id: "energy_save", t: "오늘은 도저히 못 움직여요", s: "누워서 할 수 있는 놀이 위주로" },
         { id: "toy_roi",     t: "사둔 장난감 좀 써먹게",   s: "갖고 계신 걸로 하는 놀이 위주로" }
@@ -170,9 +170,10 @@
         var old = document.getElementById("curator-modal");
         if (old) old.remove();
 
-        var sub = hasSleepData()
-            ? esc(nm("의")) + " 잠 기록까지 보고 짜드릴게요.<br>이번 주에 제일 급한 걸 하나만 골라주세요."
-            : "이번 주에 제일 급한 걸 하나만 골라주세요.<br>" + esc(nm("")) + " 개월수와 갖고 계신 장난감을 보고 짜요.";
+        /* ⚠️ '잠 기록까지 보고 짜드릴게요' 라고 했는데, 일주일을 짜는 데는 잠 기록을 쓰지 않는다.
+              잠 기록은 오늘 카드의 '깬 지 몇 분' 한 줄에만 쓴다 (빌드 285). */
+        var sub = "이번 주에 제일 급한 걸 하나만 골라주세요.<br>" + esc(nm("")) + " 개월수와 갖고 계신 장난감을 보고 짜요." +
+            (hasSleepData() ? "<br>오늘 카드에는 깬 지 얼마나 됐는지도 적어 드려요." : "");
 
         var html =
         '<div id="curator-modal" style="position:fixed; top:0;right:0;bottom:0;left:0;inset:0; background:rgba(0,0,0,0.55); ' +
@@ -223,10 +224,8 @@
         var el = document.getElementById(ID);
         if (!el) return;
 
-        /* ⚠️ 없는 데이터를 읽는 척하지 않는다. 잠 기록이 없으면 그 말을 안 한다. */
-        var line = hasSleepData()
-            ? esc(nm("의")) + " 잠 기록을 보는 중"
-            : "놀이 " + plays().length + "가지에서 고르는 중";
+        /* ⚠️ 없는 데이터를 읽는 척하지 않는다. 일주일은 잠 기록으로 짜지 않으니 '잠 기록을 보는 중' 도 안 쓴다 (빌드 285). */
+        var line = "놀이 " + plays().length + "가지에서 고르는 중";
 
         el.innerHTML =
             '<div style="padding:52px 20px; text-align:center;">' +
@@ -271,8 +270,15 @@
             priority = rest.filter(function (p) { return p.category === "sick" || p.category === "lieDown"; });
             normal   = rest.filter(function (p) { return p.category !== "sick" && p.category !== "lieDown"; });
         } else if (goal === "sleep") {
-            priority = rest.filter(function (p) { return parseInt(p.playTime, 10) >= 20; });
-            normal   = rest.filter(function (p) { return parseInt(p.playTime, 10) < 20; });
+            /* ⚠️ '낮에 몸으로 크게 노는 놀이를 앞으로' 라면서 20분 넘는 놀이를 앞에 뒀다.
+                  '엄마 병원 놀이 (엄마는 누워 있어요)' · '내 얼굴 영상 보기' 가 먼저 왔다 (빌드 285).
+                  체력 칸에 불이 셋 이상인 놀이만 — '치울 게 많아요' 처럼 치우느라 바쁜 것만인 건 뺀다. */
+            var big = function (p) {
+                var e = String(p.energyDrain || "");
+                return (e.match(/\uD83D\uDD25/g) || []).length >= 3 && !/치울 게/.test(e);
+            };
+            priority = rest.filter(big);
+            normal   = rest.filter(function (p) { return !big(p); });
         } else if (goal === "digestion") {
             var wet = function (p) { return /목욕|욕조/.test(p.title + (p.targetItem || "")); };
             priority = rest.filter(function (p) { return p.category === "poop" || wet(p); });
@@ -426,7 +432,7 @@
 
     var CAT_LABEL = {
         zero: "\uD83C\uDFE0 집에 있는 걸로", dad: "\uD83C\uDFCB\uFE0F 아빠와", lieDown: "\uD83D\uDECC 누워서",
-        poop: "\uD83D\uDCA9 장운동", sick: "\uD83E\uDD12 진정 놀이", toy: "\uD83E\uDDF8 장난감으로"
+        poop: "\uD83D\uDCA9 배 마사지", sick: "\uD83E\uDD12 진정 놀이", toy: "\uD83E\uDDF8 장난감으로"
     };
 
     function badge(text, bg, color, border) {
