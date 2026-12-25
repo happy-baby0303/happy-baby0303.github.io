@@ -1003,6 +1003,10 @@ function openFestivalModal(title, dateText, addr, tel, review, query, image, isE
 
     const dateLabel = isEvent ? '진행 기간' : '운영 정보';
     const locLabel = isEvent ? '방문 장소' : '위치 정보';
+    /* ⚠️ '평일 13:00~19:00 · 주말·공휴일 12:00~19:00 · 화요일 휴무' 가 반 칸에서 '주말·' 뒤에 끊겨 '공휴일' 이 다음 줄로 갔다.
+          장소 운영 정보가 세 토막 넘으면 토막마다 한 줄씩 (두 토막 '10:00~18:00 · 월요일 휴관' 은 한 줄에 들어가서 그대로) */
+    const dateParts = String(dateText == null ? '' : dateText).split(' · ');
+    const dateHTML = (!isEvent && dateParts.length >= 3) ? dateParts.map(s => `<div>${s}</div>`).join('') : dateText;
 
     const telBtn = tel && tel !== '정보없음' 
         ? `<button onclick="window.location.href='tel:${tel}'" style="flex: 1; padding: 14px 0; background: var(--bg-sub); color: var(--text-m); border-radius: 12px; font-weight: 800; font-size: 14.5px; border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;">전화 문의</button>` 
@@ -1062,7 +1066,7 @@ function openFestivalModal(title, dateText, addr, tel, review, query, image, isE
             <div style="display: flex; gap: 16px; margin-bottom: 24px; padding: 0 4px;">
                 <div style="flex: 1; min-width: 0;">
                     <div style="font-size: 12px; font-weight: 700; color: var(--text-s); margin-bottom: 6px;">${dateLabel}</div>
-                    <div style="font-size: 14px; font-weight: 800; color: var(--text-m); line-height: 1.3; word-break: keep-all;">${dateText}</div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--text-m); line-height: 1.3; word-break: keep-all;">${dateHTML}</div>
                 </div>
                 <div style="flex: 1; min-width: 0;">
                     <div style="font-size: 12px; font-weight: 700; color: var(--text-s); margin-bottom: 6px;">${locLabel}</div>

@@ -174,11 +174,14 @@
         return scan([p.ageNote, p.review].join(" "));
     }
 
+    // ⚠️ 낱말만 보면 '유모차 반입 불가' 같은 태그가 '유모차' 칩에 걸려 유모차 되는 곳으로 뜬다.
+    //    안 된다는 말이 붙은 태그는 그 낱말이 있어도 없는 것으로 본다
+    var NOT_TAG = /불가|금지|없음|안\s*돼|못\s*(들어|해)/;
     function hasTag(p, word) {
         var t = p.tags || [];
         for (var i = 0; i < t.length; i++) {
             var s = (typeof t[i] === "string") ? t[i] : (t[i] && t[i].t) || "";
-            if (String(s).indexOf(word) > -1) return true;
+            if (String(s).indexOf(word) > -1 && !NOT_TAG.test(s)) return true;
         }
         return false;
     }
@@ -197,7 +200,7 @@
           첫 화면에 원색 이모지가 줄줄이 떴다 → 배냇함 그림(shared/bn.svg)으로. 셋째 칸은 그림 이름이다 */
     var CATS = [
         [/아쿠아|수족관|씨라이프|SEA ?LIFE/i, "wave", "아쿠아리움"],
-        [/동물원|목장|버드파크|생태원|나비|팜랜드|고래/, "bear", "동물·자연"],
+        [/동물원|목장|버드파크|생태원|나비|팜랜드|고래|아르티스/, "bear", "동물·자연"],   // 아르티스 테마파크 — 이름은 테마파크지만 실내 동물원 (다녀온 블로그 제목도 '실내동물원')
         [/과학관/,                              "search", "과학관"],
         [/도서관/,                              "book", "도서관"],
         [/항공|우주/,                           "cloud", "항공·우주"],

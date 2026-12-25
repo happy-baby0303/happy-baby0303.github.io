@@ -29,12 +29,20 @@
         return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
     }
 
-    // '금/주말' · '월,화' · '평일' 같은 말을 요일 번호로
+    // '금/주말' · '월,화' · '평일' · '화~일' · '토요일' 같은 말을 요일 번호로
+    // ⚠️ '평일' · '토요일' 의 '일' 을 일요일로 읽었다 — 매일 · 평일 · 주말 · 요일 말을 먼저 보고 지운 뒤 요일 글자를 본다
     function daysOf(text) {
         var out = [];
         var t = String(text || "");
+        if (t.indexOf("매일") > -1) return [0, 1, 2, 3, 4, 5, 6];
         if (t.indexOf("주말") > -1) out.push(6, 0);
         if (t.indexOf("평일") > -1) out.push(1, 2, 3, 4, 5);
+        t = t.replace(/평일|주말|요일/g, "");
+        var rg = t.match(/([월화수목금토일])\s*~\s*([월화수목금토일])/);
+        if (rg) {
+            for (var i = dayIdx(rg[1]); ; i = (i + 1) % 7) { out.push(i); if (i === dayIdx(rg[2])) break; }
+            t = t.replace(rg[0], "");
+        }
         t.replace(/[월화수목금토일]/g, function (c) { out.push(dayIdx(c)); return c; });
         return out;
     }
@@ -110,7 +118,31 @@
             daysOf(lt[1]).forEach(function (d) { late[d] = lc; });
         }
 
-        return { days: days, open: open, close: close, late: late, nth: nth };
+        // '평일 13:00~19:00 · 주말 12:00~19:00' — 요일마다 여는 · 닫는 시각이 다르다 (아르티스 테마파크)
+        // ⚠️ 첫 시간만 읽어서 토요일 12:30 에 '13:00에 열어요' 라고 했다.
+        //    요일 말 바로 뒤에 시간이 둘 넘게 오면 요일마다 따로 읽는다. 넓은 말(매일 · 평일)을 먼저, 좁은 말(일)을 나중에 둔다.
+        //    시간이 적힌 요일은 여는 날이다 ('화~금 … · 토,일 …' 에서 토 · 일을 쉰다고 했다). 쉬는 날(휴무 · 휴관)은 위 규칙 그대로.
+        //    요일 말은 낱말 첫머리만 본다 — '공휴일 10:00' · '3~10월 09:00' 의 '일' · '월' 은 요일이 아니다
+        var per = {};
+        var segRe = /(매일|평일|주말|[월화수목금토일](?:요일)?(?:\s*[~,·\/]\s*[월화수목금토일](?:요일)?)*)(?:\s*(?:[·,\/]|및)\s*공휴일)?\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g;
+        var segs = [], sg;
+        while ((sg = segRe.exec(s))) {
+            if (sg.index > 0 && !/[\s·,\/(]/.test(s.charAt(sg.index - 1))) continue;
+            segs.push({ days: daysOf(sg[1]), o: +sg[2] * 60 + +sg[3], c: +sg[4] * 60 + +sg[5] });
+        }
+        if (segs.length >= 2) {
+            var off = shut ? daysOf(shut[1]) : [];
+            segs.sort(function (a, b) { return b.days.length - a.days.length; });
+            segs.forEach(function (g) {
+                var c = g.c <= g.o ? g.c + 24 * 60 : g.c;
+                g.days.forEach(function (d) {
+                    per[d] = { open: g.o, close: c };
+                    if (off.indexOf(d) === -1) days[d] = true;
+                });
+            });
+        }
+
+        return { days: days, open: open, close: close, late: late, nth: nth, per: per };
     }
 
     function nowStatus(raw, when) {
@@ -126,8 +158,11 @@
         var shutToday = !h.days[dow] || h.nth.some(function (x) { return x.d === dow && x.n === weekOfMonth; });
         if (shutToday) return { state: "closed", text: "오늘 쉬어요" };
 
-        var close = h.late[dow] || h.close;
-        if (mins < h.open) return { state: "before", text: hhmm(h.open) + "에 열어요" };
+        // 요일마다 시간이 다르면 그날 것 · '(금/주말 20:30)' 처럼 늦게 닫는 날은 그게 먼저
+        var pd = h.per && h.per[dow];
+        var open = pd ? pd.open : h.open;
+        var close = h.late[dow] || (pd ? pd.close : h.close);
+        if (mins < open) return { state: "before", text: hhmm(open) + "에 열어요" };
         if (mins >= close) return { state: "after", text: "오늘은 문 닫았어요" };
         if (close - mins <= 60) return { state: "soon", text: "곧 닫아요 · " + hhmm(close) };
         return { state: "open", text: hhmm(close) + "까지 열어요" };
