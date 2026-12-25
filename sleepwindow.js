@@ -164,11 +164,11 @@
         var tone = g.state === 'late' ? '#9A6B12' : '#4F47A5', bg = g.state === 'late' ? '#FBF5E8' : '#F4F2FC';
         var html = '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-' + g.icon + '"/></svg>' +
             '<div style="flex:1;min-width:0;">' +
-                '<div style="font-size:14px;font-weight:800;color:' + tone + ';letter-spacing:-0.2px;">' + esc(g.title) + '</div>' +
+                '<div class="sw-t" style="font-size:14px;font-weight:800;color:' + tone + ';letter-spacing:-0.2px;">' + esc(g.title) + '</div>' +
                 '<div style="font-size:12px;font-weight:600;color:var(--text-sub);margin-top:3px;line-height:1.45;word-break:keep-all;">' + esc(g.sub) + '</div>' +
             '</div>';
         if (typeof window.openSleepSounds === 'function')   // 재우기 소리 (sleepsound.js)
-            html += '<button type="button" onclick="window.openSleepSounds()" style="flex-shrink:0;background:none;border:none;padding:8px 0 8px 2px;font-size:12.5px;font-weight:800;color:' + tone + ';cursor:pointer;font-family:inherit;white-space:nowrap;">재우기 소리 ›</button>';
+            html += '<button type="button" class="sw-b" onclick="window.openSleepSounds()" style="flex-shrink:0;background:none;border:none;padding:8px 0 8px 2px;font-size:12.5px;font-weight:800;color:' + tone + ';cursor:pointer;font-family:inherit;white-space:nowrap;">재우기 소리 ›</button>';
         var el = old;
         if (!el) {
             el = document.createElement('div');
@@ -177,6 +177,9 @@
             el.setAttribute('role', 'note');
         }
         el.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:' + bg + ';';
+        /* ⚠️ 밤 화면에서 이 칸만 하얗게 떴다 (12/16 캡처). 위 cssText 의 색은 브라우저가 rgb(…) 로 바꿔 적어서
+              theme.js 의 밤 색(# 색만 바꾼다)이 못 따라간다. 밤 색은 night.js 가 이 상태값 · sw-t · sw-b 로 칠한다 */
+        el.setAttribute('data-state', g.state);
         if (el.getAttribute('data-k') !== html) { el.innerHTML = html; el.setAttribute('data-k', html); }
         if (el.parentNode !== row.parentNode || el.previousElementSibling !== row) row.parentNode.insertBefore(el, row.nextSibling);
     }

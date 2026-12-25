@@ -4428,7 +4428,7 @@ window.openTrackerSheet = function(type, editId = null, preSelect = null) {
 
             <!-- 재우기 소리 (sleepsound.js) — 이 창을 닫고 소리 고르기 창을 연다. 지난 기록을 고칠 때는 안 보인다 -->
             ${!window.editingTrackerId && typeof window.openSleepSounds === 'function' ? `
-            <button type="button" onclick="window.openSleepSounds()" style="width:100%; margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-radius:14px; border:none; background:#F4F2FC; cursor:pointer; font-family:inherit;">
+            <button type="button" id="sleep-sound-row" onclick="window.openSleepSounds()" style="width:100%; margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 16px; border-radius:14px; border:none; background:#F4F2FC; cursor:pointer; font-family:inherit;">
                 <span style="font-size:14px; font-weight:800; color:#4F47A5;">${bnIco('note', 16, 1)}재우기 소리</span>
                 <span style="font-size:12px; font-weight:700; color:#7F77DD; white-space:nowrap;">백색소음 · 비 · 배 속 · 오르골 ›</span>
             </button>` : ''}
@@ -14112,6 +14112,8 @@ window.calcSleepRange = function() {
             : (h ? `${big(h)}시간` + (m ? ` ${big(m)}분` : '') : `${big(m)}분`) + '째 자는 중';
         totalText.style.background = "#F2F0FC";
         totalText.style.color = "#7F77DD";
+        totalText.dataset.state = 'ok';      // 밤 화면 색 (night.js)
+        window.paintSleepSoundRow(true);     // 재우는 중 — 재우기 소리가 쓸모 있다
         amountHidden.value = 0; // 서버에는 0으로 저장되어야 타이머로 인식함
         return;
     }
@@ -14128,6 +14130,8 @@ window.calcSleepRange = function() {
     if (diffMins < 0) {
         totalText.innerHTML = `<span style="color:#D32F2F; font-size:15px;">깬 시간이 잠든 시간보다 앞서요</span>`;
         totalText.style.background = "#FFF0F1";
+        totalText.dataset.state = 'err';
+        window.paintSleepSoundRow(false);
         amountHidden.value = -1; 
         return;
     }
@@ -14137,6 +14141,7 @@ window.calcSleepRange = function() {
     
     totalText.style.background = "#F2F0FC";
     totalText.style.color = "#7F77DD";
+    totalText.dataset.state = 'ok';
     totalText.innerHTML = h ? `총 <span style="font-size:20px; margin:0 2px;">${h}</span>시간` + (m ? ` <span style="font-size:20px; margin:0 2px;">${m}</span>분` : '') + ' 잤어요'
                             : `총 <span style="font-size:20px; margin:0 2px;">${m}</span>분 잤어요`;
     
@@ -14158,6 +14163,7 @@ window.paintSleepChoice = function (startObj, diffMins) {
     const fresh = diffMins === 0 && nowish && !window.editingTrackerId && !st.showWake;
     endArea.style.display = fresh ? 'none' : 'block';
     if (totalText && totalText.parentNode) totalText.parentNode.style.display = fresh ? 'none' : '';
+    window.paintSleepSoundRow(fresh);
     const hm = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
     const html = fresh
         ? `<button type="button" onclick="window.showSleepWake()" style="width:100%; background:none; color:#A3958A; padding:12px; border:none; font-size:13.5px; font-weight:800; cursor:pointer; font-family:inherit;">이미 깼으면 깬 시간 적기 ›</button>`
@@ -14165,6 +14171,13 @@ window.paintSleepChoice = function (startObj, diffMins) {
             ? `<button type="button" onclick="window.toggleIsSleeping(true)" style="width:100%; background:#F7F3ED; color:#7A6F68; padding:15px; border-radius:14px; font-size:14px; font-weight:800; border:none; cursor:pointer; font-family:inherit;">아직 자요 · ${nowish ? '지금' : hm}부터 재기</button>`
             : '');
     if (controlBox.innerHTML !== html) controlBox.innerHTML = html;
+};
+/* 재우기 소리 줄 (sleepsound.js) — 재우는 중 · 지금 재울 때만.
+   ⚠️ 다 잔 잠을 적을 때(깬 시간 바퀴까지 열린 창)는 키가 커서, 맨 아래 이 줄이 저장 단추 바로 위에서 반쯤 잘렸다
+      ('밤잠 10시간 50분 남기기' 와 겹쳐 보였다 · 12/16 캡처). 그때는 쓸 일도 없다 */
+window.paintSleepSoundRow = function (show) {
+    const row = document.getElementById('sleep-sound-row');
+    if (row) row.style.display = show ? 'flex' : 'none';
 };
 window.showSleepWake = function () {
     window.trackerState.showWake = true;

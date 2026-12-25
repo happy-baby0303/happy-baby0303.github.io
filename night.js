@@ -228,7 +228,23 @@
         /* 기저귀 '어떤 색깔인가요?' 칸 — 고르기 전 상태 (고르면 script.js 가 칸마다 제 색을 !important 로 칠한다) */
         /* ⚠️ style.css 의 예전 다크 규칙(body.dark-mode #tracker-sheet-body button { color: #fff })이 더 세서 글씨가 흰색이었다 — 같은 #id 를 붙여 이긴다 */
         'body.dark-mode button[onclick*="selectTrackerBtn"]:not(.btn-main), body.dark-mode #tracker-sheet-body button[onclick*="selectTrackerBtn"]:not(.btn-main)' +
-        ' { background: #2B2621 !important; color: #C4B8AE !important; }'
+        ' { background: #2B2621 !important; color: #C4B8AE !important; }',
+
+        /* 홈 '09:25쯤 다시 졸려할 거예요' (sleepwindow.js) — 바탕을 자바스크립트가 칠해서(rgb) theme.js 밤 색이 못 따라갔다.
+           밤 화면에서 이 칸만 하얗게 떴다 (12/16 캡처). 고른 칸과 같은 보라 물빛 · 오래 깨어 있으면 금빛 */
+        'body.dark-mode #now-sleepy { background: rgba(155,147,232,0.12) !important; box-shadow: inset 0 0 0 1px rgba(155,147,232,0.22) !important; }',
+        'body.dark-mode #now-sleepy .sw-t, body.dark-mode #now-sleepy .sw-b { color: #C9C3F5 !important; }',
+        'body.dark-mode #now-sleepy[data-state="late"] { background: rgba(214,170,90,0.12) !important; box-shadow: inset 0 0 0 1px rgba(214,170,90,0.24) !important; }',
+        'body.dark-mode #now-sleepy[data-state="late"] .sw-t, body.dark-mode #now-sleepy[data-state="late"] .sw-b { color: #E3BE78 !important; }',
+
+        /* 수면 기록 창 '총 10시간 50분 잤어요' — style.css 예전 다크 규칙(#tracker-sheet-body div[style*="color"])이 글씨만 하얗게 바꾸고
+           바탕은 연보라 그대로라 글씨가 안 보였다 (12/16 캡처). #id 둘로 그 규칙을 이긴다 */
+        'body.dark-mode #tracker-sheet-body #v-sleep-total-text { background: rgba(155,147,232,0.16) !important; color: #C9C3F5 !important; }',
+        'body.dark-mode #tracker-sheet-body #v-sleep-total-text[data-state="err"] { background: rgba(229,115,115,0.14) !important; }',
+        'body.dark-mode #tracker-sheet-body #v-sleep-total-text[data-state="err"] span { color: #FF9E9E !important; }',
+        /* 같은 창의 재우기 소리 줄 — theme.js 가 연보라를 남색 덩어리로 바꿨다. 위 칸과 같은 물빛으로 */
+        'body.dark-mode #tracker-sheet-body #sleep-sound-row { background: rgba(155,147,232,0.12) !important; }',
+        'body.dark-mode #tracker-sheet-body #sleep-sound-row span { color: #C9C3F5 !important; }'
     ].join('\n');
 
     /* ---------- 사진으로 굽는 건 늘 낮 색 ----------
