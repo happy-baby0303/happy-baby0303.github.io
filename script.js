@@ -506,8 +506,9 @@ function switchTool(panelId, el) {
     /* 성장 도구 — 등록된 생일 · 성별로 그래프와 지난 기록을 바로 그린다 (growth.js) */
     if (panelId === 'growth') {
         try { if (window.Growth) window.Growth.open(); } catch (e) {}
-        /* 성장 안 [키 · 몸무게] [발달 지도] — 마지막에 본 칸으로 (develop.js) */
-        try { if (window.Develop) window.Develop.open(); } catch (e) {}
+        /* 성장 안 [키 · 몸무게] [발달 지도] (develop.js)
+           칩을 눌렀을 때만 마지막에 본 칸. 홈 '성장 기록' 알림처럼 다른 데서 오면 기록하러 온 거라 키 · 몸무게 */
+        try { if (window.Develop) window.Develop.open(!!el); } catch (e) {}
     }
     /* 핫딜 — 산 값 목록 (hotdeal.js) */
     if (panelId === 'hotdeal') {

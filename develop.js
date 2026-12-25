@@ -126,7 +126,8 @@
         raw.forEach(function (a) {
             var id = typeof a === 'string' ? a : (a && a.id);
             if (!id) return;
-            var d = typeof a === 'string' ? null : parseKey(a.date);
+            var raw = typeof a === 'string' ? '' : a.date, d = parseKey(raw), n = Number(raw);
+            if (!d && n > 946684800000) d = new Date(n);
             out[id] = { date: d ? day0(d) : null };
         });
         return out;
@@ -172,7 +173,7 @@
             '#dv-root .dv-when{font-size:12px;font-weight:700;color:var(--text-s);margin-top:3px;line-height:1.5;word-break:keep-all;}' +
             '#dv-root .dv-row.done .dv-when{color:#8A6A2A;font-weight:800;}' +
             '#dv-root .dv-how{font-size:12px;font-weight:600;color:var(--text-sub);margin-top:4px;line-height:1.55;word-break:keep-all;}' +
-            '#dv-root .dv-past{font-size:12px;font-weight:700;color:var(--text-s);margin-top:12px;padding:12px 14px;background:var(--bg-sub);border-radius:12px;line-height:1.6;word-break:keep-all;}' +
+            '#dv-root .dv-past{font-size:12px;font-weight:700;color:var(--text-s);margin-top:10px;line-height:1.6;word-break:keep-all;}' +
             '#dv-root .dv-btn{flex:0 0 auto;border:none;background:var(--bg-sub);color:var(--text-m);font-size:13px;font-weight:800;padding:8px 13px;border-radius:12px;cursor:pointer;font-family:inherit;}' +
             '#dv-root .dv-link{flex:0 0 auto;border:none;background:none;color:var(--text-sub);font-size:12px;font-weight:800;padding:6px 2px;cursor:pointer;font-family:inherit;}' +
             /* 막대 읽는 법 */
@@ -195,8 +196,8 @@
             '#dv-root .dv-nb{white-space:nowrap;}' +
             '#dv-root .dv-ck-oral b{font-weight:800;color:var(--text-m);}' +
             /* 이어 보기 */
-            '#dv-root .dv-go{display:flex;gap:8px;}' +
-            '#dv-root .dv-go button{flex:1;border:1px solid var(--border);background:var(--bg-card);color:var(--text-m);font-size:13px;font-weight:800;padding:13px 4px;border-radius:14px;cursor:pointer;font-family:inherit;}' +
+            '#dv-root .dv-go{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:2px;}' +
+            '#dv-root .dv-go button{border:none;background:none;color:var(--text-s);font-size:13px;font-weight:800;padding:8px 2px;cursor:pointer;font-family:inherit;}' +
             /* 밤 화면 */
             'body.dark-mode #dv-root .dv-lab.done{fill:#D2A340;}' +
             'body.dark-mode #dv-root .b-open{fill:rgba(155,147,232,0.34);}' +
@@ -264,8 +265,8 @@
         var st = S[mv.id], state = stateOf(mv, ageM, st), when = '보통 ' + monthWord(mv.from) + ' ~ ' + monthWord(mv.to);
         var right = '', line = '';
         if (state === 'done') {
-            if (st.date && start && st.date >= start) {
-                line = ageText(start, st.date) + '에 처음 했어요 · ' + ymdText(st.date);
+            if (st.date) {
+                line = (start && st.date >= start ? ageText(start, st.date) + '에 처음 했어요 · ' : '처음 한 날 · ') + ymdText(st.date);
                 right = '<button type="button" class="dv-link" onclick="window.Develop.date(\'' + mv.id + '\')">날짜 고치기</button>';
             } else {
                 line = '도장을 찍었어요 · 날짜는 아직 안 적었어요';
@@ -278,7 +279,7 @@
         return '<div class="dv-row ' + state + '" data-id="' + mv.id + '">' +
             '<div class="dv-top"><div class="dv-name">' + esc(mv.name) + (mv.id === nextId ? ' <span class="dv-chip" style="font-size:11px;padding:3px 7px;vertical-align:2px;">다음</span>' : '') + '</div>' + right + '</div>' +
             '<div class="dv-when">' + esc(line) + '</div>' +
-            (state === 'done' ? '' : '<div class="dv-how">' + esc(mv.how) + '</div>') +
+            ((state !== 'done' && (mv.id === nextId || state === 'past')) ? '<div class="dv-how">' + esc(mv.how) + '</div>' : '') +
         '</div>';
     }
 
@@ -328,48 +329,53 @@
         if (!root) return;
         css();
         var start = devStart(), b = birth(), S = stamps(), today = day0(new Date());
-        var ageM = start ? (today - start) / DAY / MONTH : null;
-        if (ageM != null && ageM < 0) ageM = 0;
+        /* 예정일 전 이른둥이(교정 나이가 아직 0 전) · 태어나기 전 — 지금 선을 긋지 않는다 */
+        var ageM = (start && today >= start) ? (today - start) / DAY / MONTH : null;
         var nm = babyName(), who = '';
         if (start) {
-            var pre = corrected() ? '교정 ' : '생후 ';
-            who = (nm ? esc(nm) + ' · ' : '') + pre + (today >= start ? ageText(start, today) : '0개월');
+            var age = today >= start ? (corrected() ? '교정 ' : '생후 ') + ageText(start, today)
+                    : (corrected() ? '예정일까지 ' + Math.round((start - today) / DAY) + '일' : '태어나면 지금 자리가 보여요');
+            who = (nm ? esc(nm) + ' · ' : '') + age;
         }
         var done = MOVES.filter(function (mv) { return S[mv.id]; }).length;
         var nextId = nextOf(ageM, S);
-        var lead = '앉기 · 서기 · 걷기 같은 큰 동작 여섯 가지예요. 막대는 건강한 아기 100명 중 98명이 처음 해낸 때(WHO)예요. ' +
-                   '도감에 도장을 찍으면 그날이 점으로 찍혀요.';
+        var lead = 'WHO가 지켜본 건강한 아기 100명 중 98명이 처음 해낸 때를 막대로 그렸어요. ' +
+                   '첫 순간 도감에 도장을 찍으면 그날이 막대 위에 점으로 찍혀요.';
         var html =
             '<div class="box-main gr-card">' +
-                '<h2 class="dv-h2">발달 지도</h2>' +
-                (who ? '<div class="dv-who">' + who + (done ? ' · 도장 ' + done + '개' : '') + '</div>' : '<div class="dv-who">아기 태어난 날을 넣으면 지금 자리가 보여요</div>') +
+                '<h2 class="dv-h2">앉기 · 서기 · 걷기</h2>' +
+                (who ? '<div class="dv-who">' + who + (done ? ' · 6개 중 ' + done + '개 했어요' : '') + '</div>' : '<div class="dv-who">아기 태어난 날을 넣으면 지금 자리가 보여요</div>') +
                 '<div class="dv-lead">' + lead + '</div>' +
                 '<div class="dv-chart">' + chartSVG(ageM, start, S) + '</div>' +
                 '<div class="dv-key"><span><i class="bar"></i>보통 처음 하는 때</span><span><i></i>도장 찍은 날</span>' + (ageM != null ? '<span><i class="line"></i>지금</span>' : '') + '</div>' +
                 '<div class="dv-list">' + MOVES.map(function (mv) { return rowHTML(mv, ageM, start, S, nextId); }).join('') + '</div>' +
                 (MOVES.some(function (mv) { return stateOf(mv, ageM, S[mv.id]) === 'past'; })
-                    ? '<div class="dv-past">막대가 지난 동작은, 했다면 \'했어요\'를 눌러 도장을 찍어 두세요. 아직 안 했다면 다음 영유아 검진 때 물어보면 돼요.</div>' : '') +
+                    ? '<div class="dv-past">막대가 지난 동작을 이미 했다면 \'했어요\'로 도장을 찍어 두세요. 아직이라면 다음 영유아 검진 때 물어보면 돼요.</div>' : '') +
                 '<details class="dv-more"><summary>막대는 이렇게 읽어요</summary>' +
                     '<p>WHO가 가나 · 인도 · 노르웨이 · 오만 · 미국 아기 816명을 두 돌 무렵까지 지켜본 기록이에요. 막대는 그중 100명 중 98명이 처음 해낸 때예요.</p>' +
-                    '<p>막대 안이면 앞쪽이든 끝쪽이든 다 흔한 때예요. 그래서 막대 안에는 금을 긋지 않았어요.</p>' +
-                    '<p>네발 기기는 건너뛰고 바로 서는 아기도 있어요. 이 연구에서는 100명 중 4명쯤이었어요.</p>' +
+                    '<p>막대 안에서는 앞쪽이든 끝쪽이든 건강한 아기들 사이의 자연스러운 차이예요. 그래서 평균 같은 금은 긋지 않았어요.</p>' +
+                    '<p>네발 기기 없이 지나가는 아기도 있어요. 이 연구에서는 100명 중 4명쯤이었어요.</p>' +
                     (corrected() ? '<p>예정일보다 일찍 태어난 아기는 두 돌까지 예정일부터 센 나이(교정 나이)로 봐요.</p>' : '') +
                     '<p class="dv-src">출처: WHO Motor Development Study (Acta Paediatrica, 2006)</p>' +
                 '</details>' +
+                '<div class="dv-go">' +
+                    '<button type="button" onclick="window.openMilestoneModal && window.openMilestoneModal()">첫 순간 도감 열기 ›</button>' +
+                    '<button type="button" onclick="location.href=\'./toy/index.html\'">이맘때 놀이 ›</button>' +
+                '</div>' +
             '</div>' +
-            checkupHTML(b) +
-            '<div class="dv-go">' +
-                '<button type="button" onclick="window.Develop.tab(\'size\')">키 · 몸무게</button>' +
-                '<button type="button" onclick="location.href=\'./toy/index.html\'">이맘때 놀이</button>' +
-                '<button type="button" onclick="window.openMilestoneModal && window.openMilestoneModal()">첫 순간 도감</button>' +
-            '</div>';
+            checkupHTML(b);
         root.innerHTML = html;
     }
 
-    /* ---------- 두 칸 ---------- */
+    /* ---------- 두 칸 ----------
+       tab  — 사람이 칸을 눌렀을 때 (기억한다)
+       show — 보여 주기만 (다른 화면에서 들어올 때 기억을 덮어쓰지 않는다) */
     function tab(t) {
         if (t !== 'dev') t = 'size';
         set(TAB_KEY, t);
+        show(t);
+    }
+    function show(t) {
         var size = $('gr-view-size'), dev = $('dv-root'), bar = $('gr-tabs');
         if (bar) [].forEach.call(bar.querySelectorAll('button'), function (x) {
             var on = x.getAttribute('data-t') === t;
@@ -381,9 +387,9 @@
         if (t === 'dev') { hook(); render(); }
     }
 
-    function open() {
+    function open(fromChip) {
         css();
-        tab(get(TAB_KEY) === 'dev' ? 'dev' : 'size');
+        show(fromChip && get(TAB_KEY) === 'dev' ? 'dev' : 'size');
     }
 
     /* 도장이 바뀌면 (여기서 · 도감에서 · 짝꿍 폰에서) 열려 있는 지도를 다시 그린다 */
