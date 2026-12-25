@@ -163,9 +163,28 @@
         return hslToHex(c);
     }
 
+    /* ⚠️ 크림 · 흰 바탕을 아래 계산(채도 30% · 밝기 11~18%)으로 어둡게 하면 누런 올리브색이 됐다
+          (#F7F3ED → #3A301F · 흰색은 차가운 회색 #1C1C1C · 테두리 #EDE6DE 는 밝은 갈색 #4F3E2B).
+          밤 화면(night.js) 바탕은 채도 13% 라, 인라인으로 칠한 칸만 누렇게 떠 보였다
+          (수면 기록 '아직 자요 · 19:30부터 재기' 단추 · 빌드 288).
+       → 따뜻한 무채색(흰색 · 회색 · 크림 · 베이지)은 밤 화면 색 넷 중 하나로 맞춘다.
+          색이 있는 칸(연보라 · 분홍 · 노랑 띠)은 아래 계산 그대로 — 색이 뜻을 갖는다 */
+    var NIGHT_TIERS = [[0.985, "#221E1A"], [0.93, "#2B2621"], [0.85, "#3A332D"], [0.80, "#463D35"]];
+    function warmNeutral(hex) {
+        var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        if (mx - mn > 21) return false;             // 색이 있다 (#FFF9E6 노랑 띠 25 · #EFE3CF 32)
+        if (mx === mn) return true;                 // 흰색 · 회색
+        var h = hexToHsl(hex).h * 360;
+        return h >= 15 && h <= 55;                  // 크림 · 베이지 (연보라 249° · 분홍 356° 는 빼고)
+    }
+
     function darkenSurface(hex) {
         var c = hexToHsl(hex);
         if (c.l < 0.80) return hex;                 // 어둡거나 색이 있으면 둔다
+        if (warmNeutral(hex)) {
+            for (var i = 0; i < NIGHT_TIERS.length; i++) if (c.l >= NIGHT_TIERS[i][0]) return NIGHT_TIERS[i][1];
+        }
         c.l = Math.min(0.30, 0.11 + (1 - c.l) * 1.3);
         if (c.s > 0.30) c.s = 0.30;
         return hslToHex(c);
