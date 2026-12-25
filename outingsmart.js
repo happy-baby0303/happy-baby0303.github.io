@@ -166,7 +166,13 @@
         return null;
     }
 
+    // ⚠️ 카페 설명의 '호수공원이 내려다보이는' · 백화점 태그의 '옥상 정원' 같은 말 때문에 실내인 곳 17곳이 실외가 됐다.
+    //    '실내' 칩에서 백화점 · 박물관이 빠지고, 비 오는 날 추천에서도 빠지고, 카페에 '날이 괜찮아서 바깥으로 골랐어요' 라고 했다.
+    //    자료에 indoor 가 적혀 있으면 그것 (야외 상가 거리인 광교 앨리웨이) → 종류가 분명히 실내인 곳은 종류로 → 그다음 낱말
+    var INDOOR_CATS = ["카페", "쇼핑몰", "박물관", "과학관", "도서관", "아쿠아리움", "미술·문화"];
     function indoorOf(p) {
+        if (typeof p.indoor === "boolean") return p.indoor;
+        if (INDOOR_CATS.indexOf(catOf(p).name) > -1) return true;
         var head = [p.title, p.desc]
             .concat((p.tags || []).map(function (t) { return (t && t.t) || t; })).join(" ");
         var r = scan(head);
@@ -588,6 +594,17 @@
             if (wet && indoorOf(p) === false) return false;
             return true;
         });
+
+        // ⚠️ 동탄을 골랐는데 추천 칸이 용인 카페였다 (큰 지역만 봤다). 고른 시·군·구 안에서 먼저 고르고,
+        //    거기 갈 곳이 하나도 없을 때만 큰 지역에서 고른다 (칸이 비지 않게). 판정은 아래 목록과 같은 placeInSub
+        var sub = subRegionNow();
+        if (sub !== "all") {
+            var inSub = list.filter(function (p) {
+                if (typeof window.placeInSub === "function") return window.placeInSub(p, sub);
+                return String(p.locText || p.addr || "").indexOf(sub) > -1;
+            });
+            if (inSub.length) list = inSub;
+        }
 
         // 비 오면 실내부터, 아니면 자료 순서대로
         list.sort(function (a, b) {
@@ -1024,6 +1041,19 @@
             };
             w2.__smart2 = true;
             window.setRegion = w2;
+        }
+
+        // ⚠️ 시·군·구를 바꾸면 목록만 다시 그려서 추천 칸은 앞서 고른 곳 그대로였다. 추천 칸도 그 안에서 다시 고른다
+        var ss = window.setSubRegion;
+        if (typeof ss === "function" && !ss.__smart2) {
+            var w5 = function () {
+                var out = ss.apply(this, arguments);
+                pickIdx = 0;
+                setTimeout(paintPick, 40);
+                return out;
+            };
+            w5.__smart2 = true;
+            window.setSubRegion = w5;
         }
 
         // script.js 가 목록을 그린 직후, 우리 카드로 바꿔 끼운다
