@@ -1,8 +1,8 @@
 name: 장소 전화번호 받기 (앱은 그대로)
 
 # 장소 창 맨 아래가 모든 장소에서 '번호 없음' 이었다 (안내는 '전화로 한 번 확인하고 출발하세요').
-# 한국관광공사 국문 관광정보 공통정보(detailCommon2)의 전화를 받아 로그에 'TEL {json}' 줄로만 찍는다 (tools/place_tel.py).
-# 사람이 보고 places.json 에 넣는다. 국문 관광정보 하루 1,000번 중 250번 안쪽.
+# 한국관광공사 국문 관광정보 공통정보(detailCommon2) · 소개정보(detailIntro2 '문의 및 안내')의 전화를 받아 로그에 'TEL {json}' 줄로만 찍는다 (tools/place_tel.py).
+# 사람이 보고 places.json 에 넣는다. 국문 관광정보 하루 1,000번 중 300번 안쪽.
 on:
   workflow_dispatch:
   push:
@@ -25,5 +25,5 @@ jobs:
     - name: 관광공사 자료에서 전화번호 받기
       env:
         DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        TEL_BUDGET: '250'
+        TEL_BUDGET: '300'
       run: python tools/place_tel.py
