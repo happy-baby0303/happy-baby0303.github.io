@@ -277,9 +277,12 @@
 
         if (!matchRegion(p)) return false;
 
+        // ⚠️ 광역시 장소는 칩이 도시 이름이다 ('부산' 칩 → 해운대 · 영도 · 기장 모두) — script.js placeInSub
         var sub = subRegionNow();
-        var addr = p.locText || p.addr || "";
-        if (sub !== "all" && addr.indexOf(sub) === -1) return false;
+        if (sub !== "all") {
+            if (typeof window.placeInSub === "function") { if (!window.placeInSub(p, sub)) return false; }
+            else if (String(p.locText || p.addr || "").indexOf(sub) === -1) return false;
+        }
 
         var k = keyword();
         if (k && (p.title + " " + p.desc + " " + (p.locText || "")).toLowerCase().indexOf(k) === -1) return false;

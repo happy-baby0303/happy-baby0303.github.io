@@ -212,6 +212,18 @@ let currentSubTab = 'list';    // ⚠️ 'event' 였다 — 나들이를 열면 
 let apiFestivals = []; 
 let hotplacesData = []; 
 let currentSubRegion = 'all'; 
+/* ⚠️ 나들이 시·군·구 칩 — 광역시 장소는 구 이름 대신 도시 이름 하나로 묶는다.
+      부산 해운대 · 대구 수성 · 울산 남구 · 광주 북구 · 대전 유성은 경상 · 전라 · 충청을 눌러도 칩이 안 생겼다
+      (이름에 '부산' 이 들어간 부산진만 떴다). 인천은 '인천' 칩을 누르면 영종도 두 곳만 남았다 (송도 · 제물포 · 남동이 빠짐).
+      칩을 만들 때 (generateSubFilters) 와 고를 때 (filterPlaces · outingsmart.js) 가 같이 쓴다 */
+const PLACE_METRO = { incheon: '인천', busan: '부산', daegu: '대구', ulsan: '울산', gwangju: '광주', daejeon: '대전' };
+const PLACE_METRO_GROUP = { incheon: 'gyeonggi', busan: 'gyeongsang', daegu: 'gyeongsang', ulsan: 'gyeongsang', gwangju: 'jeolla', daejeon: 'chungcheong' };
+function placeInSub(p, sub) {
+    if (!sub || sub === 'all') return true;
+    if (PLACE_METRO[p.region]) return PLACE_METRO[p.region] === sub;
+    return String(p.locText || p.addr || '').includes(sub);
+}
+window.placeInSub = placeInSub;
 
 let checklistData = [];
 let selectedPillType = ''; 
@@ -650,7 +662,7 @@ function generateSubFilters(mainRegion) {
         let isMatched = false;
 
         // 🌟 큰 지역(전국/서울/경기 등) 카테고리 매칭 검사
-        if (item.region === mainRegion) {
+        if (item.region === mainRegion || PLACE_METRO_GROUP[item.region] === mainRegion) {
             isMatched = true;
         } else {
             if (mainRegion === 'seoul' && addr.includes('서울')) isMatched = true;
@@ -664,7 +676,9 @@ function generateSubFilters(mainRegion) {
         
         // 🌟 큰 지역에 맞다면, 그 안의 세부 시/군/구를 뽑아서 목록에 넣습니다.
         if (isMatched) { 
-            if (item.locText && item.locText.length >= 1 && item.locText !== '경기외곽' && item.locText !== '서울') {
+            if (PLACE_METRO[item.region]) {
+                subRegions.add(PLACE_METRO[item.region]);     // 광역시는 도시 이름 칩 하나 (placeInSub)
+            } else if (item.locText && item.locText.length >= 1 && item.locText !== '경기외곽' && item.locText !== '서울') {
                 subRegions.add(item.locText);
             } else {
                 const parts = addr.split(' '); 
@@ -854,7 +868,7 @@ function filterPlaces() {
             else if (currentRegion === 'gyeongsang')  matchesRegion = p.region === 'gyeongsang' || p.region === 'daegu' || p.region === 'busan' || p.region === 'ulsan' || addr.includes('경') || addr.includes('대구') || addr.includes('부산') || addr.includes('울산');
             else if (currentRegion === 'jeju')        matchesRegion = p.region === 'jeju' || addr.includes('제주');
             
-            return matchesRegion && (currentSubRegion === 'all' || addr.includes(currentSubRegion)) && `${p.title} ${p.desc} ${p.locText}`.toLowerCase().includes(keyword);
+            return matchesRegion && placeInSub(p, currentSubRegion) && `${p.title} ${p.desc} ${p.locText}`.toLowerCase().includes(keyword);
         });
 
         let htmlString = ''; 
