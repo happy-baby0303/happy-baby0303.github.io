@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v288';
+const CACHE = 'baenaet-v289';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -182,6 +182,7 @@ const ASSETS = [
     './growthref.js',       /* 성장: WHO 또래 기준 */
     './growthsync.js',      /* 성장: 두 폰이 같은 기록 */
     './growth.js',          /* 성장 화면 */
+    './develop.js',         /* 발달 지도 (성장 안 두 번째 칸) */
     './hotdeal.js',         /* 얼마였지 (예전 핫딜 계산기) */
     './formula.js',         /* 퐁당맘마 */
     './opened.js',          /* 언제깠지 같이 보기 */

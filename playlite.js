@@ -132,6 +132,8 @@
         '#home-vaccine-card', '#vaccine-entry', '#vaccine-sheet', '#info-vaccine', '#vac-dday',
         // 열날 때 '이 아기 기준' 칸
         '#info-fever-guide',
+        // 영유아 검진 (발달 지도 아래 칸 — develop.js)
+        '#dv-checkup',
         // 기저귀 똥 색 풀이 (담도폐쇄 · 혈변 같은 말)
         '#poop-warning-msg',
         // 이 파일이 표시해 두는 것

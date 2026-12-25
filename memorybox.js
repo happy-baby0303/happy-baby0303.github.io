@@ -181,7 +181,9 @@
         if (b && t < b) return;
         saveMilestoneDate(id, key);
         window.closeMilestoneDate();
-        if (typeof window.openMilestoneModal === "function") window.openMilestoneModal();
+        /* 도감이 열려 있을 때만 다시 그린다 — 발달 지도(develop.js)에서 날짜를 고르면 도감이 튀어나왔다 */
+        var msSheet = document.getElementById("milestone-bottom-sheet");
+        if (msSheet && msSheet.classList.contains("show") && typeof window.openMilestoneModal === "function") window.openMilestoneModal();
         try { window.renderMemoryBox(); } catch (e) {}
         if (typeof window.showToast === "function") {
             var d = parseKey(key);
