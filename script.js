@@ -2653,10 +2653,13 @@ window.openChecklistModal = function(theme = 'basic') {
     }
 
     // 공통 깜빡병 리스트
+    // ⚠️ 12월에도 '에어컨 끄고 창문 닫기' 라고 했다 — 에어컨 얘기는 6~9월만 (체크는 id 로 저장돼서 글만 바뀐다)
+    const airMonth = new Date().getMonth() + 1;
+    const homeWindow = (airMonth >= 6 && airMonth <= 9) ? '에어컨 끄고 창문 닫기' : '창문 닫기';
     baseData.push(
         { id: 'c_home_trash', label: '기저귀 통 · 음식물 쓰레기 비우기 (돌아오면 집에 냄새가 배어 있어요)', checked: false },
         { id: 'c_home_robot', label: '바닥 장난감 치우기 (로봇청소기를 돌릴 거면 지금 켜 두기)', checked: false },
-        { id: 'c_home_window', label: '에어컨 끄고 창문 닫기 (갑자기 비가 오거나 미세먼지가 심해질 수 있어요)', checked: false }
+        { id: 'c_home_window', label: homeWindow + ' (갑자기 비가 오거나 미세먼지가 심해질 수 있어요)', checked: false }
     );
 
     window.checklistData = baseData;
@@ -2739,7 +2742,7 @@ window.renderChecklist = function() {
                 </div>
             </div>
 
-            <div style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 24px; padding-bottom: 4px;">
+            <div id="cl-theme-row" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 24px; padding-bottom: 4px;">
     `;
     
           const themes = [
@@ -2753,7 +2756,7 @@ window.renderChecklist = function() {
         const isActive = window.currentChecklistTheme === t.key;
         const activeStyle = `background: ${textMain} !important; color: ${bgCard} !important; font-weight: 800 !important; border: none !important; box-shadow: 0 4px 10px rgba(74,66,60,0.2) !important;`;
         const inactiveStyle = `background: ${bgBox} !important; color: ${textSub} !important; font-weight: 700 !important; border: none !important;`;
-        topHtml += `<button onclick="window.openChecklistModal('${t.key}')" style="flex-shrink: 0; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; cursor: pointer; outline: none; transition: 0.2s; ${isActive ? activeStyle : inactiveStyle}">${t.name}</button>`;
+        topHtml += `<button ${isActive ? 'data-on="1" ' : ''}onclick="window.openChecklistModal('${t.key}')" style="flex-shrink: 0; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; cursor: pointer; outline: none; transition: 0.2s; ${isActive ? activeStyle : inactiveStyle}">${t.name}</button>`;
     });
 
     topHtml += `
@@ -2819,6 +2822,19 @@ window.renderChecklist = function() {
     `;
 
     container.innerHTML = topHtml + listHtml + footerHtml;
+
+    // ⚠️ '한파 및 겨울' · '1박 2일' 처럼 뒤쪽 갈래로 열면 고른 칩이 줄 오른쪽 밖에 있어서 무엇을 골랐는지 안 보였다.
+    //    다시 그릴 때마다 줄이 맨 앞으로 돌아가서, 뒤쪽 칩을 눌러도 눌린 칩이 사라졌다 → 고른 칩을 줄 가운데로.
+    //    처음 열 때는 창이 아직 숨어 있어서(display 를 그린 다음에 켠다) 잴 수 없다 — 한 번 더 미뤄서 잰다
+    const centerTheme = () => {
+        try {
+            const row = document.getElementById('cl-theme-row');
+            const on = row && row.querySelector('[data-on="1"]');
+            if (on && row.clientWidth) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2;
+        } catch (e) {}
+    };
+    centerTheme();
+    setTimeout(centerTheme, 0);
 };
 
 window.toggleCheckItem = function(index) {
