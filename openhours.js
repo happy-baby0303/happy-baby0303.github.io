@@ -142,7 +142,12 @@
             });
         }
 
-        return { days: days, open: open, close: close, late: late, nth: nth, per: per };
+        // '입장 마감 18:00' — 닫기 한 시간 전에 들어가는 문을 닫는 곳 (아르티스 테마파크)
+        // ⚠️ 18:30 에도 '곧 닫아요 · 19:00' 라고 했다. 들어갈 수 없는 시간이다
+        var le = s.match(/입장\s*마감\s*(\d{1,2}):(\d{2})/);
+        var lastIn = le ? +le[1] * 60 + +le[2] : 0;
+
+        return { days: days, open: open, close: close, late: late, nth: nth, per: per, lastIn: lastIn };
     }
 
     function nowStatus(raw, when) {
@@ -164,6 +169,12 @@
         var close = h.late[dow] || (pd ? pd.close : h.close);
         if (mins < open) return { state: "before", text: hhmm(open) + "에 열어요" };
         if (mins >= close) return { state: "after", text: "오늘은 문 닫았어요" };
+        // 입장 마감이 문 닫는 시각보다 이르면 들어갈 수 있는지가 먼저다
+        if (h.lastIn && h.lastIn > open && h.lastIn < close) {
+            if (mins >= h.lastIn) return { state: "after", text: "오늘 입장은 끝났어요" };
+            if (h.lastIn - mins <= 60) return { state: "soon", text: "곧 입장 마감 · " + hhmm(h.lastIn) };
+            return { state: "open", text: "입장은 " + hhmm(h.lastIn) + "까지예요" };
+        }
         if (close - mins <= 60) return { state: "soon", text: "곧 닫아요 · " + hhmm(close) };
         return { state: "open", text: hhmm(close) + "까지 열어요" };
     }
