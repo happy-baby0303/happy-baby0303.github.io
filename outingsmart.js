@@ -322,8 +322,9 @@
                    esc(s) + '</span>';
         }).join("");
 
+        // ⚠️ 전화 칸에 늘 '정보없음' 을 넘겨서 모든 장소 창이 '번호 없음' 이었다 — 공식 번호가 있으면 넘긴다
         var args = "'" + q(p.title) + "','" + q(p.datetime || "운영시간 확인 필요") + "','" +
-                   q(p.locText || "") + "','정보없음','" + q(p.review || "") + "','" +
+                   q(p.locText || "") + "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" +
                    q(p.query || p.title) + "','',false";
 
         // 오늘 여는지 — 읽을 수 있으면 운영시간 글과 한 줄로 (늘 여는 곳은 글만)
@@ -663,7 +664,7 @@
         var nap = napShort();
 
         var args = "'" + q(p.title) + "','" + q(p.datetime || "") + "','" + q(p.locText || "") +
-                   "','정보없음','" + q(p.review || "") + "','" + q(p.query || p.title) + "','',false";
+                   "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" + q(p.query || p.title) + "','',false";
 
         host.innerHTML =
             '<div style="background:var(--bg-card); border:1px solid var(--border); ' +
@@ -985,8 +986,11 @@
         d.style.cssText =
             "margin-top:14px; padding:12px 14px; background:var(--bg-sub); border-radius:12px; " +
             "font-size:11px; font-weight:700; color:var(--text-sub); line-height:1.65; word-break:keep-all;";
+        // ⚠️ 창 아래 단추가 '번호 없음' 인데 '전화로 한 번 확인하고 출발하세요' 라고 했다 — 전화 단추가 있을 때만 전화 얘기
+        var canCall = !!body.querySelector('[onclick*="tel:"]');
         d.innerHTML = "ⓘ 운영시간 · 휴관일 · 수유실은 <b>바뀌었을 수 있어요.</b> " +
-                      "특히 멀리 가시는 길이면 전화로 한 번 확인하고 출발하세요.";
+                      (canCall ? "특히 멀리 가시는 길이면 전화로 한 번 확인하고 출발하세요."
+                               : "특히 멀리 가시는 길이면 지도 앱에서 한 번 더 확인하고 출발하세요.");
         /* 다녀와 보니 다르면 이 창에서 바로 — 장소 이름이 미리 들어간다 (feedback.js 의 reportPlace · 의견함으로 간다).
            ⚠️ 알리는 길이 목록 맨 아래 한 곳뿐이었다. 다른 게 눈에 띄는 건 이 창을 보고 있을 때다 */
         if (typeof window.reportPlace === "function") {

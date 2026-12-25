@@ -894,7 +894,7 @@ function filterPlaces() {
             // 핫플 탭에서는 마지막에 false를 보냅니다! (절대 행사로 안 뜸)
             // 🚨 촌스러운 이모티콘(p.emoji) 코드 완벽 삭제!
             htmlString += `
-                <div onclick="openFestivalModal('${safeTitle}', '${timeInfo}', '${fullAddr}', '정보없음', '${safeReview}', '${safeQuery}', '', false)" style="display: flex; justify-content: space-between; align-items: center; padding: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.02);" onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform='scale(1)'">
+                <div onclick="openFestivalModal('${safeTitle}', '${timeInfo}', '${fullAddr}', '${String(p.tel || '정보없음').replace(/'/g, '')}', '${safeReview}', '${safeQuery}', '', false)" style="display: flex; justify-content: space-between; align-items: center; padding: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.02);" onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform='scale(1)'">
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-size: 16px; font-weight: 900; color: var(--text-m); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             ${p.title}
