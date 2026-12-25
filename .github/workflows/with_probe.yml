@@ -1,0 +1,36 @@
+name: 아기 편의 시험 수집 (앱은 그대로)
+
+# 관광공사 무장애 여행 정보(KorWithService2)의 영유아가족 칸(유모차 · 수유실 · 유아용 의자)이
+# 지역마다 몇 곳이나 채워져 있는지, 우리 장소 119곳 중 몇 곳이 들어 있는지 센다.
+# 결과는 산출물(with-probe)로만 남기고 places.json 은 건드리지 않는다.
+# 국문 관광정보와 하루 한도가 따로라 주말 행사 로봇에는 영향이 없다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/probe_with.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - run: pip install requests
+    - name: 무장애 여행 정보로 아기 편의 세기
+      env:
+        DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        PROBE_BUDGET: '900'
+      run: python tools/probe_with.py out
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: with-probe
+        path: out/
+        retention-days: 30
