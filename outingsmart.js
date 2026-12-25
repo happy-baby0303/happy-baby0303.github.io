@@ -906,6 +906,53 @@
 
     window.refreshOutingSmart = paintAll;
 
+    /* ---------- 공식 아기 편의 (한국관광공사 무장애 여행 정보) ----------
+       places.json 의 kto — 12-25 시험 수집(tools/probe_with.py · 무장애정보조회)에서 우리 장소와 맞춘 78곳.
+       ⚠️ 공사 글은 그대로 보여 준다 (줄 나눔만 · 붙어 온 '있음유아용' 사이에 점).
+       ⚠️ 칸이 비었다고 '없다' 가 아니다 — 빈 칸은 줄을 안 그린다.
+       ⚠️ '수유실' 칸에 기저귀 교환대 얘기만 적힌 곳이 있다 (해운대수목원) — 수유실이라고 읽히지 않게 '그 밖에' 로 -------- */
+
+    var KTO_ROWS = [["stroller", "유모차"], ["nursing", "수유실"], ["chair", "유아용 의자"], ["etc", "그 밖에"]];
+
+    function ktoText(s) {
+        return String(s || "").replace(/\s*\n\s*/g, " · ").replace(/(있음|설치|운영)(?=[가-힣A-Za-z0-9])/g, "$1 · ").trim();
+    }
+    function ktoNorm(s) { return String(s || "").replace(/[\s·&()\[\]\-]/g, ""); }
+
+    function placeOf(title) {
+        var all = places();
+        for (var i = 0; i < all.length; i++) if (all[i] && all[i].title === title && !all[i].isEvent) return all[i];
+        return null;
+    }
+
+    function ktoBox(p) {
+        var k = p && p.kto;
+        if (!k) return null;
+        var v = { stroller: k.stroller, nursing: k.nursing, chair: k.chair, etc: k.etc };
+        if (v.nursing && !/수유/.test(v.nursing) && /기저귀/.test(v.nursing)) {
+            v.etc = v.etc ? v.nursing + "\n" + v.etc : v.nursing;
+            v.nursing = "";
+        }
+        // 이름 칸 너비 — '유아용 의자' 줄이 없으면 좁게 (유모차 · 수유실 · 그 밖에 는 세 글자)
+        var lw = v.chair ? 66 : 50;
+        var rows = KTO_ROWS.filter(function (r) { return v[r[0]]; }).map(function (r) {
+            return '<div style="display:flex; gap:10px; padding:5px 0;">' +
+                '<div style="flex:0 0 ' + lw + 'px; font-size:12px; font-weight:800; color:var(--text-sub); line-height:1.5;">' + r[1] + '</div>' +
+                '<div style="flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--text-m); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;">' +
+                    esc(ktoText(v[r[0]])) + '</div></div>';
+        }).join("");
+        if (!rows) return null;
+        var at = /^(\d{4})-(\d{2})/.exec(k.at || ""), when = at ? at[1] + "년 " + Number(at[2]) + "월에 받은 자료" : "";
+        var other = k.name && ktoNorm(k.name) !== ktoNorm(p.title) ? " · '" + esc(k.name) + "' 기준" : "";
+        var box = document.createElement("div");
+        box.id = "kto-box";
+        box.style.cssText = "margin:0 0 12px; padding:13px 16px 12px; border:1px solid var(--border); border-radius:14px; background:var(--bg-card);";
+        box.innerHTML = '<div style="font-size:12px; font-weight:900; color:var(--text-m); margin-bottom:6px;">아기 편의 시설</div>' + rows +
+            '<div style="font-size:11px; font-weight:600; color:var(--text-sub); margin-top:7px; line-height:1.55; word-break:keep-all;">' +
+                '한국관광공사 무장애 여행 정보' + (when ? ' · ' + when : '') + other + '</div>';
+        return box;
+    }
+
     /* ---------- 상세 창에도 같은 말 ----------
        길찾기를 누르기 직전이 마지막으로 말할 수 있는 자리다. -------- */
 
@@ -937,6 +984,9 @@
         var maps = body.querySelector("[data-fest-maps]");
         if (maps && maps.parentNode) { d.style.marginTop = "0"; d.style.marginBottom = "10px"; maps.parentNode.insertBefore(d, maps); }
         else body.appendChild(d);
+        // 공식 아기 편의 — '이곳은요' 아래, '바뀌었을 수 있어요' 안내 바로 위
+        var kb = ktoBox(placeOf(String(title || "")));
+        if (kb && d.parentNode) d.parentNode.insertBefore(kb, d);
     }
 
     /* ---------- 시작 ---------- */
