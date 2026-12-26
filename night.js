@@ -290,6 +290,12 @@
             var s = doc.getElementById('night-css');
             if (s && s.parentNode) s.parentNode.removeChild(s);
             if (typeof window.themePaintDay === 'function') window.themePaintDay(doc.body || doc.documentElement);
+            /* ⚠️ html2canvas 는 복사본의 style 을 한 번 다시 써 둔다 ('background: rgb(255, 255, 255);' 꼴 — 낮 사진).
+                  themePaintDay 가 원래 글자('background:#FFFFFF')를 그대로 되돌려 놓으면 index.html 의 카드 규칙
+                  (div[style*="background:#FFFFFF"] → 그림자 · 테두리)이 다시 걸려, 밤에 구운 사진에만 흰 칸 안쪽에
+                  회색 테가 생겼다 (이번 주 한 장 · 백일 한 장 · 이달의 자람 … 빌드 301). 낮 사진처럼 한 번 다시 써 둔다 */
+            var painted = (doc.body || doc.documentElement).querySelectorAll('[data-theme-src]');
+            for (var i = 0; i < painted.length; i++) painted[i].style.cssText = painted[i].style.cssText;
         } catch (e) {}
     }
     function wrapShot(f) {

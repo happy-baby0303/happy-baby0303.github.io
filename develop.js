@@ -540,6 +540,7 @@
         var lead = 'WHO가 지켜본 건강한 아기 100명 중 98명이 처음 해낸 때를 막대로 그렸어요. ' +
                    '첫 순간 도감에 도장을 찍으면 그날이 막대 위에 점으로 찍혀요.';
         var html =
+            (window.GrowMonth ? window.GrowMonth.entryHTML() : '') +   // 이달의 자람 (빌드 301 · growmonth.js)
             '<div class="box-main gr-card">' +
                 '<h2 class="dv-h2">앉기 · 서기 · 걷기</h2>' +
                 (who ? '<div class="dv-who">' + who + (done ? ' · 6개 중 ' + done + '개 했어요' : '') + '</div>' : '<div class="dv-who">아기 태어난 날을 넣으면 지금 자리가 보여요</div>') +
@@ -643,6 +644,11 @@
         if (typeof window.editMilestoneDate === 'function') window.editMilestoneDate(id);
     }
 
-    window.Develop = { open: open, tab: tab, render: render, stamp: stamp, date: date, safe: toggleSafe, MOVES: MOVES, ROUNDS: ROUNDS };
+    window.Develop = { open: open, tab: tab, render: render, stamp: stamp, date: date, safe: toggleSafe, MOVES: MOVES, ROUNDS: ROUNDS,
+        /* 이달의 자람(growmonth.js · 빌드 301)이 같은 셈을 쓴다 — 나이 · 도장 · 다음 동작 · 집 안전 · 검진 기간.
+           show 는 칸을 기억하지 않고 보여 주기만 (알림으로 들어올 때) */
+        api: { birth: birth, devStart: devStart, corrected: corrected, monthsBetween: monthsBetween, ageText: ageText,
+               monthWord: monthWord, stamps: stamps, nextOf: nextOf, safeStage: safeStage, safeDone: safeDone,
+               SAFE: SAFE, SAFE_NAME: SAFE_NAME, MOVES: MOVES, ROUNDS: ROUNDS, roundWindow: roundWindow, show: show, lite: lite } };
     try { css(); } catch (e) {}   // 두 칸 단추는 index.html 에 먼저 있다 — 성장을 열기 전에도 모양이 잡혀 있게
 })();
