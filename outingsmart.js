@@ -662,6 +662,8 @@
         var p = list[((day % span) + pickIdx) % list.length];
         var why = reasonLines(p);
         var nap = napShort();
+        var pst = openNow(p);   // 목록 카드와 같은 '● 12:00에 열어요' (빌드 299)
+        if (pst && pst.state === "always") pst = null;
 
         var args = "'" + q(p.title) + "','" + q(p.datetime || "") + "','" + q(p.locText || "") +
                    "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" + q(p.query || p.title) + "','',false";
@@ -682,7 +684,13 @@
                             'word-break:keep-all; line-height:1.3;">' + esc(p.title) + '</div>' +
                         '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:3px;">' +
                             '<b style="color:' + PURPLE + ';">' + esc(catOf(p).name) + '</b> · ' +
-                            esc(p.locText || "") + (p.datetime ? " · " + esc(p.datetime) : "") + '</div>' +
+                            esc(p.locText || "") + (p.datetime && !pst ? " · " + esc(p.datetime) : "") + '</div>' +
+                        (pst
+                            ? '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:3px; ' +
+                                  'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
+                                  '<b class="open-now open-' + pst.state + '" style="color:' + OPEN_COLOR[pst.state] + '; font-weight:900;">● ' +
+                                  esc(pst.text) + '</b>' + (p.datetime ? ' · ' + esc(p.datetime) : '') + '</div>'
+                            : '') +
                     '</div>' +
                 '</div>' +
 
