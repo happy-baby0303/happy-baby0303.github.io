@@ -58,6 +58,48 @@
         { n: 8, m: [66, 71], dev: true }
     ];
 
+    /* ---------- 이맘때 놀이 (빌드 300) ----------
+       장난감 큐레이터 놀이 처방전(toy/data.js playData)에서 몸을 쓰는 놀이를 단계마다 둘씩.
+       ⚠️ 제목 · 설명은 data.js 그대로 옮겼다 — 거기를 고치면 여기도 같이. '하는 법' 은 큐레이터의 그 놀이로 간다 (?play=번호) */
+    var PLAYS = {
+        newborn: ['p22', 'p02'], tummy: ['p22', 'p02'], flip: ['p02', 'p20'],
+        crawl: ['p08', 'p19'], stand: ['p74', 'p102'], walk: ['p101', 'p11']
+    };
+    var PLAY = {
+        p22:  ['엄마 배 위 터미타임', '바닥 터미타임을 싫어하는 아기에게 좋아요. 엄마도 누워서 쉴 수 있어요.'],
+        p02:  ['거울 속 친구랑 눈싸움', '아기는 사람 얼굴 보는 걸 좋아해요. 터미타임 할 때 거울을 세워 주면 얼굴을 보려고 고개를 들어요.'],
+        p20:  ['이불 속 까꿍 보물찾기', '이불을 덮고 누워 손이나 발을 살짝 내밀어 아기가 찾게 해요.'],
+        p08:  ['엄마 터널 통과하기', '배밀이나 기어가기를 시작할 때, 엄마는 가만히 있고 아기가 움직이는 놀이예요.'],
+        p19:  ['이불 터널 탈출기', '배밀이하는 아기에게 딱 맞는 놀이. 엄마 다리 사이를 기어가게 만들어요.'],
+        p74:  ['꿀벌 쿵 장애물 피하기', '막 서기 시작해서 잘 넘어질 때, 푹신한 데서 넘어 다니며 놀아요.'],
+        p102: ['택배 상자 밀고 배달 가기', '그림책을 넣어 묵직하게 만든 상자는 밀어도 휙 미끄러지지 않아요. 걸음마를 막 뗀 아이가 짚고 밀며 걷기 좋아요.'],
+        p101: ['테이프 길 따라 걷기', '혼자 걷기 시작한 아이에게 바닥에 길을 붙여 주면, 그 길을 벗어나지 않으려고 한 발 한 발 애써요.'],
+        p11:  ['거인 발 밟기 놀이', '걸음마를 떼기 시작한 아기를 아빠 발등에 올려 같이 걸어요.']
+    };
+    /* 단계 · 이름은 toy/playstage.js 와 같다 (MS_STAGE · ORDER · NAME) */
+    var PLAY_ORDER = ['newborn', 'tummy', 'flip', 'crawl', 'stand', 'walk'];
+    var PLAY_NAME = { newborn: '신생아', tummy: '터미타임', flip: '뒤집기', crawl: '배밀이', stand: '잡고 서기', walk: '걷는 아이' };
+    var PLAY_MS = { m17: 'flip', m21: 'flip', m28: 'crawl', m29: 'crawl', m30: 'crawl', m34: 'stand', m35: 'stand', m42: 'walk' };
+
+    /* ---------- 이제 집에서 챙길 것 (빌드 300) ----------
+       st — 0 처음부터 · 1 뒤집기 · 2 기기 · 3 잡고 서기 · 4 걷기. 근거는 파일 위 p300 설명과 같다 (공공기관 권고 · 통계만) */
+    var SAFE_KEY = 'tosil_dv_safe';
+    var SAFE_NAME = ['갓난아기', '뒤집기', '기기', '잡고 서기', '걷기'];
+    var SAFE = [
+        { id: 's1',  st: 0, t: '기저귀 갈 때 한 손은 아기 몸에',               d: '기저귀 갈이대에서 떨어진 사고가 2021년보다 182.4% 늘었어요' },
+        { id: 's2',  st: 0, t: '유모차 · 카시트는 잠깐이라도 안전띠',           d: '0살 아기 사고 10건 중 6건이 떨어지는 사고예요' },
+        { id: 's3',  st: 1, t: '침대엔 안전 난간, 바닥엔 푹신한 매트',           d: '아기가 떨어지는 사고의 절반 가까이가 침대에서 나요' },
+        { id: 's4',  st: 2, t: '바닥의 동전 · 건전지 · 자석 바로 치우기',        d: '삼키면 숨이 막히거나 위장이 다칠 수 있어요' },
+        { id: 's5',  st: 2, t: '콘센트에 커버 끼우기',                          d: '' },
+        { id: 's6',  st: 2, t: '약 · 세제는 높은 곳에 두고 잠그기',              d: '' },
+        { id: 's7',  st: 3, t: '서랍장 · 책장이 넘어지지 않게 고정하기',          d: '' },
+        { id: 's8',  st: 3, t: '가구 모서리 보호대, 문 닫힘 방지 달기',           d: '' },
+        { id: 's9',  st: 3, t: '전기밥솥 · 가습기는 손이 닿지 않는 곳에',         d: '커피포트 · 고데기 전선은 짧게, 쓰고 나면 바로 치워요' },
+        { id: 's10', st: 4, t: '의자 · 침대를 창문 가까이 두지 않기',             d: '' },
+        { id: 's11', st: 4, t: '바닥 장난감 치우고 미끄럼 방지 매트 깔기',        d: '걸음마를 떼면 미끄러지고 넘어지는 사고가 가장 많아요' },
+        { id: 's12', st: 4, t: '욕실 바닥에 미끄럼 방지 스티커',                 d: '' }
+    ];
+
     function $(id) { return document.getElementById(id); }
     function esc(t) {
         return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -211,7 +253,37 @@
             'body.dark-mode #dv-root .dv-key i.line{border-left-color:#9B93E8;background:none;}' +
             'body.dark-mode #dv-root .dv-row.done .dv-when{color:#D2A340;}' +
             'body.dark-mode #dv-root .dv-chip{background:rgba(155,147,232,0.16);color:#C9C3F5;}' +
-            'body.dark-mode #dv-root .dv-chip.now{background:rgba(210,163,64,0.18);color:#E3BE78;}';
+            'body.dark-mode #dv-root .dv-chip.now{background:rgba(210,163,64,0.18);color:#E3BE78;}' +
+            /* 이맘때 해 주면 좋은 것 · 집에서 챙길 것 (빌드 300) */
+            '#dv-root .dv-sub{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--text-m);margin:0 0 8px;letter-spacing:-0.2px;}' +
+            '#dv-root .dv-tag{font-size:11px;font-weight:800;color:#6A61CE;background:#F2F0FC;border-radius:8px;padding:3px 7px;}' +
+            '#dv-root .dv-who-box{background:var(--bg-sub);border-radius:14px;padding:13px 14px;margin-top:10px;}' +
+            '#dv-root .dv-ul{margin:0;padding:0;list-style:none;}' +
+            '#dv-root .dv-ul li{position:relative;padding-left:12px;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--text-s);line-height:1.6;word-break:keep-all;}' +
+            '#dv-root .dv-ul li:before{content:"";position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:50%;background:#B98A2E;}' +
+            '#dv-root .dv-srcline{font-size:11px;font-weight:600;color:var(--text-sub);margin-top:9px;}' +
+            '#dv-root .dv-sec{margin-top:18px;}' +
+            '#dv-root .dv-play{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--bg-card);border-radius:14px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font-family:inherit;}' +
+            '#dv-root .dv-play-t{display:block;font-size:14px;font-weight:900;color:var(--text-m);letter-spacing:-0.3px;}' +
+            '#dv-root .dv-play-d{display:block;font-size:12px;font-weight:600;color:var(--text-s);line-height:1.55;margin-top:3px;word-break:keep-all;}' +
+            '#dv-root .dv-play-go{display:block;font-size:12px;font-weight:800;color:#6A61CE;margin-top:7px;}' +
+            '#dv-root .dv-morelink{display:block;margin:2px 0 0 auto;font-size:13px;}' +
+            '#dv-root .dv-grp{font-size:12px;font-weight:900;color:var(--text-sub);margin:16px 2px 2px;}' +
+            '#dv-root .dv-safe{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);background:none;padding:12px 2px;cursor:pointer;font-family:inherit;}' +
+            '#dv-root .dv-safe i{position:relative;flex:0 0 20px;height:20px;margin-top:1px;border-radius:50%;border:2px solid #D8CFC4;box-sizing:border-box;}' +
+            '#dv-root .dv-safe.on i{background:#B98A2E;border-color:#B98A2E;}' +
+            '#dv-root .dv-safe.on i:after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #FFFFFF;border-width:0 2px 2px 0;transform:rotate(45deg);}' +
+            '#dv-root .dv-safe b{display:block;font-size:13.5px;font-weight:800;color:var(--text-m);line-height:1.45;word-break:keep-all;}' +
+            '#dv-root .dv-safe em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--text-s);line-height:1.5;margin-top:2px;word-break:keep-all;}' +
+            '#dv-root .dv-safe.on b{color:var(--text-sub);}' +
+            '#dv-root .dv-safe-n{font-size:12px;font-weight:800;color:#8A6A2A;margin:12px 2px 0;}' +
+            '#dv-root .dv-safe-n:empty{display:none;}' +
+            'body.dark-mode #dv-root .dv-tag{background:rgba(155,147,232,0.16);color:#C9C3F5;}' +
+            'body.dark-mode #dv-root .dv-play-go{color:#C9C3F5;}' +
+            'body.dark-mode #dv-root .dv-safe i{border-color:#5A4D44;}' +
+            'body.dark-mode #dv-root .dv-safe.on i{background:#D2A340;border-color:#D2A340;}' +
+            'body.dark-mode #dv-root .dv-safe.on i:after{border-color:#221E1A;}' +
+            'body.dark-mode #dv-root .dv-safe-n{color:#D2A340;}';
         document.head.appendChild(s);
     }
 
@@ -290,6 +362,132 @@
         return c.length ? c[0].id : '';
     }
 
+    /* ---------- 이맘때 해 주면 좋은 것 (빌드 300) ---------- */
+    function isPlus() {
+        try { if (typeof window.isPremiumUser === 'function') return !!window.isPremiumUser(); } catch (e) {}
+        return false;
+    }
+    /* toy/playstage.js 의 babyPlayStage 와 같은 규칙 — 플러스는 제일 앞선 도장, 아니면 개월수 */
+    function playStage(S) {
+        var best = -1;
+        if (isPlus()) Object.keys(S).forEach(function (id) {
+            var st = PLAY_MS[id];
+            if (st) best = Math.max(best, PLAY_ORDER.indexOf(st));
+        });
+        if (best >= 0) return PLAY_ORDER[best];
+        var start = devStart();
+        if (!start) return null;
+        var m = monthsBetween(start, day0(new Date()));
+        if (m < 0) return null;
+        return m < 2 ? 'newborn' : m < 4 ? 'tummy' : m < 7 ? 'flip' : m < 10 ? 'crawl' : m < 13 ? 'stand' : 'walk';
+    }
+
+    /* WHO 5세 미만 신체활동 · 좌식 · 수면 지침 (2019) — 나이대 문장 그대로 옮기지 않고 뜻만 */
+    function whoHTML(ageM, S) {
+        if (ageM == null) return '';
+        var L;
+        if (ageM < 12) {
+            L = ['깨어 있을 때 바닥에서 여러 번 놀아 주세요'];
+            if (!S.m29 && !S.m30 && ageM < 9) L.push('아직 기지 못하면 엎드려 놀기를 하루 30분 넘게, 여러 번 나눠서');
+            L.push('유모차 · 아기 식탁 의자 · 아기띠에 한 번에 1시간 넘게 두지 않기');
+            L.push('영상은 아직 보여 주지 않기');
+        } else {
+            L = [ageM < 36 ? '하루에 모두 합쳐 3시간은 몸을 움직이며 놀기'
+                           : '하루에 모두 합쳐 3시간은 몸을 움직이고, 그중 1시간은 숨이 찰 만큼',
+                 '유모차 · 아기 식탁 의자 · 아기띠에 한 번에 1시간 넘게 두지 않기, 오래 앉혀 두지 않기',
+                 ageM < 24 ? '앉아서 보는 영상은 아직 권하지 않아요' : '영상은 하루 1시간까지, 적을수록 좋아요'];
+        }
+        return '<div class="dv-who-box"><div class="dv-sub">WHO가 권하는 하루</div><ul class="dv-ul">' +
+            L.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+            '<div class="dv-srcline">WHO 5세 미만 신체활동 · 좌식 · 수면 지침 (2019)</div></div>';
+    }
+
+    function playsHTML(stage) {
+        var ids = stage && PLAYS[stage];
+        if (!ids) return '';
+        return '<div class="dv-sec"><div class="dv-sub">이맘때 놀이 <span class="dv-tag">' + esc(PLAY_NAME[stage]) + ' 시기</span></div>' +
+            ids.map(function (id) {
+                var p = PLAY[id];
+                return '<button type="button" class="dv-play" onclick="location.href=\'./toy/index.html?play=' + id + '\'">' +
+                    '<span class="dv-play-t">' + esc(p[0]) + '</span>' +
+                    '<span class="dv-play-d">' + esc(p[1]) + '</span>' +
+                    '<span class="dv-play-go">하는 법 ›</span></button>';
+            }).join('') +
+            '<button type="button" class="dv-link dv-morelink" onclick="location.href=\'./toy/index.html\'">놀이 더 보기 ›</button></div>';
+    }
+
+    /* ---------- 이제 집에서 챙길 것 (빌드 300) ---------- */
+    function safeStage(ageM, S) {
+        var s = 0;
+        if (S.m17 || S.m21) s = 1;
+        if (S.m29 || S.m30) s = Math.max(s, 2);
+        if (S.m34 || S.m35) s = Math.max(s, 3);
+        if (S.m41 || S.m42) s = Math.max(s, 4);
+        if (ageM != null) s = Math.max(s, ageM < 4 ? 0 : ageM < 7 ? 1 : ageM < 10 ? 2 : ageM < 13 ? 3 : 4);
+        return s;
+    }
+    function safeDone() {
+        var a = getJSON(SAFE_KEY, []);
+        return Array.isArray(a) ? a : [];
+    }
+    function safeItem(x, done) {
+        var on = done.indexOf(x.id) > -1;
+        return '<button type="button" class="dv-safe' + (on ? ' on' : '') + '" data-id="' + x.id + '" aria-pressed="' + on + '" ' +
+            'onclick="window.Develop.safe(\'' + x.id + '\')"><i></i><span><b>' + esc(x.t) + '</b>' +
+            (x.d ? '<em>' + esc(x.d) + '</em>' : '') + '</span></button>';
+    }
+    function safeCount() {
+        var g = $('dv-safe-now');
+        if (!g) return '';
+        var all = g.querySelectorAll('.dv-safe'), on = g.querySelectorAll('.dv-safe.on');
+        return on.length ? all.length + '개 중 ' + on.length + '개 해 뒀어요' : '';
+    }
+    function safeHTML(ageM, S) {
+        var cur = safeStage(ageM, S), done = safeDone();
+        var now = SAFE.filter(function (x) { return x.st === cur; });
+        var soon = SAFE.filter(function (x) { return x.st === cur + 1; });
+        var rest = SAFE.filter(function (x) { return x.st !== cur && x.st !== cur + 1; });
+        var shown = now.concat(soon), n = shown.filter(function (x) { return done.indexOf(x.id) > -1; }).length;
+        return '<div class="box-main gr-card" id="dv-safe">' +
+            '<div class="dv-ck-head"><h2 class="dv-h2" style="margin:0;">이제 집에서 챙길 것</h2>' +
+                '<span class="dv-chip">' + esc(SAFE_NAME[cur]) + ' 시기</span></div>' +
+            '<div class="dv-lead" style="margin-top:6px;">영유아 안전사고 4건 중 3건은 집에서 나요. 움직임이 늘 때마다 다치는 곳도 바뀌어요. 해 둔 것은 눌러서 표시해 두세요.</div>' +
+            '<div id="dv-safe-now">' +
+                '<div class="dv-grp">지금</div>' + now.map(function (x) { return safeItem(x, done); }).join('') +
+                (soon.length ? '<div class="dv-grp">곧 · ' + esc(SAFE_NAME[cur + 1]) + '</div>' + soon.map(function (x) { return safeItem(x, done); }).join('') : '') +
+            '</div>' +
+            '<div class="dv-safe-n" id="dv-safe-n">' + (n ? shown.length + '개 중 ' + n + '개 해 뒀어요' : '') + '</div>' +   // 0개일 땐 비워 둔다
+            (rest.length ? '<details class="dv-more"><summary>다른 시기 것도 보기</summary>' +
+                rest.map(function (x) { return safeItem(x, done); }).join('') + '<div style="height:6px;"></div></details>' : '') +
+            '<details class="dv-more"><summary>어디서 나온 이야기예요?</summary>' +
+                '<p>한국소비자원이 2024년에 접수한 위해정보를 보면, 영유아 안전사고의 75%가 집에서 났어요. 집에서 난 사고의 41.5%가 떨어지는 사고였고, 그중 47.7%가 침대였어요. 기저귀 갈이대에서 떨어진 사고는 144건으로 2021년 51건보다 182.4% 늘었어요.</p>' +
+                '<p>공정거래위원회와 한국소비자원이 어린이 안전사고를 발달 단계별로 나눠 보니, 0살은 떨어지는 사고가 62.4%로 가장 많았고 걸음마를 뗀 뒤로는 미끄러지고 넘어지는 사고가 가장 많았어요.</p>' +
+                '<p>챙길 것은 질병관리청 영유아 손상예방 자료, 공정거래위원회 · 한국소비자원 권고, 정책브리핑 어린이 안전사고 예방수칙, 소방 가정 안전수칙에서 골랐어요.</p>' +
+                '<p class="dv-src">출처: 한국소비자원 위해정보 분석 (2025) · 공정거래위원회 · 한국소비자원 (2024) · 질병관리청 영유아 손상예방 (2026)</p>' +
+            '</details>' +
+        '</div>';
+    }
+    function toggleSafe(id) {
+        var a = safeDone(), i = a.indexOf(id);
+        if (i > -1) a.splice(i, 1); else a.push(id);
+        set(SAFE_KEY, JSON.stringify(a));
+        /* 다시 그리지 않고 그 칸만 바꾼다 — 접어 둔 '다른 시기 것도 보기' 를 연 채로 누를 수 있다 */
+        [].forEach.call(document.querySelectorAll('#dv-safe .dv-safe[data-id="' + id + '"]'), function (b) {
+            var on = i === -1;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var c = $('dv-safe-n');
+        if (c) c.textContent = safeCount();
+    }
+
+    function careHTML(ageM, S) {
+        var who = whoHTML(ageM, S), plays = playsHTML(playStage(S));
+        if (!who && !plays) return '';
+        return '<div class="box-main gr-card" id="dv-care">' +
+            '<h2 class="dv-h2">이맘때 해 주면 좋은 것</h2>' + who + plays + '</div>';
+    }
+
     /* ---------- 검진 ---------- */
     function roundWindow(r, b) {
         if (r.d) return [addDays(b, r.d[0]), addDays(b, r.d[1])];
@@ -360,9 +558,9 @@
                 '</details>' +
                 '<div class="dv-go">' +
                     '<button type="button" onclick="window.openMilestoneModal && window.openMilestoneModal()">첫 순간 도감 열기 ›</button>' +
-                    '<button type="button" onclick="location.href=\'./toy/index.html\'">이맘때 놀이 ›</button>' +
                 '</div>' +
             '</div>' +
+            careHTML(ageM, S) + safeHTML(ageM, S) +   // 빌드 300
             checkupHTML(b);
         root.innerHTML = html;
     }
@@ -445,6 +643,6 @@
         if (typeof window.editMilestoneDate === 'function') window.editMilestoneDate(id);
     }
 
-    window.Develop = { open: open, tab: tab, render: render, stamp: stamp, date: date, MOVES: MOVES, ROUNDS: ROUNDS };
+    window.Develop = { open: open, tab: tab, render: render, stamp: stamp, date: date, safe: toggleSafe, MOVES: MOVES, ROUNDS: ROUNDS };
     try { css(); } catch (e) {}   // 두 칸 단추는 index.html 에 먼저 있다 — 성장을 열기 전에도 모양이 잡혀 있게
 })();
