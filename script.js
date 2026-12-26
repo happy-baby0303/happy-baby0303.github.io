@@ -387,7 +387,8 @@ function switchOutingSubTab(type) {
     const btnList = document.getElementById('seg-list');
     const btnMap = document.getElementById('seg-map');
     
-    const onStyle = 'flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: #FFF; color: var(--text-m); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: 0.2s; cursor: pointer; white-space: nowrap;';
+    /* ⚠️ 'background: #FFF' 였다. cssText 로 칠한 색은 rgb 로 바뀌어 적혀서 밤 화면에서도 새하얬다 (빌드 298) */
+    const onStyle = 'flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: var(--seg-on, #FFF); color: var(--text-m); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: 0.2s; cursor: pointer; white-space: nowrap;';
     const offStyle = 'flex: 1; padding: 12px 0; border-radius: 12px; font-weight: 800; font-size: 13px; border: none; background: transparent; color: var(--text-s); transition: 0.2s; cursor: pointer; white-space: nowrap;';
     
     if (btnEvent && btnList && btnMap) {

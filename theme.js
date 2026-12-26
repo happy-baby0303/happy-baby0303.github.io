@@ -192,16 +192,40 @@
 
     var HEX = /#[0-9A-Fa-f]{6}\b/g;
     var TEXT_PROP    = /^color$/i;
-    var SURFACE_PROP = /^(background|background-color|border|border-color|border-(top|bottom|left|right)(-color)?|outline|outline-color)$/i;
+    var SURFACE_PROP = /^(background|background-color|background-image|border|border-color|border-(top|bottom|left|right)(-color)?|outline|outline-color)$/i;
+
+    /* ⚠️ 자바스크립트가 칠한 색(el.style.background = '#FFF' · style.cssText = …)은 브라우저가
+          'rgb(255, 255, 255)' 로 바꿔 적는다. #색만 재서 그냥 지나갔다 → 나들이 탭 위 세 갈래를 누르면
+          눌린 칸이 밤에도 새하얗고 글자가 안 보였다 (빌드 298 · 사용자 제보). 이렇게 칠하는 곳이 125군데다.
+       → rgb · rgba 도 #색과 똑같이 잰다. 바탕이 반투명(0.6 미만)이면 겹쳐 비치는 빛이라 둔다.
+          글자는 투명도와 상관없이 잰다 (옅은 갈색 글씨는 밤 바탕에서 아예 사라진다) */
+    var RGB = /rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([0-9.]+%?)\s*)?\)/gi;
+    var HAS_RGB_COLOR = /(^|;)\s*(color|background(-color|-image)?|border(-(top|bottom|left|right))?(-color)?|outline(-color)?)\s*:[^;]*rgba?\(/i;
+    function hx(n) {
+        var x = Math.max(0, Math.min(255, +n)).toString(16);
+        return x.length === 1 ? "0" + x : x;
+    }
+    function darkColors(val, fn, text) {
+        if (val.indexOf("#") !== -1) val = val.replace(HEX, function (h) { return fn(h); });
+        if (val.indexOf("rgb") === -1) return val;
+        return val.replace(RGB, function (m, r, g, b, a) {
+            if (a !== undefined && !text && parseFloat(a) / (/%$/.test(a) ? 100 : 1) < 0.6) return m;
+            var src = "#" + hx(r) + hx(g) + hx(b), out = fn(src);
+            if (out.toLowerCase() === src) return m;
+            if (a === undefined) return out;
+            return "rgba(" + parseInt(out.substr(1, 2), 16) + ", " + parseInt(out.substr(3, 2), 16) + ", " + parseInt(out.substr(5, 2), 16) + ", " + a + ")";
+        });
+    }
 
     function darkify(style) {
         return style.replace(/([a-zA-Z-]+)\s*:\s*([^;]*)/g, function (all, prop, val) {
-            if (val.indexOf("#") === -1) return all;
+            if (val.indexOf("#") === -1 && val.indexOf("rgb") === -1) return all;
             var fn = TEXT_PROP.test(prop) ? lightenText
                    : SURFACE_PROP.test(prop) ? darkenSurface
                    : null;
             if (!fn) return all;
-            return all.replace(HEX, function (h) { return fn(h); });
+            var nv = darkColors(val, fn, fn === lightenText);
+            return nv === val ? all : all.slice(0, all.length - val.length) + nv;
         });
     }
 
@@ -248,6 +272,7 @@
     --bg-main: #FAF7F2 !important;
     --bg-sub:  #F7F3ED !important;
     --btn-main:#4A413C !important;   /* 주 단추 (빌드 233 색 B안) — 단추를 직접 칠하는 코드는 이걸 쓴다 */
+    --seg-on:  #FFFFFF !important;   /* 갈래 단추의 눌린 칸 (나들이 세 갈래 · 빌드 298) */
 }
 body:not(.dark-mode) { background: #FAF7F2 !important; }
 body:not(.dark-mode) .wrapper { background: #FAF7F2 !important; }
@@ -268,6 +293,7 @@ body.dark-mode {
     --bg-card: #221E1A !important;
     --bg-sub:  #2B2621 !important;
     --btn-main:#806956 !important;   /* #4A413C 는 다크 바탕(#16130F)에 묻힌다 · 밤 화면 (night.js) 과 같은 색 */
+    --seg-on:  #3A332D !important;   /* 흰색을 그냥 어둡게 하면 갈래 바탕(#2B2621)보다 어두워져서 눌린 칸이 꺼져 보인다 */
 }
 body.dark-mode .nav-item.active { color: #9B93E8 !important; }
 body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
@@ -289,6 +315,9 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         if (el.closest && el.closest("#mb-photo-viewer")) return;   // 사진 뷰어는 원래 어둡다
         if (el.closest && el.closest("#premium-paywall-modal, #vip-modal-overlay")) return;   // 결제 화면은 원래 색 그대로
         if (el.closest && el.closest("#kiosk-modal")) return;   // 키오스크는 실제 매장과 같아야 연습이 된다
+        /* 영수증은 종이 영수증 그림이다 (저장해서 나눈다). 글씨만 밝아지고 종이(클래스 색 #F4F4F0)는 그대로라
+              밤 화면에서 글씨가 다 사라졌다 (빌드 298 밤 화면 전수 점검) → 키오스크처럼 낮 색 그대로 */
+        if (el.closest && el.closest("#receipt-content")) return;   // 종이만 — 아래 '이미지 저장' 단추는 다른 주 단추처럼 브라운
         /* 파란약(덱시부프로펜·이부프로펜)은 파랑이어야 한다. 빨간약·파란약은 실제 시럽 색이고,
               새벽에 약병과 화면을 맞춰 보는 색이다. 보라로 바뀌면 안 된다. */
         if (el.closest && el.closest("#btn-pill-blue, [data-keep-color]")) return;
@@ -298,7 +327,7 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
               그 칸의 스타일이 통째로 지워진다. 이 파일은 빈칸을 남기지 않으니, 빈칸은 '없음' 으로 본다 */
         if (!src) {
             src = el.getAttribute("style") || "";
-            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src) && !(isButton(el) && HAS_PURPLE_RGB.test(src)) && !/var\(--(brand-)?primary\)/.test(src)) return;   // 색이 없으면 볼 일 없다 (보라 단추 var(--primary) · rgb 로 적힌 보라 단추는 본다 · 빌드 233 · 234)
+            if (src.indexOf("#") === -1 && !HAS_RGBA.test(src) && !(isButton(el) && HAS_PURPLE_RGB.test(src)) && !/var\(--(brand-)?primary\)/.test(src) && !(isDark() && HAS_RGB_COLOR.test(src))) return;   // 색이 없으면 볼 일 없다 (보라 단추 var(--primary) · rgb 로 적힌 보라 단추는 본다 · 빌드 233 · 234)
             el.setAttribute("data-theme-src", src);
         }
 
@@ -356,7 +385,7 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         root = root || document.body;
         if (!root || !root.querySelectorAll) return;
         one(root);
-        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [style*="var(--primary)"], [style*="var(--brand-primary)"], [style*="rgb(127"], [style*="rgb(155"], [data-theme-src]');
+        var list = root.querySelectorAll('[style*="#"], [style*="rgba(49"], [style*="rgba(15"], [style*="var(--primary)"], [style*="var(--brand-primary)"], [style*="rgb(127"], [style*="rgb(155"], [data-theme-src]' + (isDark() ? ', [style*="rgb"]' : ''));
         for (var i = 0; i < list.length; i++) one(list[i]);
     }
 
@@ -372,9 +401,12 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         for (var i = 0; i < muts.length; i++) {
             var m = muts[i];
             if (m.type === "childList") {
+                if (m.target.tagName === "STYLE") { nightSheet(m.target); continue; }   // <style> 글을 갈아 끼웠다
                 for (var a = 0; a < m.addedNodes.length; a++) {
                     var n = m.addedNodes[a];
-                    if (n.nodeType === 1) paint(n);          // 글자(텍스트)만 바뀐 건 볼 일이 없다
+                    if (n.nodeType !== 1) continue;          // 글자(텍스트)만 바뀐 건 볼 일이 없다
+                    if (n.tagName === "STYLE") nightSheet(n);
+                    else paint(n);
                 }
                 continue;
             }
@@ -413,9 +445,88 @@ body.dark-mode select option { background: #221E1A; color: #EDE7E1; }
         }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
 
+    /* ---------- 6. 기능 파일이 만든 <style> 도 밤 색으로 (빌드 298) ----------
+       ⚠️ 얼마였지 · 퐁당맘마 · 배냇함 함 같은 기능 파일은 자기 <style> 을 만들어 붙인다 (20개 파일).
+          거기 적힌 흰색 · 크림색은 인라인이 아니라서 위 계산이 못 봤다 → 밤 화면에서 하얀 판이 그대로 떴고,
+          얼마였지 입력칸은 밝은 바탕에 밝은 글씨(var(--text-m))라 숫자가 안 보였다.
+       → 그 <style> 마다 '밤 짝'(<style id="…--night">)을 바로 뒤에 붙인다. 규칙마다 앞에 body.dark-mode 를 달고
+          색만 위 계산대로 바꾼다. 낮 화면에서는 짝이 하나도 안 걸린다.
+          · 색을 안 바꾼 규칙도 짝을 만든다. 짝은 body.dark-mode 만큼 더 세서, 짝 없는 규칙을 이겨 버린다
+            (예: 눌린 칸 .on 의 갈색이 흰 칸의 짝에 덮인다). 모두 짝이 있으면 원래 세기 · 순서 그대로 간다.
+          · !important 는 원래 규칙에 있을 때만 — 자바스크립트가 인라인으로 고른 색(상태)은 그대로 이긴다.
+          · 자기 밤 규칙(dark-mode)을 가진 <style> 은 건드리지 않는다 — 그 파일이 고른 밤 색이 먼저다.
+          · night.js 의 손으로 고른 밤 색은 !important 라 짝보다 늘 앞선다. -------- */
+    var SHEET_SKIP = { "theme-vars": 1, "night-css": 1, "night-boot-css": 1 };
+    var SHEET_PROPS = ["color", "background-color", "background-image", "border-top-color", "border-right-color",
+                       "border-bottom-color", "border-left-color", "outline-color"];
+    function splitSel(s) {
+        var out = [], depth = 0, cur = "";
+        for (var i = 0; i < s.length; i++) {
+            var c = s.charAt(i);
+            if (c === "(") depth++;
+            else if (c === ")") depth--;
+            if (c === "," && depth === 0) { out.push(cur); cur = ""; }
+            else cur += c;
+        }
+        out.push(cur);
+        return out;
+    }
+    function nightSel(sel) {
+        var parts = splitSel(sel), out = [];
+        for (var i = 0; i < parts.length; i++) {
+            var p = parts[i].trim();
+            if (!p || /dark-mode|^:root|^html/i.test(p)) continue;
+            out.push(/^body(?![\w-])/i.test(p) ? "body.dark-mode" + p.slice(4) : "body.dark-mode " + p);
+        }
+        return out.join(", ");
+    }
+    function nightRules(rules, out) {
+        var changed = false;
+        for (var i = 0; i < rules.length; i++) {
+            var r = rules[i];
+            if (r.media && r.cssRules) {                       // @media 안쪽도
+                var inner = [];
+                if (nightRules(r.cssRules, inner)) changed = true;
+                if (inner.length) out.push("@media " + r.media.mediaText + "{" + inner.join("") + "}");
+                continue;
+            }
+            if (!r.selectorText || !r.style) continue;         // @keyframes · @font-face 는 둔다
+            var decl = [], st = r.style;
+            for (var k = 0; k < SHEET_PROPS.length; k++) {
+                var prop = SHEET_PROPS[k], v = st.getPropertyValue(prop);
+                if (!v || (v.indexOf("rgb") === -1 && v.indexOf("#") === -1)) continue;
+                var nv = darkColors(v, prop === "color" ? lightenText : darkenSurface, prop === "color");
+                if (nv !== v) changed = true;
+                decl.push(prop + ":" + nv + (st.getPropertyPriority(prop) ? " !important" : ""));
+            }
+            if (!decl.length) continue;
+            var sel = nightSel(r.selectorText);
+            if (sel) out.push(sel + "{" + decl.join(";") + "}");
+        }
+        return changed;
+    }
+    function nightSheet(el) {
+        if (!el || el.tagName !== "STYLE" || !el.id || SHEET_SKIP[el.id] || /--night$/.test(el.id) || !el.parentNode) return;
+        var id = el.id + "--night", twin = document.getElementById(id);
+        var rules = null;
+        try { rules = el.sheet && el.sheet.cssRules; } catch (e) { rules = null; }
+        var out = [];
+        var ok = rules && (el.textContent || "").indexOf("dark-mode") === -1 && nightRules(rules, out);
+        if (!ok || !out.length) { if (twin && twin.parentNode) twin.parentNode.removeChild(twin); return; }
+        if (!twin) { twin = document.createElement("style"); twin.id = id; }
+        var css = out.join("\n");
+        if (twin.textContent !== css) twin.textContent = css;
+        if (twin.previousSibling !== el) el.parentNode.insertBefore(twin, el.nextSibling);
+    }
+    function nightSheets() {
+        var list = document.querySelectorAll("style[id]");
+        for (var i = 0; i < list.length; i++) nightSheet(list[i]);
+    }
+
     watch();
 
     function boot() {
+        nightSheets();                  // 이미 붙어 있는 기능 <style>
         paint();                        // 이미 그려진 것 한 번 (혹시 놓친 칸)
 
         // 첫 덧칠이 끝났다. 이제 애니메이션을 풀어준다.

@@ -101,7 +101,7 @@
 
         /* 카드 */
         'body.dark-mode .box-main, body.dark-mode .panel-block > div, body.dark-mode .modal-content, body.dark-mode .sos-content-box,' +
-        ' body.dark-mode .ai-matrix-container, body.dark-mode #tab-hotplace > div > div, body.dark-mode #now-status-card, body.dark-mode .bottom-sheet-content,' +
+        ' body.dark-mode .ai-matrix-container, body.dark-mode #tab-hotplace > div > div[style*="background"], body.dark-mode #now-status-card, body.dark-mode .bottom-sheet-content,' +
         ' body.dark-mode #info-month-home, body.dark-mode #db-growth-card, body.dark-mode #db-ledger-card, body.dark-mode #tracker-sheet-content, body.dark-mode #stats-sheet-content' +
         ' { background-color: #221E1A !important; border-color: #3A332D !important; }',
         'body.dark-mode .pill-btn, body.dark-mode .sym-btn, body.dark-mode .checklist-main-btn, body.dark-mode .filter-btn:not(.active), body.dark-mode .tool-chip,' +
@@ -142,6 +142,35 @@
         'body.dark-mode #wonderweek-badge, body.dark-mode #baby-dashboard.hero-empty #wonderweek-badge { background: rgba(22,19,15,0.6) !important; color: #EDE7E1 !important; }',
         'body.dark-mode #hero-empty-hint span { background: rgba(22,19,15,0.7) !important; color: #EDE7E1 !important; text-shadow: none !important; }',
         'body.dark-mode #duty-seg-wrap .on { background: #3A332D !important; color: #EDE7E1 !important; }',
+
+        /* 갈래 단추 (빌드 298) — 흰 눌린 칸을 계산대로 어둡게 하면 바탕보다 어두워져 꺼져 보인다.
+           .segment-control 과 같은 두 톤: 바탕 #2B2621 · 눌린 칸 #3A332D */
+        'body.dark-mode #panel-hotdeal .hd-seg, body.dark-mode #panel-formula .fm-seg { background: #2B2621 !important; }',
+        'body.dark-mode #panel-hotdeal .hd-seg button.on, body.dark-mode #panel-formula .fm-seg button.on { background: #3A332D !important; color: #EDE7E1 !important; box-shadow: none !important; }',
+        'body.dark-mode #panel-hotdeal .hd-stages button.on { background: #806956 !important; border-color: #806956 !important; color: #FFFFFF !important; }',
+
+        /* 육아 정보 — 큐레이터 아이콘 칸이 밤에 흰 네모로 떴다 (빌드 298) */
+        'body.dark-mode .cur-ico-blue, body.dark-mode .cur-ico-red, body.dark-mode .cur-ico-yellow, body.dark-mode .cur-ico-green, body.dark-mode .cur-ico-purple { background: #2B2621 !important; border-color: #3A332D !important; }',
+        'body.dark-mode .cur-ico { color: #D8CBBE !important; }',
+
+        /* 배냇함 함 (빌드 298) — theme.js 계산만으로는 올리브색 판 · 밝은 테두리 빛 · 밝은 회색 '아직 안 온 날' 칸 · 밝은 선반이 됐다.
+           밤의 나무 상자: 판은 바탕보다 한 톤 밝은 갈색, 칸이 박힌 홈은 더 어둡게, 안 온 날은 흐리게 */
+        'body.dark-mode .bf-tray { background: linear-gradient(180deg, #2C2621 0%, #25201B 100%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 22px rgba(0,0,0,0.3) !important; }',
+        'body.dark-mode .bf-grid { background: #1A1612 !important; box-shadow: inset 0 2px 5px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(255,255,255,0.04) !important; }',
+        'body.dark-mode .bf-c.bf-future { background: rgba(43,38,33,0.45) !important; }',
+        'body.dark-mode .bf-none::after { background: rgba(237,231,225,0.16) !important; }',
+        'body.dark-mode .bf-plank { background: linear-gradient(180deg, #5A4A36, #4A3D2C) !important; border-top-color: #66553E !important; border-bottom-color: #3A3024 !important; }',
+        'body.dark-mode .bf-mini:first-child .bf-plank { border-left-color: #3A3024 !important; }',
+        'body.dark-mode .bf-shelf-end .bf-plank { border-right-color: #3A3024 !important; }',
+
+        /* 맘마 기록 '분유/유축 · 모유 직수' — 고르기 전 칸이 밤에도 크림색(index.html 감성 패치 .btn-main)에 흰 글씨(style.css)라
+           글자가 안 보였다 (빌드 298 밤 화면 전수 점검). 고른 칸은 script.js 가 인라인 !important 로 칠해서 그쪽이 이긴다 */
+        'body.dark-mode .btn-main[onclick*="selectTrackerBtn"], body.dark-mode #tracker-sheet-body .btn-main[onclick*="selectTrackerBtn"] { background: #2B2621 !important; color: #C4B8AE !important; }',
+
+        /* 영수증 — 종이 영수증 그대로 (빌드 298 · theme.js 도 이 창은 건너뛴다).
+           style.css 예전 밤 규칙이 인라인 #111 · #555 글씨를 밝게 뒤집어서, 종이 위 글씨가 다 사라졌다 */
+        'body.dark-mode #receipt-content [style*="color: #111"], body.dark-mode #receipt-content [style*="color:#111"] { color: #111 !important; }',
+        'body.dark-mode #receipt-content [style*="color: #555"], body.dark-mode #receipt-content [style*="color:#555"] { color: #555 !important; }',
 
         /* 모유 타이머 — 지금 재는 쪽 */
         'body.dark-mode #nt-side-L[aria-pressed="true"], body.dark-mode #nt-side-R[aria-pressed="true"] { background: rgba(155,147,232,0.16) !important; border-color: #9B93E8 !important; }',

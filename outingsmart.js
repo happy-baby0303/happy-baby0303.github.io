@@ -752,7 +752,8 @@
     function napShort() {
         var h = napHour();
         if (h === null) return "";
-        return callName("") + " 낮잠은 보통 " + ampm(h) + "이라, " + ampm(h - 2) + " 전에 나서면 이동 중에 재울 수 있어요";
+        var when = ampm(h);   // '오전 10시' 면 '10시라' · '오후 1시 30분' 이면 '30분이라' (받침)
+        return callName("") + " 낮잠은 보통 " + when + (/분$/.test(when) ? "이라, " : "라, ") + ampm(h - 2) + " 전에 나서면 이동 중에 재울 수 있어요";
     }
 
     /* ---------- 내 지역 눌러주기 ----------
