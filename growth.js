@@ -13,11 +13,13 @@
       · 결과는 백분위와 지난번보다 얼마나 달라졌는지만. 형제가 있으면 같은 나이 때 값을 사실대로
       · 두 폰이 같은 기록을 본다 (growthsync.js)
       · 원더윅스 표는 홈 사진의 '원더윅스' 딱지로 옮겼다 (openLeapSheet)
+      · 머리둘레 (빌드 302) — 영유아 검진은 키 · 몸무게 · 머리둘레를 같이 잰다. WHO 머리둘레 곡선 · 백분위 (growthref.js 'c').
+        아직 한 번도 안 적었으면 결과 칸은 키 · 몸무게 둘만 (안 쓰는 집에 빈 칸을 늘어놓지 않는다)
    index.html: growthref.js · growthsync.js 다음
    ============================================================ */
 (function () {
     'use strict';
-    var HC = '#7F77DD', WC = '#B98A2E', MONTH = 30.4375;
+    var HC = '#7F77DD', WC = '#B98A2E', CC = '#4F8F80', MONTH = 30.4375;   // 키 · 몸무게 · 머리둘레
     var VIEW_KEY = 'tosil_growth_view';
     var FOOT = 'WHO 아동 성장 기준으로 계산한 참고값이에요. 질병관리청 성장도표도 36개월 전까지는 이 기준을 써요. 걱정되면 영유아 검진 때 물어봐 주세요.';
     var showAll = false, lastSaved = '';
@@ -81,6 +83,7 @@
         if (G && sx && o.dev >= 0) {
             if (num(r.height) > 0) o.ph = G.pct('h', sx, o.dev, r.height);
             if (num(r.weight) > 0) o.pw = G.pct('w', sx, o.dev, r.weight);
+            if (num(r.head) > 0) o.pc = G.pct('c', sx, o.dev, r.head);
         }
         return o;
     }
@@ -111,7 +114,8 @@
         if (p < 15) return small + ' 편이에요';
         if (p <= 85) return '또래 가운데쯤이에요';
         if (p <= 97) return big + ' 편이에요';
-        return '또래보다 많이 ' + big + ' 편이에요' + (kind === 'w' ? ' · 검진 때 같이 봐 달라고 하세요' : '');
+        /* 머리둘레는 양쪽 끝(3 아래 · 97 위) 모두 검진 때 보는 값이다 */
+        return '또래보다 많이 ' + big + ' 편이에요' + (kind === 'w' || kind === 'c' ? ' · 검진 때 같이 봐 달라고 하세요' : '');
     }
 
     /* ---------- 스타일 ---------- */
@@ -140,6 +144,9 @@
             '#panel-growth .gr-field label,#panel-growth .gr-grid2 label{font-size:13px;font-weight:800;color:var(--text-m);}' +
             '#panel-growth .gr-date{flex:0 0 auto;min-width:150px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--text-m);font-size:14px;font-weight:800;text-align:center;outline:none;}' +
             '#panel-growth .gr-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
+            '#panel-growth .gr-grid2.three{grid-template-columns:repeat(3,1fr);gap:8px;}' +
+            '#panel-growth .gr-grid2.three .gr-num input{padding:14px 28px 14px 8px;font-size:17px;}' +
+            '#panel-growth .gr-grid2.three .gr-num span{right:9px;font-size:12px;}'+
             '#panel-growth .gr-grid2 label{display:block;margin-bottom:8px;}' +
             '#panel-growth .gr-num{position:relative;display:flex;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;}' +
             '#panel-growth .gr-num input{width:100%;box-sizing:border-box;padding:14px 34px 14px 12px;border:none;background:transparent;font-size:18px;font-weight:900;text-align:center;color:var(--text-m);outline:none;}' +
@@ -148,6 +155,9 @@
             '#panel-growth .gr-save{width:100%;padding:17px;font-size:16px;font-weight:800;border-radius:14px;border:none;background:var(--btn-main, #4A413C) !important;color:#fff !important;cursor:pointer;}' +   /* 금색이었다 — 툴박스를 열면 처음 보는 단추 (빌드 234) */
             '#panel-growth .gr-res-head{font-size:13px;font-weight:800;color:var(--text-s);margin-bottom:12px;}' +
             '#panel-growth .gr-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}' +
+            '#panel-growth .gr-res-grid.three{grid-template-columns:repeat(3,1fr);gap:8px;}' +
+            '#panel-growth .gr-res-grid.three .gr-res-box{padding:14px 8px;}' +
+            '#panel-growth .gr-res-grid.three .gr-res-v{font-size:20px;}' +
             '#panel-growth .gr-res-box{border-radius:16px;padding:16px 12px;text-align:center;background:var(--bg-sub);}' +
             '#panel-growth .gr-res-k{font-size:12.5px;font-weight:800;color:var(--text-s);}' +
             '#panel-growth .gr-res-v{font-size:24px;font-weight:900;letter-spacing:-0.5px;margin:4px 0 6px;}' +
@@ -172,7 +182,7 @@
         return 100;
     }
     function chart(kind, pts, sx, xNow, W) {
-        var G = window.GrowthRef, color = kind === 'w' ? WC : HC, unit = kind === 'w' ? 'kg' : 'cm';
+        var G = window.GrowthRef, color = kind === 'w' ? WC : (kind === 'c' ? CC : HC), unit = kind === 'w' ? 'kg' : 'cm';
         var Hh = Math.round(Math.min(260, Math.max(210, W * 0.64))), L = 36, R = 16, T = 26, B = 28;
         var xs = pts.map(function (p) { return p.x; }).concat(xNow != null && xNow >= 0 ? [xNow] : []);
         if (!xs.length) xs = [0];
@@ -203,7 +213,7 @@
         function f1(n) { return Math.round(n * 10) / 10; }
         var o = [];
         o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '" role="img" aria-label="' +
-               (kind === 'w' ? '몸무게' : '키') + ' 곡선">');
+               (kind === 'w' ? '몸무게' : (kind === 'c' ? '머리둘레' : '키')) + ' 곡선">');
         /* 가로줄 · 왼쪽 숫자 */
         for (var y = y0; y <= y1 + 1e-9; y += st) {
             var yy = f1(Y(y));
@@ -254,14 +264,17 @@
 
     /* ---------- 그리기 ---------- */
     function view(k) {
-        if (k === 'h' || k === 'w') { try { localStorage.setItem(VIEW_KEY, k); } catch (e) {} }
+        if (k === 'h' || k === 'w' || k === 'c') { try { localStorage.setItem(VIEW_KEY, k); } catch (e) {} }
         render();
     }
     function curView(recs) {
         var v = ''; try { v = localStorage.getItem(VIEW_KEY) || ''; } catch (e) {}
         var hasH = recs.some(function (r) { return num(r.height) > 0; }), hasW = recs.some(function (r) { return num(r.weight) > 0; });
+        var hasC = recs.some(function (r) { return num(r.head) > 0; });
+        if (v === 'c') return 'c';                     // 아직 안 적었어도 — 또래 곡선과 '적어 두면 이어져요' 를 보여 준다
         if (v === 'h' && (hasH || !hasW)) return 'h';
         if (v === 'w' && (hasW || !hasH)) return 'w';
+        if (!hasH && !hasW && hasC) return 'c';
         return hasW && !hasH ? 'w' : 'h';
     }
     function whoLine(b, sx, e) {
@@ -329,7 +342,7 @@
             if (!recs.length) return;
         }
         box.style.display = 'block';
-        var k = curView(recs), color = k === 'w' ? WC : HC;
+        var k = curView(recs), color = k === 'w' ? WC : (k === 'c' ? CC : HC);
         var seg = $('gr-seg');
         if (seg) [].forEach.call(seg.querySelectorAll('button'), function (bt) {
             var on = bt.getAttribute('data-k') === k;
@@ -337,7 +350,7 @@
         });
         var pts = [], before = 0;
         recs.forEach(function (r) {
-            var v = num(k === 'w' ? r.weight : r.height);
+            var v = num(k === 'w' ? r.weight : (k === 'c' ? r.head : r.height));
             if (!(v > 0)) return;
             var o = info(r, b, sx, e);
             if (o.dev == null) return;
@@ -349,7 +362,7 @@
         el.innerHTML = chart(k, pts, sx, xNow, W);
         var msg = [];
         if (!recs.length) {
-            msg.push('키나 몸무게를 한 번 적으면, 이 또래 곡선 위에 ' + esc(babyName()) + ' 선이 그려져요.');
+            msg.push((k === 'c' ? '머리둘레를' : '키나 몸무게를') + ' 한 번 적으면, 이 또래 곡선 위에 ' + esc(babyName()) + ' 선이 그려져요.');
         }
         /* ⚠️ 성별을 안 골랐을 때 '성별을 고르면 …' 이 한 화면에 세 번 나왔다 (맨 위 고르는 칸 · 그래프 밑 · 마지막 잰 값).
               그래프 밑 것은 뺀다 — 바로 위에 고르는 단추가 있다 */
@@ -358,7 +371,8 @@
             if (pts.length >= 2) msg.push('한 번 잰 값보다, 점들이 곡선을 따라 이어지는지가 더 중요해요.');
         }
         if (before) msg.push('예정일 전에 잰 ' + before + '번은 이 곡선에 안 그렸어요.');
-        if (pts.length === 0 && recs.length && !before) msg.push((k === 'w' ? '몸무게' : '키') + '를 적은 기록이 아직 없어요.');
+        if (pts.length === 0 && recs.length && !before) msg.push((k === 'w' ? '몸무게' : (k === 'c' ? '머리둘레' : '키')) + '를 적은 기록이 아직 없어요.' +
+            (k === 'c' ? ' 영유아 검진 때 잰 값을 아래에 적어 두면 이 곡선 위에 이어져요.' : ''));
         if (note) { note.innerHTML = msg.join(' '); note.style.color = ''; }
         el.setAttribute('data-kind', k);
         el.style.setProperty('--gr-color', color);
@@ -373,11 +387,13 @@
         var i = recs.length - 1;
         if (lastSaved) { for (var j = 0; j < recs.length; j++) if (recs[j].date === lastSaved) i = j; }
         var r = recs[i], o = info(r, b, sx, e);
+        var anyC = recs.some(function (x) { return num(x.head) > 0; });   // 머리둘레를 한 번도 안 적은 집엔 칸을 늘어놓지 않는다
+        var KIND = { h: ['height', 'cm', '키', HC, 'ph'], w: ['weight', 'kg', '몸무게', WC, 'pw'], c: ['head', 'cm', '머리둘레', CC, 'pc'] };
         function cell(kind) {
-            var key = kind === 'w' ? 'weight' : 'height', unit = kind === 'w' ? 'kg' : 'cm', v = num(r[key]);
-            var name = kind === 'w' ? '몸무게' : '키', color = kind === 'w' ? WC : HC;
+            var K = KIND[kind], key = K[0], unit = K[1], v = num(r[key]);
+            var name = K[2], color = K[3];
             if (!(v > 0)) return '<div class="gr-res-box"><div class="gr-res-k">' + name + '</div><div class="gr-res-none">이날은 안 쟀어요</div></div>';
-            var p = kind === 'w' ? o.pw : o.ph, h = '<div class="gr-res-box"><div class="gr-res-k">' + name + '</div>' +
+            var p = o[K[4]], h = '<div class="gr-res-box"><div class="gr-res-k">' + name + '</div>' +
                 '<div class="gr-res-v" style="color:' + color + ';">' + fmt(v, unit) + '</div>';
             if (p != null) h += '<div class="gr-res-p">백분위 ' + pctText(p) + '</div><div class="gr-res-d">' + pctDesc(p, kind) + '</div>';
             var pv = prevOf(recs, i, key);
@@ -391,7 +407,8 @@
         }
         var head = dayLabel(r.date) + (o.days != null && o.days >= 0 ? ' · ' + ageText(b, parse(r.date)) : '') +
             (r.by === 'mom' ? ' · 엄마가 적었어요' : (r.by === 'dad' ? ' · 아빠가 적었어요' : ''));
-        var html = '<div class="box-main gr-card"><div class="gr-res-head">' + head + '</div><div class="gr-res-grid">' + cell('h') + cell('w') + '</div>';
+        var html = '<div class="box-main gr-card"><div class="gr-res-head">' + head + '</div><div class="gr-res-grid' + (anyC ? ' three' : '') + '">' +
+            cell('h') + cell('w') + (anyC ? cell('c') : '') + '</div>';
         if (!sx) html += '<div class="gr-res-d" style="margin-top:10px;">성별을 고르면 백분위가 같이 보여요</div>';
         else if (o.dev != null && o.dev < 0) html += '<div class="gr-res-d" style="margin-top:10px;">예정일 전이라 또래 백분위는 보지 않았어요</div>';
         else if (o.ph != null || o.pw != null) {
@@ -416,7 +433,7 @@
             var list = []; try { list = JSON.parse(raw('tosil_growth_records' + p.id)) || []; } catch (e) {}
             var best = null;
             list.forEach(function (x) {
-                var d = parse(x && x.date); if (!d || !(num(x.height) > 0 || num(x.weight) > 0)) return;
+                var d = parse(x && x.date); if (!d || !(num(x.height) > 0 || num(x.weight) > 0 || num(x.head) > 0)) return;
                 var gap = Math.abs(dayDiff(sb, d) - o.days);
                 if (gap <= 15 && (!best || gap < best.gap)) best = { gap: gap, x: x };
             });
@@ -424,6 +441,7 @@
             var vs = [];
             if (num(best.x.height) > 0) vs.push('키 ' + fmt(best.x.height, 'cm'));
             if (num(best.x.weight) > 0) vs.push('몸무게 ' + fmt(best.x.weight, 'kg'));
+            if (num(best.x.head) > 0) vs.push('머리둘레 ' + fmt(best.x.head, 'cm'));
             var m = Math.floor(o.days / MONTH), when = m < 1 ? '생후 ' + o.days + '일 무렵' : '생후 ' + m + '개월';
             out.push('같은 ' + when + ' 때 <b>' + esc(p.name || '') + '</b> · ' + vs.join(' · '));
         });
@@ -440,6 +458,7 @@
             var vs = [];
             if (num(r.height) > 0) vs.push('<span style="color:' + HC + ';">키 ' + fmt(r.height, 'cm') + '</span>');
             if (num(r.weight) > 0) vs.push('<span style="color:' + WC + ';">몸무게 ' + fmt(r.weight, 'kg') + '</span>');
+            if (num(r.head) > 0) vs.push('<span style="color:' + CC + ';">머리둘레 ' + fmt(r.head, 'cm') + '</span>');
             var by = r.by === 'mom' ? ' · 엄마' : (r.by === 'dad' ? ' · 아빠' : '');
             return '<div class="gr-row"><div><div class="gr-row-d">' + dayLabel(r.date) + (age ? ' · ' + age : '') + by + '</div>' +
                 '<div class="gr-row-v">' + vs.join(' &nbsp;') + '</div></div>' +
@@ -477,10 +496,12 @@
     window.growthRecord = function () {
         var b = birth();
         var hv = $('v-height') ? $('v-height').value : '', wv = $('v-weight-growth') ? $('v-weight-growth').value : '';
-        var h = parseFloat(String(hv).replace(',', '.')), w = parseFloat(String(wv).replace(',', '.'));
-        if (!(h > 0)) h = 0; if (!(w > 0)) w = 0;
+        var cv = $('v-head') ? $('v-head').value : '';
+        var h = parseFloat(String(hv).replace(',', '.')), w = parseFloat(String(wv).replace(',', '.')), c = parseFloat(String(cv).replace(',', '.'));
+        if (!(h > 0)) h = 0; if (!(w > 0)) w = 0; if (!(c > 0)) c = 0;
         if (!b) return toast('아기 태어난 날을 넣어 주세요');
-        if (!h && !w) return toast('키나 몸무게 중 하나는 적어 주세요');
+        if (!h && !w && !c) return toast('키 · 몸무게 · 머리둘레 중 하나는 적어 주세요');
+        if (c && (c < 25 || c > 60)) return toast('머리둘레는 cm 로 적어 주세요 (예: 43.5)');
         if (h && (h < 30 || h > 130)) return toast('키는 cm 로 적어 주세요 (예: 68.5)');
         if (w && (w < 0.5 || w > 40)) return toast('몸무게는 kg 로 적어 주세요 (예: 8.2)');
         var di = $('gr-date'), ds = (di && di.value) || ymd(today()), d = parse(ds);
@@ -494,21 +515,24 @@
             var zh = h ? G.z('h', sx, days - e, h) : null, zw = w ? G.z('w', sx, days - e, w) : null;
             if (zh != null && Math.abs(zh) > 5) odd.push('키 ' + h + 'cm');
             if (zw != null && Math.abs(zw) > 5) odd.push('몸무게 ' + w + 'kg');
+            var zc = c ? G.z('c', sx, days - e, c) : null;
+            if (zc != null && Math.abs(zc) > 5) odd.push('머리둘레 ' + c + 'cm');
         }
         var same = null;
         records().forEach(function (r) { if (r.date === ds) same = r; });
-        if (same) { if (!h) h = num(same.height); if (!w) w = num(same.weight); }
+        if (same) { if (!h) h = num(same.height); if (!w) w = num(same.weight); if (!c) c = num(same.head); }
         function go() {
             var exists = !!same;
             var recs0 = records(), newest = !recs0.length || ds >= recs0[recs0.length - 1].date;
             lastSaved = ds;
-            if (window.GrowthSync) window.GrowthSync.put({ date: ds, month: Math.floor(days / 30.436875), height: h, weight: w });
+            if (window.GrowthSync) window.GrowthSync.put({ date: ds, month: Math.floor(days / 30.436875), height: h, weight: w, head: c });
             try {
                 if (newest && w) localStorage.setItem('tosil_latest_weight', String(w));
                 if (newest && h) localStorage.setItem('tosil_latest_height', String(h));
             } catch (er) {}
             if ($('v-height')) $('v-height').value = '';
             if ($('v-weight-growth')) $('v-weight-growth').value = '';
+            if ($('v-head')) $('v-head').value = '';
             render();
             toast(exists ? dayLabel(ds) + ' 기록을 바꿨어요' : '기록했어요');
             var box = $('growth-result');

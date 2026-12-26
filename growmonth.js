@@ -101,7 +101,7 @@
         var g = null; try { g = window.GrowthSync ? window.GrowthSync.read() : null; } catch (e) {}
         var list = (g && Array.isArray(g.records)) ? g.records : getJSON('tosil_growth_records', []);
         return (Array.isArray(list) ? list : []).filter(function (r) {
-            return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) && (num(r.height) || num(r.weight));
+            return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) && (num(r.height) || num(r.weight) || num(r.head));
         }).slice().sort(function (a, b) { return a.date > b.date ? 1 : (a.date < b.date ? -1 : 0); });
     }
     function lastWith(list, f) { for (var i = list.length - 1; i >= 0; i--) if (num(list[i][f])) return list[i]; return null; }
@@ -119,10 +119,10 @@
             }
             return { v: num(a[f]), date: a.date, d: b ? num(a[f]) - num(b[f]) : null, since: b ? b.date : null, dp: dp };
         }
-        var h = one('height', 1), w = one('weight', 2);
+        var h = one('height', 1), w = one('weight', 2), c = one('head', 1);   // 머리둘레 (빌드 302)
         /* 몸무게 선 — 그 달 끝까지 잰 것 (날짜 · 값) */
         var line = recs.filter(function (r) { return r.date <= to && num(r.weight); }).map(function (r) { return [r.date, num(r.weight)]; });
-        return (h || w) ? { h: h, w: w, line: line } : { h: null, w: null, line: line, none: true };
+        return (h || w || c) ? { h: h, w: w, c: c, line: line } : { h: null, w: null, c: null, line: line, none: true };
     }
 
     function firstsOf(y, m) {
@@ -203,7 +203,7 @@
     /* ---------- 숫자 → 말 ---------- */
     function growTiles(g) {
         var out = [];
-        [['키', g.grow.h, 'cm'], ['몸무게', g.grow.w, 'kg']].forEach(function (x) {
+        [['키', g.grow.h, 'cm'], ['몸무게', g.grow.w, 'kg'], ['머리둘레', g.grow.c, 'cm']].forEach(function (x) {
             var o = x[1];
             if (!o) return;
             var since = o.since ? md(fromKey(o.since)) + '보다 ' + signed(o.d, o.dp, x[2]) : '처음 잰 기록';
@@ -225,6 +225,8 @@
         else if (g.grow.h) b.push('키 ' + fmt(g.grow.h.v, 1) + 'cm');
         if (g.grow.w && g.grow.w.since) b.push('몸무게 ' + signed(g.grow.w.d, 2, 'kg'));
         else if (g.grow.w) b.push('몸무게 ' + fmt(g.grow.w.v, 2) + 'kg');
+        if (g.grow.c && g.grow.c.since) b.push('머리둘레 ' + signed(g.grow.c.d, 1, 'cm'));
+        else if (g.grow.c) b.push('머리둘레 ' + fmt(g.grow.c.v, 1) + 'cm');
         if (g.firsts.length) b.push('처음 해낸 일 ' + g.firsts.length + '가지');
         if (g.foods.fresh.length) b.push('새 재료 ' + g.foods.fresh.length + '가지');
         if (g.rh && g.rh.now && g.rh.now.sleep != null) b.push('하루 잠 ' + hm(g.rh.now.sleep));
@@ -282,16 +284,47 @@
                 return true;
             });
         }
-        /* 집 안전 — 지금 단계에서 아직 안 한 것이 먼저 (막 일어선 아기에겐 '걷기' 것보다 가구 고정이 급하다). 다 했으면 다음 단계 */
+        /* 집 안전 — 지금 단계 것만 보여 주고, 여기서 바로 체크한다 (빌드 302).
+           ⚠️ 빌드 301 은 지난 단계에서 남은 것까지 세어 '외 7가지' 로 보였다 — 숫자만 쌓이고 할 일이 안 보였다.
+           지금 단계를 다 했으면 다음 단계 것. 둘 다 했으면 줄이 없다. 지난 단계에서 남은 건 발달 지도 '다른 시기 것도 보기' 에.
+           체크는 발달 지도 '이제 집에서 챙길 것' 과 같은 저장 (Develop.safe) */
         var cur = A.safeStage(ageM, S), done = A.safeDone();
-        var soon = A.SAFE.filter(function (x) { return x.st <= cur && done.indexOf(x.id) < 0; }), label = '지금 챙길 것';
-        if (!soon.length) { soon = A.SAFE.filter(function (x) { return x.st === cur + 1 && done.indexOf(x.id) < 0; }); label = '곧 · ' + (A.SAFE_NAME[cur + 1] || ''); }
-        soon.sort(function (a, b) { return b.st - a.st; });            // 지금 단계 것부터, 그다음 지난 단계에서 남은 것
-        if (soon.length) rows.push('<div class="gm-next"><b>집에서 ' + esc(label) + '</b><span>' +
-            soon.slice(0, 2).map(function (x) { return esc(x.t); }).join(' · ') + (soon.length > 2 ? ' 외 ' + (soon.length - 2) + '가지' : '') +
-            '</span><button type="button" class="gm-link" onclick="window.GrowMonth.toCard(\'dv-safe\')">집에서 챙길 것 보기 ›</button></div>');
+        function left(st) { return A.SAFE.filter(function (x) { return x.st === st && done.indexOf(x.id) < 0; }).length; }
+        var st = left(cur) ? cur : (left(cur + 1) ? cur + 1 : -1);
+        if (st >= 0) {
+            var items = A.SAFE.filter(function (x) { return x.st === st; });
+            rows.push('<div class="gm-next" id="gm-safe-box"><b>집에서 ' + (st === cur ? '지금 챙길 것' : '곧 챙길 것') + ' · ' + esc(A.SAFE_NAME[st] || '') + ' 시기</b>' +
+                items.map(function (x) { return safeRow(x, done); }).join('') +
+                '<div class="gm-safe-n" id="gm-safe-n">' + safeCount(items, done) + '</div>' +
+                '<button type="button" class="gm-link" onclick="window.GrowMonth.toCard(\'dv-safe\')">다른 시기 것도 보기 ›</button></div>');
+        }
         if (!rows.length) return '';
         return '<div class="gm-sec"><div class="gm-sec-h">' + nx.m + '월엔</div>' + rows.join('') + '</div>';
+    }
+
+    function safeRow(x, done) {
+        var on = done.indexOf(x.id) > -1;
+        return '<button type="button" class="gm-safe' + (on ? ' on' : '') + '" data-id="' + x.id + '" aria-pressed="' + on + '" ' +
+            'onclick="window.GrowMonth.safe(\'' + x.id + '\')"><i></i><span>' + esc(x.t) + (x.d ? '<em>' + esc(x.d) + '</em>' : '') + '</span></button>';
+    }
+    function safeCount(items, done) {
+        var n = items.filter(function (x) { return done.indexOf(x.id) > -1; }).length;
+        return n ? items.length + '개 중 ' + n + '개 해 뒀어요' : '';          // 발달 지도와 같은 말 · 0개일 땐 비운다
+    }
+    /* 여기서 누른 체크 — 발달 지도 카드도 Develop.safe 가 같이 바꾼다 */
+    function safe(id) {
+        if (!window.Develop || typeof window.Develop.safe !== 'function') return;
+        window.Develop.safe(id);
+        var A = api(), done = A ? A.safeDone() : [];
+        var rowsEl = document.querySelectorAll('#gm-sheet .gm-safe'), items = [];
+        [].forEach.call(rowsEl, function (b) {
+            var bid = b.getAttribute('data-id'), on = done.indexOf(bid) > -1;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            items.push({ id: bid });
+        });
+        var c = document.getElementById('gm-safe-n');
+        if (c) c.textContent = safeCount(items, done);
     }
 
     /* ---------- 모양 ---------- */
@@ -344,6 +377,16 @@
             '#' + SHEET + ' .gm-note{font-size:12px;font-weight:600;color:' + SUB + ';line-height:1.6;word-break:keep-all;}' +
             '#' + SHEET + ' .gm-foot{font-size:11px;font-weight:600;color:' + SUB + ';margin-top:8px;}' +
             '#' + SHEET + ' .gm-next{padding:11px 0;border-top:1px solid ' + LINE + ';}' +
+            '#' + SHEET + ' .gm-safe{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:none;border-bottom:1px solid ' + LINE + ';background:none;padding:11px 0;cursor:pointer;font-family:inherit;color:' + INK + ';}' +
+            '#' + SHEET + ' .gm-safe:last-of-type{border-bottom:none;}' +
+            '#' + SHEET + ' .gm-safe i{position:relative;flex:0 0 20px;height:20px;margin-top:1px;border-radius:50%;border:2px solid #D8CFC4;box-sizing:border-box;}' +
+            '#' + SHEET + ' .gm-safe.on i{background:' + GOLD + ';border-color:' + GOLD + ';}' +
+            '#' + SHEET + ' .gm-safe.on i:after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #FFFFFF;border-width:0 2px 2px 0;transform:rotate(45deg);}' +
+            '#' + SHEET + ' .gm-safe span{font-size:13.5px;font-weight:800;line-height:1.45;word-break:keep-all;}' +
+            '#' + SHEET + ' .gm-safe em{display:block;font-style:normal;font-size:12px;font-weight:600;color:' + SUB + ';line-height:1.5;margin-top:2px;}' +
+            '#' + SHEET + ' .gm-safe.on span{color:' + SUB + ';}' +
+            '#' + SHEET + ' .gm-safe-n{font-size:12px;font-weight:800;color:#8A6A2A;margin-top:8px;}' +
+            '#' + SHEET + ' .gm-safe-n:empty{display:none;}' +
             '#' + SHEET + ' .gm-next b{display:block;font-size:14px;font-weight:800;}' +
             '#' + SHEET + ' .gm-next span{display:block;font-size:12.5px;font-weight:600;color:' + SUB + ';line-height:1.6;margin-top:3px;word-break:keep-all;}' +
             '#' + SHEET + ' .gm-next em{display:block;font-style:normal;font-size:12px;font-weight:600;color:' + SUB + ';line-height:1.55;margin-top:4px;word-break:keep-all;}' +
@@ -395,9 +438,10 @@
         var canPrev = bornBy(prev), canNext = (next.y * 12 + next.m) <= (now.y * 12 + now.m);
 
         var gt = growTiles(g), rt = rhythmTiles(g);
+        var oneDay = gt.length > 0 && gt.every(function (x) { return x.when === gt[0].when; });
         var grow = gt.length
-            ? '<div class="gm-grid">' + gt.map(function (x) {
-                  return '<div class="gm-tile"><b>' + esc(x.label) + ' · ' + esc(x.when) + '</b><strong>' + esc(x.value) + '</strong><i>' + esc(x.since) + '</i></div>';
+            ? '<div class="gm-grid' + (gt.length > 2 ? ' three' : '') + '">' + gt.map(function (x) {
+                  return '<div class="gm-tile"><b>' + esc(x.label) + (oneDay ? '' : ' · ' + esc(x.when)) + '</b><strong>' + esc(x.value) + '</strong><i>' + esc(x.since) + '</i></div>';
               }).join('') + '</div>' +
               (function () {
                   var svg = lineSVG(g.grow.line, 300, 64, GOLD);
@@ -449,7 +493,7 @@
             '</div>' +
             '<div class="gm-title">' + esc(nameJ('의')) + ' ' + g.m + '월</div>' +
             '<div class="gm-sub">' + esc([g.y + '년', g.age, g.corr].filter(Boolean).join(' · ')) + '</div>' +
-            '<div class="gm-sec"><div class="gm-sec-h">자란 만큼</div>' + grow + '</div>' +
+            '<div class="gm-sec"><div class="gm-sec-h">자란 만큼' + (oneDay ? ' · ' + esc(gt[0].when) + '에 잰 값' : '') + '</div>' + grow + '</div>' +
             '<div class="gm-sec"><div class="gm-sec-h">처음 해낸 일</div>' + firsts + '</div>' +
             foods +
             '<div class="gm-sec"><div class="gm-sec-h">' + (r && r.now && r.prev ? '하루가 이렇게 바뀌었어요' : '하루 평균') + '</div>' + rhythm + '</div>' +
@@ -559,11 +603,12 @@
             .sort(function (a, b) { return a.date - b.date; });
         function head(t) { return '<div style="font-size:20px;font-weight:800;color:' + SUB + ';margin-bottom:14px;">' + esc(t) + '</div>'; }
         var gap = 'margin-top:' + (lv >= 2 ? 32 : 40) + 'px;';
-        var grow = gt.length ? '<div style="' + gap + '">' + head('자란 만큼') + '<div style="display:flex;gap:16px;">' + gt.map(function (x) {
-                return '<div style="flex:1;background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:24px;padding:24px 28px;min-width:0;">' +
+        var g3 = gt.length > 2;
+        var grow = gt.length ? '<div style="' + gap + '">' + head('자란 만큼') + '<div style="display:flex;gap:' + (g3 ? 14 : 16) + 'px;">' + gt.map(function (x) {
+                return '<div style="flex:1;background:#FFFFFF;border:1px solid ' + LINE + ';border-radius:24px;padding:' + (g3 ? '22px 22px' : '24px 28px') + ';min-width:0;">' +
                     '<div style="font-size:21px;font-weight:700;color:' + SUB + ';">' + esc(x.label) + '</div>' +
-                    '<div style="font-family:' + SERIF + ';font-size:50px;font-weight:700;color:' + INK + ';margin-top:6px;letter-spacing:-1.5px;">' + esc(x.value) + '</div>' +
-                    '<div style="font-size:20px;font-weight:700;color:' + GOLD + ';margin-top:6px;">' + esc(x.since) + '</div></div>';
+                    '<div style="font-family:' + SERIF + ';font-size:' + (g3 ? 42 : 50) + 'px;font-weight:700;color:' + INK + ';margin-top:6px;letter-spacing:-1.5px;">' + esc(x.value) + '</div>' +
+                    '<div style="font-size:' + (g3 ? 18 : 20) + 'px;font-weight:700;color:' + GOLD + ';margin-top:6px;word-break:keep-all;">' + esc(x.since) + '</div></div>';
             }).join('') + '</div></div>' : '';
         var firsts = g.firsts.length ? '<div style="' + gap + '">' + head('처음 해낸 일') +
             shown.map(function (f) {
@@ -682,7 +727,7 @@
     }
 
     window.GrowMonth = { entryHTML: entryHTML, open: open, close: closeSheet, bake: bake, tell: tell,
-                         toSize: toSize, toDogam: toDogam, toCard: toCard, gather: gather, imageHTML: imageHTML };
+                         toSize: toSize, toDogam: toDogam, toCard: toCard, safe: safe, gather: gather, imageHTML: imageHTML };
 
     /* 짝꿍 알림으로 들어왔으면 — 성장 · 발달 지도를 열고 그 달 한 장 */
     function boot() {

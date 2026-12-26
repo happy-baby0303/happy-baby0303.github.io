@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="301">
+    <meta name="baenaet-build" content="302">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2276,13 +2276,13 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <!-- 성장 안 두 칸 — [키 · 몸무게] [발달 지도] (develop.js · 빌드 289)
          ⚠️ 사용자 피드백 "성장 계측이 너무 단편적이다" — 앉기 · 서기 · 걷기를 WHO 막대 위에 놓고 도감 도장을 점으로 -->
     <div id="gr-tabs" role="tablist">
-        <button type="button" role="tab" data-t="size" class="on" aria-selected="true" onclick="window.Develop && window.Develop.tab('size')">키 · 몸무게</button>
+        <button type="button" role="tab" data-t="size" class="on" aria-selected="true" onclick="window.Develop && window.Develop.tab('size')">키 · 몸무게 · 머리둘레</button>
         <button type="button" role="tab" data-t="dev" aria-selected="false" onclick="window.Develop && window.Develop.tab('dev')">발달 지도</button>
     </div>
     <div id="dv-root" style="display:none;"></div>
     <div id="gr-view-size">
     <div class="box-main gr-card">
-        <h2 class="gr-h2">키 · 몸무게</h2>
+        <h2 class="gr-h2">키 · 몸무게 · 머리둘레</h2>
         <div id="gr-who" class="gr-who"></div>
         <!-- 이른둥이 교정 나이 (preterm.js) — growth.js 가 채운다 -->
         <div id="res-corr" class="gr-corr" style="display:none;"></div>
@@ -2291,6 +2291,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div id="gr-seg" class="gr-seg" role="tablist">
                 <button type="button" role="tab" data-k="h" onclick="window.Growth && window.Growth.view('h')">키</button>
                 <button type="button" role="tab" data-k="w" onclick="window.Growth && window.Growth.view('w')">몸무게</button>
+                <button type="button" role="tab" data-k="c" onclick="window.Growth && window.Growth.view('c')">머리둘레</button>
             </div>
             <div id="gr-chart" class="gr-chart"></div>
             <div id="gr-chart-note" class="gr-note"></div>
@@ -2307,7 +2308,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <label for="gr-date">잰 날</label>
             <input type="date" id="gr-date" class="gr-date">
         </div>
-        <div class="gr-grid2">
+        <div class="gr-grid2 three">
             <div>
                 <label for="v-height">키</label>
                 <div class="gr-num"><input type="number" inputmode="decimal" id="v-height" step="0.1" placeholder="0.0"><span>cm</span></div>
@@ -2316,8 +2317,13 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                 <label for="v-weight-growth">몸무게</label>
                 <div class="gr-num"><input type="number" inputmode="decimal" id="v-weight-growth" step="0.01" placeholder="0.00"><span>kg</span></div>
             </div>
+            <div>
+                <label for="v-head">머리둘레</label>
+                <div class="gr-num"><input type="number" inputmode="decimal" id="v-head" step="0.1" placeholder="0.0"><span>cm</span></div>
+            </div>
         </div>
-        <div class="gr-hint">하나만 적어도 돼요. 같은 날을 다시 적으면 그날 기록이 바뀌어요</div>
+        <!-- 머리둘레 재는 자리 — WHO 측정 지침: 눈썹 바로 위 · 귀 위 · 뒤통수에서 가장 튀어나온 곳을 지나는 가장 긴 둘레 (빌드 302) -->
+        <div class="gr-hint">하나만 적어도 돼요. 같은 날을 다시 적으면 그날 기록이 바뀌어요.<br>머리둘레는 줄자를 눈썹 바로 위와 뒤통수에서 가장 튀어나온 곳에 지나게 둘러요.</div>
         <button type="button" id="gr-save" class="btn-main gr-save" onclick="window.growthRecord()">기록하기</button>
     </div>
 
@@ -4127,9 +4133,9 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./duty.js?v=9"></script>
 <script src="./graveyard.js"></script>
 <script src="./ledgersync.js?v=2"></script>   <!-- 가계부: 기록 단위로 합치기 (둘이 적어도 안 사라지게) -->
-<script src="./growthref.js?v=1"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
-<script src="./growthsync.js?v=1"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
-<script src="./growth.js?v=7"></script>       <!-- 성장 화면 · 원더윅스 창 -->
+<script src="./growthref.js?v=2"></script>    <!-- 성장: WHO 또래 기준 (백분위 · 곡선) -->
+<script src="./growthsync.js?v=2"></script>   <!-- 성장: 두 폰이 같은 키 · 몸무게 -->
+<script src="./growth.js?v=8"></script>       <!-- 성장 화면 · 원더윅스 창 -->
 <script src="./hotdeal.js?v=5"></script>      <!-- 얼마였지 (예전 핫딜): 1장 · 100g 값 · 산 값을 두 폰이 같이 -->
 <script src="./formula.js?v=3"></script>      <!-- 퐁당맘마: 나이에 맞는 하루 양 · 갈아타기 계획 -->
 <script src="./opened.js?v=2"></script>       <!-- 언제깠지: 두 폰이 같이 · 직접 적기 -->
@@ -4160,7 +4166,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./milestonebook.js"></script>
 <script src="./milestonesync.js"></script>
 <script src="./develop.js?v=4"></script>   <!-- 발달 지도: 성장 안 두 번째 칸 (감싼 toggleMilestone 을 불러야 해서 milestonesync 다음) -->
-<script src="./growmonth.js?v=1"></script>   <!-- 이달의 자람: 발달 지도 맨 위 · 한 장 (Develop.api 를 써서 develop.js 다음 · ?go=grow 는 script.js 가 지우기 전에 읽는다) -->
+<script src="./growmonth.js?v=2"></script>   <!-- 이달의 자람: 발달 지도 맨 위 · 한 장 (Develop.api 를 써서 develop.js 다음 · ?go=grow 는 script.js 가 지우기 전에 읽는다) -->
 <script src="./data.js?v=5"></script>
 <script src="./notes.js?v=4"></script>
 <script src="./sealed.js?v=7"></script>

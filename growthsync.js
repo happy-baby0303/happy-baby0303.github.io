@@ -10,6 +10,8 @@
      · 받을 때도 올리기 전에도 날짜 단위로 합친다. 서버에 없는 게 이 폰에 있으면 한 번 더 올린다
      · 지운 날은 묘비(deleted) — 지운 뒤에 다시 적은 것만 남는다 (180일 뒤 치운다)
      · 아기 성별(sex)도 같이 둔다 — 나중에 고른 쪽 (또래 곡선이 남아 · 여아로 갈린다)
+     · 머리둘레(head)도 같이 둔다 (빌드 302). 머리둘레만 잰 날도 기록이다
+       ⚠️ 머리둘레 칸이 없는 예전 판이 같은 날을 고쳐 올리면 head 가 빠진 기록이 이긴다 → 진 쪽 머리둘레를 옮겨 둔다 (merge)
    이 폰에선 기록은 tosil_growth_records (배열, 다른 화면들이 읽는다),
    묘비와 성별 고른 시각은 tosil_growth_meta, 성별은 tosil_growth_gender — 모두 아기마다 따로 (script.js BABY_SPECIFIC_KEYS)
    index.html: growthref.js 다음, growth.js 앞
@@ -23,8 +25,9 @@
     function role() { var r = ''; try { r = localStorage.getItem('user_role') || ''; } catch (e) {} return (r === 'mom' || r === 'dad') ? r : ''; }
     function getJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
     function valid(r) {
-        return !!(r && typeof r === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) && (num(r.height) > 0 || num(r.weight) > 0));
+        return !!(r && typeof r === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) && (num(r.height) > 0 || num(r.weight) > 0 || num(r.head) > 0));
     }
+    function copy(o) { var x = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) x[k] = o[k]; return x; }
     function prune(del) {
         var out = {}, now = Date.now();
         Object.keys(del || {}).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && now - num(del[k]) < TOMB_TTL) out[k] = num(del[k]); });
@@ -47,7 +50,7 @@
         } catch (e) {}
     }
     function sig(g) {
-        return JSON.stringify([(g.records || []).map(function (r) { return [r.date, num(r.at), num(r.height), num(r.weight)]; }).sort(),
+        return JSON.stringify([(g.records || []).map(function (r) { return [r.date, num(r.at), num(r.height), num(r.weight), num(r.head)]; }).sort(),
                                Object.keys(g.deleted || {}).sort().map(function (k) { return k + ':' + g.deleted[k]; }), g.sex || '', num(g.sexAt)]);
     }
 
@@ -57,10 +60,16 @@
         var del = {}, ad = prune(a.deleted), bd = prune(b.deleted);
         Object.keys(ad).concat(Object.keys(bd)).forEach(function (k) { del[k] = Math.max(num(ad[k]), num(bd[k])); });
         var map = {};
+        /* 날짜마다 나중에 적은 쪽. 이긴 기록에 head 칸이 아예 없으면(예전 판 — 머리둘레를 지울 수 없다) 진 쪽 머리둘레를 옮긴다.
+           지금 판은 head 를 늘 적는다 (0 이면 안 잰 것). 지운 날(묘비) 앞에 적은 기록은 이기지도, 옮겨 주지도 않는다 */
         function take(r, server) {
             if (!valid(r)) return;
+            if ((r.date in del) && num(r.at) <= del[r.date]) return;
             var cur = map[r.date];
-            if (!cur || num(r.at) > num(cur.at) || (server && num(r.at) === num(cur.at))) map[r.date] = r;
+            var win = !cur || num(r.at) > num(cur.at) || (server && num(r.at) === num(cur.at));
+            var a = win ? r : cur, b = win ? cur : r;
+            if (b && !('head' in a) && num(b.head) > 0) { a = copy(a); a.head = num(b.head); }
+            map[r.date] = a;
         }
         (Array.isArray(a.records) ? a.records : []).forEach(function (r) { take(r, false); });
         (Array.isArray(b.records) ? b.records : []).forEach(function (r) { take(r, true); });
@@ -74,9 +83,10 @@
     }
     function needsPush(m, sv) {
         sv = sv || {};
-        var have = {};
-        (Array.isArray(sv.records) ? sv.records : []).forEach(function (r) { if (valid(r)) have[r.date] = num(r.at); });
-        if ((m.records || []).some(function (r) { return !(r.date in have) || num(r.at) > have[r.date]; })) return true;
+        var have = {}, hd = {};
+        (Array.isArray(sv.records) ? sv.records : []).forEach(function (r) { if (valid(r)) { have[r.date] = num(r.at); hd[r.date] = num(r.head); } });
+        /* 머리둘레를 옮겨 받은 기록(at 은 같다)도 올린다 — 서버엔 아직 머리둘레가 빠져 있다 */
+        if ((m.records || []).some(function (r) { return !(r.date in have) || num(r.at) > have[r.date] || num(r.head) !== hd[r.date]; })) return true;
         var sd = sv.deleted || {};
         if (Object.keys(m.deleted || {}).some(function (k) { return !(num(sd[k]) >= m.deleted[k]); })) return true;
         return (sexOk(m.sex) && !sexOk(sv.sex)) || num(m.sexAt) > num(sv.sexAt);
@@ -143,10 +153,10 @@
     }
 
     /* ---------- 고치기 ---------- */
-    /* 한 날짜의 기록을 넣거나 바꾼다. rec = { date, height, weight, month } */
+    /* 한 날짜의 기록을 넣거나 바꾼다. rec = { date, height, weight, head, month } — head 는 늘 적는다 (0 = 안 잰 것) */
     function put(rec) {
         var g = read(), now = Date.now();
-        var r = { date: rec.date, month: num(rec.month), height: num(rec.height), weight: num(rec.weight), at: now };
+        var r = { date: rec.date, month: num(rec.month), height: num(rec.height), weight: num(rec.weight), head: num(rec.head), at: now };
         var by = role(); if (by) r.by = by;
         g.records = g.records.filter(function (x) { return x.date !== r.date; }).concat([r]);
         write(g); paint();
