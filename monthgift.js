@@ -24,6 +24,12 @@
 
    monthcard.js 는 한 줄도 안 고친다. 감싸기만 한다.
 
+   이달의 자람 (growmonth.js · 빌드 303) — 지난달 키 · 몸무게 · 새 재료 · 하루 잠.
+   달 초 홈에 비슷한 금색 카드가 둘 쌓이지 않게 이 카드 한 장에 붙인다.
+     · 사진 · 소리 · 한 줄이 있는 달: 카드 아래 한 줄 '이달의 자람 · 키 +1.6cm · …  ›' (무료 — 누르면 지난달 한 장)
+     · 자람만 있는 달: 자람 카드 하나 (꿈이의 11월이 도착했어요)
+     · 자람 줄을 누르면 그 줄만 닫힌다. × 는 둘 다 닫는다
+
    index.html 에서 monthcard.js 다음에 로드하세요.
    ============================================================ */
 (function () {
@@ -101,6 +107,16 @@
         return !s.photos.length && !s.voices && !s.notes && !s.firsts;
     }
 
+    /* 이달의 자람 한 줄 — 이미 본 달 · 아무것도 없는 달이면 null (growmonth.js 가 정한다) */
+    function grow(t, withFirsts) {
+        try {
+            return (window.GrowMonth && typeof window.GrowMonth.homeInfo === "function") ? window.GrowMonth.homeInfo(t.year, t.month, withFirsts) : null;
+        } catch (e) { return null; }
+    }
+    function growDone(t) {
+        try { if (window.GrowMonth && typeof window.GrowMonth.setHomeDone === "function") window.GrowMonth.setHomeDone(t.year, t.month); } catch (e) {}
+    }
+
     /* ---------- 무료 한 장 ----------
        monthcard.js 의 downloadMonthCard 를 감싼다.
        무료는 어느 달이든 한 장까지. 같은 달을 다시 뽑는 건 계속 무료다. -------- */
@@ -142,12 +158,52 @@
     };
 
     window.dismissMonthGift = function () {
-        try { localStorage.setItem(DONE_KEY, tagOf(lastMonth())); } catch (e) {}
+        var t = lastMonth();
+        try { localStorage.setItem(DONE_KEY, tagOf(t)); } catch (e) {}
+        growDone(t);                                    // × 는 자람 줄까지 닫는다
         var el = document.getElementById(CARD_ID);
         if (el) el.remove();
     };
 
-    function cardHTML(t, s) {
+    /* 자람 줄 · 자람 카드를 누르면 — 지난달 한 장. 그 줄만 닫히고 사진 카드는 남는다 */
+    window.openGrowFromGift = function () {
+        var t = lastMonth();
+        growDone(t);
+        mount();
+        if (window.GrowMonth && typeof window.GrowMonth.open === "function") window.GrowMonth.open(tagOf(t));
+    };
+
+    /* 사진 카드 아래 한 줄 — 카드는 가로 줄이라 flex-wrap 으로 다음 줄에 꽉 차게 */
+    function growRow(g) {
+        if (!g) return "";
+        return '<div onclick="window.openGrowFromGift()" style="flex:0 0 100%; display:flex; align-items:center; gap:8px; ' +
+                'padding-top:12px; border-top:1px solid rgba(185,138,46,0.22); cursor:pointer; min-width:0;">' +
+            '<span style="font-size:10px; font-weight:900; color:' + GOLD + '; letter-spacing:1.6px; flex-shrink:0;">이달의 자람</span>' +
+            '<span style="flex:1; min-width:0; font-size:12px; font-weight:800; color:var(--text-m); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
+                esc(g.bits.join(" · ")) + '</span>' +
+            '<span style="font-size:16px; font-weight:400; color:var(--text-sub); flex-shrink:0; line-height:1;">›</span>' +
+        '</div>';
+    }
+    /* 사진 · 소리 · 한 줄은 없고 자람만 있는 달 */
+    function growCardHTML(t, g) {
+        return '<div id="' + CARD_ID + '" data-kind="grow" ' +
+            'style="display:flex; align-items:center; gap:14px; ' +
+            'background:linear-gradient(135deg, rgba(185,138,46,0.13), rgba(185,138,46,0.03)); ' +
+            'border:1px solid rgba(185,138,46,0.26); border-radius:22px; padding:14px; margin-bottom:24px;">' +
+            '<div style="width:66px; height:66px; border-radius:16px; flex-shrink:0; background:rgba(185,138,46,0.10); ' +
+                'display:flex; align-items:center; justify-content:center;"><svg class="bn-ico" width="30" height="30" aria-hidden="true"><use href="#bn-ruler"/></svg></div>' +
+            '<div style="flex:1; min-width:0; cursor:pointer;" onclick="window.openGrowFromGift()">' +
+                '<div style="font-size:10px; font-weight:900; color:' + GOLD + '; letter-spacing:1.6px; margin-bottom:5px;">이달의 자람</div>' +
+                '<div style="font-size:14.5px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px;">' + esc(g.title) + '이 도착했어요</div>' +
+                '<div style="font-size:11.5px; font-weight:700; color:var(--text-s); margin-top:3px; ' +
+                    'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(g.bits.join(" · ")) + '</div>' +
+            '</div>' +
+            '<div onclick="window.dismissMonthGift()" ' +
+                'style="font-size:18px; font-weight:300; color:var(--text-sub); flex-shrink:0; cursor:pointer; padding:0 4px; line-height:1;">×</div>' +
+        '</div>';
+    }
+
+    function cardHTML(t, s, g) {
         var bits = [];
         if (s.photos.length) bits.push("사진 " + s.photos.length);
         if (s.voices)        bits.push("소리 " + s.voices);
@@ -160,7 +216,7 @@
         var free = !isPro() && !localStorage.getItem(FREE_KEY);
 
         return '<div id="' + CARD_ID + '" ' +
-            'style="display:flex; align-items:center; gap:14px; ' +
+            'style="display:flex; flex-wrap:wrap; align-items:center; gap:14px; ' +
             'background:linear-gradient(135deg, rgba(185,138,46,0.13), rgba(185,138,46,0.03)); ' +
             'border:1px solid rgba(185,138,46,0.26); border-radius:22px; padding:14px; margin-bottom:24px;">' +
 
@@ -176,7 +232,7 @@
                     (free ? "첫 카드는 선물이에요" : "이달의 배냇함") + '</div>' +
                 '<div style="font-size:14.5px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px;">' +
                     t.month + '월의 배냇함이 도착했어요</div>' +
-                '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:3px; ' +
+                '<div style="font-size:11.5px; font-weight:700; color:var(--text-s); margin-top:3px; ' +
                     'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
                     esc(bits.join(" · ")) + '</div>' +
             '</div>' +
@@ -184,6 +240,7 @@
             '<div onclick="window.dismissMonthGift()" ' +
                 'style="font-size:18px; font-weight:300; color:var(--text-sub); ' +
                 'flex-shrink:0; cursor:pointer; padding:0 4px; line-height:1;">×</div>' +
+            growRow(g) +
         '</div>';
     }
 
@@ -195,10 +252,12 @@
         var old = document.getElementById(CARD_ID);
         var t = lastMonth();
 
-        if (localStorage.getItem(DONE_KEY) === tagOf(t)) { if (old) old.remove(); return; }
-
-        var s = scan(t);
-        if (isEmpty(s)) { if (old) old.remove(); return; }      // 빈 달은 안 보낸다
+        /* 사진 카드를 이미 열었거나 닫았어도, 자람 줄을 아직 안 봤으면 자람 카드는 온다 */
+        var giftOpen = localStorage.getItem(DONE_KEY) !== tagOf(t);
+        var s = giftOpen ? scan(t) : null;
+        if (s && isEmpty(s)) s = null;
+        var g = grow(t, !s);
+        if (!s && !g) { if (old) old.remove(); return; }      // 빈 달은 안 보낸다 (사진도 자람도 없으면)
 
         var before = document.getElementById("home-memory-card");
         var after  = document.getElementById("home-memorybox-card") ||
@@ -206,7 +265,7 @@
         if (!before && (!after || !after.parentNode)) return;
 
         var box = document.createElement("div");
-        box.innerHTML = cardHTML(t, s);
+        box.innerHTML = s ? cardHTML(t, s, g) : growCardHTML(t, g);
         var el = box.firstChild;
 
         if (old) { old.parentNode.replaceChild(el, old); return; }
@@ -242,6 +301,7 @@
         console.log("무료 한 장 쓴 달:", localStorage.getItem(FREE_KEY) || "아직 안 씀");
         console.log("플러스:", isPro());
         console.log("카드 떠 있음:", !!document.getElementById("home-month-gift"));
+        console.log("이달의 자람 줄:", JSON.stringify(grow(t, isEmpty(s))));
         console.log("다시 받으려면: localStorage.removeItem('" + DONE_KEY + "')");
     };
 })();

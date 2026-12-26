@@ -16,7 +16,8 @@
    ⚠️ 이번 달은 어제까지만 센다 (오늘은 아직 바뀌는 중).
    ⚠️ 제목 나이는 '9개월 되는 달' (태어난 날 · 이달의 카드와 같은 말). 큰 동작을 한 나이는 교정 나이 (발달 지도와 같다).
    ⚠️ 달 초(5일까지)에는 지난달 한 장을 먼저 보여 준다 — 이번 달은 아직 비어 있다.
-   저장: tosil_growmonth (아기마다 · script.js BABY_SPECIFIC_KEYS) = { sent: { '2026-12': 1 } }
+   저장: tosil_growmonth (아기마다 · script.js BABY_SPECIFIC_KEYS) = { sent: { '2026-12': 1 }, home: '2026-11' }
+         home — 홈 '이달의 배냇함' 카드에서 자람 줄을 본 달 (빌드 303 · monthgift.js 가 homeInfo · setHomeDone 을 부른다)
    index.html: develop.js 다음 (발달 지도 함수들 · window.Develop.api 를 쓴다)
    ============================================================ */
 (function () {
@@ -230,7 +231,21 @@
         if (g.firsts.length) b.push('처음 해낸 일 ' + g.firsts.length + '가지');
         if (g.foods.fresh.length) b.push('새 재료 ' + g.foods.fresh.length + '가지');
         if (g.rh && g.rh.now && g.rh.now.sleep != null) b.push('하루 잠 ' + hm(g.rh.now.sleep));
-        return b.slice(0, 4);
+        return b;
+    }
+
+    /* ---------- 홈 '이달의 배냇함' 카드의 자람 줄 (빌드 303 · monthgift.js) ----------
+       withFirsts — 사진 카드가 없을 때만 '처음 해낸 일' 도 (있으면 사진 카드 줄에 이미 있다). 셋까지 (한 줄) */
+    function homeDone(y, m) { return state().home === monKey(y, m); }
+    function setHomeDone(y, m) { var s = state(); s.home = monKey(y, m); set(KEY, JSON.stringify(s)); }
+    function homeInfo(y, m, withFirsts) {
+        if (homeDone(y, m) || !bornBy({ y: y, m: m })) return null;
+        var g = gather(y, m);
+        if (!hasAny(g)) return null;
+        var b = entryBits(g).concat([]);
+        if (!withFirsts) b = b.filter(function (x) { return x.indexOf('처음 해낸 일') !== 0; });
+        if (!b.length) return null;
+        return { key: g.key, m: m, title: nameJ('의') + ' ' + m + '월', bits: b.slice(0, 3) };
     }
 
     /* 지금까지 잰 몸무게 — 앱 안 작은 선 (견주지 않는다: 또래 곡선 없이 우리 아기 값만) */
@@ -404,7 +419,7 @@
         css();
         var t = pickMonth();
         if (!bornBy(t)) return '';
-        var g = gather(t.y, t.m), has = hasAny(g), bits = entryBits(g);
+        var g = gather(t.y, t.m), has = hasAny(g), bits = entryBits(g).slice(0, 4);
         return '<div class="box-main gr-card gm-entry" id="gm-entry">' +
             '<div class="gm-top"><span class="gm-label">이달의 자람</span></div>' +
             '<div class="gm-t">' + esc(nameJ('의')) + ' ' + g.m + '월' + (g.age ? '<span>' + esc(g.age) + '</span>' : '') + '</div>' +
@@ -727,7 +742,8 @@
     }
 
     window.GrowMonth = { entryHTML: entryHTML, open: open, close: closeSheet, bake: bake, tell: tell,
-                         toSize: toSize, toDogam: toDogam, toCard: toCard, safe: safe, gather: gather, imageHTML: imageHTML };
+                         toSize: toSize, toDogam: toDogam, toCard: toCard, safe: safe, gather: gather, imageHTML: imageHTML,
+                         homeInfo: homeInfo, setHomeDone: setHomeDone };
 
     /* 짝꿍 알림으로 들어왔으면 — 성장 · 발달 지도를 열고 그 달 한 장 */
     function boot() {
