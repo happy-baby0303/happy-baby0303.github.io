@@ -112,30 +112,40 @@ def fetch_list(key):
     return out
 
 
-def add_details(key, item):
-    """행사 하나에 소개 글 · 요금 · 연령 · 시간 · 행사장을 붙인다. 실패하면 목록 정보만 남긴다."""
+def add_details(key, item, only=None):
+    """행사 하나에 소개 글 · 요금 · 연령 · 시간 · 행사장을 붙인다. 실패하면 목록 정보만 남긴다.
+    실패한 칸('intro' 요금 · 연령 / 'common' 소개 글)은 item['_miss'] 에 적는다 — 나중에 그 칸만 다시 받는다 (only=)."""
     cid, ctype = item.get("contentid"), item.get("contenttypeid") or "15"
     if not cid:
         return item
-    try:
-        intro = items_of(call(key, "detailIntro2", contentId=cid, contentTypeId=ctype))
-        if intro:
-            for k in INTRO_KEYS:
-                v = clean(intro[0].get(k))
-                if v:
-                    item[k] = v
-    except Exception as e:
-        print("  상세(요금 · 연령) 실패 %s: %s" % (item.get("title"), e))
-    time.sleep(0.35)
-    try:
-        common = items_of(call(key, "detailCommon2", contentId=cid))
-        if common:
-            ov = clean(common[0].get("overview"))
-            if ov:
-                item["overview"] = ov
-    except Exception as e:
-        print("  상세(소개 글) 실패 %s: %s" % (item.get("title"), e))
-    time.sleep(0.35)
+    miss = []
+    if only is None or "intro" in only:
+        try:
+            intro = items_of(call(key, "detailIntro2", contentId=cid, contentTypeId=ctype))
+            if intro:
+                for k in INTRO_KEYS:
+                    v = clean(intro[0].get(k))
+                    if v:
+                        item[k] = v
+        except Exception as e:
+            print("  상세(요금 · 연령) 실패 %s: %s" % (item.get("title"), e))
+            miss.append("intro")
+        time.sleep(0.35)
+    if only is None or "common" in only:
+        try:
+            common = items_of(call(key, "detailCommon2", contentId=cid))
+            if common:
+                ov = clean(common[0].get("overview"))
+                if ov:
+                    item["overview"] = ov
+        except Exception as e:
+            print("  상세(소개 글) 실패 %s: %s" % (item.get("title"), e))
+            miss.append("common")
+        time.sleep(0.35)
+    if miss:
+        item["_miss"] = miss
+    else:
+        item.pop("_miss", None)
     return item
 
 
@@ -175,10 +185,28 @@ def main():
             continue
         before = len(it)
         it = add_details(key, it)
-        fails_in_row = fails_in_row + 1 if len(it) == before else 0
+        got = len([k for k in it if k != "_miss"]) - before      # _miss 칸은 받은 정보가 아니다
+        fails_in_row = fails_in_row + 1 if got == 0 else 0
         if fails_in_row == 6:
             print("상세 정보가 여섯 번 연달아 비어서 나머지 행사는 목록 정보만 저장합니다.")
         detailed.append(it)
+
+    # ⚠️ 12-24 실행에서 상세 138번 중 17번이 연결 오류(ConnectionError)로 비어서, 그 행사들이 요금 · 연령 · 소개 글 없이 나갔다.
+    #    본 돌림이 끝나면 잠깐 쉬고 실패한 행사의 실패한 칸만 한 번 더 받는다 (전부 다시 돌리지 않는다)
+    #    여섯 번 연달아 비어서 멈춘 날(신청 · 한도 · 서버 문제)은 다시 묻지 않는다 — 연결이 걸려 있으면 한 칸에 40초씩 기다린다
+    retry = [it for it in detailed if it.get("_miss")]
+    if retry and fails_in_row >= 6:
+        print("상세가 연달아 비어서 멈춘 날이라 다시 받지 않습니다 (빈 행사 %d개)" % len(retry))
+    elif retry:
+        print("상세 정보가 빈 행사 %d개 (%d칸) — 30초 쉬고 그 칸만 다시 받습니다"
+              % (len(retry), sum(len(it["_miss"]) for it in retry)))
+        time.sleep(30)
+        for it in retry:
+            add_details(key, it, only=list(it["_miss"]))
+        left = [it for it in retry if it.get("_miss")]
+        print("다시 받은 뒤에도 빈 행사 %d개" % len(left) + ((" — " + ", ".join(it.get("title", "") for it in left[:8])) if left else ""))
+    for it in detailed:
+        it.pop("_miss", None)
     final = [it for it in detailed if keep(it)]
     with_overview = sum(1 for it in final if it.get("overview"))
     print("최종 %d개 (소개 글 있는 행사 %d개)" % (len(final), with_overview))
