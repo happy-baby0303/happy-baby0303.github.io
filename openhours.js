@@ -16,6 +16,7 @@
       '3~10월 09:00~18:00' · '입장 마감 1시간 전' — 이달이 든 철의 시각으로 말한다.
    빌드 307: '(5~8월 토요일 21:00)' — 그 철 그 요일만 늦게 닫는다 · 자정에 닫는 곳은 '자정까지'.
    빌드 308: '마지막 월요일 휴무' — 그달 마지막 주만 · '3 · 6 · 9 · 12월 첫째 월요일 휴실' — 정해진 달에만 쉰다.
+   빌드 309: '(마지막 수요일은 21:00까지)' — 그달 마지막 주 그 요일만 늦게 닫는다 (국립고궁박물관).
 
    window.placeHours(글)        → 읽은 결과 (못 읽으면 null)
    window.placeOpenNow(글, 때)  → { state, text } 또는 null
@@ -117,6 +118,12 @@
             ns.replace(/첫째|둘째|셋째|넷째|마지막/g, function (n) { nth.push({ n: NTH[n], d: dayIdx(d), m: months }); return n; });
             return m0;
         });
+        // 빌드 309: '(마지막 수요일은 21:00까지)' — 그달 몇째 · 마지막 주 그 요일만 늦게 닫는다 (국립고궁박물관)
+        //    ⚠️ 괄호 끝이 '까지)' 라서 아래 '(금/주말 20:30)' 규칙은 이 글을 안 읽는다 (안 읽게 만든 규칙이다).
+        //       안 읽으면 매달 마지막 수요일 19:00 에 '오늘은 문 닫았어요' 라고 한다
+        var nthLate = [];
+        s.replace(/(첫째|둘째|셋째|넷째|마지막)\s*(?:주\s*)?([월화수목금토일])\s*요일?\s*(?:은|엔|에는)?\s*(\d{1,2}):(\d{2})\s*까지/g,
+            function (m0, n, d, hh, mm) { nthLate.push({ n: NTH[n], d: dayIdx(d), c: +hh * 60 + +mm }); return m0; });
         // ⚠️ '월요일 · 공휴일 휴관' 의 '일 휴관' 을 일요일로 읽어서, 월요일은 연다고 · 일요일은 쉰다고 했다.
         //    공휴일은 따로 모르니 말만 지우고 앞의 요일을 읽는다 ('월요일 · 공휴일 휴관' → '월요일 휴관')
         var plain = s.replace(nthRe, "").replace(/\s*(?:[·,\/]|및)?\s*공휴일/g, "");
@@ -207,7 +214,7 @@
             }
         }
 
-        return { days: days, open: open, close: close, late: late, nth: nth, per: per, lastIn: lastIn, lastInRel: lastInRel };
+        return { days: days, open: open, close: close, late: late, nth: nth, nthLate: nthLate, per: per, lastIn: lastIn, lastInRel: lastInRel };
     }
 
     function nowStatus(raw, when) {
@@ -238,6 +245,10 @@
         var pd = h.per && h.per[dow];
         var open = pd ? pd.open : h.open;
         var close = h.late[dow] || (pd ? pd.close : h.close);
+        // 몇째 · 마지막 주에만 늦게 닫는 날 (마지막 수요일 21:00)
+        (h.nthLate || []).forEach(function (x) {
+            if (x.d === dow && (x.n === weekOfMonth || (x.n === -1 && lastWeek)) && x.c > open) close = x.c;
+        });
         if (mins < open) return { state: "before", text: hhmm(open) + "에 열어요" };
         if (mins >= close) return { state: "after", text: "오늘은 문 닫았어요" };
         // 입장 마감이 문 닫는 시각보다 이르면 들어갈 수 있는지가 먼저다
