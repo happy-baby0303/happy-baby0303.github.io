@@ -15,6 +15,7 @@
    철마다 다른 시각은 읽는다 (빌드 305): '11~2월은 17:00까지' · '11~2월은 1시간 일찍 닫아요' ·
       '3~10월 09:00~18:00' · '입장 마감 1시간 전' — 이달이 든 철의 시각으로 말한다.
    빌드 307: '(5~8월 토요일 21:00)' — 그 철 그 요일만 늦게 닫는다 · 자정에 닫는 곳은 '자정까지'.
+   빌드 308: '마지막 월요일 휴무' — 그달 마지막 주만 · '3 · 6 · 9 · 12월 첫째 월요일 휴실' — 정해진 달에만 쉰다.
 
    window.placeHours(글)        → 읽은 결과 (못 읽으면 null)
    window.placeOpenNow(글, 때)  → { state, text } 또는 null
@@ -24,7 +25,8 @@
     'use strict';
 
     var DAY = "일월화수목금토";            // Date.getDay() 순서
-    var NTH = { "첫째": 1, "둘째": 2, "셋째": 3, "넷째": 4 };
+    var NTH = { "첫째": 1, "둘째": 2, "셋째": 3, "넷째": 4, "마지막": -1 };
+    var NTH_NAME = { "1": "첫째", "2": "둘째", "3": "셋째", "4": "넷째", "-1": "마지막" };
 
     function dayIdx(ch) { return DAY.indexOf(ch); }
     function hhmm(min) {
@@ -99,10 +101,20 @@
         // '셋째 월요일 휴관' — 그달 셋째 월요일만 쉰다
         // ⚠️ '둘째·넷째 월요일 휴관' (국립 도서관들) 은 몇째가 둘이다. 앞의 '둘째' 를 못 읽어서
         //    둘째 월요일에도 '열어요' 라고 했다. 몇째를 여럿 적은 글도 읽는다
-        var nthRe = /((?:첫째|둘째|셋째|넷째)(?:\s*[·,\/]\s*(?:첫째|둘째|셋째|넷째))*)\s*([월화수목금토일])\s*요일?\s*(휴관|휴무)/g;
+        // 빌드 308: '마지막 월요일 휴무' (순천만국가정원) — 그달 마지막 주 월요일만 쉰다
+        //    '3 · 6 · 9 · 12월 첫째 월요일 휴실' (국립중앙박물관) — 정해진 달에만 쉰다.
+        //    ⚠️ 달을 안 읽으면 1월 첫째 월요일에도 '오늘 쉬어요' 라고 한다
+        //    ⚠️ '18:00 · 12월 첫째 …' 의 '00' 도 달 숫자로 붙는다 — 시각 바로 뒤의 첫 숫자는 뺀다
+        var nthRe = /(?:((?:\d{1,2}\s*[·,\/]\s*)*\d{1,2})\s*월\s*)?((?:첫째|둘째|셋째|넷째|마지막)(?:\s*[·,\/]\s*(?:첫째|둘째|셋째|넷째|마지막))*)\s*(?:주\s*)?([월화수목금토일])\s*요일?\s*(휴관|휴무|휴실)/g;
         var nth = [];
-        s.replace(nthRe, function (m0, ns, d) {
-            ns.replace(/첫째|둘째|셋째|넷째/g, function (n) { nth.push({ n: NTH[n], d: dayIdx(d) }); return n; });
+        s.replace(nthRe, function (m0, ms, ns, d, w, off) {
+            var months = null;
+            if (ms) {
+                months = ms.split(/\s*[·,\/]\s*/).map(Number);
+                if (off > 0 && /[:\d]/.test(s.charAt(off - 1))) months.shift();
+                if (!months.length) months = null;
+            }
+            ns.replace(/첫째|둘째|셋째|넷째|마지막/g, function (n) { nth.push({ n: NTH[n], d: dayIdx(d), m: months }); return n; });
             return m0;
         });
         // ⚠️ '월요일 · 공휴일 휴관' 의 '일 휴관' 을 일요일로 읽어서, 월요일은 연다고 · 일요일은 쉰다고 했다.
@@ -207,8 +219,19 @@
         var dow = d.getDay();
         var mins = d.getHours() * 60 + d.getMinutes();
         var weekOfMonth = Math.floor((d.getDate() - 1) / 7) + 1;
+        // 이레 뒤가 다음 달이면 그달 마지막 그 요일이다
+        var lastWeek = d.getDate() + 7 > new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        var month = d.getMonth() + 1;
 
-        var shutToday = !h.days[dow] || h.nth.some(function (x) { return x.d === dow && x.n === weekOfMonth; });
+        var shutBy = null;
+        var shutToday = !h.days[dow] || h.nth.some(function (x) {
+            if (x.m && x.m.indexOf(month) === -1) return false;
+            if (x.d === dow && (x.n === weekOfMonth || (x.n === -1 && lastWeek))) { shutBy = x; return true; }
+            return false;
+        });
+        // 몇째 · 마지막 주에만 쉬는 날은 왜 쉬는지 같이 말한다
+        // ⚠️ 카드엔 '오늘 쉬어요 · 매일 09:00~20:00 · …' 까지만 보여서, 매일 연다는데 왜 쉬는지 알 수 없었다
+        if (shutToday && shutBy) return { state: "closed", text: "오늘 쉬어요 (" + NTH_NAME[shutBy.n] + " " + DAY.charAt(shutBy.d) + "요일)" };
         if (shutToday) return { state: "closed", text: "오늘 쉬어요" };
 
         // 요일마다 시간이 다르면 그날 것 · '(금/주말 20:30)' 처럼 늦게 닫는 날은 그게 먼저
