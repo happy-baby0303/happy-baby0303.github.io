@@ -14,6 +14,7 @@
    ⚠️ 공휴일 · 임시 휴관은 모른다. '운영시간은 바뀔 수 있어요' 안내는 그대로 둔다.
    철마다 다른 시각은 읽는다 (빌드 305): '11~2월은 17:00까지' · '11~2월은 1시간 일찍 닫아요' ·
       '3~10월 09:00~18:00' · '입장 마감 1시간 전' — 이달이 든 철의 시각으로 말한다.
+   빌드 307: '(5~8월 토요일 21:00)' — 그 철 그 요일만 늦게 닫는다 · 자정에 닫는 곳은 '자정까지'.
 
    window.placeHours(글)        → 읽은 결과 (못 읽으면 null)
    window.placeOpenNow(글, 때)  → { state, text } 또는 null
@@ -30,6 +31,8 @@
         var h = Math.floor(min / 60) % 24, m = min % 60;
         return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
     }
+    // ⚠️ 05:00~24:00 인 공원을 '00:00까지 열어요' 라고 했다 — 밤 12시에 닫는 건 '자정'
+    function closeAt(min) { return min === 24 * 60 ? "자정" : hhmm(min); }
 
     // '금/주말' · '월,화' · '평일' · '화~일' · '토요일' 같은 말을 요일 번호로
     // ⚠️ '평일' · '토요일' 의 '일' 을 일요일로 읽었다 — 매일 · 평일 · 주말 · 요일 말을 먼저 보고 지운 뒤 요일 글자를 본다
@@ -120,11 +123,18 @@
         // '(금/주말 20:30)' — 그날만 늦게 닫는다
         var late = {};
         // ⚠️ '(12~2월 17:00)' 의 '월' 을 월요일로 읽으면 안 된다 — 달 이야기는 아래 철 규칙이 읽는다
+        //    '(5~8월 토요일 21:00)' 은 그 철에만 — 달은 떼고 요일만 읽는다 (국립해양박물관 여름 토요일)
         var lt = s.match(/\(([^()]*?)\s+(\d{1,2}):(\d{2})\)/);
-        if (lt && /[월화수목금토일]|주말|평일/.test(lt[1]) && !/\d\s*월/.test(lt[1])) {
-            var lc = +lt[2] * 60 + +lt[3];
-            if (lc <= open) lc += 24 * 60;
-            daysOf(lt[1]).forEach(function (d) { late[d] = lc; });
+        if (lt && /[월화수목금토일]|주말|평일/.test(lt[1])) {
+            var lm = lt[1].match(/^(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(.*)$/);
+            var ltDays = lm ? lm[3] : lt[1];
+            var ltOk = lm ? (inMonths(month, +lm[1], +lm[2]) && /[월화수목금토일]|주말|평일/.test(lm[3]))
+                          : !/\d\s*월/.test(lt[1]);
+            if (ltOk) {
+                var lc = +lt[2] * 60 + +lt[3];
+                if (lc <= open) lc += 24 * 60;
+                daysOf(ltDays).forEach(function (d) { late[d] = lc; });
+            }
         }
 
         // '평일 13:00~19:00 · 주말 12:00~19:00' — 요일마다 여는 · 닫는 시각이 다르다 (아르티스 테마파크)
@@ -214,8 +224,8 @@
             if (lastIn - mins <= 60) return { state: "soon", text: "곧 입장 마감 · " + hhmm(lastIn) };
             return { state: "open", text: "입장은 " + hhmm(lastIn) + "까지예요" };
         }
-        if (close - mins <= 60) return { state: "soon", text: "곧 닫아요 · " + hhmm(close) };
-        return { state: "open", text: hhmm(close) + "까지 열어요" };
+        if (close - mins <= 60) return { state: "soon", text: "곧 닫아요 · " + closeAt(close) };
+        return { state: "open", text: closeAt(close) + "까지 열어요" };
     }
 
     window.placeHours = parse;
