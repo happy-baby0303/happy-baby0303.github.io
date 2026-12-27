@@ -12,6 +12,8 @@
       · '확인 요망 · 방문 전 확인 · 시즌 · 계절' 이 들어간 글
       · 시간이 없는 글 (연중무휴만, 매일 시즌별 상이)
    ⚠️ 공휴일 · 임시 휴관은 모른다. '운영시간은 바뀔 수 있어요' 안내는 그대로 둔다.
+   철마다 다른 시각은 읽는다 (빌드 305): '11~2월은 17:00까지' · '11~2월은 1시간 일찍 닫아요' ·
+      '3~10월 09:00~18:00' · '입장 마감 1시간 전' — 이달이 든 철의 시각으로 말한다.
 
    window.placeHours(글)        → 읽은 결과 (못 읽으면 null)
    window.placeOpenNow(글, 때)  → { state, text } 또는 null
@@ -49,16 +51,22 @@
 
     var cache = {};
 
-    function parse(raw) {
+    // ⚠️ 철마다 닫는 시각이 달라서 같은 글도 달마다 읽은 결과가 다르다 — 글 + 달로 기억한다
+    function parse(raw, month) {
         var s = String(raw || "").replace(/\s+/g, " ").trim();
         if (!s) return null;
-        if (Object.prototype.hasOwnProperty.call(cache, s)) return cache[s];
-        var r = read(s);
-        cache[s] = r;
+        var m = month || (new Date().getMonth() + 1);
+        var key = s + "|" + m;
+        if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key];
+        var r = read(s, m);
+        cache[key] = r;
         return r;
     }
 
-    function read(s) {
+    // 11~2월 처럼 해를 넘는 철도 있다
+    function inMonths(m, a, b) { return a <= b ? (m >= a && m <= b) : (m >= a || m <= b); }
+
+    function read(s, month) {
         // 늘 열려 있는 곳 (공원 · 산책로). 괄호 안의 시설 시간은 따로라서 보지 않는다
         if (/상시\s*개방|24\s*시간/.test(s)) return { always: true };
 
@@ -111,8 +119,9 @@
 
         // '(금/주말 20:30)' — 그날만 늦게 닫는다
         var late = {};
+        // ⚠️ '(12~2월 17:00)' 의 '월' 을 월요일로 읽으면 안 된다 — 달 이야기는 아래 철 규칙이 읽는다
         var lt = s.match(/\(([^()]*?)\s+(\d{1,2}):(\d{2})\)/);
-        if (lt && /[월화수목금토일]|주말|평일/.test(lt[1])) {
+        if (lt && /[월화수목금토일]|주말|평일/.test(lt[1]) && !/\d\s*월/.test(lt[1])) {
             var lc = +lt[2] * 60 + +lt[3];
             if (lc <= open) lc += 24 * 60;
             daysOf(lt[1]).forEach(function (d) { late[d] = lc; });
@@ -146,16 +155,45 @@
         // ⚠️ 18:30 에도 '곧 닫아요 · 19:00' 라고 했다. 들어갈 수 없는 시간이다
         var le = s.match(/입장\s*마감\s*(\d{1,2}):(\d{2})/);
         var lastIn = le ? +le[1] * 60 + +le[2] : 0;
+        // '입장 마감 1시간 전' — 철 · 요일마다 닫는 시각이 달라도 늘 닫기 한 시간 전 (서울식물원 · 서대문자연사박물관)
+        var lr = s.match(/입장\s*마감\s*(?:은\s*)?(?:닫기\s*)?(\d+)\s*(시간|분)\s*전/);
+        var lastInRel = lr ? +lr[1] * (lr[2] === "시간" ? 60 : 1) : 0;
 
-        return { days: days, open: open, close: close, late: late, nth: nth, per: per, lastIn: lastIn };
+        // 철마다 닫는 시각 — 이달이 든 철만 본다
+        // ⚠️ 겨울에 한 시간 일찍 닫는 곳을 여름 시각으로 읽어서, 12월 16:30 에 '18:00까지 열어요' 라고 했다
+        //    '3~10월 09:00~18:00' (철마다 여닫는 시각) · '11~2월은 17:00까지' · '11~2월은 1시간 일찍 닫아요'
+        var full = /(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g, fm;
+        while ((fm = full.exec(s))) {
+            if (!inMonths(month, +fm[1], +fm[2])) continue;
+            open = +fm[3] * 60 + +fm[4];
+            close = +fm[5] * 60 + +fm[6];
+            if (close <= open) close += 24 * 60;
+        }
+        var shiftRe = /(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(?:은|엔|에는)?\s*(?:(\d{1,2}):(\d{2})(?!\s*~)\s*(?:까지)?|(\d+)\s*시간\s*일찍\s*닫)/g, sm;
+        while ((sm = shiftRe.exec(s))) {
+            if (!inMonths(month, +sm[1], +sm[2])) continue;
+            if (sm[3] != null) {
+                var sc = +sm[3] * 60 + +sm[4];
+                if (sc <= open) sc += 24 * 60;
+                close = sc;
+                Object.keys(per).forEach(function (d) { per[d].close = sc; });
+            } else {
+                var sh = +sm[5] * 60;
+                close -= sh;
+                Object.keys(per).forEach(function (d) { per[d].close -= sh; });
+                Object.keys(late).forEach(function (d) { late[d] -= sh; });
+            }
+        }
+
+        return { days: days, open: open, close: close, late: late, nth: nth, per: per, lastIn: lastIn, lastInRel: lastInRel };
     }
 
     function nowStatus(raw, when) {
-        var h = parse(raw);
+        var d = when instanceof Date ? when : new Date();
+        var h = parse(raw, d.getMonth() + 1);
         if (!h) return null;
         if (h.always) return { state: "always", text: "늘 열려 있어요" };
 
-        var d = when instanceof Date ? when : new Date();
         var dow = d.getDay();
         var mins = d.getHours() * 60 + d.getMinutes();
         var weekOfMonth = Math.floor((d.getDate() - 1) / 7) + 1;
@@ -170,10 +208,11 @@
         if (mins < open) return { state: "before", text: hhmm(open) + "에 열어요" };
         if (mins >= close) return { state: "after", text: "오늘은 문 닫았어요" };
         // 입장 마감이 문 닫는 시각보다 이르면 들어갈 수 있는지가 먼저다
-        if (h.lastIn && h.lastIn > open && h.lastIn < close) {
-            if (mins >= h.lastIn) return { state: "after", text: "오늘 입장은 끝났어요" };
-            if (h.lastIn - mins <= 60) return { state: "soon", text: "곧 입장 마감 · " + hhmm(h.lastIn) };
-            return { state: "open", text: "입장은 " + hhmm(h.lastIn) + "까지예요" };
+        var lastIn = h.lastIn || (h.lastInRel ? close - h.lastInRel : 0);
+        if (lastIn && lastIn > open && lastIn < close) {
+            if (mins >= lastIn) return { state: "after", text: "오늘 입장은 끝났어요" };
+            if (lastIn - mins <= 60) return { state: "soon", text: "곧 입장 마감 · " + hhmm(lastIn) };
+            return { state: "open", text: "입장은 " + hhmm(lastIn) + "까지예요" };
         }
         if (close - mins <= 60) return { state: "soon", text: "곧 닫아요 · " + hhmm(close) };
         return { state: "open", text: hhmm(close) + "까지 열어요" };

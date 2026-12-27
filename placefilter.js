@@ -66,10 +66,12 @@
           kw: ["동물", "가축", "잉어", "펫", "교감", "먹이"] },
 
         { key: "food", icon: "🍽️", label: "먹을 곳",
-          kw: ["다이닝", "푸드", "식당", "카페"] },
+          kw: ["다이닝", "푸드", "식당", "카페"],
+          not: /키즈\s*카페/g },                       // ⚠️ 키즈카페는 먹을 곳이 아니다
 
         { key: "booking", icon: "🎫", label: "예약 필요",
-          kw: ["예약"] }
+          kw: ["예약"],
+          not: /예약\s*(?:없이|없어|안\s*해도|하지\s*않아도|필요\s*없)/g }   // ⚠️ '예약 없이 무료' 가 '예약 필요' 칩에 걸렸다
     ];
 
     /* ---------- 우리 아기가 갈 수 있나 ----------
@@ -128,8 +130,9 @@
 
         var out = [];
         RULES.forEach(function (r) {
+            var t = r.not ? text.replace(r.not, " ") : text;   // 아닌 뜻의 말('예약 없이' · '키즈카페')은 지우고 본다
             for (var i = 0; i < r.kw.length; i++) {
-                if (text.indexOf(r.kw[i]) > -1) { out.push(r.key); return; }
+                if (t.indexOf(r.kw[i]) > -1) { out.push(r.key); return; }
             }
         });
 
