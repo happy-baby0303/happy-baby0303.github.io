@@ -323,8 +323,9 @@
         }).join("");
 
         // ⚠️ 전화 칸에 늘 '정보없음' 을 넘겨서 모든 장소 창이 '번호 없음' 이었다 — 공식 번호가 있으면 넘긴다
+        // ⚠️ 위치 칸에 locText('동탄')만 넘겨서 주소가 있어도 '위치 정보 · 동탄' 한 마디였다 — 주소가 있으면 주소 (빌드 304)
         var args = "'" + q(p.title) + "','" + q(p.datetime || "운영시간 확인 필요") + "','" +
-                   q(p.locText || "") + "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" +
+                   q(p.addr || p.locText || "") + "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" +
                    q(p.query || p.title) + "','',false";
 
         // 오늘 여는지 — 읽을 수 있으면 운영시간 글과 한 줄로 (늘 여는 곳은 글만)
@@ -665,7 +666,7 @@
         var pst = openNow(p);   // 목록 카드와 같은 '● 12:00에 열어요' (빌드 299)
         if (pst && pst.state === "always") pst = null;
 
-        var args = "'" + q(p.title) + "','" + q(p.datetime || "") + "','" + q(p.locText || "") +
+        var args = "'" + q(p.title) + "','" + q(p.datetime || "") + "','" + q(p.addr || p.locText || "") +
                    "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" + q(p.query || p.title) + "','',false";
 
         host.innerHTML =
