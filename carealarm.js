@@ -152,12 +152,12 @@
         var n = nick(), when = clock(p.for), awake = soft((p.at - p.from) / 60000), gap = p.gap > 0 ? soft(p.gap) : "";
         var NAP = [
             ["😪 " + n + " 곧 졸려할 거예요", when + "쯤이에요. 깬 지 " + awake + " 됐어요"],
-            ["😪 슬슬 낮잠 시간이에요", gap ? "이맘때 깨면 보통 " + gap + "쯤 뒤에 잤어요" : when + "쯤 졸려할 거예요"],
+            ["😪 슬슬 낮잠 시간이에요", gap ? "깬 지 " + awake + " 됐어요. 요즘 이 시간쯤 깨면 보통 " + gap + " 뒤에 잤어요" : when + "쯤 졸려할 거예요"],
             ["😪 " + n + " 눈꺼풀이 무거워질 때예요", when + "쯤 졸려할 거예요. 천천히 준비해 주세요"]
         ];
         var NIGHT = [
             ["🌙 " + n + " 곧 밤잠 들 때예요", when + "쯤이에요. 천천히 준비해 주세요"],
-            ["🌙 슬슬 밤잠 준비할 때예요", gap ? "이맘때 깨면 보통 " + gap + "쯤 뒤에 밤잠을 잤어요" : when + "쯤 밤잠 들 때예요"],
+            ["🌙 슬슬 밤잠 준비할 때예요", gap ? "깬 지 " + awake + " 됐어요. 요즘 이 시간쯤 깨면 보통 " + gap + " 뒤에 밤잠을 잤어요" : when + "쯤 밤잠 들 때예요"],
             ["🌙 곧 " + n + " 잘 시간이에요", "깬 지 " + awake + " 됐어요"]
         ];
         var list = p.night ? NIGHT : NAP, pick = list[Math.floor(p.at / 3600000) % list.length];

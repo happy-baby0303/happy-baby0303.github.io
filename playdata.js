@@ -117,8 +117,58 @@ const playDB = [
     { minM: 25, maxM: 36, title: "휴지심·빨대 기차 꿰기", desc: "휴지심 조각이나 짧게 자른 빨대를 운동화 끈에 꿰어 긴 기차를 만들어 보세요. 목에 거는 목걸이는 감길 수 있어 만들지 않아요.", effect: "📿 초집중력 및 눈-손 협응 심화" }
 ];
 
-//원더웍스//
-const wwList = [{w:5, t:"1차", d:"감각 발달 (모든 것이 낯선 시기)"}, {w:8, t:"2차", d:"패턴 인지 (밤낮 구분 시작)"}, {w:12, t:"3차", d:"부드러운 움직임 (목 가누기)"}, {w:19, t:"4차", d:"변화 인지 (마의 구간-수면퇴행)"}, {w:26, t:"5차", d:"관계 인지 (분리불안 시작)"}, {w:37, t:"6차", d:"분류 인지 (저지레의 시작)"}, {w:46, t:"7차", d:"순서 인지 (조립/쌓기)"}, {w:55, t:"8차", d:"목적 인지 (1주년 폭풍우)"}, {w:64, t:"9차", d:"원칙 인지 (떼쓰기 최고조)"}, {w:75, t:"10차", d:"시스템 인지 (자아 형성)"}];
+//도약기 (원더윅스)//
+/* 육아서 The Wonder Weeks 가 꼽은 '보채는 때' — s · e 는 시작 · 끝 주 (예정일부터, 0.5주 단위).
+   ⚠️ 예전 표는 끝 주(5 · 8 · 12 · 19 · 26 · 37 · 46 · 55 · 64 · 75)를 가운데 두고 앞뒤 한 주씩만 도약기로 쳤다.
+      4차는 책에서 14주 반~19주 반(다섯 주)인데 18~20주만 도약기라, 정작 보채기 시작하는 14~17주에 '평온기' 가 떴다.
+      5차부터 10차까지 모두 앞쪽 2~4주가 빠졌고, 8차(50주 반~54주 반)는 끝난 55~56주까지 도약기라 했다.
+      공식 누리집도 같다 — 4차 14~20주 · 6차 33~38주 · 7차 41~47주 사이에 시작.
+   이름은 책의 '세계' 이름 (감각 · 패턴 · 부드러운 변화 · 사건 · 관계 · 분류 · 순서 · 프로그램 · 원칙 · 체계).
+   ⚠️ 예전 설명의 '밤낮 구분 시작' · '목 가누기' · '1주년 폭풍우' 는 책에 없는 말이라 뺐다.
+   w 는 예전 코드가 읽을까 봐 남긴다 (가운데 주) */
+const wwList = [
+    { n: 1,  s: 4.5,  e: 5.5,  w: 5,  t: "1차",  name: "감각",          d: "보고 듣고 느끼는 감각이 한꺼번에 또렷해져요" },
+    { n: 2,  s: 7.5,  e: 9.5,  w: 9,  t: "2차",  name: "패턴",          d: "제 손 · 되풀이되는 소리처럼 늘 같은 모양을 알아채요" },
+    { n: 3,  s: 11.5, e: 12.5, w: 12, t: "3차",  name: "부드러운 변화", d: "소리 · 움직임이 매끄럽게 이어지는 걸 알아채요" },
+    { n: 4,  s: 14.5, e: 19.5, w: 17, t: "4차",  name: "사건",          d: "잡고 흔드는 짧은 일의 처음과 끝을 알아요. 보채는 때가 다섯 주쯤으로 길어요" },
+    { n: 5,  s: 22.5, e: 26.5, w: 25, t: "5차",  name: "관계",          d: "멀고 가까움을 알아요. 엄마 아빠가 멀어지면 울 수 있어요" },
+    { n: 6,  s: 33.5, e: 37.5, w: 36, t: "6차",  name: "분류",          d: "비슷한 것끼리 묶어서 알아봐요 (동물 · 먹을 것 · 사람)" },
+    { n: 7,  s: 41.5, e: 46.5, w: 44, t: "7차",  name: "순서",          d: "일에 차례가 있다는 걸 알아요 (쌓기 · 넣고 빼기)" },
+    { n: 8,  s: 50.5, e: 54.5, w: 53, t: "8차",  name: "프로그램",      d: "여러 차례를 이어서 한 가지 일을 해요 (옷 입기 · 먹기 흉내)" },
+    { n: 9,  s: 59.5, e: 64.5, w: 62, t: "9차",  name: "원칙",          d: "같은 일도 여러 방법으로 해 봐요. 제 방식을 고집할 수 있어요" },
+    { n: 10, s: 70.5, e: 75.5, w: 73, t: "10차", name: "체계",          d: "나 · 가족 · 규칙 같은 큰 틀을 알아가요" }
+];
+/* 지금 도약기인지 · 다음 도약기는 언제인지. days = 태어난 날(이른둥이는 예정일)부터 센 날
+   left = 이번 도약기가 지나기까지 · until = 다음 도약기까지 (일) */
+window.leapAt = function (days) {
+    if (typeof days !== "number" || !isFinite(days) || days < 0) return null;
+    var wk = days / 7, cur = null, nxt = null;
+    for (var i = 0; i < wwList.length; i++) {
+        var x = wwList[i];
+        if (!cur && wk >= x.s && wk < x.e) cur = x;
+        if (!nxt && x.s > wk) nxt = x;
+    }
+    return {
+        wk: wk, cur: cur, nxt: nxt,
+        left: cur ? Math.max(1, Math.ceil(cur.e * 7 - days)) : null,
+        until: nxt ? Math.max(1, Math.ceil(nxt.s * 7 - days)) : null
+    };
+};
+/* 14.5 → '14주 반' */
+window.leapWeek = function (w) { return Math.floor(w) + "주" + (w % 1 ? " 반" : ""); };
+/* 홈 카드가 쓰는 '아기 나이(일)' — 생일은 설정의 tosil_startDate, 이른둥이는 예정일부터 (BabyAge) */
+window.leapDays = function () {
+    var s = null;
+    try { s = localStorage.getItem("tosil_startDate"); } catch (e) {}
+    if (!s) { try { s = (JSON.parse(localStorage.getItem("tosil_baby")) || {}).birth; } catch (e) {} }
+    var p = String(s || "").slice(0, 10).split("-").map(Number);
+    if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+    var b = new Date(p[0], p[1] - 1, p[2]), t = new Date();
+    t.setHours(0, 0, 0, 0);
+    var d = Math.round((t.getTime() - b.getTime()) / 86400000);
+    try { if (window.BabyAge && window.BabyAge.on()) d -= window.BabyAge.early(); } catch (e) {}
+    return d;
+};
 //예방접종//
 const vaccineData = [{ maxMonth: 1, desc: "✅ BCG(결핵) 1회<br>✅ B형간염 1차" }, { maxMonth: 2, desc: "✅ B형간염 2차" }, { maxMonth: 3, desc: "✅ DTaP 1차<br>✅ 폴리오(소아마비) 1차<br>✅ 폐렴구균 1차<br>✅ 로타바이러스 1차" }, { maxMonth: 5, desc: "✅ DTaP 2차<br>✅ 폴리오 2차<br>✅ 폐렴구균 2차<br>✅ 로타바이러스 2차" }, { maxMonth: 7, desc: "✅ B형간염 3차<br>✅ DTaP 3차<br>✅ 폴리오 3차<br>✅ 폐렴구균 3차<br>✅ 로타바이러스 3차" }, { maxMonth: 11, desc: "※ 현재(7~11개월)는 <strong>필수 신규 접종이 쉬어가는 달</strong>입니다.<br>독감 시즌일 경우 소아과 상담을 권장합니다." }, { maxMonth: 16, desc: "✅ MMR 1차<br>✅ 수두 1차<br>✅ 일본뇌염 1차<br>✅ 폐렴구균 4차<br>✅ 뇌수막염(Hib) 4차" }, { maxMonth: 24, desc: "✅ DTaP 4차<br>✅ 일본뇌염 2차<br>✅ A형간염 4차" }, { maxMonth: 99, desc: "✅ 영유아 주요 기초 접종 완료 구간" }];
 //몸무게//

@@ -3899,15 +3899,20 @@ function updateSmartBanner() {
             const monthAge = Math.floor(diffDays / 30.436875);
 
             // 2. 도약기 — 부모의 자책을 덜어주는 정보
+            /* ⚠️ 끝 주 앞뒤 한 주만 봐서 책과 달랐고(playdata.js 머리말), 어느 날이든 '한가운데예요' 였다.
+                  '아기가 자라느라 그런 거예요' 는 열 · 아픔을 덮을 수 있는 단정이라 뺐다. 몇 번째인지 · 언제까지인지를 말한다.
+                  나이는 태어난 날(이른둥이는 예정일)부터 — 홈 딱지 · 설명 창과 같은 셈 (leapDays) */
+            const la = (typeof window.leapAt === 'function' && typeof window.leapDays === 'function') ? window.leapAt(window.leapDays()) : null;
             if (typeof wwList !== 'undefined') {
-                const curWW = wwList.find(x => weekAge >= (x.w - 1) && weekAge <= (x.w + 1));
+                const curWW = la && la.cur;
                 if (curWW && !isDismissed('wonderweek')) {
+                    const who = (typeof window.babyCall === 'function') ? window.babyCall('가') : babyName + '가';
                     cards.push(card({
                         key: 'wonderweek',
                         accent: '#EF9F27',
-                        label: '오늘의 신호',
-                        head: babyName + '가 지금 도약기 한가운데예요',
-                        body: '이유 없이 보채고 잠을 설칠 수 있어요. 아기가 자라느라 그런 거예요.',
+                        label: '도약기',
+                        head: who + ' ' + curWW.n + '번째 도약기를 지나고 있어요',
+                        body: '보채고 잠을 설치기 쉬운 때로 꼽혀요. 책에선 ' + window.leapWeek(curWW.e) + ' 무렵까지, 앞으로 ' + (la.left >= 14 ? Math.round(la.left / 7) + '주' : la.left + '일') + '쯤이에요.',
                         cta: '도약기 자세히 보기',
                         action: "switchTab('toolbox', document.getElementById('nav-toolbox')); setTimeout(() =&gt; switchTool('growth'), 50);"
                     }));
@@ -5675,6 +5680,26 @@ window.updateTrackerDashboard = function() {
             const avgSleepH = Math.floor(avgSleepMins / 60);
             const avgSleepM = avgSleepMins % 60;
             const U = (u, mr) => `<span style="font-size:11px; margin-left:2px;${mr ? ' margin-right:2px;' : ''}">${u}</span>`;
+            /* ⚠️ '하루 수유량' 칸이 분유 · 유축 ml 만 셌다. 모유만 먹이는 집은 날마다 적어도 '기록 없음' 이었다.
+                  ml 가 있으면 ml 아래에 횟수(와 모유 분), 없으면 횟수를 크게 · 모유 분을 아래에.
+                  이유식은 칸 아래 한 줄로 — 먹은 날로만 나눈다 (막 시작한 주에 이레로 나누면 반도 안 된다) */
+            const fsrc = weekAvg || (avgToday ? window.statWeekDays(records, nowTime).pop() : null);
+            const rnd = (v) => Math.round(Number(v) || 0);
+            const feedTile = (() => {
+                const per = avgToday ? '' : '하루 ';
+                const ml = rnd(avgFeed), n = fsrc ? rnd(fsrc.feeds) : 0, br = fsrc ? rnd(fsrc.breast) : 0;
+                if (ml > 0) return { label: per + '수유량', value: ml.toLocaleString('ko-KR') + U('ml'), sub: [n ? n + '번' : '', br ? '모유 ' + br + '분' : ''].filter(Boolean).join(' · ') };
+                if (n > 0) return { label: per + '수유', value: n + U('번'), sub: br ? '모유 ' + br + '분' : '' };
+                return { label: per + '수유량', value: '<span style="font-size:12px; color:#C4B5A9;">기록 없음</span>', sub: '' };
+            })();
+            const foodLine = (() => {
+                if (!fsrc) return '';
+                const g = rnd(fsrc.food), k = Math.round((Number(fsrc.foods) || 0) * 10) / 10;
+                if (!(g > 0) && !(k > 0)) return '';
+                const amt = [g > 0 ? g.toLocaleString('ko-KR') + 'g' : '', k > 0 ? k + '번' : ''].filter(Boolean).join(' · ');
+                if (avgToday || !weekAvg) return '이유식 · 오늘 ' + amt;
+                return '이유식 · 먹은 날 하루 ' + amt + (weekAvg.foodDays < weekAvg.days ? ` <span style="color:#A3958A; font-weight:700;">(${weekAvg.days}일 중 ${weekAvg.foodDays}일)</span>` : '');
+            })();
 
             /* 맘마 · 잠 · 기저귀를 고르면 그 종류의 지난 7일 막대가 평균 칸 자리에 뜬다 (statweek.js) */
             const weekCard = ((window.__histFilter || 'all') !== 'all' && typeof window.statWeekCard === 'function')
@@ -5687,8 +5712,9 @@ window.updateTrackerDashboard = function() {
                     <!-- ⚠️ 칸 이름이 '평균 수유량 825ml' 였다. 한 번에 먹는 양으로 읽혀서 '하루' 라고 적는다 (기록한 날 수로 나눈 하루 평균) -->
                     <div style="display: flex; justify-content: space-between; text-align: center; gap: 8px;">
                         <div style="flex:1; background:#FFF; padding:10px 4px; border-radius:12px; border:1px solid #F7F3ED; box-shadow:0 2px 4px rgba(0,0,0,0.02);">
-                            <div style="font-size:11px; color:#A3958A; font-weight:800; margin-bottom:4px;">${avgToday ? '수유량' : '하루 수유량'}</div>
-                            <div style="font-size:14px; font-weight:900; color:#5A4D44;">${Number(avgFeed) ? avgFeed.toLocaleString('ko-KR') + U('ml') : '<span style="font-size:12px; color:#C4B5A9;">기록 없음</span>'}</div>
+                            <div style="font-size:11px; color:#A3958A; font-weight:800; margin-bottom:4px;">${feedTile.label}</div>
+                            <div style="font-size:14px; font-weight:900; color:#5A4D44;">${feedTile.value}</div>
+                            ${feedTile.sub ? `<div style="font-size:10.5px; color:#A3958A; font-weight:700; margin-top:3px; white-space:nowrap;">${feedTile.sub}</div>` : ''}
                         </div>
                         <div style="flex:1; background:#FFF; padding:10px 4px; border-radius:12px; border:1px solid #F7F3ED; box-shadow:0 2px 4px rgba(0,0,0,0.02);">
                             <div style="font-size:11px; color:#A3958A; font-weight:800; margin-bottom:4px;">${avgToday ? '기저귀' : '하루 기저귀'}</div>
@@ -5699,6 +5725,7 @@ window.updateTrackerDashboard = function() {
                             <div style="font-size:14px; font-weight:900; color:#5A4D44;">${avgSleepMins > 0 ? (avgSleepH ? avgSleepH + U('시간', avgSleepM) : '') + (avgSleepM ? avgSleepM + U('분') : '') : '<span style="font-size:12px; color:#C4B5A9;">기록 없음</span>'}</div>
                         </div>
                     </div>
+                    ${foodLine ? `<div style="margin-top:10px; padding-top:10px; border-top:1px dashed #EDE6DE; font-size:12px; font-weight:800; color:#7A6F68;">${foodLine}</div>` : ''}
                 </div>
             `;
 
@@ -5973,6 +6000,7 @@ window.updateTrackerDashboard = function() {
     // 하루의 띠 — 24시간을 하나의 띠로. 밤은 어둡게, 잠은 채워서.
     let sleepBlocks = "";
     let feedDots = "";
+    let foodDots = "";
     let diaperDots = "";
     let sleepCount = 0;
     let longestSleep = 0;
@@ -6006,7 +6034,10 @@ window.updateTrackerDashboard = function() {
                 sleepBlocks += `<span style="position:absolute; left:${left}%; width:${width}%; height:100%; background-color:#7F77DD !important; border-radius:7px; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></span>`;
             }
         } else if (r.type === "feed") {
-            feedDots += `<span style="position:absolute; left:calc(${startPercent}% + ${offsetPx}px); top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; ${r.subType === '이유식' ? 'background-color:transparent !important; border:2px solid #EF9F27; box-sizing:border-box;' : 'background-color:#EF9F27 !important;'} border-radius:50%; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></span>`;
+            /* ⚠️ 이유식 점(빈 동그라미)이 맘마 줄에 섞여 있는데 줄 끝 숫자는 수유만 셌다 — 점 일곱 개에 '4번'.
+                  이유식은 제 줄에 따로 찍고 따로 센다 */
+            const dot = `<span style="position:absolute; left:calc(${startPercent}% + ${offsetPx}px); top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; ${r.subType === '이유식' ? 'background-color:transparent !important; border:2px solid #EF9F27; box-sizing:border-box;' : 'background-color:#EF9F27 !important;'} border-radius:50%; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></span>`;
+            if (r.subType === '이유식') foodDots += dot; else feedDots += dot;
         } else if (r.type === "diaper") {
             diaperDots += `<span style="position:absolute; left:calc(${startPercent}% + ${offsetPx}px); top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; background-color:#5DCAA5 !important; border-radius:50%; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></span>`;
         }
@@ -6079,7 +6110,7 @@ window.updateTrackerDashboard = function() {
     const nowLine = `<span style="position:absolute; left:${nowPct}%; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background-color:#4A413C !important; border-radius:2px; opacity:0.75;"></span>`;
     const lane = (label, h, inner, key) => `
         <div style="display:flex; align-items:center; gap:8px; margin-top:7px;">
-            <span style="width:34px; flex-shrink:0; font-size:11.5px; font-weight:700; color:var(--text-s);">${label}</span>
+            <span style="width:34px; flex-shrink:0; font-size:11.5px; font-weight:700; color:var(--text-s); white-space:nowrap; letter-spacing:-0.5px;">${label}</span>
             <div style="flex:1; position:relative; height:${h}px; background-color:var(--bg-sub) !important; border-radius:8px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${grid}${inner}${nowLine}</div>
             <span style="width:62px; flex-shrink:0; text-align:right; font-size:12.5px; font-weight:800; color:var(--text-m);">%%${key}%%</span>
         </div>`;
@@ -6128,6 +6159,7 @@ window.updateTrackerDashboard = function() {
         </div>
         <!-- 줄 순서는 바로 위 기록 단추와 같이 맘마 · 기저귀 · 잠 (예전 잠 · 맘마 · 기저귀) -->
         ${lane('맘마', 16, feedDots, 'FEED')}
+        ${foodDots ? lane('이유식', 16, foodDots, 'FOOD') : ''}
         ${lane('기저귀', 16, diaperDots, 'DIAPER')}
         ${lane('잠', 20, sleepBlocks, 'SLEEP')}
         <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:500; color:var(--text-sub); margin-top:6px; padding:0 70px 0 42px;"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
@@ -6267,16 +6299,33 @@ window.updateTrackerDashboard = function() {
 
     /* ⚠️ '오늘 하루' 카드 아래에 같은 숫자를 칸 세 개로 또 보여줬다 (총 식사량 · 수면 · 기저귀). 카드 줄 끝으로 옮기고 칸은 없앴다 */
     const feedCountToday = todayRecords.filter(r => r.type === 'feed' && r.subType !== '이유식').length;
+    const foodCountToday = todayRecords.filter(r => r.type === 'feed' && r.subType === '이유식').length;
     const amountBits = [];
     if (todayFormulaAmt - todayPumpAmt > 0) amountBits.push(`분유 ${todayFormulaAmt - todayPumpAmt}ml`);
     if (todayPumpAmt > 0) amountBits.push(`유축 ${todayPumpAmt}ml`);
     if (todayBreastMins > 0) amountBits.push(`모유 ${todayBreastMins}분`);
     if (todayFoodAmt > 0) amountBits.push(`이유식 ${todayFoodAmt}g`);
+    /* '평소 이 시간까지' — 지난 7일, 날마다 지금과 같은 시각까지 먹은 양의 가운데 값 (statweek.js statSoFar).
+       ⚠️ '오늘 먹은 양 · 분유 730ml' 만 있으면 많이 먹은 날인지 적게 먹은 날인지 알 수 없었다.
+          오늘 칸과 같은 종류만, 같은 순서로. 또래 · 권장량이 아니라 우리 아기 평소와만 */
+    let usualHtml = '';
+    const so = (amountBits.length && typeof window.statSoFar === 'function') ? window.statSoFar(records, nowTime) : null;
+    if (so) {
+        const r10 = (v) => Math.round(v / 10) * 10, r5 = (v) => Math.round(v / 5) * 5;
+        const ub = [];
+        if (so.formula >= 10 || todayFormulaAmt - todayPumpAmt > 0) ub.push(`분유 ${r10(so.formula)}ml`);
+        if (so.pump >= 10 || todayPumpAmt > 0) ub.push(`유축 ${r10(so.pump)}ml`);
+        if (so.breast >= 5 || todayBreastMins > 0) ub.push(`모유 ${r5(so.breast)}분`);
+        if (so.food >= 10 || todayFoodAmt > 0) ub.push(`이유식 ${r10(so.food)}g`);
+        if (ub.length && (so.formula >= 10 || so.pump >= 10 || so.breast >= 5 || so.food >= 10))
+            usualHtml = `<div style="font-size:11.5px; font-weight:600; color:var(--text-sub); margin-top:4px;">평소 이 시간까지 · ${ub.join(' · ')}</div>`;
+    }
     timelineHtml = timelineHtml
         .replace('%%SLEEP%%', todaySleepMins ? (Math.floor(todaySleepMins / 60) ? Math.floor(todaySleepMins / 60) + '시간 ' : '') + (todaySleepMins % 60 ? (todaySleepMins % 60) + '분' : '') : '<span style="color:var(--text-sub); font-weight:600;">없음</span>')
         .replace('%%FEED%%', feedCountToday ? feedCountToday + '번' : '<span style="color:var(--text-sub); font-weight:600;">없음</span>')
+        .replace('%%FOOD%%', foodCountToday + '번')
         .replace('%%DIAPER%%', todayDiaperCount ? todayDiaperCount + '번' : '<span style="color:var(--text-sub); font-weight:600;">없음</span>')
-        .replace('%%AMOUNTS%%', amountBits.length ? `<div style="font-size:12px; font-weight:700; color:var(--text-s); margin-top:12px;">오늘 먹은 양 · ${amountBits.join(' · ')}</div>` : '');
+        .replace('%%AMOUNTS%%', amountBits.length ? `<div style="font-size:12px; font-weight:700; color:var(--text-s); margin-top:12px;">오늘 먹은 양 · ${amountBits.join(' · ')}</div>` + usualHtml : '');
     let statsHtml = '';
 
    container.innerHTML = briefingBarHtml + timelineHtml + statsHtml;
@@ -8625,18 +8674,20 @@ window.renderBabyInfo = function() {
     // ✨ 뱃지 상태 동적 계산 (도약기 vs 평온기)
     /* ⚠️ 🚀 는 emoji.js 가 장식이라 지운다. 평온기는 '☀️ 원더윅스 평온기' 인데 도약기만 글자뿐이었다. 크는 때라 🌱
        ⚠️ 그 🌱 · ☀️ 도 이모지였다 — 새싹(잎) · 해 그림으로. 선 색은 글자를 따른다 (사진 위 흰 글자 · 빈 사진 칸의 회갈색) */
-    let leap = true; // 기본값 — 도약기
-    if (typeof wwList !== 'undefined') {
-        let currentWeek = Math.floor(devDays / 7); 
-        leap = wwList.some(x => currentWeek >= (x.w - 1) && currentWeek <= (x.w + 1));
-    }
+    /* ⚠️ 끝 주 앞뒤 한 주만 도약기로 쳐서, 책에서 보채기 시작하는 앞쪽 주에 '평온기' 가 떴다 (playdata.js 머리말).
+          그리고 '평온기' 는 아기 상태를 단정하는 말이었다 — 열이 나 보채는 날에도 '평온기'.
+          도약기 사이에는 책의 달력만 말한다: '다음 도약기 3주 뒤'. 열 번째가 지나면 딱지를 내린다 */
+    const la = (typeof window.leapAt === 'function') ? window.leapAt(devDays) : null;
+    const leap = !!(la && la.cur);
+    const leapIn = (d) => d >= 14 ? Math.round(d / 7) + '주' : d + '일';
+    const leapLabel = leap ? '도약기 · ' + leapIn(la.left) + ' 남음' : (la && la.nxt ? '다음 도약기 ' + leapIn(la.until) + ' 뒤' : '');
 
     const wwBadgeEl = document.getElementById('wonderweek-badge');
     if(wwBadgeEl) {
         /* ⚠️ 'The Wonder Weeks(원더윅스)' 는 해외에 등록된 상표다. 앱 안 이름은 '도약기' · '평온기' 로 (설명 창에 책 이름만 출처로 남긴다) */
-        wwBadgeEl.innerHTML = bnIco(leap ? 'leaf' : 'sun', 13, 1) + (leap ? '도약기' : '평온기');
+        wwBadgeEl.innerHTML = bnIco(leap ? 'leaf' : 'sun', 13, 1) + leapLabel;
         /* ⚠️ 예정일을 넣은 배 속 아기(D-51)에게도 '원더윅스 평온기' 가 떴다. 태어난 뒤부터 센다 */
-        wwBadgeEl.style.display = diffDays < 0 ? 'none' : 'inline-block';
+        wwBadgeEl.style.display = (diffDays < 0 || !leapLabel) ? 'none' : 'inline-block';
     }
 
     // 4. 시간대별 감성 인사말 띄우기

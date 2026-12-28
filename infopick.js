@@ -22,7 +22,7 @@
      3. 면책 안내를 뚜껑 밖 맨 아래로 내려 항상 보이게 한다
      4. 열날 때 글 맨 위에 '이 아기 기준' 한 칸을 넣는다   ⭐ 새로
      5. 다음 예방접종까지 며칠 남았는지 띄운다              ⭐ 새로
-     6. 이번 달 밤중 수유가 몇 번인지 보여준다              ⭐ 새로
+     6. 최근 7밤 밤중 수유 — 하룻밤 평균 · 그 전 7밤과 · 밤별 칸   ⭐
 
    ⚠️ 4번은 의료 정보다. 새로 지어내지 않았다.
       이미 글 안에 있는 기준(3개월 미만 38도)과 같은 선을 쓰고,
@@ -589,10 +589,19 @@
     };
 
     /* ==========================================================
-       5. 이번 달 밤중 수유   ⭐
+       5. 최근 7밤 밤중 수유   ⭐
        ----------------------------------------------------------
        기록한 것만 센다. 그렇게 화면에도 적는다.
        안 적은 수유까지 센 척하면 숫자가 거짓말이 된다.
+
+       ⚠️ 예전엔 '12월 밤중 수유 8번 · 2월부터 지난달과 비교해 드려요' 였다.
+          '8번' 이 며칠치인지 알 수 없었고(달 중간에 쓰기 시작한 집은 보름치),
+          그 달 1~3일에 시작하지 않은 집은 두 달 뒤에야 견줘 줬다 — 왜 2월인지는 화면에 없었다.
+          밤을 하나씩 센다: 최근 7밤의 하룻밤 평균을 그 전 7밤과. 쓰기 시작하고 2주면 견준다.
+       밤 = 밤 10시 ~ 다음 날 새벽 6시. 지금이 새벽이면 아직 안 끝난 밤은 빼고 그 전 밤까지.
+       ⚠️ 기록하지 않은 밤을 0번으로 세지 않는다 — 그 밤 사이에 남긴 기록(무엇이든)이 있거나,
+          그 밤에 4시간 넘게 걸친 잠 기록이 있는 밤만 센다. 그런 밤이 최근 7밤 중 넷이 안 되면 띄우지 않는다.
+       ⚠️ 넉 달 전 아기는 밤에 먹는 게 보통이다. 밤중 수유가 2주 동안 한 번도 안 적혔으면 안 적은 걸로 보고 띄우지 않는다.
        ---------------------------------------------------------- */
 
     function nightFeeds() {
@@ -600,46 +609,83 @@
         try { recs = JSON.parse(localStorage.getItem("tosil_tracker_records")) || []; } catch (e) {}
         if (!recs.length) return null;
 
-        var now = new Date(), nowMs = now.getTime();
-        var thisY = now.getFullYear(), thisM = now.getMonth();
-        var curFrom = new Date(thisY, thisM, 1).getTime();
-        /* ⚠️ 이번 달(20일까지)을 지난달 한 달 전체와 비교했다. 다음 달 3일이면 사흘치와 서른 날치를 비교해서
-              밤중 수유가 그대로여도 '지난달보다 22번 줄었어요' 가 초록색으로 떴다.
-              지난달도 1일부터 오늘과 같은 날 · 같은 시각까지만 센다 (지난달이 짧으면 말일까지) */
-        var prevFrom = new Date(thisY, thisM - 1, 1).getTime();
-        var prevTo = new Date(thisY, thisM - 1, Math.min(now.getDate(), new Date(thisY, thisM, 0).getDate()),
-                              now.getHours(), now.getMinutes()).getTime();
+        var H = 3600000, now = new Date();
+        var b = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6, 0, 0, 0);
+        var dawn = now.getTime() < b.getTime();
+        if (dawn) b.setDate(b.getDate() - 1);                     // 새벽 6시 전 — 지금 밤은 아직 안 끝났다
+        var nights = [];
+        for (var i = 13; i >= 0; i--) {
+            var end = new Date(b.getFullYear(), b.getMonth(), b.getDate() - i, 6, 0, 0, 0);
+            var start = new Date(b.getFullYear(), b.getMonth(), b.getDate() - i - 1, 22, 0, 0, 0);
+            nights.push({ s: start.getTime(), e: end.getTime(), day: start.getDay(), n: 0, seen: false });
+        }
+        var first = nights[0].s, last = nights[nights.length - 1].e;
 
-        var a = 0, b = 0, earliest = Infinity;
         recs.forEach(function (r) {
-            var t = Number(r && r.timestamp);
+            if (!r) return;
+            var t = Number(r.timestamp);
             if (!t) return;
-            if (t < earliest) earliest = t;
-            if (r.type !== "feed") return;
-            var h = new Date(t).getHours();
-            if (h >= 6 && h < 22) return;                       // 밤 10시 ~ 새벽 6시만
-            if (t >= curFrom && t <= nowMs) a++;
-            else if (t >= prevFrom && t < prevTo) b++;
+            var sr = null;
+            if (r.type === "sleep" && typeof window.getSleepRange === "function") {
+                try { sr = window.getSleepRange(r); } catch (e) { sr = null; }
+                if (sr && !(sr.end - sr.start > 0 && sr.end - sr.start < 20 * H)) sr = null;
+            }
+            if ((t < first || t >= last) && !(sr && sr.end > first && sr.start < last)) return;
+            for (var k = 0; k < nights.length; k++) {
+                var x = nights[k];
+                if (t >= x.s && t < x.e) {
+                    x.seen = true;
+                    if (r.type === "feed" && r.subType !== "이유식") x.n++;
+                }
+                if (sr && Math.min(sr.end, x.e) - Math.max(sr.start, x.s) >= 4 * H) x.seen = true;
+            }
         });
 
-        if (a < 3) return null;                                 // 표본이 적으면 말하지 않는다
-        /* 지난달 초부터 기록이 있어야 비교한다. 중간에 쓰기 시작한 달은 앞부분이 0번처럼 보인다.
-           1~3일에 시작했으면 그달부터, 아니면 다음 달부터 '기록이 다 있는 달' 로 본다 */
-        var e = new Date(earliest);
-        var cover = new Date(e.getFullYear(), e.getMonth() + (e.getDate() <= 3 ? 0 : 1), 1);
-        return { now: a, prev: b, hasPrev: prevFrom >= cover.getTime(),
-                 from: new Date(cover.getFullYear(), cover.getMonth() + 1, 1).getMonth() + 1, month: thisM + 1 };
+        function sum(list) {
+            var seen = list.filter(function (x) { return x.seen; });
+            var total = seen.reduce(function (s, x) { return s + x.n; }, 0);
+            return { nights: seen.length, total: total, avg: seen.length ? total / seen.length : 0,
+                     fed: seen.filter(function (x) { return x.n > 0; }).length };
+        }
+        var recent = nights.slice(7), A = sum(recent), B = sum(nights.slice(0, 7));
+        if (A.nights < 4) return null;
+        if (!A.total && !B.total) {
+            var m = devMonths();
+            if (m === null || m < 4) return null;
+        }
+        return { avg: A.avg, total: A.total, fed: A.fed, nights: A.nights,
+                 prev: B.nights >= 4 ? B.avg : null, list: recent, dawn: dawn };
     }
 
     function monthHTML() {
         var n = nightFeeds();
         if (!n) return "";
 
-        var line, color;
-        if (!n.hasPrev)           { line = n.from + "월부터 지난달과 비교해 드려요"; color = "var(--text-sub)"; }
-        else if (n.now < n.prev)  { line = "지난달 이맘때보다 " + (n.prev - n.now) + "번 줄었어요"; color = GREEN; }
-        else if (n.now > n.prev)  { line = "지난달 이맘때보다 " + (n.now - n.prev) + "번 늘었어요"; color = GOLD; }
-        else                      { line = "지난달 이맘때와 같아요"; color = "var(--text-sub)"; }
+        var one = function (v) { v = Math.round(v * 10) / 10; return v % 1 ? v.toFixed(1) : String(v); };
+        var head = n.total ? "밤중 수유 · 하룻밤 평균 " + one(n.avg) + "번" : "최근 " + n.nights + "밤, 밤중 수유 없이 잤어요";
+
+        /* 그 전 7밤 기록이 모자라면 견주는 줄은 없다 (예전 '2월부터 비교해 드려요' 같은 약속도 하지 않는다) */
+        var line = "", color = "var(--text-sub)";
+        if (n.prev !== null) {
+            var was = "그 전 7밤(평균 " + one(n.prev) + "번)";
+            if (Math.abs(n.avg - n.prev) < 0.3) line = was + "과 비슷해요";
+            else if (n.avg < n.prev)            { line = was + "보다 줄었어요"; color = GREEN; }
+            else                                { line = was + "보다 늘었어요"; color = GOLD; }
+        }
+
+        /* 밤마다 한 칸 — 왼쪽이 이레 전 밤, 오른쪽 끝이 어젯밤. 아무것도 안 적은 밤은 '–' */
+        var DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+        var cells = n.list.map(function (x, i) {
+            var last = i === n.list.length - 1;
+            var bg = !x.seen ? "transparent" : (x.n === 0 ? "var(--bg-sub)" : x.n === 1 ? "rgba(127,119,221,0.16)" : x.n === 2 ? "rgba(127,119,221,0.30)" : "rgba(127,119,221,0.46)");
+            return '<div style="flex:1; min-width:0; text-align:center;">' +
+                '<div style="height:24px; border-radius:7px; background:' + bg + ';' + (x.seen ? '' : ' border:1px dashed var(--border); box-sizing:border-box;') +
+                    ' display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:' + (x.seen ? 'var(--text-m)' : 'var(--text-sub)') + ';">' +
+                    (x.seen ? x.n : '–') + '</div>' +
+                '<div style="font-size:10px; font-weight:' + (last ? '800' : '600') + '; color:var(--text-sub); margin-top:3px; white-space:nowrap;">' +
+                    (last && !n.dawn ? '어젯밤' : DAYS[x.day]) + '</div>' +
+            '</div>';
+        }).join("");
 
         return '<div id="' + MON_ID + '" onclick="window.openInfoWord(\'통잠\')" ' +
             'style="cursor:pointer; background:var(--bg-card); border:1px solid var(--border); ' +
@@ -648,17 +694,18 @@
             '<div style="display:flex; align-items:center; gap:12px;">' +
                 '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-moon"/></svg>' +   // ⚠️ 예전엔 🌙 이모지
                 '<div style="flex:1; min-width:0;">' +
-                    '<div style="font-size:13.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px;">' +
-                        n.month + '월 밤중 수유 ' + n.now + '번</div>' +
-                    '<div style="font-size:11.5px; font-weight:800; color:' + color + '; margin-top:2px;">' +
-                        esc(line) + '</div>' +
+                    '<div style="font-size:13.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.3px; word-break:keep-all;">' +
+                        esc(head) + '</div>' +
+                    (line ? '<div style="font-size:11.5px; font-weight:800; color:' + color + '; margin-top:2px;">' + esc(line) + '</div>' : '') +
                 '</div>' +
                 '<div style="font-size:12px; color:var(--text-sub); flex-shrink:0;">›</div>' +
             '</div>' +
 
+            '<div style="display:flex; gap:5px; margin-top:12px;">' + cells + '</div>' +
+
             '<div style="font-size:10.5px; font-weight:600; color:var(--text-sub); ' +
-                'margin-top:9px; padding-top:9px; border-top:1px solid var(--border); line-height:1.55;">' +
-                '밤 10시~새벽 6시에 남긴 수유만 셌어요.</div>' +
+                'margin-top:10px; padding-top:9px; border-top:1px solid var(--border); line-height:1.55; word-break:keep-all;">' +
+                '밤 10시~새벽 6시에 남긴 수유만 셌어요. 아무것도 안 적은 밤은 빼고 셌어요.</div>' +
         '</div>';
     }
 
@@ -851,6 +898,15 @@
         setTimeout(mountHome, 1800);
         setTimeout(mountHome, 4200);
         setInterval(mountHome, 10 * 60000);
+        /* 기록을 남기면 바로 고친다 (예전엔 10분마다만 — 어젯밤 수유를 뒤늦게 적어도 칸이 그대로였다) */
+        (function hookDash(tries) {
+            var f = window.updateTrackerDashboard;
+            if (typeof f !== "function") { if (tries < 20) setTimeout(function () { hookDash(tries + 1); }, 500); return; }
+            if (f.__nightRow) return;
+            var w = function () { var r = f.apply(this, arguments); setTimeout(mountHome, 0); return r; };
+            w.__nightRow = true;
+            window.updateTrackerDashboard = w;
+        })(0);
         document.addEventListener("visibilitychange", function () {
             if (!document.hidden) setTimeout(mountHome, 600);
         });
@@ -903,7 +959,7 @@
             : "생년월일 없음");
 
         var n = nightFeeds();
-        console.log("밤중 수유:", n ? (n.month + "월 " + n.now + "번 / 지난달 이맘때 " + (n.hasPrev ? n.prev + "번" : "기록 없음")) : "기록 3번 미만이라 안 띄움");
+        console.log("밤중 수유:", n ? ("최근 " + n.nights + "밤 " + n.total + "번 (밤마다 " + n.avg.toFixed(1) + ") / 그 전 7밤 " + (n.prev === null ? "기록 모자람" : n.prev.toFixed(1))) : "적은 밤이 넷이 안 되거나 넉 달 전 아기의 0번이라 안 띄움");
 
         var g = feverLine(c.months);
         console.log("열 기준 안내:", g ? g.body : "생년월일이 없어 안 띄움");

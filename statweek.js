@@ -39,7 +39,7 @@
         for (var i = 7; i >= 0; i--) {
             var s = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i).getTime();
             var e = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i + 1).getTime();
-            out.push({ s: s, e: e, today: i === 0, any: false, ml: 0, feeds: 0, night: 0, nap: 0, diaper: 0, poo: 0 });
+            out.push({ s: s, e: e, today: i === 0, any: false, ml: 0, feeds: 0, breast: 0, food: 0, foods: 0, night: 0, nap: 0, diaper: 0, poo: 0 });
         }
         var first = out[0].s, end = out[out.length - 1].e;
         (records || []).forEach(function (r) {
@@ -62,6 +62,10 @@
             if (r.type === "feed" && r.subType !== "이유식") {
                 d.feeds++;
                 if (r.subType !== "모유") d.ml += num(r.amount);
+                else d.breast += num(r.amount);                 // 모유는 분
+            } else if (r.type === "feed") {
+                d.foods++;                                      // 이유식 (g)
+                d.food += num(r.amount);
             } else if (r.type === "diaper") {
                 d.diaper++;
                 if (isPoo(r)) d.poo++;
@@ -75,12 +79,55 @@
         var full = list.filter(function (d) { return !d.today && d.any; });
         if (!full.length) return null;
         var n = full.length, sum = function (k) { return full.reduce(function (a, d) { return a + d[k]; }, 0); };
-        return { days: n, ml: sum("ml") / n, feeds: sum("feeds") / n, sleep: (sum("night") + sum("nap")) / n,
-                 diaper: sum("diaper") / n, poo: sum("poo") / n };
+        /* 이유식은 먹은 날로만 나눈다 — 이번 주에 막 시작한 집은 이레로 나누면 반도 안 되게 나온다 */
+        var fd = full.filter(function (d) { return d.foods > 0; });
+        var fsum = function (k) { return fd.reduce(function (a, d) { return a + d[k]; }, 0); };
+        return { days: n, ml: sum("ml") / n, feeds: sum("feeds") / n, breast: sum("breast") / n,
+                 sleep: (sum("night") + sum("nap")) / n, diaper: sum("diaper") / n, poo: sum("poo") / n,
+                 foodDays: fd.length, food: fd.length ? fsum("food") / fd.length : 0, foods: fd.length ? fsum("foods") / fd.length : 0 };
     }
 
     window.statWeekDays = days;
     window.statWeekAvg = function (records, now) { return averages(days(records, now)); };
+
+    /* 평소 이 시간까지 — 지난 7일, 날마다 0시부터 '지금과 같은 시각' 까지 먹은 양의 가운데 값 (홈 '오늘 하루').
+       ⚠️ 오늘 숫자만 있으면 많이 먹은 날인지 적게 먹은 날인지 알 수 없었다.
+          하루 평균과 견주면 반나절인 오늘은 늘 적어 보인다 — 같은 시각까지만 센다.
+       가운데 값(중앙값)이라 기록을 덜 한 하루가 끌어내리지 않는다. 그날 맘마를 하나라도 적은 날만, 나흘이 안 되면 null.
+       견주지 않는다 원칙 그대로 — 또래 · 권장량이 아니라 우리 아기 평소와만 */
+    window.statSoFar = function (records, now) {
+        var base = new Date(now); base.setHours(0, 0, 0, 0);
+        var cut = now - base.getTime(), out = [];
+        for (var i = 7; i >= 1; i--) {
+            var s = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i).getTime();
+            var e = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i + 1).getTime();
+            out.push({ s: s, e: e, c: Math.min(e, s + cut), fed: false, formula: 0, pump: 0, breast: 0, food: 0 });
+        }
+        (records || []).forEach(function (r) {
+            if (!r || r.type !== "feed") return;
+            var t = Number(r.timestamp);
+            for (var j = 0; j < out.length; j++) {
+                var d = out[j];
+                if (!(t >= d.s && t < d.e)) continue;
+                d.fed = true;
+                if (t < d.c) {
+                    var a = num(r.amount);
+                    if (r.subType === "모유") d.breast += a;
+                    else if (r.subType === "이유식") d.food += a;
+                    else if (r.subType === "유축") d.pump += a;
+                    else d.formula += a;
+                }
+                break;
+            }
+        });
+        var full = out.filter(function (d) { return d.fed; });
+        if (full.length < 4) return null;
+        var med = function (k) {
+            var a = full.map(function (d) { return d[k]; }).sort(function (x, y) { return x - y; }), n = a.length;
+            return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+        };
+        return { days: full.length, formula: med("formula"), pump: med("pump"), breast: med("breast"), food: med("food") };
+    };
 
     function hm(mins) {
         mins = Math.round(mins);

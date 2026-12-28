@@ -601,33 +601,38 @@
         var b = birth();
         if (!b || !list.length) { toast('설정에서 아기 생일을 먼저 넣어 주세요'); return; }
         var e = early(), dev = dayDiff(b, today()) - e, wk = Math.floor(dev / 7), pre = e ? '교정 ' : '';
-        var cur = null, nxt = null;
-        list.forEach(function (x) {
-            if (!cur && wk >= x.w - 1 && wk <= x.w + 1) cur = x;
-            if (!nxt && x.w - 1 > wk) nxt = x;
-        });
+        /* ⚠️ 예전엔 끝 주(19 · 26 · 37 …) 앞뒤 한 주만 도약기로 쳐서, 책에서 보채기 시작하는 앞쪽 2~4주가
+              '비교적 편안한 때' 로 나왔다. 책의 시작 · 끝 주(s · e)를 그대로 쓴다 (playdata.js wwList · leapAt) */
+        list = list.filter(function (x) { return typeof x.s === 'number' && typeof x.e === 'number'; });
+        if (!list.length || typeof window.leapAt !== 'function') { toast('잠시 뒤에 다시 열어 주세요'); return; }
+        var W = window.leapWeek || function (w) { return w + '주'; };
+        var la = window.leapAt(dev);
+        var cur = la && la.cur, nxt = la && la.nxt;
+        var span = function (n) { return n >= 14 ? Math.round(n / 7) + '주' : n + '일'; };
+        var line = 'font-size:13px; font-weight:700; color:var(--text-s); line-height:1.6; word-break:keep-all;';
         var status;
         if (dev < 0) {
             status = '<div style="font-size:14.5px; font-weight:900; color:var(--text-m);">예정일부터 세기 시작해요</div>';
         } else if (cur) {
-            status = '<div style="font-size:14.5px; font-weight:900; color:#C2410C; margin-bottom:6px;">지금은 ' + esc(ttl(cur)) + ' 도약기예요 (' + pre + wk + '주 차)</div>' +
-                '<div style="font-size:13px; font-weight:700; color:var(--text-s); line-height:1.6;">' + esc(cur.d) + '. 이유 없이 보채거나 잠이 흐트러질 수 있는 때예요. 많이 안아 주세요</div>';
+            status = '<div style="font-size:14.5px; font-weight:900; color:#C2410C; margin-bottom:6px;">지금은 ' + esc(ttl(cur)) + ' 도약기예요 (' + pre + wk + '주)</div>' +
+                '<div style="' + line + '"><b style="color:var(--text-m);">' + esc(cur.name) + '</b> · ' + esc(cur.d) + '</div>' +
+                '<div style="' + line + ' margin-top:6px;">책에서 꼽은 때는 ' + pre + W(cur.s) + '~' + W(cur.e) + ', 앞으로 ' + span(la.left) + '쯤 남았어요. 보채거나 잠이 흐트러지기 쉬운 때라, 많이 안아 주세요</div>';
         } else {
-            status = '<div style="font-size:14.5px; font-weight:900; color:#A07722; margin-bottom:6px;">지금은 비교적 편안한 때예요 (' + pre + wk + '주 차)</div>' +
-                '<div style="font-size:13px; font-weight:700; color:var(--text-s); line-height:1.6;">' + (nxt
-                    ? '다음 도약기는 <b style="color:var(--text-m);">' + esc(ttl(nxt)) + '</b> · ' + pre + (nxt.w - 1) + '~' + (nxt.w + 1) + '주 무렵 (약 ' + Math.max(1, nxt.w - 1 - wk) + '주 뒤)'
+            status = '<div style="font-size:14.5px; font-weight:900; color:#A07722; margin-bottom:6px;">지금은 도약기 사이예요 (' + pre + wk + '주)</div>' +
+                '<div style="' + line + '">' + (nxt
+                    ? '다음은 <b style="color:var(--text-m);">' + esc(ttl(nxt)) + ' · ' + esc(nxt.name) + '</b> · ' + pre + W(nxt.s) + ' 무렵부터 (' + span(la.until) + ' 뒤)'
                     : '열 번의 도약기를 모두 지났어요') + '</div>';
         }
         var cell = 'padding:10px 6px; border-bottom:1px solid var(--border);';
         var head = 'padding:10px 2px; background:var(--bg-sub); font-size:12px; white-space:nowrap;';
         var table = '<table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; text-align:center; color:var(--text-m);">' +
-            '<colgroup><col style="width:25%"><col style="width:18%"><col style="width:57%"></colgroup>' +
-            '<tr><th style="' + head + '">주차</th><th style="' + head + '">도약기</th><th style="' + head + '">특징</th></tr>' +
+            '<colgroup><col style="width:26%"><col style="width:15%"><col style="width:59%"></colgroup>' +
+            '<tr><th style="' + head + '">' + (e ? '교정 주' : '주') + '</th><th style="' + head + '">도약기</th><th style="' + head + '">아기가 새로 알게 되는 것</th></tr>' +
             list.map(function (x) {
-                var on = dev >= 0 && wk >= x.w - 1 && wk <= x.w + 1;
-                return '<tr' + (on ? ' style="background:#FFF3EC; color:#C2410C; font-weight:800;"' : '') + '><td style="' + cell + '">' + (x.w - 1) + '~<wbr>' + (x.w + 1) + '주</td>' +
+                var on = dev >= 0 && cur === x;
+                return '<tr' + (on ? ' style="background:#FFF3EC; color:#C2410C; font-weight:800;"' : '') + '><td style="' + cell + ' word-break:keep-all;">' + W(x.s) + '~<wbr>' + W(x.e) + '</td>' +
                     '<td style="' + cell + '">' + esc(ttl(x)) + '</td>' +
-                    '<td style="' + cell + ' text-align:left; overflow-wrap:anywhere;">' + esc(x.d) + '</td></tr>';
+                    '<td style="' + cell + ' text-align:left; overflow-wrap:anywhere; word-break:keep-all; line-height:1.5;"><b>' + esc(x.name || '') + '</b> · ' + esc(x.d) + '</td></tr>';
             }).join('') + '</table>';
         var wrap = document.createElement('div');
         wrap.id = 'leap-sheet';
@@ -639,9 +644,15 @@
                     '<span style="font-size:16.5px; font-weight:900; color:var(--text-m); letter-spacing:-0.4px;">도약기</span>' +
                     '<span onclick="document.getElementById(\'leap-sheet\').remove()" style="font-size:22px; font-weight:300; color:var(--text-sub); cursor:pointer; line-height:1; padding:0 6px;">×</span>' +
                 '</div>' +
-                '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-top:5px; line-height:1.6; word-break:keep-all;">아기가 훌쩍 크는 때를 한 육아서(The Wonder Weeks)가 주 단위로 정리한 거예요. 아기마다 한두 주씩 달라요' + (e ? ' · 예정일부터 셌어요' : '') + '</div>' +
+                '<div style="font-size:12px; font-weight:700; color:var(--text-sub); margin-top:5px; line-height:1.6; word-break:keep-all;">아기가 훌쩍 크기 전에 유난히 보채는 때를 육아서 『The Wonder Weeks』가 주 단위로 꼽았어요</div>' +
                 '<div style="margin-top:14px; padding:16px; border-radius:16px; background:var(--bg-sub);">' + status + '</div>' +
                 '<div style="margin-top:14px; border:1px solid var(--border); border-radius:12px; overflow-x:auto;">' + table + '</div>' +
+                /* 근거를 같이 적는다 — 처음 연구는 네덜란드 아기 15명(1992), 4명을 본 다른 연구에선 더 보채지 않았다 */
+                '<div style="margin-top:12px; font-size:11.5px; font-weight:600; color:var(--text-sub); line-height:1.65; word-break:keep-all;">' +
+                    '· 책은 네덜란드 아기 15명을 지켜본 연구에서 나왔어요. 다른 연구에선 똑같이 나오지 않기도 해서, 아기마다 한두 주씩 다를 수 있어요<br>' +
+                    '· 열이 나거나 아파 보이면 도약기로 넘기지 말고 그쪽부터 살펴 주세요<br>' +
+                    (e ? '· 주는 예정일부터 셌어요' : '· 책은 예정일부터 세요. 예정일보다 한 주 넘게 일찍 · 늦게 태어났으면 그만큼 밀어서 보세요') +
+                '</div>' +
             '</div>';
         document.body.appendChild(wrap);
     };
