@@ -51,16 +51,28 @@
                 // 지도가 이미 받아뒀으면 그걸 쓴다. 800KB 를 두 번 받을 이유가 없다.
         if (window.__nursingCache) { data = window.__nursingCache; return Promise.resolve(data); }
 
+        /* 빌드 325 — 관광공사가 2026년 12월에 확인한 수유실(nursing_kto.json)을 같이 받는다.
+           2023년 자료에서 같은 곳(same — '이름|위도,경도')은 새 자료로 바꿔 보인다. 새 자료를 못 받으면 2023년 것만 */
         loading = true;
-        return fetch("nursing.json")
-            .then(function (res) { return res.json(); })
-            .then(function (j) { data = j; window.__nursingCache = j; loading = false; return j; })
+        var old = fetch("nursing.json").then(function (res) { return res.json(); });
+        var ver = fetch("nursing_kto.json").then(function (res) { return res.ok ? res.json() : []; }).catch(function () { return []; });
+        return Promise.all([old, ver])
+            .then(function (r) { var j = mergeNursing(r[0], r[1]); data = j; window.__nursingCache = j; loading = false; return j; })
             .catch(function (e) {
                 loading = false;
                 console.warn("[수유실] 자료 불러오기 실패", e);
                 return [];
             });
     }
+    function nkey(p) { return String(p.title || "") + "|" + Number(p.lat).toFixed(3) + "," + Number(p.lng).toFixed(3); }
+    function mergeNursing(old, ver) {
+        old = Array.isArray(old) ? old : []; ver = Array.isArray(ver) ? ver.filter(function (p) { return p && p.title && p.lat && p.lng; }) : [];
+        var hide = {};
+        ver.forEach(function (p) { (p.same || []).forEach(function (k) { hide[k] = true; }); });
+        return ver.concat(old.filter(function (p) { return !hide[nkey(p)]; }));
+    }
+    // 지도(script.js initNursingMap)도 같은 합친 자료를 쓴다
+    window.loadNursingData = load;
 
     /* ---------- 내 위치 ---------- */
     function locate() {
@@ -96,7 +108,15 @@
        ⚠️ 예전엔 주소를 '종로구' 까지만 보여 줬다. 어느 건물인지 알 수가 없었다. */
     function rowHTML(p, i) {
         var one = "white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
-        var meta = [kindOf(p), hoursOf(p)].filter(Boolean).join(" · ");
+        var kto = p.src === "kto";
+        var meta = [kto ? p.kind : kindOf(p), hoursOf(p)].filter(Boolean).join(" · ");
+        // 빌드 325 — 관광공사가 확인한 곳: '2026년 12월 확인' · 수유실 글(층 · 위치 — 고치지 않는다) · 전화
+        var at = kto && /^(\d{4})-(\d{2})/.exec(p.at || "");
+        var verified = kto ? '<div style="font-size:11.5px; font-weight:700; color:var(--text-m); margin-top:4px; ' + one + '">' +
+                '<b style="color:#2E8B6B; font-weight:900;">' + (at ? at[1] + "년 " + Number(at[2]) + "월 확인" : "관광공사 확인") + '</b>' +
+                (p.nursing ? ' · ' + esc(String(p.nursing).replace(/\s*\n\s*/g, " · ")) : "") + '</div>' : "";
+        var call = kto && p.tel ? '<a href="tel:' + esc(p.tel) + '" style="display:block; text-align:center; margin-top:6px; background:var(--bg-sub); color:var(--text-s); border:1px solid var(--border); ' +
+                'border-radius:8px; padding:6px 14px; font-size:12px; font-weight:800; text-decoration:none;">전화 ›</a>' : "";
         var distanceHtml = p._d !== undefined
             ? '<div style="font-size:16px; font-weight:900; color:#7F77DD; margin-bottom:6px;">' + distText(p._d) + '</div>'
             : '<div style="font-size:12px; font-weight:700; color:var(--text-s); margin-bottom:6px;">거리 모름</div>';
@@ -106,10 +126,12 @@
                 '<div style="font-size:15px; font-weight:900; color:var(--text-m); margin-bottom:4px; ' + one + '">' + esc(p.title) + '</div>' +
                 '<div style="font-size:12.5px; font-weight:600; color:var(--text-s); ' + one + '">' + esc(p.review || p.locText || "주소 정보 없음") + '</div>' +
                 (meta ? '<div style="font-size:11.5px; font-weight:600; color:var(--text-sub); margin-top:3px; ' + one + '">' + esc(meta) + '</div>' : '') +
+                verified +
             '</div>' +
             '<div style="display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0;">' +
                 distanceHtml +
                 '<button data-nursing-go="' + esc(p.title) + '" style="background:var(--bg-sub); color:var(--text-s); border:1px solid var(--border); border-radius:8px; padding:6px 14px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit;">길찾기 ›</button>' +
+                call +
                 '<button data-nursing-report="' + i + '" style="background:none; border:none; padding:8px 0 0; font-size:11.5px; font-weight:700; color:var(--text-sub); text-decoration:underline; text-underline-offset:2px; cursor:pointer; font-family:inherit;">정보가 달라요</button>' +
             '</div>' +
         '</div>';
@@ -206,7 +228,7 @@
             </div>
             
             <div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-bottom:10px; background:var(--bg-sub); padding:10px 14px; border-radius:10px; word-break:keep-all; line-height:1.5;">
-                <span id="nursing-total" style="font-weight:800; color:var(--text-s);">2023년 공공데이터</span><br>입장해야 쓸 수 있거나 바뀐 곳도 있어요. 가기 전에 전화로 확인해 주세요.
+                <span id="nursing-total" style="font-weight:800; color:var(--text-s);">2023년 공공데이터</span><br><span id="nursing-total-sub">입장해야 쓸 수 있거나 바뀐 곳도 있어요. 가기 전에 전화로 확인해 주세요.</span>
             </div>
 
             <button data-nursing-official style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; font-family:inherit; box-sizing:border-box;">
@@ -250,7 +272,11 @@
            ⚠️ '전국 1,093곳' 이라고만 적었더니 전국 수유실이 다 있는 줄 알았다.
               박물관 · 공연장 · 관광지 목록이다. 무엇이 들었는지까지 적는다. */
         var tot = document.getElementById("nursing-total");
-        if (tot) tot.textContent = "박물관·공연장·관광지 위주 " + list.length.toLocaleString() + "곳 · 2023년 공공데이터";
+        var nv = list.filter(function (p) { return p.src === "kto"; }).length;
+        if (tot) tot.textContent = "박물관·공원·관광지 위주 " + list.length.toLocaleString() + "곳" +
+            (nv ? " · 그중 " + nv.toLocaleString() + "곳은 관광공사가 2026년 12월에 확인" : " · 2023년 공공데이터");
+        var sub = document.getElementById("nursing-total-sub");
+        if (sub && nv) sub.textContent = "나머지는 2023년 공공데이터예요. 입장해야 쓸 수 있거나 바뀐 곳도 있어요. 가기 전에 전화로 확인해 주세요.";
   
         var pos = myPos || await locate();
         myPos = pos;

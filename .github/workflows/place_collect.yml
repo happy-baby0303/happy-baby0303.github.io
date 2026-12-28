@@ -60,12 +60,12 @@ jobs:
         git add -A
         git -c user.name="TosilRobot" -c user.email="robot@tosil.com" commit -q -m "🤖 나들이 장소 자료 $(TZ=Asia/Seoul date +%F)"
         git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" robot-data
-    - name: 앱 자료 만들기 (places_kto.json · places_kto/) — 바뀌었으면 main 에 올린다
+    - name: 앱 자료 만들기 (places_kto.json · places_kto/ · nursing_kto.json) — 바뀌었으면 main 에 올린다
       if: ${{ success() && !inputs.dry }}
       run: |
         test -f rd/kto_places.json || exit 0
-        python tools/build_places.py rd/kto_places.json places.json places_kto.json places_kto
-        git add places_kto.json places_kto
+        python tools/build_places.py rd/kto_places.json places.json places_kto.json places_kto nursing_kto.json
+        git add places_kto.json places_kto nursing_kto.json
         if git diff --staged --quiet; then echo "앱 자료 그대로"; exit 0; fi
         git -c user.name="TosilRobot" -c user.email="robot@tosil.com" commit -q -m "🤖 나들이 공식 자료 $(TZ=Asia/Seoul date +%F)"
         for i in 1 2 3; do

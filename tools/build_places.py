@@ -6,11 +6,12 @@
     유모차 대여 · 수유실 · 유아용 의자 같은 영유아가족 칸이 찬 곳을 매일 모은다 (robot-data 가지 kto_places.json).
     그걸 앱이 바로 쓰는 모양으로 바꾼다.
 
-    python tools/build_places.py <kto_places.json> <places.json> <places_kto.json> <places_kto 폴더>
+    python tools/build_places.py <kto_places.json> <places.json> <places_kto.json> <places_kto 폴더> [nursing_kto.json]
 
 내는 것
   places_kto.json            목록 — 카드에 필요한 것만 (이름 · 지역 · 좌표 · 전화 · 운영시간 한 줄 · 편의 태그 · 한 줄 요약)
   places_kto/<지역>.json      자세히 — 장소 창을 열 때 그 지역 것만 받는다 (공사 소개 글 · 이용시간 · 쉬는 날 · 요금 · 주차 · 편의 원문)
+  nursing_kto.json           수유실 지도 — 수유실이 있다고 적힌 곳 (빌드 325 · 2023년 공공데이터의 같은 곳을 이 줄로 바꿔 보인다)
 
 지키는 것
   · 손으로 고른 곳(places.json)과 같은 곳은 뺀다 (공사 번호가 같거나, 이름이 닮고 1km 안)
@@ -390,8 +391,76 @@ def build(robot, ours, old_count=0):
     return out, detail, at
 
 
+def km(a, b, c, d):
+    import math
+    r, p = 6371.0, math.pi / 180
+    x = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(x))
+
+
+def build_nursing(robot, old):
+    """수유실 지도 — 관광공사 무장애 여행 정보에 수유실이 '있다' 고 적힌 곳 (손으로 고른 곳과 겹쳐도 넣는다 · 지도는 따로다).
+       2023년 공공데이터(nursing.json)에서 같은 곳(500m 안 · 이름이 닮음)을 찾아 'same' 에 적는다 — 앱이 그 옛 줄을 이 줄로 바꿔 보인다.
+       ⚠️ '수유실' 칸 글은 고치지 않는다 (줄만 · 화면에서)"""
+    import difflib
+    items = robot.get("items") or {}
+    at = str(max((v.get("iat") or "") for v in items.values()) or "")[:7]
+    out, seen = [], set()
+    for cid, v in items.items():
+        if not v.get("i") or not v.get("la") or not v.get("lo"):
+            continue
+        raw, flags = amenities(v)
+        if not flags.get("nursing"):
+            continue
+        title = clean(v.get("t"))
+        i = v["i"]
+        ut, rd = first(i, "usetime", "usetimeculture", "usetimeleports"), first(i, "restdate", "restdateculture", "restdateleports")
+        if not title or NOT_OUTING.search(title) or CLOSED.search(title + " " + ut + " " + rd):
+            continue
+        key = (core(title), round(v["la"], 3), round(v["lo"], 3))
+        if key in seen:
+            continue
+        seen.add(key)
+        cm = v.get("cm") or {}
+        tel = ""
+        for src in (cm.get("tel"), i.get("infocenter"), i.get("infocenterculture"), i.get("infocenterleports")):
+            m = PHONE.search(clean(src))
+            if m:
+                tel = m.group(1).replace(")", "-").replace(" ", "-")
+                break
+        dt, rs = time_short(ut), rest_short(rd)
+        a = core(title)
+        same = []
+        for o in old:
+            try:
+                ola, olo = float(o.get("lat")), float(o.get("lng"))
+            except (TypeError, ValueError):
+                continue
+            if abs(ola - v["la"]) > 0.006 or abs(olo - v["lo"]) > 0.008 or km(v["la"], v["lo"], ola, olo) > 0.5:
+                continue
+            b = core(o.get("title", ""))
+            if difflib.SequenceMatcher(None, a, b).ratio() >= 0.6 or (len(a) >= 2 and a in b) or (len(b) >= 2 and b in a):
+                same.append("%s|%.3f,%.3f" % (o.get("title", ""), ola, olo))   # 이름이 같은 다른 곳을 지우지 않게 자리까지
+        p = {"src": "kto", "id": str(cid), "title": title, "lat": round(float(v["la"]), 6), "lng": round(float(v["lo"]), 6),
+             "review": clean(v.get("a")), "kind": kind_word(title, v.get("k")), "nursing": raw.get("nursing", ""), "at": at}
+        if dt:
+            p["datetime"] = dt + (" · " + rs if rs else "")
+        if tel:
+            p["tel"] = tel
+        if raw.get("stroller"):
+            p["stroller"] = raw["stroller"]
+        if raw.get("etc"):
+            p["etc"] = raw["etc"]
+        if same:
+            p["same"] = sorted(set(same))
+        out.append(p)
+    out.sort(key=lambda p: p["title"])
+    return out
+
+
 def main():
     src, ours_path, out_path, out_dir = sys.argv[1:5]
+    nursing_out = sys.argv[5] if len(sys.argv) > 5 else ""
     robot = json.load(open(src, encoding="utf-8"))
     ours = [p for p in json.load(open(ours_path, encoding="utf-8")) if not p.get("isEvent")]
     old = 0
@@ -411,6 +480,22 @@ def main():
     for p in out:
         by[p["region"]] = by.get(p["region"], 0) + 1
     print("공식 자료 %d곳 (%s) · %s" % (len(out), at, " ".join("%s %d" % kv for kv in sorted(by.items(), key=lambda x: -x[1]))))
+    # 수유실 지도 — nursing.json(2023)이 places.json 옆에 있다
+    if nursing_out:
+        old_path = os.path.join(os.path.dirname(os.path.abspath(ours_path)), "nursing.json")
+        old_n = json.load(open(old_path, encoding="utf-8")) if os.path.exists(old_path) else []
+        prev = 0
+        if os.path.exists(nursing_out):
+            try:
+                prev = len(json.load(open(nursing_out, encoding="utf-8")))
+            except Exception:
+                prev = 0
+        nur = build_nursing(robot, old_n)
+        if prev and len(nur) < prev * 0.7:
+            raise SystemExit("수유실이 %d곳 → %d곳으로 30%% 넘게 줄었다 — 쓰지 않는다" % (prev, len(nur)))
+        with open(nursing_out, "w", encoding="utf-8") as f:
+            json.dump(nur, f, ensure_ascii=False, separators=(",", ":"))
+        print("수유실 %d곳 (2023년 자료와 같은 곳 %d)" % (len(nur), sum(1 for p in nur if p.get("same"))))
 
 
 if __name__ == "__main__":

@@ -17152,7 +17152,8 @@ window.initNursingMap = async function() {
         n.id = 'nursing-map-note';
         n.setAttribute('style', 'margin:0 0 10px; padding:10px 14px; border-radius:12px; background:var(--bg-sub); border:1px solid var(--border); ' +
             'font-size:12px; font-weight:600; color:var(--text-s); line-height:1.55; word-break:keep-all;');
-        n.innerHTML = '박물관·공연장·관광지 위주의 2023년 공공데이터예요.<br>' +
+        // 빌드 325 — 관광공사가 2026년 12월에 확인한 수유실을 같이 띄운다 (초록 핀)
+        n.innerHTML = '<b style="color:#2E8B6B;">초록 핀</b>은 관광공사가 2026년 12월에 수유실을 확인한 곳이에요. 나머지는 2023년 공공데이터(박물관·공연장·관광지 위주)예요.<br>' +
             '<span data-nursing-official style="font-weight:800; color:#7F77DD; cursor:pointer;">백화점·역·관공서 수유실은 수유정보 알리미에서 ›</span>';
         container.parentNode.insertBefore(n, document.getElementById('nursing-me-btn') || container);
     }
@@ -17189,21 +17190,45 @@ window.initNursingMap = async function() {
         let validData = window.__nursingCache;
         if (!validData) {
             window.showToast("수유실 지도를 불러오는 중이에요");
-            const response = await fetch('nursing.json');
-            validData = await response.json();
+            if (typeof window.loadNursingData === 'function') validData = await window.loadNursingData();   // 2023년 + 관광공사 확인 (nursing.js)
+            else { const response = await fetch('nursing.json'); validData = await response.json(); }
             window.__nursingCache = validData;
         }
 
+        // 빌드 325 — 관광공사가 확인한 곳은 초록 핀 (그림을 못 만들면 기본 핀)
+        let greenPin = null;
+        try {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 28 38"><path d="M14 37C14 37 2 22.5 2 14a12 12 0 0 1 24 0c0 8.5-12 23-12 23z" fill="#2E8B6B" stroke="#FFFFFF" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="#FFFFFF"/></svg>';
+            greenPin = new kakao.maps.MarkerImage('data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg), new kakao.maps.Size(28, 38), { offset: new kakao.maps.Point(14, 37) });
+        } catch (e) { greenPin = null; }
+
         const markers = validData.map(place => {
-            const marker = new kakao.maps.Marker({
-                position: new kakao.maps.LatLng(place.lat, place.lng)
-            });
+            const opt = { position: new kakao.maps.LatLng(place.lat, place.lng) };
+            if (place.src === 'kto' && greenPin) { opt.image = greenPin; opt.zIndex = 2; }
+            const marker = new kakao.maps.Marker(opt);
             
             kakao.maps.event.addListener(marker, 'click', function() {
                 // nursing.json 에 있는 정보를 다 쓴다.
                 // 부모가 지도를 여는 이유는 "지금 열었나" 와 "유모차 되나" 다.
                                // 시설만 남기고 '수유실' 중복과 카테고리는 뺀다.
                 // 팝업은 "여기 뭐가 있나" 한 줄이면 충분하다.
+                // 빌드 325 — 관광공사가 확인한 곳: 수유실 글(층 · 위치)과 유모차를 그대로 · 전화 문의가 된다
+                if (place.src === 'kto') {
+                    /* 나들이 목록에도 있는 곳(places_kto)이면 장소 창 아래 '아기 편의 시설 · 이용 안내 · 소개' 상자가 붙는다 (outingsmart.js) —
+                       그 상자가 수유실 글을 이미 보여 주니 위 칸은 비운다 (같은 말 두 번 X). 없는 곳이면 위 칸에 수유실 글 · 유모차 */
+                    const inList = hotplacesData.some(p => p && p.src === 'kto' && p.id === place.id);
+                    const e2 = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/\s*\n\s*/g, ' · ');
+                    const m2 = /^(\d{4})-(\d{2})/.exec(place.at || '');
+                    const nurse = String(place.nursing || '');
+                    const info2 = inList ? '' : (/^\s*수유실/.test(nurse) ? e2(nurse) : '<b>수유실</b> ' + e2(nurse || '있음')) +
+                        (place.stroller ? '<br>' + (/^\s*유모차/.test(place.stroller) ? '' : '<b>유모차</b> ') + e2(place.stroller) : '') +
+                        (place.etc ? '<br>' + e2(place.etc) : '') +
+                        '<br><br>한국관광공사 무장애 여행 정보로 ' + (m2 ? m2[1] + '년 ' + Number(m2[2]) + '월에 ' : '') + '확인했어요.';
+                    if (inList) window.__ktoOpen = place.id;
+                    openFestivalModal(place.title, place.datetime || '운영시간 문의', place.review || '주소 정보 없음',
+                        place.tel || '정보없음', info2, place.title, '', false);
+                    return;
+                }
                 const facil = (place.tags || [])
                     .map(t => (t.t || t))
                     .filter(t => t.indexOf('수유실') === -1)
