@@ -807,8 +807,17 @@
         var d = new Date(t);
         return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     }
+    /* 답한 때 — '12월 28일 밤 11시 40분' (빌드 314: 날짜만 있었다. 새벽 두 시에 쓴 답은 그 시각도 이야기다)
+       책 · 내보내기의 날짜(fmtDate)는 그대로 둔다 */
+    function fmtWhen(iso) {
+        var t = Date.parse(iso || '');
+        if (isNaN(t)) return '';
+        var d = new Date(t), h = d.getHours(), m = d.getMinutes();
+        var part = h < 6 ? '새벽' : h < 10 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤';
+        return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + part + ' ' + (h % 12 || 12) + '시' + (m ? ' ' + m + '분' : '');
+    }
     function box(d, k, cls) {
-        var when = fmtDate(d[atOf(k)]);
+        var when = fmtWhen(d[atOf(k)]);
         return '<div class="qa-box' + (cls ? ' ' + cls : '') + '">' +
             '<div class="qa-who">' + word(k) + (when ? ' · ' + when : '') + '</div>' +
             '<div class="qa-text user-text">' + esc(d[k]) + '</div></div>';

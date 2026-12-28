@@ -257,6 +257,10 @@
                 <button class="row" onclick="openStoreModal()">
                     <span class="row-t">책 꾸미기</span><span class="qa-meta" id="row-coin">모은 코인 0 ›</span>
                 </button>
+                <!-- 빌드 314 — 하루씩 넘기지 않고 한 달에 나눈 문답을 한 번에 (qamonth.js) -->
+                <button class="row" onclick="window.QAMonth && QAMonth.open()">
+                    <span class="row-t">달마다 다시 읽기</span><span class="qa-meta">한 달에 나눈 문답을 한 번에 ›</span>
+                </button>
             </div>
             <h2 class="h2" id="past">지난 문답</h2>
             <p class="qa-meta" style="margin-top:6px;">지난 질문에도 언제든 답할 수 있어요.</p>
@@ -374,7 +378,8 @@
     <script src="data.js?v=6"></script>
     <!-- 「기다리며」 권 — 열 달의 문답 질문을 여기서도 읽는다 -->
     <script src="tenmonths.js?v=3"></script>
-    <script src="qacore.js?v=12"></script>
+    <script src="qacore.js?v=13"></script>
+    <script src="qamonth.js?v=1"></script>   <!-- 한 달의 문답 — 책장 탭 '달마다 다시 읽기' -->
 
     <script>
         /* ⚠️ 역할 설정이 두 군데로 갈라져 있었다.

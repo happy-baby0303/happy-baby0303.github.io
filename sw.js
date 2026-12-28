@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v313';
+const CACHE = 'baenaet-v314';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -137,6 +137,7 @@ const ASSETS = [
     './diapersheet.js',
     './diary.js',
     './qacore.js',          /* 우리의 문답 — 홈과 문답 화면이 같이 쓴다 (diarylock.js 는 여기로 합쳤다) */
+    './qamonth.js',         /* 한 달의 문답 — 새 달 홈 카드 · 달마다 다시 읽기 · 한 장 */
     './emergency119.js',
     './emoji.js',
     './emotion.js',

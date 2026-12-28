@@ -72,6 +72,7 @@
         { find: "info-month-home",          note: "이번 달 밤중 수유 (통계에 붙어서)" },
         { find: "em-count",                 note: "오늘의 우리" },
         { find: "home-qa-card",             note: "우리의 문답 — 지금 질문 · 누가 답했는지 (diary.js)" },
+        { find: "home-qa-month",            note: "한 달의 문답 — 새 달 1~7일, 지난달에 같이 쓴 쪽 (qamonth.js · 빌드 314)" },
         { find: "home-memorybox-card",      note: "배냇함" },
         { find: "em-letter",                note: "오늘의 편지 한 줄 (빌드 232 — 기록 버튼 위에서 여기로)" },
         { find: "home-todo",                note: "오늘 챙길 것 (빌드 232 — 기록 버튼 위에서 여기로 · 급한 건 아니에요)" },
