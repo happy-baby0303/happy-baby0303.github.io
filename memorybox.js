@@ -105,6 +105,55 @@
 
     function toStoredFormat(key) { return key.replace(/-/g, ". "); }
 
+    /* ---------- 그날의 숫자 (하루 카드 · 빌드 327) ----------
+       셈은 기록 · 통계의 날짜 칸 · 홈 '오늘 하루' 와 같다:
+       분유 · 유축 ml, 모유 분, 이유식 g, 기저귀 번, 잠은 그날 0~24시 안에 든 만큼 (자정을 넘긴 잠은 나눠 센다) */
+    var dayNumCache = null;
+    function dayNumbers() {
+        if (dayNumCache) return dayNumCache;
+        var out = {}, recs = readJSON("tosil_tracker_records", []);
+        if (!Array.isArray(recs)) recs = [];
+        function slot(k) { return out[k] || (out[k] = { milk: 0, breast: 0, food: 0, diaper: 0, sleep: 0 }); }
+        recs.forEach(function (r) {
+            var t = Number(r && r.timestamp);
+            if (!t) return;
+            if (r.type === "sleep") {
+                var e = r.endTs ? Number(r.endTs) : (Number(r.amount) ? t + Number(r.amount) * 60000 : 0);
+                if (!e || e <= t || e - t > 20 * 3600000) return;          // 끝을 안 누른 잠은 세지 않는다
+                var c = t;
+                while (c < e) {
+                    var d0 = new Date(c); d0.setHours(24, 0, 0, 0);
+                    var to = Math.min(e, d0.getTime());
+                    slot(dayKeyOf(c)).sleep += Math.round((to - c) / 60000);
+                    c = to;
+                }
+                return;
+            }
+            var s = slot(dayKeyOf(t)), amt = Number(r.amount) || 0, sub = String(r.subType || "");
+            if (r.type === "feed") {
+                if (sub.indexOf("모유") > -1) s.breast += amt;
+                else if (sub.indexOf("이유식") > -1 || sub.indexOf("유아식") > -1) s.food += amt;
+                else s.milk += amt;
+            } else if (r.type === "diaper") s.diaper++;
+        });
+        dayNumCache = out;
+        return out;
+    }
+    function dayNumbersLine(key) {
+        var n = dayNumbers()[key];
+        if (!n) return "";
+        var bits = [];
+        if (n.milk > 0) bits.push("분유 " + n.milk.toLocaleString("ko-KR") + "ml");
+        if (n.breast > 0) bits.push("모유 " + n.breast + "분");
+        if (n.food > 0) bits.push("이유식 " + n.food + "g");
+        if (n.sleep > 0) {
+            var h = Math.floor(n.sleep / 60), m = n.sleep % 60;
+            bits.push("잠 " + (h ? h + "시간" + (m ? " " + m + "분" : "") : m + "분"));
+        }
+        if (n.diaper > 0) bits.push("기저귀 " + n.diaper + "번");
+        return bits.map(function (b) { return b.replace(/ /g, "\u00a0"); }).join(" · ");
+    }
+
     function saveMilestoneDate(id, key) {
         var arr = readJSON("tosil_milestones", []);
         if (!Array.isArray(arr)) return;
@@ -515,8 +564,9 @@
         if (typeof window.milestonePhotoCount !== "function" || !s.firsts) return "해낸 일 모아보기";
         var n = window.milestonePhotoCount();
         // ⚠️ '사진 1 / 5장' 은 무슨 뜻인지 한참 봐야 알았다 — 남은 빈칸을 바로 말한다
-        if (!n) return "사진은 아직 없어요";
-        return n >= s.firsts ? "사진 다 채웠어요" : "사진 빈칸 " + (s.firsts - n) + "개";
+        /* ⚠️ 해낸 일이 넷인데 '사진은 아직 없어요' 만 보였다 — 모은 수를 앞에 */
+        if (!n) return s.firsts + "개 · 사진은 아직";
+        return n >= s.firsts ? s.firsts + "개 · 사진 다 채움" : s.firsts + "개 · 사진 빈칸 " + (s.firsts - n);
     }
 
     function shortcut(icon, title, sub, action) {
@@ -614,6 +664,16 @@
         }
 
         // 부모가 편지함에서 남긴 한 줄은 아래 '부모의 한 줄' 자리로 옮겼다 (배냇함에서 쓴 것과 한데)
+
+        /* 그날의 숫자 — 편지는 그날 기록으로 문장을 고르지만 숫자는 어디에도 안 남았다.
+           스무 살에 꺼내 볼 때 '그날 730ml 먹고 12시간 잤다' 가 문장보다 오래 남는다 (빌드 327) */
+        var nums = dayNumbersLine(d.key);
+        if (nums) {
+            inner +=
+            '<div style="margin-top:2px; margin-bottom:4px; font-size:12px; font-weight:600; color:var(--text-sub); line-height:1.6;">' +
+                (d.key === dayKeyOf(Date.now()) ? "오늘 지금까지 · " : "그날 기록 · ") + esc(nums) +
+            '</div>';
+        }
 
         // 키와 몸무게
         if (d.growth) {
@@ -1082,6 +1142,7 @@
     window.renderMemoryBox = function () {
         var box = document.getElementById("tab-memorybox");
         if (!box) return;
+        dayNumCache = null;                 // 그날 숫자는 열 때마다 새로 센다 (그새 기록이 늘었을 수 있다)
 
         var name = babyName();
         var s = summary();
@@ -1121,7 +1182,9 @@
 
             (typeof window.renderNextAnniversary === "function" ? window.renderNextAnniversary() : "") +
             unsyncedWarning() +
-            (typeof window.renderSealedBar === "function" ? window.renderSealedBar() : "") +
+            /* ⚠️ 봉인 편지가 없을 때도 띠가 떠서, 바로 아래 '봉인 편지' 칸과 같은 곳을 두 번 가리켰다.
+                  띠는 잠가 둔 편지가 있을 때만 — 열 수 있는 편지 · 다음 편지까지 며칠을 알려 준다 */
+            (typeof window.renderSealedBar === "function" && typeof window.sealedCount === "function" && window.sealedCount() ? window.renderSealedBar() : "") +
 
             boxGrid(s) +
 

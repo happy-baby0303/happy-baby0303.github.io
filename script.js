@@ -13394,6 +13394,10 @@ window.checkFeedPlateauBreakthrough = function() {
 
 // 1. 도감 마스터 데이터 (신생아 ~ 36개월 100가지 감동 순간)
 const MILESTONE_DATA = [
+    /* ⚠️ 빌드 327 — 열 칸씩 자른 개월 묶음이 발달 시기와 어긋난 칸들을 옮겼다 (아래 MS_STAGE_SIZES 가 묶음별 칸 수).
+          첫 영유아 검진(1차는 생후 14~35일)이 7~9개월에, 낯가림(보통 6~8개월 시작 · CDC 9개월)이 1~3개월에,
+          네발 기기(WHO 중앙값 8.5개월)가 4~6개월에, 처음 부른 '엄마'(CDC 12개월)가 7~9개월에 있었다.
+          id 는 그대로다 — 찍어 둔 칸 · 사진 · 날짜는 안 바뀐다. 화면의 번호(01~100)만 순서를 따른다 */
     // 🌱 신생아기 (0~1개월)
     { id: 'm1', title: '배냇짓', desc: '잠결에 처음으로 빙긋 웃었어요' },
     { id: 'm2', title: '배꼽 떨어진 날', desc: '탯줄이 떨어지고 배꼽이 생겼어요' },
@@ -13403,10 +13407,10 @@ const MILESTONE_DATA = [
     { id: 'm6', title: '모빌 따라 보기', desc: '흔들리는 모빌을 눈으로 따라가요' },
     { id: 'm7', title: '보송한 새 피부', desc: '얇은 껍질이 벗겨지고 보송한 피부가 나왔어요' },
     { id: 'm8', title: '첫 외출', desc: '예방접종하러 처음 집 밖에 나갔어요' },
-    { id: 'm9', title: '옹알이 시작', desc: '"아우, 우" 하고 소리를 내기 시작했어요' },
+    { id: 'm39', title: '첫 영유아 검진', desc: '처음으로 영유아 건강검진을 받았어요' },
     { id: 'm10', title: '젖병 100ml 다 먹기', desc: '처음으로 100ml를 남김없이 먹었어요' },
-
     // 🐥 영아기 1 (1~3개월)
+    { id: 'm9', title: '옹알이 시작', desc: '"아우, 우" 하고 소리를 내기 시작했어요' },
     { id: 'm11', title: '색깔 알아보기', desc: '알록달록한 모빌에 눈을 반짝여요' },
     { id: 'm12', title: '엎드려 고개 들기', desc: '엎드린 채로 고개를 번쩍 들었어요' },
     { id: 'm13', title: '소리 내어 웃기', desc: '처음으로 소리 내어 깔깔 웃었어요' },
@@ -13416,8 +13420,6 @@ const MILESTONE_DATA = [
     { id: 'm17', title: '뒤집기 연습', desc: '몸을 비틀며 뒤집으려고 애써요' },
     { id: 'm18', title: '백일', desc: '건강하게 100일을 맞았어요' },
     { id: 'm19', title: '턱받이 시작', desc: '침이 많아져서 턱받이를 하기 시작했어요' },
-    { id: 'm20', title: '낯가림 시작', desc: '엄마 아빠를 알아보고 낯선 사람을 가려요' },
-
     // 🐤 영아기 2 (4~6개월)
     { id: 'm21', title: '첫 뒤집기', desc: '혼자 힘으로 처음 뒤집었어요' },
     { id: 'm22', title: '되집기', desc: '엎드려 있다가 다시 바로 누웠어요' },
@@ -13428,69 +13430,64 @@ const MILESTONE_DATA = [
     { id: 'm27', title: '첫 간식', desc: '입에서 사르르 녹는 첫 간식을 먹어 봤어요' },
     { id: 'm28', title: '혼자 앉기', desc: '손을 짚지 않고 혼자 앉아 있어요' },
     { id: 'm29', title: '배밀이', desc: '배를 바닥에 대고 앞으로 나아가요' },
-    { id: 'm30', title: '네발 기기', desc: '손과 무릎으로 기어 다니기 시작했어요' },
-
+    { id: 'm40', title: '카시트에 잘 타기', desc: '울지 않고 카시트에 앉아 있었어요' },
     // 🐾 탐색기 (7~9개월)
+    { id: 'm20', title: '낯가림 시작', desc: '엄마 아빠를 알아보고 낯선 사람을 가려요' },
+    { id: 'm30', title: '네발 기기', desc: '손과 무릎으로 기어 다니기 시작했어요' },
     { id: 'm31', title: '잼잼 곤지곤지', desc: '손을 쥐었다 폈다 하며 따라 해요' },
     { id: 'm32', title: '짝짜꿍', desc: '두 손을 마주치며 박수를 쳐요' },
     { id: 'm33', title: '까꿍 놀이', desc: '얼굴을 가렸다 보여 주면 까르르 웃어요' },
     { id: 'm34', title: '잡고 서기', desc: '소파를 잡고 두 발로 일어섰어요' },
     { id: 'm35', title: '잡고 옆으로 걷기', desc: '가구를 잡고 옆으로 한 걸음씩 옮겨요' },
-    { id: 'm36', title: '처음 부른 "엄마"', desc: '엄마를 보며 "엄마"라고 불렀어요' },
-    { id: 'm37', title: '처음 부른 "아빠"', desc: '아빠를 보며 "아빠"라고 불렀어요' },
     { id: 'm38', title: '첫 감기', desc: '처음으로 열이 나고 아팠어요. 잘 이겨냈어요' },
-    { id: 'm39', title: '첫 영유아 검진', desc: '처음으로 영유아 건강검진을 받았어요' },
-    { id: 'm40', title: '카시트에 잘 타기', desc: '울지 않고 카시트에 앉아 있었어요' },
-
     // 🚶 걸음마기 (10~12개월)
     { id: 'm41', title: '혼자 서기', desc: '아무것도 잡지 않고 잠깐 서 있었어요' },
+    { id: 'm36', title: '처음 부른 "엄마"', desc: '엄마를 보며 "엄마"라고 불렀어요' },
+    { id: 'm37', title: '처음 부른 "아빠"', desc: '아빠를 보며 "아빠"라고 불렀어요' },
     { id: 'm42', title: '첫걸음', desc: '스스로 첫발을 내디뎠어요' },
     { id: 'm43', title: '도리도리', desc: '고개를 저어 "싫어"를 표현해요' },
     { id: 'm44', title: '빠이빠이', desc: '헤어질 때 손을 흔들어 인사해요' },
     { id: 'm45', title: '첫돌', desc: '첫 생일을 맞았어요. 돌잡이로 무엇을 잡았나요?' },
     { id: 'm46', title: '유아식 시작', desc: '진밥과 반찬으로 밥을 먹기 시작했어요' },
     { id: 'm47', title: '우유 마시기 시작', desc: '분유 대신 우유를 마시기 시작했어요' },
-    { id: 'm48', title: '어금니', desc: '어금니가 나서 꼭꼭 씹어 먹어요' },
     { id: 'm49', title: '숟가락 쥐기', desc: '숟가락을 쥐고 혼자 먹어 보려 해요' },
     { id: 'm50', title: '첫 뽀뽀', desc: '입술을 내밀어 뽀뽀해 줬어요' },
-
     // 🏃 활동기 (13~18개월)
     { id: 'm51', title: '첫 이발', desc: '처음으로 머리를 잘랐어요' },
     { id: 'm52', title: '첫 신발', desc: '신발을 신고 밖에서 걸어 봤어요' },
+    { id: 'm48', title: '어금니', desc: '어금니가 나서 꼭꼭 씹어 먹어요' },
     { id: 'm53', title: '키즈카페 첫 나들이', desc: '키즈카페에서 신나게 놀았어요' },
     { id: 'm54', title: '동물 소리 흉내', desc: '"멍멍", "어흥" 하고 동물 소리를 따라 해요' },
     { id: 'm55', title: '첫 바다', desc: '처음으로 바다와 모래를 봤어요' },
-    { id: 'm56', title: '두 단어로 말하기', desc: '"엄마 맘마"처럼 두 단어를 이어 말해요' },
     { id: 'm57', title: '컵으로 마시기', desc: '컵을 들고 흘리지 않고 마셔요' },
-    { id: 'm58', title: '공 던지기', desc: '공을 앞으로 힘껏 던져요' },
     { id: 'm59', title: '블록 쌓기', desc: '블록을 두세 개 쌓아 올렸어요' },
     { id: 'm60', title: '계단 오르기', desc: '손을 잡고 한 칸씩 계단을 올라요' },
-
+    { id: 'm64', title: '첫 낙서', desc: '크레용으로 처음 선을 그었어요' },
     // 🎨 발달 폭발기 (19~24개월)
-    { id: 'm61', title: '두 발로 뛰기', desc: '두 발을 모아 콩콩 뛰었어요' },
+    { id: 'm56', title: '두 단어로 말하기', desc: '"엄마 맘마"처럼 두 단어를 이어 말해요' },
+    { id: 'm58', title: '공 던지기', desc: '공을 앞으로 힘껏 던져요' },
     { id: 'm62', title: '양치와 친해진 날', desc: '칫솔질을 싫어하지 않게 됐어요' },
     { id: 'm63', title: '스티커 놀이', desc: '여기저기 스티커를 붙이며 놀아요' },
-    { id: 'm64', title: '첫 낙서', desc: '크레용으로 처음 선을 그었어요' },
     { id: 'm65', title: '미끄럼틀 혼자 타기', desc: '혼자 계단을 올라 미끄럼틀을 탔어요' },
     { id: 'm66', title: '배변 연습 시작', desc: '아기 변기와 친해지기 시작했어요' },
     { id: 'm67', title: '변기에 첫 쉬', desc: '기저귀가 아닌 변기에 처음 쉬를 했어요' },
     { id: 'm68', title: '양말 신기', desc: '혼자 양말을 신어 보려고 애써요' },
     { id: 'm69', title: '첫 심부름', desc: '"아빠 갖다줘" 심부름을 해냈어요' },
     { id: 'm70', title: '친구 이름 부르기', desc: '친구 이름을 기억하고 불러요' },
-
+    { id: 'm88', title: '첫 치과 검진', desc: '치과 의자에 앉아 입을 크게 벌렸어요' },
     // 🛴 엉아/누나 모드 (25~30개월)
+    { id: 'm61', title: '두 발로 뛰기', desc: '두 발을 모아 콩콩 뛰었어요' },
     { id: 'm71', title: '세발자전거', desc: '페달을 밟아 앞으로 나아갔어요' },
     { id: 'm72', title: '첫 가위질', desc: '안전 가위로 종이를 잘라 봤어요' },
-    { id: 'm73', title: '열까지 세기', desc: '하나부터 열까지 순서대로 세요' },
-    { id: 'm74', title: '색깔 이름', desc: '빨강, 파랑, 노랑을 구별해요' },
     { id: 'm75', title: '"왜?" 시작', desc: '무엇이든 "왜?"라고 묻기 시작했어요' },
     { id: 'm76', title: '노래하며 율동', desc: '노래에 맞춰 율동을 따라 해요' },
     { id: 'm77', title: '바지 혼자 입기', desc: '스스로 바지를 입었어요' },
     { id: 'm78', title: '첫 킥보드', desc: '한 발로 밀며 킥보드를 탔어요' },
     { id: 'm79', title: '우산 쓰기', desc: '비 오는 날 작은 우산을 들고 걸었어요' },
     { id: 'm80', title: '첫 젓가락질', desc: '연습용 젓가락으로 반찬을 집어 봤어요' },
-
     // 🌟 완성기 (31~36개월)
+    { id: 'm73', title: '열까지 세기', desc: '하나부터 열까지 순서대로 세요' },
+    { id: 'm74', title: '색깔 이름', desc: '빨강, 파랑, 노랑을 구별해요' },
     { id: 'm81', title: '낮잠 없이 보낸 날', desc: '처음으로 낮잠 없이 밤까지 놀았어요' },
     { id: 'm82', title: '혼자 손 씻기', desc: '발판에 올라 스스로 손을 씻어요' },
     { id: 'm83', title: '퍼즐 완성', desc: '조각을 맞춰 퍼즐을 완성했어요' },
@@ -13498,10 +13495,8 @@ const MILESTONE_DATA = [
     { id: 'm85', title: '인형 돌보기', desc: '인형을 토닥토닥 재워 줘요' },
     { id: 'm86', title: '내 물건 챙기기', desc: '나갈 때 좋아하는 장난감을 챙겨요' },
     { id: 'm87', title: '첫 공연 관람', desc: '영화관이나 공연장에서 끝까지 봤어요' },
-    { id: 'm88', title: '첫 치과 검진', desc: '치과 의자에 앉아 입을 크게 벌렸어요' },
     { id: 'm89', title: '신발 혼자 신기', desc: '찍찍이를 붙여 혼자 신발을 신어요' },
     { id: 'm90', title: '마음을 말로', desc: '"화났어", "기분 좋아" 하고 마음을 말해요' },
-
     // 🎒 드디어 사회로! (스페셜 모먼트)
     { id: 'm91', title: '첫 소풍', desc: '도시락을 싸서 처음 소풍을 갔어요' },
     { id: 'm92', title: '마스크 혼자 쓰기', desc: '끈을 귀에 걸어 스스로 마스크를 써요' },
@@ -13573,7 +13568,7 @@ const MS_STAGES = [
     { range: '0~1개월',   name: '모든 게 처음인 한 달' },
     { range: '1~3개월',   name: '눈 맞추고 웃는 시기' },
     { range: '4~6개월',   name: '뒤집고 앉는 시기' },
-    { range: '7~9개월',   name: '잡고 서고 엄마 부르는 시기' },
+    { range: '7~9개월',   name: '기고 잡고 서는 시기' },
     { range: '10~12개월', name: '첫걸음과 첫돌' },
     { range: '13~18개월', name: '걷고 말이 트이는 시기' },
     { range: '19~24개월', name: '뭐든 혼자 해 보는 시기' },
@@ -13581,6 +13576,11 @@ const MS_STAGES = [
     { range: '31~36개월', name: '마음을 말로 하는 시기' },
     { range: '사회로 한 걸음', name: '어린이집 · 친구 · 첫 소풍' }
 ];
+/* 묶음마다 칸 수 — 개월에 맞게 칸을 옮기면서 열 칸씩이 아니게 됐다 (빌드 327 · 합 100) */
+const MS_STAGE_SIZES = [10, 10, 10, 8, 11, 10, 11, 9, 11, 10];
+const msStageStart = (si) => MS_STAGE_SIZES.slice(0, si).reduce((a, b) => a + b, 0);
+const msStageItems = (si) => (si >= 0 && si < MS_STAGE_SIZES.length) ? MILESTONE_DATA.slice(msStageStart(si), msStageStart(si) + MS_STAGE_SIZES[si]) : [];
+const msStageOfIndex = (at) => { let s = 0; for (let i = 0; i < MS_STAGE_SIZES.length; i++) { s += MS_STAGE_SIZES[i]; if (at < s) return i; } return -1; };
 
 // 제목 · 설명에 없는 말로 찾을 때 (엄마들이 실제로 쓰는 말)
 const MS_ALIAS = {
@@ -13684,7 +13684,7 @@ function msSearch(raw) {
     if (mm) {
         const n = Number(mm[1]);
         const si = n < 1 ? 0 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : n <= 18 ? 5 : n <= 24 ? 6 : n <= 30 ? 7 : n <= 36 ? 8 : -1;
-        if (si > -1) MILESTONE_DATA.slice(si * 10, si * 10 + 10).forEach(it => { extra[it.id] = 1; });
+        if (si > -1) msStageItems(si).forEach(it => { extra[it.id] = 1; });
     }
 
     const long = Array.from(q).length >= 2;          // 한 글자는 제목에서만 (설명까지 보면 거의 다 걸린다)
@@ -13794,7 +13794,7 @@ function msListHTML() {
     </button>
     <div id="milestone-capture-area" style="background: transparent; padding-bottom: 10px;">`;
         MS_STAGES.forEach((st, si) => {
-            const items = MILESTONE_DATA.slice(si * 10, si * 10 + 10);
+            const items = msStageItems(si);
             if (!items.length) return;
             const done = items.filter(it => ach.ids.includes(it.id)).length;
             const isOpen = open.indexOf(si) > -1;
@@ -13819,7 +13819,7 @@ function msListHTML() {
     html += `<div style="font-size: 12.5px; font-weight: 800; color: var(--text-sub); margin: 0 4px 12px;">찾은 순간 ${n}개</div>
     <div id="milestone-capture-area" style="background: transparent; padding-bottom: 10px;">`;
     MS_STAGES.forEach((st, si) => {
-        const items = MILESTONE_DATA.slice(si * 10, si * 10 + 10).filter(it => hits[it.id]);
+        const items = msStageItems(si).filter(it => hits[it.id]);
         if (!items.length) return;
         html += `<div style="display: flex; align-items: baseline; gap: 7px; margin: 4px 4px 9px;">
             <span style="font-size: 13px; font-weight: 900; color: #8A6A2A;">${msEsc(st.range)}</span>
@@ -14077,12 +14077,13 @@ window.toggleMilestone = function(id, restore) {
         window.showToast(`${MS_FIXED_DAY[id].name}인 ${fixed.getMonth() + 1}월 ${fixed.getDate()}일로 남겼어요`);
         return;
     }
-    // 한 묶음 열 칸을 다 채우면 한마디
+    // 한 묶음을 다 채우면 한마디 (묶음마다 칸 수가 다르다 — MS_STAGE_SIZES)
     const at = MILESTONE_DATA.findIndex(m => m.id === id);
-    const si = Math.floor(at / 10), st = MS_STAGES[si];
+    const si = msStageOfIndex(at), st = MS_STAGES[si];
     const have = achievedData.map(a => a.id);
-    if (at > -1 && st && MILESTONE_DATA.slice(si * 10, si * 10 + 10).every(m => have.includes(m.id))) {
-        window.showToast(`‘${st.range}’ 열 칸을 다 모았어요`);
+    const stItems = msStageItems(si);
+    if (at > -1 && st && stItems.length && stItems.every(m => have.includes(m.id))) {
+        window.showToast(`‘${st.range}’ ${stItems.length}칸을 다 모았어요`);
     }
 };
 
