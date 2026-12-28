@@ -43,8 +43,9 @@
     function target() {
         var code = get('pending_invite_code'), name = get('pending_invite_name'), helper = get('pending_invite_helper') === '1';
         var qa = get('pending_invite_qa');     // 빌드 322 — 초대장에 실린 질문 (빠뜨려서 바깥 브라우저에선 그 질문이 안 열렸다)
+        var from = get('pending_invite_from');   // 빌드 323 — 초대장을 보낸 사람
         var q = code ? '?code=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '') + (helper ? '&h=1' : '') +
-                       (/^\d{1,4}$/.test(qa) ? '&qa=' + qa : '') : '';
+                       (/^\d{1,4}$/.test(qa) ? '&qa=' + qa : '') + (from === 'mom' ? '&w=m' : from === 'dad' ? '&w=d' : '') : '';
         return { host: location.host, path: '/' + q, url: 'https://' + location.host + '/' + q };
     }
 

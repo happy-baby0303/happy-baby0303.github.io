@@ -108,13 +108,18 @@
         var invIn = inv >= 0 && inv <= (H.recs || 0) && inv >= (H.partner || 0);
         if (invIn) steps.push(['짝꿍을 초대한 집', inv]);
         steps.push(['짝꿍이 들어온 집', H.partner || 0], ['문답을 같이 쓴 집', H.qa || 0]);
-        var hot = -1, lost = 0;
+        /* ⚠️ 빌드 323 — 16집 → 9집(기록)과 9집 → 2집(초대)이 똑같이 7집씩 빠졌는데 앞의 것만 짚었다.
+              같은 수로 빠지는 곳이 여럿이면 다 짚는다 */
+        var hots = [], lost = 0;
         if (live >= 3) {
             for (var i = 1; i < steps.length; i++) {
                 var gone = steps[i - 1][1] - steps[i][1];
-                if (gone > lost) { lost = gone; hot = i; }
+                if (gone > lost) { lost = gone; hots = [i]; }
+                else if (gone === lost && gone > 0) hots.push(i);
             }
         }
+        function drop(i) { return esc(steps[i - 1][0]) + ' → ' + esc(steps[i][0]) + ' (' + n(steps[i - 1][1]) + '집 중 ' + n(lost) + '집'; }
+        var KN = ['', '한', '두', '세', '네'];
         var weeks = (P.weeks || []).slice(0, 8), top = Math.max.apply(null, weeks.concat([1]));
         var wk = '<div style="display:flex; align-items:flex-end; gap:6px; height:96px; padding:0 2px;">' +
             weeks.slice().reverse().map(function (v, i) {
@@ -147,9 +152,12 @@
             /* ⚠️ '짝꿍 집으로 옮겨 가고 남은 빈 방' 이라고만 적었다. 들어와서 아무것도 안 쓰고 나간 방도 같이 빠진다 */
             head('집 — 어디서 빠지는지', '가족방 하나가 한 집이에요. 혼자 들어와 기록도 문답도 없는 빈 방 ' + n((H.rooms || 0) - live) +
                 '곳은 뺐어요 (그냥 나간 방 · 새 폰이나 짝꿍 집으로 옮기고 남은 방).') +
-            steps.map(function (s, i) { return step(s[0], s[1], live, i === hot); }).join('') +
-            (hot > 0 ? '<div style="font-size:12.5px; font-weight:800; color:' + C.warn + '; line-height:1.6; margin-top:2px;">제일 많이 빠지는 곳: ' +
-                esc(steps[hot - 1][0]) + ' → ' + esc(steps[hot][0]) + ' (' + n(steps[hot - 1][1]) + '집 중 ' + n(lost) + '집이 여기서 멈춰요)</div>' : '') +
+            steps.map(function (s, i) { return step(s[0], s[1], live, hots.indexOf(i) > -1); }).join('') +
+            (hots.length ? '<div style="font-size:12.5px; font-weight:800; color:' + C.warn + '; line-height:1.6; margin-top:2px;">' +
+                (hots.length === 1
+                    ? '제일 많이 빠지는 곳: ' + drop(hots[0]) + '이 여기서 멈춰요)'
+                    : '제일 많이 빠지는 곳 — ' + (KN[hots.length] || hots.length) + ' 군데에서 ' + n(lost) + '집씩 멈춰요' +
+                      hots.map(function (i) { return '<br>· ' + drop(i) + ')'; }).join('')) + '</div>' : '') +
             (live && live < 30 ? '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:6px;">집이 아직 적어서 퍼센트는 한두 집에도 크게 흔들려요.</div>' : '') +
             (inv >= 0 ? '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:6px; line-height:1.55;">' +
                 (invIn ? '' : '짝꿍을 초대한 집 ' + n(inv) + '곳 — 기록 전에 초대부터 한 집이 있어서 위 순서에는 안 넣었어요.<br>') +

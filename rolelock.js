@@ -309,6 +309,26 @@
     }
     window.__registerDevice = registerDevice;
 
+    /* 빌드 323 — 가족방에 이미 있는 엄마 · 아빠 자리 (이 폰을 뺀 엄마 · 아빠 폰이 가족 보관함에 적어 둔 역할).
+       '이 폰은 누구 폰인가요?' 가 쓴다 (script.js showRoleOnboarding).
+       돌려주는 값: 'mom' · 'dad' · '' (모르거나, 둘 다 있거나, 아직 아무도 안 적었다)
+       ⚠️ 방금 새로 연 폰은 로그인이 몇 초 뒤에 붙는다 — 로그인 전에 읽으면 막힌다. 10초까지 기다린다 */
+    window.__otherParentRole = async function () {
+        for (var i = 0; i < 34 && !(window.auth && window.auth.currentUser && window.db && typeof window.getDoc === "function"); i++) {
+            await new Promise(function (res) { setTimeout(res, 300); });
+        }
+        if (!(window.auth && window.auth.currentUser)) return "";
+        var fam = await loadFamily(true), m = fam && fam.members, me = myUid();
+        if (!m) return "";
+        var dev = await loadDevices(true) || {}, seen = {};
+        Object.keys(m).forEach(function (u) {
+            if (u === me || m[u] === "viewer") return;
+            var r = dev[u] && dev[u].role;
+            if (r === "mom" || r === "dad") seen[r] = true;
+        });
+        return (seen.mom && !seen.dad) ? "mom" : (seen.dad && !seen.mom) ? "dad" : "";
+    };
+
     var devCache = null, devAt = 0;
     async function loadDevices(force) {
         var code = syncCode();

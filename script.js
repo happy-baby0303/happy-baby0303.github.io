@@ -8039,16 +8039,40 @@ window.showForcedLoginStep = function() {
     window.paintInviteNote();
 };
 
-/* 초대 링크로 들어온 폰 — 로그인 전에는 가족방을 못 읽는다. 초대장에 실린 아기 이름(?n=)으로 말한다 */
+/* '꿈이네' · '하윤이네' — 받침이 있으면 '이네' */
+window.babyHome = function (nm) {
+    const s = String(nm || '').trim();
+    if (!s) return '';
+    const c = s.charCodeAt(s.length - 1);
+    return s + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? '이네' : '네');
+};
+/* 초대 링크로 들어온 폰 — 로그인 전에는 가족방을 못 읽는다. 초대장에 실린 아기 이름(n) · 질문(qa) · 보낸 사람(w)으로 말한다.
+   ⚠️ 빌드 323 — 시작 화면이 처음 온 사람과 똑같았다 ('우리 가족 육아 동지, 배냇함'). 초대 얘기는 맨 아래 작은 칸 하나라
+      카톡에서 '엄마가 먼저 답했어요' 를 보고 누른 짝꿍에게 그 이야기가 이어지지 않았다 → 제목 · 부제부터 초대 이야기로 */
 window.paintInviteNote = function () {
     const note = document.getElementById('ob-invite-note');
     if (!note) return;
+    const T = document.getElementById('ob-hero-t'), S = document.getElementById('ob-hero-s');
+    if (T && !T.hasAttribute('data-plain')) T.setAttribute('data-plain', T.innerHTML);
+    if (S && !S.hasAttribute('data-plain')) S.setAttribute('data-plain', S.innerHTML);
     const code = localStorage.getItem('pending_invite_code');
-    if (!code) { note.style.display = 'none'; return; }
-    const nm = String(localStorage.getItem('pending_invite_name') || '').trim();
+    if (!code) {
+        note.style.display = 'none';
+        if (T) T.innerHTML = T.getAttribute('data-plain');
+        if (S) S.innerHTML = S.getAttribute('data-plain');
+        return;
+    }
     const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    note.innerHTML = '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mail"/></svg>' + (nm ? '<b>' + esc(nm) + '</b> 기록에 초대받았어요' : '가족방에 초대받았어요') +   // ⚠️ 예전엔 💌 이모지
-        '<span>카카오로 시작하면 바로 같이 봐요</span>';
+    const home = window.babyHome(localStorage.getItem('pending_invite_name'));
+    const from = localStorage.getItem('pending_invite_from'), who = from === 'dad' ? '아빠' : from === 'mom' ? '엄마' : '';
+    const helper = localStorage.getItem('pending_invite_helper') === '1', qa = !!localStorage.getItem('pending_invite_qa');
+    if (T) T.innerHTML = (home ? esc(home) + ' 가족방에' : '가족방에') + '<br>초대받았어요';
+    if (S) S.innerHTML = helper ? '맘마 먹고 자는 게 바로바로 보여요.<br>돌봐 주실 땐 버튼 하나로 남겨요.'
+        : qa ? (who ? who + '가 ' : '') + '먼저 답한 질문이 기다려요.<br>내 답을 쓰면 서로의 답이 열려요.'
+        : who ? who + '가 남기는 맘마 · 잠 기록이<br>내 폰에도 바로 떠요.'
+        : '맘마 · 잠 기록이 두 폰에 같이 떠요.<br>문답은 둘 다 답해야 열려요.';
+    note.innerHTML = '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mail"/></svg>' +   // ⚠️ 예전엔 💌 이모지
+        '카카오로 시작하면 바로 들어가요' + (helper ? '' : '<span>아기 이름 · 생일은 따로 안 적어도 돼요</span>');
     note.style.display = 'block';
 };
 
@@ -8106,7 +8130,7 @@ window.showJoinScreen = function (kind, opts) {
         ld.style.display = 'flex';
         const t = document.getElementById('loading-text');
         if (t) t.innerHTML = kind === 'done'
-            ? '<span style="color:#7F77DD">' + esc(opts.name || '우리 아기') + '</span>네 가족방에<br>들어왔어요'
+            ? '<span style="color:#7F77DD">' + esc(window.babyHome(opts.name || '우리 아기')) + '</span> 가족방에<br>들어왔어요'
             : '가족방에<br>들어가는 중이에요';
     }
 };
@@ -8132,6 +8156,7 @@ window.startOwnFamily = function () {
     localStorage.removeItem('pending_invite_name');
     localStorage.removeItem('pending_invite_helper');
     localStorage.removeItem('pending_invite_qa');
+    localStorage.removeItem('pending_invite_from');
     location.reload();
 };
 
@@ -8400,7 +8425,9 @@ window.sendKakaoInvite = function(role = 'master', label, qaDay) {
     const inviteName = String(localStorage.getItem('tosil_babyName') || '').trim().slice(0, 20);
     const inviteUrl = `https://happy-baby0303.github.io/?code=${syncCode}` + (inviteName ? `&n=${encodeURIComponent(inviteName)}` : '')
         + (role === 'viewer' ? '&h=1' : '')   // 할머니 · 시터 링크 — 도우미 자리로 들어간다 (짝꿍 자리와 따로)
-        + (copy && copy.day ? `&qa=${copy.day}` : '');
+        + (copy && copy.day ? `&qa=${copy.day}` : '')
+        // 빌드 323 — 보낸 사람 (엄마 m · 아빠 d). 받은 폰의 시작 화면 말 · '누구 폰인가요' 가 쓴다
+        + (role === 'master' && /^(mom|dad)$/.test(localStorage.getItem('user_role') || '') ? `&w=${localStorage.getItem('user_role') === 'dad' ? 'd' : 'm'}` : '');
     const callBaby = (typeof window.babyCall === 'function') ? window.babyCall('') : (localStorage.getItem('tosil_babyName') || '우리 아기');
     const familyKind = label === '할머니' || label === '할아버지' || label === '가족';
     const titleText = role === 'master' ? (copy ? copy.title : `${callBaby} 기록, 같이 봐요`)
@@ -9567,27 +9594,71 @@ window.showRoleOnboarding = function() {
             <div class="serif-display" style="font-size:22px; font-weight:700; color:var(--text-m, #4A413C); margin-bottom:8px;">이 폰은 누구 폰인가요?</div>
             <div style="font-size:13.5px; font-weight:600; color:var(--text-s, #A3958A); margin-bottom:22px; line-height:1.7;">알림과 문답에 '엄마가 · 아빠가'로 이름이 붙어요.<br>나중에 설정에서 바꿀 수 있어요.</div>
             <div style="display:flex; gap:10px;">
-                <button onclick="window.selectRoleOnboarding('mom')" style="flex:1; padding:20px 8px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit;">
+                <button data-r="mom" onclick="window.selectRoleOnboarding('mom')" style="flex:1; padding:20px 8px 16px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit; transition:opacity .2s, border-color .2s;">
                     <svg width="40" height="40" aria-hidden="true" style="display:block; margin:0 auto 6px; color:#5B4636;"><use href="#bn-mom"/></svg>
                     <div style="font-size:16px; font-weight:800; color:var(--text-m, #4A413C);">엄마</div>
+                    <div class="ro-cap" style="font-size:11.5px; font-weight:700; color:var(--text-sub, #A3958A); margin-top:4px; min-height:15px;"></div>
                 </button>
-                <button onclick="window.selectRoleOnboarding('dad')" style="flex:1; padding:20px 8px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit;">
+                <button data-r="dad" onclick="window.selectRoleOnboarding('dad')" style="flex:1; padding:20px 8px 16px; background:var(--bg-sub, #FBF8F3); border:1px solid var(--border, #EDE6DE); border-radius:16px; cursor:pointer; font-family:inherit; transition:opacity .2s, border-color .2s;">
                     <svg width="40" height="40" aria-hidden="true" style="display:block; margin:0 auto 6px; color:#5B4636;"><use href="#bn-dad"/></svg>
                     <div style="font-size:16px; font-weight:800; color:var(--text-m, #4A413C);">아빠</div>
+                    <div class="ro-cap" style="font-size:11.5px; font-weight:700; color:var(--text-sub, #A3958A); margin-top:4px; min-height:15px;"></div>
                 </button>
             </div>
-            <div style="font-size:12px; font-weight:600; color:var(--text-sub, #A3958A); margin-top:16px; line-height:1.6;">할머니 · 시터 분은 엄마·아빠가 보낸<br>초대 링크로 들어오면 돼요.</div>
+            <div id="role-ob-foot" style="font-size:12px; font-weight:600; color:var(--text-sub, #A3958A); margin-top:16px; line-height:1.6;">할머니 · 시터 분은 엄마·아빠가 보낸<br>초대 링크로 들어오면 돼요.</div>
         </div>
         <style>
             @keyframes popIn { 0% { transform: scale(0.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         </style>
     `;
     document.body.appendChild(overlay);
+    /* 빌드 323 — 가족방에 이미 있는 엄마 · 아빠 자리를 알려 준다.
+       ⚠️ 엄마가 보낸 초대로 들어온 아빠가 '엄마' 를 누를 수 있었다. 그러면 문답 답이 같은 칸(엄마 답)에 들어가 서로 덮어쓰고,
+          초대장에 실려 온 질문은 '이미 답했다' 로 보고 안 열렸다.
+          초대장의 보낸 사람(tosil_join_from)을 먼저 쓰고, 가족 보관함(devices)에 적힌 다른 폰의 역할로 맞춘다 (rolelock.js) */
+    const from0 = localStorage.getItem('tosil_join_from') || '';
+    if (from0 === 'mom' || from0 === 'dad') window.__markTakenRole(from0, true);
+    if (localStorage.getItem('firebase_uid') && localStorage.getItem('family_sync_code') && typeof window.__otherParentRole === 'function') {
+        window.__otherParentRole().then((r) => { if (r) window.__markTakenRole(r, false); }).catch(() => {});
+    }
+};
+window.__markTakenRole = function (r, invited) {
+    const ov = document.getElementById('role-onboarding-overlay');
+    if (!ov || ov.getAttribute('data-asking')) return;
+    ov.setAttribute('data-taken', r);
+    const word = r === 'dad' ? '아빠' : '엄마';
+    ov.querySelectorAll('button[data-r]').forEach((b) => {
+        const cap = b.querySelector('.ro-cap');
+        if (b.getAttribute('data-r') === r) {
+            if (cap) cap.textContent = invited ? '초대장을 보낸 분' : '이미 들어와 있어요';
+            b.style.opacity = '0.62';
+        } else {
+            if (cap) cap.textContent = '';
+            b.style.opacity = '1';
+            b.style.borderColor = '#7F77DD';
+        }
+    });
+    const foot = document.getElementById('role-ob-foot');
+    if (foot && localStorage.getItem('tosil_joined_at')) foot.innerHTML = word + '가 보낸 초대장으로 들어왔어요.';
 };
 
-window.selectRoleOnboarding = function(role) {
+window.selectRoleOnboarding = function(role, sure) {
     // 서버가 돌봄 도우미로 정한 폰이면 엄마 · 아빠를 고를 수 없다
     if (localStorage.getItem('tosil_role_locked') === 'viewer') role = 'senior';
+    /* 빌드 323 — 가족방에 이미 있는 자리를 골랐다 → 한 번 묻는다 (같은 사람의 두 번째 폰일 수도 있다) */
+    const ov0 = document.getElementById('role-onboarding-overlay');
+    if (!sure && ov0 && (role === 'mom' || role === 'dad') && ov0.getAttribute('data-taken') === role) {
+        const word = role === 'dad' ? '아빠' : '엄마', other = role === 'dad' ? 'mom' : 'dad', oword = role === 'dad' ? '엄마' : '아빠';
+        const card = ov0.firstElementChild;
+        ov0.setAttribute('data-asking', '1');
+        if (card) card.innerHTML =
+            '<div class="serif-display" style="font-size:21px; font-weight:700; color:var(--text-m, #4A413C); line-height:1.45; margin-bottom:10px; word-break:keep-all;">' + word + '는 가족방에<br>이미 있어요</div>' +
+            '<div style="font-size:13.5px; font-weight:600; color:var(--text-sub, #8A7F76); line-height:1.7; margin-bottom:20px; word-break:keep-all;">' +
+                '둘 다 ' + word + '로 고르면 문답 답이 한 칸에 겹쳐서 서로의 답을 덮어써요. 이 폰이 ' + oword + ' 폰이면 ' + oword + '를 골라 주세요.</div>' +
+            '<button onclick="window.selectRoleOnboarding(\'' + other + '\')" style="display:block; width:100%; padding:16px; border:none; border-radius:14px; background:#4A413C; color:#FFFFFF; font-family:inherit; font-size:15.5px; font-weight:900; cursor:pointer;">' + oword + ' 폰이에요</button>' +
+            '<button onclick="window.selectRoleOnboarding(\'' + role + '\', true)" style="display:block; width:100%; margin-top:8px; padding:13px; border:none; background:none; font-family:inherit; font-size:13.5px; font-weight:800; color:var(--text-sub, #8A7F76); cursor:pointer;">' + word + ' 폰이 맞아요</button>';
+        return;
+    }
     localStorage.setItem('user_role', role);
     const overlay = document.getElementById('role-onboarding-overlay');
     if(overlay) overlay.remove();
