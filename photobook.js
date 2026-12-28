@@ -1054,8 +1054,13 @@
               폰에서는 공유창에 태운다 (엽서·음성과 같은 방식).
               다 굽는 동안 '누른 손' 이 식어서, '저장하기' 를 한 번 더 받아 새 손으로 연다. */
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            /* 빌드 316 — native.js 가 공유하기 전에 먼저 폰에 저장한다 (앱 · 안드로이드 웹).
+                  앱에서 이미 '다운로드 › 배냇함' 에 저장했으면 또 저장하지 않게 알린다 (__saved 는 앱 공유에만 붙는다) */
+            var saved = false;
             var shareBook = function () {
-                navigator.share({ files: [file], title: nameJ("의") + " 배냇함" }).catch(function (e) {
+                var d = { files: [file], title: nameJ("의") + " 배냇함" };
+                if (saved) d.__saved = true;
+                navigator.share(d).catch(function (e) {
                     if (e && e.name === "AbortError") return;      // 사람이 닫은 건 실패가 아니다
                     pdf.save(fname);
                 });
@@ -1076,6 +1081,7 @@
                         return F.save({ base64: b64, name: fname, mime: "application/pdf" });
                     }).then(function () {
                         closeProgress();
+                        saved = true;
                         window.showConfirm("다운로드 › 배냇함 폴더에 저장했어요.<br><span style='font-size:12px;color:#A3958A;'>인쇄소나 가족에게 바로 보낼 수도 있어요.</span>",
                             shareBook, "📖", "보내기", "#B98A2E");
                         /* 이미 저장은 끝났다. 여기서 '취소' 는 어색하다 → '닫기' (창이 닫히면 원래 글자로) */
@@ -1097,7 +1103,9 @@
                 return;
             }
             if (typeof window.showConfirm === "function") {
-                window.showConfirm(made + ".<br><span style='font-size:12px;color:#A3958A;'>창이 뜨면 '파일에 저장'을 누르거나 인쇄소로 바로 보내세요.</span>",
+                /* 빌드 316 — 안드로이드 웹은 native.js 가 먼저 '다운로드' 폴더에 내려받는다 (안드로이드 공유 창엔 '파일에 저장' 이 없다) */
+                var how = /Android/i.test(navigator.userAgent || "") ? "휴대폰 '다운로드' 폴더에 저장할게요." : "창이 뜨면 '파일에 저장'을 누르거나 인쇄소로 바로 보내세요.";
+                window.showConfirm(made + ".<br><span style='font-size:12px;color:#A3958A;'>" + how + "</span>",
                     shareBook, "📖", "저장하기", "#B98A2E");
             } else shareBook();
             return;

@@ -8,14 +8,15 @@
 
        카카오 로그인   크롬: 새 창(팝업)        → 앱: 카카오 SDK (카톡으로 한 번에)
        푸시 알림       크롬: 웹 푸시           → 앱: 안드로이드 푸시 (같은 서버, 같은 토큰 자리)
-       저장 · 공유     크롬: 다운로드 · 공유 창 → 앱: 사진첩 저장 · 안드로이드 공유 창
+       저장 · 공유     크롬: 다운로드 · 공유 창 → 앱: 먼저 사진첩 · 다운로드에 저장, 보낼지는 그다음에 (빌드 316)
        앱 안 알림      크롬: 브라우저 알림      → 앱: 화면 위 안내(토스트)
 
    언제 켜지나
      앱 껍데기의 웹뷰 이름표(user agent)에 BaenatApp 이 붙어 있을 때만.
-     웹(크롬 · 사파리 · 아이폰 홈 화면)에서는 첫 줄에서 바로 빠져나간다. 아무것도 안 바꾼다.
+     웹(크롬 · 사파리 · 아이폰 홈 화면)에서는 첫 줄에서 바로 빠져나간다.
+     하나만 손본다 — 안드로이드 웹의 '저장 · 보내기' 는 먼저 내려받는다 (3번 '저장 · 보내기' · 빌드 316).
 
-   index.html <head> 위쪽, playlite.js 바로 다음에 한 줄:
+   index.html <head> 위쪽, playlite.js 바로 다음에 한 줄 (문답 화면 diary.html 은 night.js 다음 · 빌드 316):
      <script src="./native.js?v=1"></script>
    (사이트 스크립트들이 푸시 · 로그인 함수를 만들기 전에 자리를 잡아야 해서 위에 둔다)
    ============================================================ */
@@ -24,7 +25,10 @@
     'use strict';
 
     var UA = navigator.userAgent || '';
-    if (!/BaenatApp/i.test(UA)) return;          // 웹이면 여기서 끝
+    if (!/BaenatApp/i.test(UA)) {               // 웹이면 여기서 끝 — 안드로이드 웹의 '저장 · 보내기' 만 손본다 (3번)
+        if (/Android/i.test(UA)) webSaveFirst();
+        return;
+    }
 
     window.__NATIVE_APP__ = true;                // iospush.js 등이 '이미 앱이다' 를 안다
     try { document.documentElement.classList.add('in-app'); } catch (e) {}
@@ -317,16 +321,120 @@
             var file = data.files && data.files[0];
             if (!file) return F.share({ title: data.title || '', text: text });
             return blobToBase64(file).then(function (b64) {
-                return F.share({
-                    base64: b64,
-                    name: file.name || 'baenaet',
-                    mime: file.type || 'application/octet-stream',
-                    title: data.title || '',
-                    text: text
+                var name = file.name || 'baenaet', mime = file.type || 'application/octet-stream';
+                var send = function () {
+                    return F.share({ base64: b64, name: name, mime: mime, title: data.title || '', text: text });
+                };
+                /* 빌드 316 — 먼저 폰에 저장하고, 보낼지는 그다음에 묻는다 (아래 '저장 · 보내기').
+                   이미 저장한 쪽(포토북)은 __saved 로 바로 공유 창 */
+                if (data.__saved || typeof F.save !== 'function') return send();
+                return F.save({ base64: b64, name: name, mime: mime }).then(function (r) {
+                    if (!r || !r.where) return;      // 안드로이드 9 이하 — save 가 공유 창을 띄워 거기서 저장하게 했다
+                    askSend(placeName(r.where) + '에 저장했어요', file, function () {
+                        send().catch(function (e) { console.error('[앱 공유]', e); toast('보내지 못했어요. 잠시 뒤 다시 해 주세요'); });
+                    });
+                }, function (e) {
+                    console.warn('[앱 저장] 공유 창으로 대신', e);
+                    return send();                   // 저장이 안 되면 공유 창으로라도
                 });
             });
         };
     } catch (e) {}
+
+    /* ---------- 저장 · 보내기 (빌드 316) ----------
+       안드로이드 공유 창(카톡 · 문자 · 드라이브 …)에는 '사진첩에 저장' 이 없다. 그래서 '한 장으로 저장 · 보내기'(한 달의 문답),
+       이달의 자람 · 이달의 카드 · 추억 엽서, '배냇함 꺼내기'(통째로 내려받기)가 공유 창만 띄웠고,
+       보낼 곳을 고르지 않고 닫으면 사진도 파일도 어디에도 남지 않았다 (포토북만 따로 고쳐 두었다 · photobook.js).
+       파일을 건네받으면 먼저 폰에 저장하고, 보낼지는 그다음에 묻는다.
+         앱   사진 → 사진첩(Pictures/배냇함) · 동영상 → Movies/배냇함 · 그 밖 → Download/배냇함 (BaenaetFiles.save)
+         웹   안드로이드 크롬 · 삼성 인터넷: 내려받기(다운로드 폴더) → '보내기' 를 누르면 원래 공유 창 (webSaveFirst)
+              아이폰은 그대로 둔다 — 공유 창에 '이미지 저장' · '파일에 저장' 이 있다
+       ⚠️ 문답 화면(diary.html)엔 showConfirm 이 없다 → 같은 모양의 작은 창을 여기서 그린다 (밤 화면 색도)
+       ⚠️ 함수 선언이라 맨 위(웹에서 빠져나가는 줄)에서도 부를 수 있다. 여기 안에서 var 로 만든 것(Files 등)은 쓰지 않는다 */
+    function placeName(where) {
+        return where === '사진첩' ? '사진첩 › 배냇함 앨범' : where === '동영상' ? '동영상 › 배냇함 앨범' : '다운로드 › 배냇함 폴더';
+    }
+    function sendNote(file) {
+        var t = (file && file.type) || '';
+        if (/^image\//.test(t)) return '카톡이나 인스타로 바로 보낼 수도 있어요.';
+        if (/zip|pdf/.test(t)) return '드라이브나 카톡으로 한 벌 더 보내 두면 든든해요.';
+        return '카톡으로 바로 보낼 수도 있어요.';
+    }
+    function askSend(msg, file, send) {
+        var sub = sendNote(file), img = /^image\//.test((file && file.type) || '');
+        var modal = document.getElementById('custom-confirm-modal');
+        if (typeof window.showConfirm === 'function' && modal) {
+            window.showConfirm(msg + "<br><span style='font-size:12px;color:#A3958A;'>" + sub + '</span>', send, img ? '📸' : '📖', '보내기', '#B98A2E');
+            /* 이미 저장은 끝났다. 여기서 '취소' 는 어색하다 → '닫기' (포토북과 같은 말).
+               창이 닫히면 원래 글자로 — 뒤로 가기로 닫혀도 다음 확인창이 '닫기' 를 물려받지 않게 */
+            var bc = document.getElementById('btn-confirm-cancel');
+            if (bc) {
+                bc.textContent = '닫기';
+                var t = setInterval(function () {
+                    if (modal.style.display !== 'none') return;
+                    clearInterval(t);
+                    if (bc.textContent === '닫기') bc.textContent = '취소';
+                }, 200);
+            }
+            return;
+        }
+        miniAsk(msg, sub, send);
+    }
+    function miniAsk(msg, sub, send) {
+        var old = document.getElementById('bn-save-ask');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        if (!document.getElementById('bn-save-ask-css')) {
+            var st = document.createElement('style');
+            st.id = 'bn-save-ask-css';
+            st.textContent =
+                '#bn-save-ask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}' +
+                '#bn-save-ask .c{background:#FFFDF9;width:85%;max-width:320px;border-radius:24px;padding:24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15);box-sizing:border-box;}' +
+                '#bn-save-ask .m{font-size:15px;font-weight:800;color:#4A413C;line-height:1.5;word-break:keep-all;}' +
+                '#bn-save-ask .s{font-size:12px;color:#A3958A;line-height:1.5;word-break:keep-all;margin:4px 0 20px;}' +
+                '#bn-save-ask .r{display:flex;gap:10px;}' +
+                '#bn-save-ask button{flex:1;padding:14px;border-radius:14px;border:none;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;}' +
+                '#bn-save-ask .no{background:#F7F3ED;color:#7A6F68;}' +
+                '#bn-save-ask .ok{background:#B98A2E;color:#FFF;}' +
+                'html.night #bn-save-ask .c{background:#221E1A;}' +
+                'html.night #bn-save-ask .m{color:#EDE7E1;}' +
+                'html.night #bn-save-ask .s{color:#9A8E84;}' +
+                'html.night #bn-save-ask .no{background:#2B2621;color:#C4B8AE;}';
+            (document.head || document.documentElement).appendChild(st);
+        }
+        var w = document.createElement('div');
+        w.id = 'bn-save-ask';
+        w.innerHTML = '<div class="c" role="dialog" aria-modal="true"><div class="m"></div><div class="s"></div>' +
+            '<div class="r"><button type="button" class="no">닫기</button><button type="button" class="ok">보내기</button></div></div>';
+        w.querySelector('.m').textContent = msg;
+        w.querySelector('.s').textContent = sub;
+        var close = function () { if (w.parentNode) w.parentNode.removeChild(w); };
+        w.addEventListener('click', function (ev) { if (ev.target === w) close(); });
+        w.querySelector('.no').onclick = close;
+        w.querySelector('.ok').onclick = function () { close(); send(); };
+        document.body.appendChild(w);
+    }
+    /* 안드로이드 웹 — 공유 창 대신 먼저 내려받고, '보내기' 를 누르면 원래 공유 창 (누른 손으로 여니 막히지 않는다) */
+    function webSaveFirst() {
+        var orig = navigator.share;
+        if (typeof orig !== 'function' || typeof navigator.canShare !== 'function') return;   // 공유가 없는 브라우저는 원래대로 내려받는다
+        orig = orig.bind(navigator);
+        try {
+            navigator.share = function (data) {
+                data = data || {};
+                var file = data.files && data.files[0], plain = {};
+                Object.keys(data).forEach(function (k) { if (k !== '__saved') plain[k] = data[k]; });
+                if (!file || data.__saved) return orig(plain);
+                try {
+                    var url = URL.createObjectURL(file), a = document.createElement('a');
+                    a.href = url; a.download = file.name || 'baenaet';
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+                } catch (e) { return orig(plain); }
+                askSend('다운로드 폴더에 내려받았어요', file, function () { orig(plain).catch(function () {}); });
+                return Promise.resolve();
+            };
+        } catch (e) {}
+    }
 
     function saveFromLink(a) {
         var F = Files();
