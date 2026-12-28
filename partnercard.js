@@ -7,7 +7,7 @@
    첫 담기 끝의 작은 한 줄, 설정 깊숙한 단추뿐이었다. 짝꿍이 없으면 문답은 영영 안 열린다.
 
    그래서 짝꿍이 없는 집의 홈에 '첫 할 일' 로 둔다 (기록 단추 바로 아래 · homelayout.js).
-     invite   짝꿍이 아직 없다                  → 카카오톡으로 초대하기 · 혼자 쓸게요
+     invite   짝꿍이 아직 없다                  → 카카오톡으로 초대하기 · 닫기
      sent     초대장을 보냈고 아직 열려 있다      → 언제까지 열려 있는지 · 다시 보내기
      expired  초대장이 닫혔는데 아직 안 들어왔다  → 다시 보내기 (보내면 하루 더 열린다)
      joined   보낸 뒤 짝꿍이 들어왔다 (하루 동안) → 문답 열기
@@ -19,7 +19,11 @@
 
    ⚠️ 짝꿍이 있는지 모르면(인터넷 · 로그인 전) 아무것도 안 띄운다. 이미 같이 쓰는 집에 초대하라고 하면 안 된다.
    ⚠️ '들어왔어요' 는 보낼 때 가족방에 없던 사람이 생겼을 때만 (같은 엄마가 폰을 하나 더 쓰는 걸 짝꿍으로 보면 안 된다).
-   ⚠️ '혼자 쓸게요' 를 누르면 다시 안 띄운다 — 설정 '가족' 의 '아빠 초대하기' · 문답 창에서 언제든 초대할 수 있다.
+   ⚠️ 어느 카드든 '닫기' 를 누르면 다시 안 띄운다 — 설정 '가족' 의 '아빠 초대하기' · 문답 창에서 언제든 초대할 수 있다.
+      (빌드 312: '혼자 쓸게요' 였다. 한부모 가정에겐 무거운 말이고, 한 번 누르면 끝이라는 것도 안 보였다)
+   ⚠️ 처음 깐 날, 아직 아무것도 안 남겼으면 invite 를 띄우지 않는다 (tooEarly — 알림 카드 pushcheck.js 와 같은 규칙).
+      첫 담기 끝에서 노란 단추로 이미 권했는데 홈에 오자마자 또 권하면 재촉이 된다.
+      기록이나 문답 답을 하나라도 남기면 ('아빠 폰에도 바로 떠요' 가 내 얘기가 된 뒤) 보여 주고, 아니면 하루 뒤.
    ⚠️ 할머니 · 시터 선생님 폰, 엄마 · 아빠를 아직 안 고른 폰에는 없다.
 
    index.html 에서 joinhello.js 다음에 로드하세요 (script.js 의 sendKakaoInvite · openFamilyInvite 가 여기 함수를 부른다).
@@ -31,12 +35,13 @@
 
     var ID = "home-partner-card";
     var K = {
-        mark: "tosil_partner_card",            // solo: 혼자 쓸게요 · done: 들어온 걸 봤다
+        mark: "tosil_partner_card",            // solo: 닫았다 (옛 이름 그대로) · done: 들어온 걸 봤다 · 처음부터 같이 쓴다
         sent: "tosil_invite_sent_at",          // 짝꿍 초대장을 보낸 때 (sendKakaoInvite)
         until: "tosil_invite_until",           // 그 초대장이 닫히는 때 (openFamilyInvite)
         base: "tosil_invite_base",             // 보낼 때 가족방에 있던 다른 보호자들
         seen: "tosil_partner_joined_seen",     // 들어온 걸 처음 본 때 — 하루 동안 '들어왔어요'
-        welcome: "tosil_partner_welcome"       // 초대받은 폰 — 먼저 답한 질문에 답했으면 done
+        welcome: "tosil_partner_welcome",      // 초대받은 폰 — 먼저 답한 질문에 답했거나 닫았으면 done
+        since: "tosil_partner_since"           // 이 카드가 처음 짝꿍 없는 걸 본 때 (첫날은 기다린다)
     };
     var DAY = 86400000;
     var INK = "#4A413C", KAKAO = "#FEE500";
@@ -81,6 +86,18 @@
         var mk = A.myKey(), yk = A.otherKey(mk), st = A.scan();
         for (var i = 0; i < st.alone.length; i++) { var d = A.read(st.alone[i]); if (d[mk] && !d[yk]) return st.alone[i]; }
         return 0;
+    }
+    function myAnswered() {
+        var A = QA(); if (!A || !A.myKey()) return false;
+        var mk = A.myKey(), st = A.scan();
+        return st.done.length > 0 || st.alone.some(function (d) { return !!A.read(d)[mk]; });
+    }
+    function tooEarly() {
+        var recs = []; try { recs = JSON.parse(get("tosil_tracker_records")) || []; } catch (e) {}
+        if (recs.length || myAnswered()) return false;
+        var since = Number(get(K.since) || 0);
+        if (!since) { set(K.since, Date.now()); return true; }
+        return Date.now() - since < 20 * 3600000;
     }
     function qaDay() {   // 문답을 열 날 — 짝꿍을 기다리는 내 답이 있으면 그날, 없으면 내가 안 쓴 첫 질문
         var A = QA(); if (!A) return 1;
@@ -127,6 +144,7 @@
             var until = Number(get(K.until) || 0) || (sent + DAY);
             return { kind: until > now ? "sent" : "expired", until: until };
         }
+        if (tooEarly()) return null;
         return { kind: "invite" };
     }
 
@@ -149,16 +167,18 @@
         var who = role() === "dad" ? "bn-mom" : "bn-dad";
         if (s.kind === "invite") {
             title = Y + "도 같이 쓰게 초대해요";
-            sub = M + "가 남긴 맘마 · 잠 기록이 " + Y + " 폰에도 바로 떠요. 문답은 둘 다 답해야 열려요.";
-            acts = btn("카카오톡으로 초대하기", "window.__partnerInvite()", "kakao") + btn("혼자 쓸게요", "window.__partnerSolo()", "text");
+            // 내가 먼저 쓴 문답 답이 있으면 그게 첫 까닭이다 — 짝꿍이 답해야 열린다
+            sub = myAloneDay() ? M + "가 쓴 문답 답은 " + Y + "가 답해야 열려요. 맘마 · 잠 기록도 " + Y + " 폰에 바로 떠요."
+                               : M + "가 남긴 맘마 · 잠 기록이 " + Y + " 폰에도 바로 떠요. 문답은 둘 다 답해야 열려요.";
+            acts = btn("카카오톡으로 초대하기", "window.__partnerInvite()", "kakao") + btn("닫기", "window.__partnerSolo()", "text");
         } else if (s.kind === "sent") {
             title = Y + "에게 초대장을 보냈어요";
             sub = Y + "가 링크를 누르면 바로 같이 써요. " + whenText(s.until) + "까지 열려 있어요.";
-            acts = btn("초대장 다시 보내기", "window.__partnerInvite()", "line");
+            acts = btn("초대장 다시 보내기", "window.__partnerInvite()", "line") + btn("닫기", "window.__partnerSolo()", "text");
         } else if (s.kind === "expired") {
             title = "초대장이 닫혔어요";
             sub = Y + "가 아직 못 들어왔어요. 다시 보내면 하루 더 열려요.";
-            acts = btn("카카오톡으로 다시 보내기", "window.__partnerInvite()", "kakao") + btn("혼자 쓸게요", "window.__partnerSolo()", "text");
+            acts = btn("카카오톡으로 다시 보내기", "window.__partnerInvite()", "kakao") + btn("닫기", "window.__partnerSolo()", "text");
         } else if (s.kind === "joined") {
             who = "bn-qa";
             var waiting = myAloneDay();
@@ -169,7 +189,7 @@
             who = "bn-qa";
             title = Y + "가 먼저 답한 질문이 있어요";
             sub = (s.q ? "「" + s.q + "」 " : "") + "내 답을 쓰면 서로의 답이 열려요.";
-            acts = btn("내 답 쓰기", "window.__partnerQa(" + s.day + ", 'welcome')", "ink");
+            acts = btn("내 답 쓰기", "window.__partnerQa(" + s.day + ", 'welcome')", "ink") + btn("닫기", "window.__partnerWelcomeDone()", "text");
         }
         return '<div class="pc-row">' + icon(who) +
                 '<div class="pc-txt"><div class="pc-title">' + esc(title) + '</div><div class="pc-sub">' + esc(sub) + '</div></div></div>' +
@@ -255,8 +275,9 @@
     window.__partnerSolo = function () {
         set(K.mark, "solo");
         paint(null);
-        toast("설정 '가족'에서 언제든 초대할 수 있어요");
+        toast("다시 띄우지 않을게요. 설정 '가족'에서 언제든 초대할 수 있어요");
     };
+    window.__partnerWelcomeDone = function () { set(K.welcome, "done"); paint(null); };
     window.__partnerDone = function () { set(K.mark, "done"); paint(null); };
     window.__partnerQa = function (day, from) {
         if (from === "joined") set(K.mark, "done");
