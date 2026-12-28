@@ -7,8 +7,9 @@
 
      사람   가입한 사람 · 이번 7일 새로 · 최근 7일에 연 사람 · 가입하고 일주일 뒤에도 연 사람
             주마다 새로 가입한 사람 (8주)
-     집     쓰기 시작한 집 → 기록을 남긴 집 → 짝꿍이 들어온 집 → 문답을 같이 쓴 집 → 최근 7일에 쓴 집
-            제일 많이 빠지는 곳을 한 줄로 짚는다
+     집     쓰기 시작한 집 → 기록을 남긴 집 → 짝꿍이 들어온 집 → 문답을 같이 쓴 집
+            제일 많이 빠지는 곳을 한 줄로 짚는다 (몇 집 중 몇 집 — 집이 적을 땐 퍼센트가 크게 흔들려서)
+            지금도 쓰는 집(최근 7일에 기록이나 문답)은 깔때기 밖에 따로
      문답   둘 다 쓴 쪽 · 최근 7일에 열린 쪽
 
    ⚠️ 숫자만 받는다. 이름 · 아기 이름 · 글 · 가족 코드는 서버가 돌려주지 않는다.
@@ -95,14 +96,17 @@
     function render(d) {
         var P = d.person || {}, H = d.home || {};
         var live = H.live || 0;
-        /* 깔때기 — 앞 칸에서 다음 칸으로 제일 많이 줄어드는 곳을 짚는다 (집이 3곳 이상일 때만 · 너무 적으면 우연이다) */
+        /* 깔때기 — 앞 칸에서 다음 칸으로 제일 많은 집이 멈추는 곳을 짚는다 (집이 3곳 이상일 때만).
+           ⚠️ 처음엔 '몇 %가 줄었나' 로 골랐다. 문답 1집 → 최근 7일 0집이 '100% 멈춤' 으로 잡혀서,
+              정작 9집 → 1집(짝꿍)이 묻혔다. 집이 적을 땐 퍼센트가 한 집에도 크게 흔들린다 → 멈춘 집 수로 고른다.
+           ⚠️ '최근 7일에 쓴 집' 은 깔때기 다음 칸이 아니다 (문답을 안 써도 기록만 해도 쓴 집이다) → 따로 보인다 */
         var steps = [['쓰기 시작한 집', live], ['기록을 한 번이라도 남긴 집', H.recs || 0], ['짝꿍이 들어온 집', H.partner || 0],
-                     ['문답을 같이 쓴 집', H.qa || 0], ['최근 7일에 쓴 집', H.recent || 0]];
-        var hot = -1, worst = 0;
+                     ['문답을 같이 쓴 집', H.qa || 0]];
+        var hot = -1, lost = 0;
         if (live >= 3) {
             for (var i = 1; i < steps.length; i++) {
-                var prev = steps[i - 1][1], drop = prev ? (prev - steps[i][1]) / prev : 0;
-                if (drop > worst + 0.0001) { worst = drop; hot = i; }
+                var gone = steps[i - 1][1] - steps[i][1];
+                if (gone > lost) { lost = gone; hot = i; }
             }
         }
         var weeks = (P.weeks || []).slice(0, 8), top = Math.max.apply(null, weeks.concat([1]));
@@ -134,11 +138,17 @@
                 '<div style="font-size:12px; font-weight:800; color:' + C.sub + '; margin:0 2px 10px;">주마다 새로 가입한 사람</div>' + wk +
             '</div>' +
 
-            head('집 — 어디서 빠지는지', '가족방 하나가 한 집이에요. 짝꿍 집으로 옮겨 가고 남은 빈 방 ' + n((H.rooms || 0) - live) + '곳은 뺐어요.') +
+            /* ⚠️ '짝꿍 집으로 옮겨 가고 남은 빈 방' 이라고만 적었다. 들어와서 아무것도 안 쓰고 나간 방도 같이 빠진다 */
+            head('집 — 어디서 빠지는지', '가족방 하나가 한 집이에요. 혼자 들어와 기록도 문답도 없는 빈 방 ' + n((H.rooms || 0) - live) +
+                '곳은 뺐어요 (그냥 나간 방 · 새 폰이나 짝꿍 집으로 옮기고 남은 방).') +
             steps.map(function (s, i) { return step(s[0], s[1], live, i === hot); }).join('') +
             (hot > 0 ? '<div style="font-size:12.5px; font-weight:800; color:' + C.warn + '; line-height:1.6; margin-top:2px;">제일 많이 빠지는 곳: ' +
-                esc(steps[hot - 1][0]) + ' → ' + esc(steps[hot][0]) + ' (' + Math.round(worst * 100) + '%가 여기서 멈춰요)</div>' : '') +
-            '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:8px;">할머니 · 시터 선생님이 들어온 집 ' + n(H.helper) + '곳</div>' +
+                esc(steps[hot - 1][0]) + ' → ' + esc(steps[hot][0]) + ' (' + n(steps[hot - 1][1]) + '집 중 ' + n(lost) + '집이 여기서 멈춰요)</div>' : '') +
+            (live && live < 30 ? '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:6px;">집이 아직 적어서 퍼센트는 한두 집에도 크게 흔들려요.</div>' : '') +
+            '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:6px;">할머니 · 시터 선생님이 들어온 집 ' + n(H.helper) + '곳</div>' +
+
+            head('지금도 쓰는 집', '최근 7일 안에 기록이나 문답을 남긴 집이에요.') +
+            step('최근 7일에 쓴 집', H.recent || 0, live, false) +
 
             head('문답') +
             '<div style="display:flex; gap:8px;">' +
