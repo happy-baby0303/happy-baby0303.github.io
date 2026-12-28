@@ -65,7 +65,8 @@ const questionDB = [
     { id: 58, context: "부부", category: "미래", question: "일흔 살의 우리는 어떤 모습일까요?" },
     { id: 59, context: "육아", category: "일상", question: "별거 아닌데 유난히 좋았던 주말 하루가 있어요?" },
     { id: 60, context: "부부", category: "감사", question: "같이 산다는 게 실감 났던 사소한 장면이 있어요?" },
-    { id: 61, context: "육아", category: "추억", question: "아픈 {babyName}를 번갈아 안고 버틴 밤, 기억나요?" },
+    { id: 61, context: "육아", category: "추억", question: "아픈 {babyName}를 번갈아 안고 버틴 밤, 기억나요?",
+      from: 6, pre: "{babyName}가 유난히 보채던 밤, 우리는 어떻게 번갈아 버텼어요?" },   // 빌드 328 — 아직 안 아팠을 수 있다
     { id: 62, context: "부부", category: "성장", question: "요즘 서로 닮아간다고 느낀 점은?" },
     { id: 63, context: "육아", category: "사랑", question: "{babyName}와 놀다가 짝꿍이 더 신나 보였던 순간은?" },
     { id: 64, context: "부부", category: "위로", question: "우리 가족을 지키려고 요즘 서로 애쓰는 것 하나는?" },
@@ -91,17 +92,20 @@ const questionDB = [
     { id: 84, context: "부부", category: "감사", question: "외출하고 돌아와 '역시 집이 최고다' 싶었던 날이 있어요?" },
     { id: 85, context: "육아", category: "성장", question: "부모가 되면서 나도 자라고 있다고 느낀 때는 언제예요?" },
     { id: 86, context: "부부", category: "미래", question: "주말 아침에 편하게 가는 가족 단골집이 생긴다면, 어떤 곳이면 좋겠어요?" },
-    { id: 87, context: "육아", category: "일상", question: "{babyName}와 숨바꼭질하며 둘이 웃었던 순간이 있어요?" },
+    { id: 87, context: "육아", category: "일상", question: "{babyName}와 숨바꼭질하며 둘이 웃었던 순간이 있어요?",
+      from: 12, pre: "{babyName}와 까꿍 놀이하며 둘이 웃었던 순간이 있어요?" },   // 빌드 328 — 숨바꼭질은 걸을 무렵부터
     { id: 88, context: "부부", category: "위로", question: "오늘 하루 잘 버틴 서로에게, 고마운 점 하나씩 적어볼까요?" },
     { id: 89, context: "육아", category: "사랑", question: "짝꿍이 {babyName}에게 책 읽어주는 목소리를 들으면 어떤 기분이에요?" },
     { id: 90, context: "부부", category: "감사", question: "오늘 '이 사람이라 다행이다' 싶었던 순간은?" },
-    { id: 91, context: "육아", category: "추억", question: "처음 가족 여행 가던 날, 기억에 남는 장면은?" },
+    { id: 91, context: "육아", category: "추억", question: "처음 가족 여행 가던 날, 기억에 남는 장면은?",
+      from: 12, pre: "{babyName}와 첫 가족 여행을 간다면, 어디서 뭘 하고 싶어요?" },   // 빌드 328
     { id: 92, context: "부부", category: "성장", question: "연애 때보다 느려졌지만 더 단단해진 게 있다면?" },
     { id: 93, context: "육아", category: "위로", question: "육아가 뜻대로 안 될 때, 짝꿍의 어떤 말이 힘이 돼요?" },
     { id: 94, context: "부부", category: "사랑", question: "먼저 잠든 짝꿍을 보고 있으면 어떤 마음이 들어요?" },
     { id: 95, context: "육아", category: "미래", question: "우리 가족을 색 하나로 칠한다면 무슨 색일까요?" },
     { id: 96, context: "부부", category: "일상", question: "나중에 {babyName}와 맞춰 입고 싶은 옷이 있어요?" },
-    { id: 97, context: "육아", category: "감동", question: "{babyName}의 첫 신발을 샀을 때, 어떤 마음이었어요?" },
+    { id: 97, context: "육아", category: "감동", question: "{babyName}의 첫 신발을 샀을 때, 어떤 마음이었어요?",
+      from: 12, pre: "{babyName}의 첫 신발은 어떤 걸로 골라 주고 싶어요?" },   // 빌드 328 — 첫 신발은 걸음마 무렵
     { id: 98, context: "부부", category: "추억", question: "연애할 때 처음 같이 본 영화나 드라마는 뭐였어요?" },
     { id: 99, context: "육아", category: "감사", question: "아무 일 없는 하루가 고맙게 느껴졌던 날이 있어요?" },
     { id: 100, context: "부부", category: "사랑", question: "{day}번째 문답이에요. 지금까지 서로에게 가장 하고 싶었던 말은?" }
@@ -255,7 +259,9 @@ window.swapDB = swapDB;
         var sp = sw ? "" : window.diarySpecialOf(day);
         var it = sw ? sw : (sp ? { question: specialText(sp) } : list[(day - 1) % list.length]);
         if (!it) return "";
-        var q = (!sw && !sp && altOn(day, it)) ? it.alt : it.question;     // 빌드 313 — 지나간 일을 앞날처럼 묻지 않는다
+        var q = (!sw && !sp && altOn(day, it)) ? it.alt                 // 빌드 313 — 지나간 일을 앞날처럼 묻지 않는다
+              : (!sw && !sp && preOn(day, it)) ? it.pre                      // 빌드 328 — 아직 안 겪었을 일을 겪은 일처럼 묻지 않는다
+              : it.question;
         var named = rawName() !== "우리 아기";
         return String(q)
             // 이름을 아직 안 정했으면 "아기 이름(우리 아기)을" 이 된다 → 괄호째 뺀다
@@ -280,6 +286,7 @@ window.swapDB = swapDB;
         // 지나간 일로 바꿔 묻는 질문(빌드 313)이 한쪽만 바뀌었으면 같은 질문이 아니다
         var it = questionDB[(day - 1) % n];
         if (it && it.alt && altOn(day, it) !== altOn(day - n, it)) return 0;
+        if (it && it.pre && preOn(day, it) !== preOn(day - n, it)) return 0;
         return day - n;
     };
 
@@ -441,6 +448,19 @@ window.swapDB = swapDB;
         var d = {}; try { d = JSON.parse(localStorage.getItem("day_" + day + "_data")) || {}; } catch (e) {}
         var t = Date.parse(d.date || d.wifeAt || d.husbandAt || "");
         return monthsAt(isNaN(t) ? Date.now() : t) > it.until;
+    }
+    /* ── 아직 안 겪었을 일을 겪은 일처럼 묻지 않기 (빌드 328) ──────────────
+       '첫 신발을 샀을 때 어땠어요?' 를 넉 달 아기 부모에게 물었다. from 개월 전인 쪽은 pre 로 묻는다.
+       잰 날은 altOn 과 같다 (답한 날 · 안 쓴 쪽은 오늘). 생일을 모르면 원래 질문.
+       ⚠️ 이 판 전에 이미 답한 쪽은 그때 질문 그대로 — 답만 남고 질문이 바뀌면 안 된다 */
+    var PRE_SINCE = Date.UTC(2026, 11, 28, 15, 0, 0);      // 2026-12-29 0시 (한국)
+    function preOn(day, it) {
+        if (!it || !it.pre || !(it.from >= 0)) return false;
+        var d = {}; try { d = JSON.parse(localStorage.getItem("day_" + day + "_data")) || {}; } catch (e) {}
+        var t = Date.parse(d.date || d.wifeAt || d.husbandAt || "");
+        if (!isNaN(t) && t < PRE_SINCE) return false;
+        var m = monthsAt(isNaN(t) ? Date.now() : t);
+        return m >= 0 && m < it.from;
     }
     // 같은 날 둘이 겹치면 (예: 첫 생일 = 생후 12개월은 이미 빠짐, 백일과 생후 3개월) 앞의 것
     var RANK = ["첫 번째 생일", "백일", "천일", "오백일", "첫 크리스마스", "첫 어린이날", "첫 설날", "첫 추석", "이백일", "삼백일", "오십일"];
