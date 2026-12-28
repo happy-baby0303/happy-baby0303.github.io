@@ -559,9 +559,31 @@ async function loadAllExternalData() {
             const resFest = await fetch('festivals.json');
             if (resFest.ok) { apiFestivals = await resFest.json(); filterPlaces(); }
             const resPlaces = await fetch('places.json');
-            if (resPlaces.ok) { hotplacesData = await resPlaces.json(); filterPlaces(); }
+            if (resPlaces.ok) { hotplacesData = await resPlaces.json(); filterPlaces(); mergeKtoPlaces(); }
         }
     } catch (e) { console.warn("데이터 로드 실패 - 앱은 정상 작동 중"); }
+}
+
+/* 빌드 324 — 나들이 '공식 자료로 찾은 곳' (tools/build_places.py · 한국관광공사 무장애 여행 정보)
+   ⚠️ 손으로 고른 139곳만으로는 지역을 고르면 갈 곳이 몇 군데 없었다 (대전 4 · 광주 4 · 경상도 전체 6).
+      유모차 대여 · 수유실 · 기저귀 교환대가 적힌 곳 수백 곳을 손으로 고른 곳 뒤에 붙인다.
+      300KB 라서 앱을 열 때 받지 않는다 — 나들이 탭을 처음 열 때 받는다 (outingsmart.js 가 부른다) */
+window.loadMorePlaces = function () {
+    if (window.__ktoState) return;
+    window.__ktoState = 'loading';
+    fetch('places_kto.json').then(r => r.ok ? r.json() : null).then(arr => {
+        window.__ktoPlaces = Array.isArray(arr) ? arr.filter(p => p && p.src === 'kto' && p.title) : [];
+        window.__ktoState = 'ok';
+        mergeKtoPlaces();
+    }).catch(() => { window.__ktoState = null; });   // 인터넷이 없으면 다음에 탭을 열 때 다시
+};
+function mergeKtoPlaces() {
+    const more = window.__ktoPlaces;
+    if (!more || !more.length || !hotplacesData.length) return;          // 손으로 고른 곳(places.json)이 먼저 와야 한다
+    if (hotplacesData.some(p => p && p.src === 'kto')) return;
+    hotplacesData = hotplacesData.concat(more);
+    if (currentRegion !== 'all' && currentSubTab !== 'event') generateSubFilters(currentRegion);
+    filterPlaces();
 }
 
 // 큰 지역 누를 때 세부 지역 필터 재생성
@@ -878,7 +900,8 @@ function filterPlaces() {
         });
 
         let htmlString = ''; 
-        filteredPlaces.forEach((p) => {
+        // 빌드 324 — 이 목록은 outingsmart.js 가 곧 우리 카드(30곳씩 · 더 보기)로 바꿔 끼운다. 공식 자료까지 수백 곳을 다 그리지 않는다
+        filteredPlaces.slice(0, 40).forEach((p) => {
             let realLocation = p.locText || '지역';
             if (p.addr) {
                 const addrParts = p.addr.split(' ');

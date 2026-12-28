@@ -215,9 +215,12 @@
         [/미술관|갤러리|아트센터|아트앤|뮤지엄산|복합문화|문화공간|제조창|공예품/, "pencil", "미술·문화"],
         [/카페|베이커리|커피|제과|디저트|어반리|아스타나|라크드미엘|밀도|어로프|포레스트 아웃팅스/, "cup", "카페"],
         [/백화점|아울렛|스타필드|타임빌라스|앨리웨이|센텀|롯데몰|파미어스|리빙파워|아이파크몰|타임스퀘어|프리미엄|현대|이케아|파라다이스시티/, "bag", "쇼핑몰"],
+        [/워터파크/,                            "wave", "물놀이"],   // 빌드 324 — 공식 자료의 워터파크 · 스파 (키즈·놀이 그림이 미끄럼틀이었다)
         [/키즈|놀이|테마파크|워터파크|피코|챔피언|상상나라|어린이|엑스포대공원|로봇랜드|버드파크/, "slide", "키즈·놀이"],
         [/리조트|호텔|인스파이어|신화월드|켄싱턴/, "moon", "리조트"],
-        [/수목원|식물원|화목원|국가정원|공원|숲|호수|해변|안목|섬|한옥마을|산책/, "leaf", "공원·자연"]
+        [/수목원|식물원|화목원|국가정원|공원|숲|호수|해변|안목|섬|한옥마을|산책/, "leaf", "공원·자연"],
+        [/^고궁$/,                              "leaf", "고궁·유적"],   // 공식 자료 — 궁 · 왕릉 · 읍성
+        [/^명소$/,                              "sun", "명소"]          // 공식 자료 — 갈래가 넓은 곳 (타워 · 다리 · 마을 · 절)
     ];
 
     function catIco(id, px) {
@@ -232,6 +235,8 @@
     }
 
     function catOf(p) {
+        // 공식 자료는 만들 때 이름으로 정한 종류 말(desc)이 먼저 — '화순아쿠아나'(워터파크)가 이름 때문에 아쿠아리움이 되지 않게
+        if (p && p.src === "kto") return matchCat(p.desc || "") || matchCat(p.title || "") || { icon: "sun", name: "나들이" };
         return matchCat(p.title || "") || matchCat(p.desc || "") || { icon: "sun", name: "나들이" };
     }
 
@@ -327,6 +332,14 @@
         var args = "'" + q(p.title) + "','" + q(p.datetime || "운영시간 확인 필요") + "','" +
                    q(p.addr || p.locText || "") + "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" +
                    q(p.query || p.title) + "','',false";
+        var kto = p.src === "kto";
+        // 공식 자료 카드 — 편의는 한 줄(ageNote) 끝에 '관광공사 확인' 을 붙여 보이고, 아래 칩은 무료 · 주차만 (없으면 줄을 안 그린다)
+        if (kto) {
+            tags = (p.tags || []).filter(function (t) { return /무료|주차/.test((t && t.t) || ""); }).map(function (t) {
+                return '<span style="font-size:10.5px; font-weight:800; color:var(--text-sub); background:var(--bg-sub); ' +
+                       'border-radius:7px; padding:4px 8px; white-space:nowrap;">' + esc(t.t) + '</span>';
+            }).join("");
+        }
 
         // 오늘 여는지 — 읽을 수 있으면 운영시간 글과 한 줄로 (늘 여는 곳은 글만)
         var st = openNow(p);
@@ -337,7 +350,7 @@
                   esc(st.text) + '</b>' + (p.datetime ? ' · ' + esc(p.datetime) : '') + '</div>'
             : "";
 
-        return '<div onclick="openFestivalModal(' + args + ')" ' +
+        return '<div onclick="' + (kto ? "window.__ktoOpen='" + q(p.id) + "';" : "") + 'openFestivalModal(' + args + ')" ' +
             'style="display:flex; gap:13px; background:var(--bg-card); border:1px solid var(--border); ' +
             'border-radius:18px; padding:15px 16px; margin-bottom:11px; cursor:pointer;">' +
 
@@ -367,7 +380,9 @@
 
                 (p.ageNote
                     ? '<div style="font-size:12.5px; font-weight:700; color:var(--text-m); margin-top:8px; ' +
-                      'line-height:1.55; word-break:keep-all;">' + esc(p.ageNote) + '</div>'
+                      'line-height:1.55; word-break:keep-all;">' + esc(p.ageNote) +
+                      (kto ? ' <span style="font-size:10.5px; font-weight:800; color:' + GREEN + '; margin-left:4px; white-space:nowrap;">관광공사 확인</span>' : '') +
+                      '</div>'
                     : '') +
 
                 (tags ? '<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;">' + tags + '</div>' : '') +
@@ -375,12 +390,18 @@
         '</div>';
     }
 
+    /* 빌드 324 — 공식 자료까지 붙으면 경기만 해도 백 곳이 넘는다. 30곳씩 그리고 '더 보기' (지역 · 칩 · 검색어가 바뀌면 처음부터) */
+    var PAGE = 30, shown = PAGE, shownKey = "";
+    window.moreOutingPlaces = function () { shown += PAGE; repaintList(); };
+
     function repaintList() {
         if (!isListTab()) return;
         var box = document.getElementById("hotplace-container");
         if (!box) return;
 
         var all = places().filter(passes);
+        var key = [regionNow(), subRegionNow(), keyword(), JSON.stringify(F), places().length].join("|");
+        if (key !== shownKey) { shownKey = key; shown = PAGE; }
 
         // 가까운 순 — 좌표가 없는 곳은 뒤로 보낸다
         if (F.near && myPos) {
@@ -400,7 +421,13 @@
                     '조건에 맞는 곳이 없어요.<br>위 조건을 하나 끄면 더 보여요</div>';
             return;
         }
-        box.innerHTML = all.map(cardHTML).join("") + noteHTML();
+        var rest = all.length - shown;
+        box.innerHTML = all.slice(0, shown).map(cardHTML).join("") +
+            (rest > 0 ? '<div onclick="window.moreOutingPlaces()" style="margin:4px 0 12px; height:48px; display:flex; align-items:center; ' +
+                'justify-content:center; border:1px solid var(--border); border-radius:14px; background:var(--bg-card); ' +
+                'font-size:13.5px; font-weight:800; color:var(--text-m); cursor:pointer;">' + Math.min(rest, PAGE) + '곳 더 보기 ' +
+                '<span style="color:var(--text-sub); font-weight:700; margin-left:4px;">(남은 ' + rest + '곳)</span></div>' : '') +
+            noteHTML(all.some(function (p) { return p.src === "kto"; }));
     }
 
     /* ---------- 확인 부탁 ----------
@@ -408,11 +435,12 @@
        수유실 시트에는 이미 이 말이 있는데 목록에는 없었다.
        헛걸음 한 번이면 이 탭을 다시 안 연다. -------- */
 
-    function noteHTML() {
+    function noteHTML(kto) {
         return '<div style="margin:6px 0 4px; padding:14px 16px; background:var(--bg-sub); ' +
             'border-radius:14px; font-size:11.5px; font-weight:700; color:var(--text-sub); ' +
             'line-height:1.7; word-break:keep-all;">' +
             'ⓘ 운영시간과 휴관일은 바뀔 수 있어요. <b>가시기 전에 한 번 확인해 주세요.</b><br>' +
+            (kto ? "'관광공사 확인' 은 한국관광공사 무장애 여행 정보에 수유실 · 유모차 대여 같은 아기 편의가 적힌 곳이에요.<br>" : "") +
             '수유실이 공사 중이거나 없어졌을 수도 있습니다. ' +
             '다녀오시고 다르면 맨 아래 <b>바뀐 곳 · 틀린 곳 알려 주기</b>로 알려 주세요. 고칠게요.</div>';
     }
@@ -608,6 +636,14 @@
             if (inSub.length) list = inSub;
         }
 
+        /* 빌드 324 — 손으로 고른 곳(후기 · 개월수 한 줄이 있다)을 먼저 권한다.
+              위치를 알면 고른 곳이 25km 안에 있을 때만 — 멀면 가까운 공식 자료 쪽을 권한다 */
+        var cur = list.filter(function (p) { return p.src !== "kto"; });
+        if (cur.length) {
+            var ds = cur.map(distOf).filter(function (d) { return d !== null; });
+            if (!ds.length || Math.min.apply(null, ds) <= 25) list = cur;
+        }
+
         // 비 오면 실내부터, 아니면 자료 순서대로
         list.sort(function (a, b) {
             if (wet) {
@@ -645,6 +681,7 @@
         if (dd !== null) out.push("여기서 " + distText(dd));
 
         if (hasTag(p, "수유")) out.push("수유실이 있어요");
+        else if (hasTag(p, "유모차 대여")) out.push("유모차를 빌릴 수 있어요");
         else if (hasTag(p, "유모차")) out.push("유모차가 편해요");
         return out.slice(0, 3);
     }
@@ -669,6 +706,7 @@
         var args = "'" + q(p.title) + "','" + q(p.datetime || "") + "','" + q(p.addr || p.locText || "") +
                    "','" + q(p.tel || "정보없음") + "','" + q(p.review || "") + "','" + q(p.query || p.title) + "','',false";
 
+        var pre = p.src === "kto" ? "window.__ktoOpen='" + q(p.id) + "';" : "";
         host.innerHTML =
             '<div style="background:var(--bg-card); border:1px solid var(--border); ' +
                 'border-radius:20px; padding:16px 17px; margin-bottom:12px;">' +
@@ -676,7 +714,7 @@
                 '<div style="font-size:10.5px; font-weight:900; color:' + PURPLE + '; letter-spacing:1.4px; margin-bottom:9px;">' +
                     (wx && wx.add === 0 ? "오늘 여기 어때요" : "이번 주말 여기 어때요") + '</div>' +
 
-                '<div onclick="openFestivalModal(' + args + ')" style="display:flex; gap:12px; cursor:pointer;">' +
+                '<div onclick="' + pre + 'openFestivalModal(' + args + ')" style="display:flex; gap:12px; cursor:pointer;">' +
                     '<div style="width:44px; height:44px; border-radius:13px; background:var(--bg-sub); ' +
                         'display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">' +
                         catIco(catOf(p).icon, 27) + '</div>' +
@@ -914,6 +952,9 @@
     function mount() {
         var list = document.getElementById("hotplace-container");
         if (!list || !list.parentNode) return;
+        // 빌드 324 — 나들이 탭이 떠 있으면 공식 자료를 받는다 (탭을 여는 길은 boot 의 switchTab 이 받는다)
+        var tab = document.getElementById("tab-hotplace");
+        if (tab && tab.classList.contains("active") && typeof window.loadMorePlaces === "function") window.loadMorePlaces();
 
         [[WX_ID], [PICK_ID], [ROW_ID]].forEach(function (id) {
             if (!document.getElementById(id[0])) {
@@ -951,9 +992,63 @@
     function ktoNorm(s) { return String(s || "").replace(/[\s·&()\[\]\-]/g, ""); }
 
     function placeOf(title) {
-        var all = places();
+        var all = places(), id = window.__ktoOpen;
+        window.__ktoOpen = null;
+        // 공식 자료는 이름이 같은 곳이 있다 ('어린이도서관') — 누른 카드의 번호로 찾는다
+        if (id) for (var k = 0; k < all.length; k++) if (all[k] && all[k].src === "kto" && all[k].id === id && all[k].title === title) return all[k];
         for (var i = 0; i < all.length; i++) if (all[i] && all[i].title === title && !all[i].isEvent) return all[i];
         return null;
+    }
+
+    /* ---------- 공식 자료 — 자세히 (빌드 324) ----------
+       places_kto/<지역>.json 을 장소 창을 열 때 받는다 (지역 하나 · 한 번 받으면 기억).
+       ⚠️ 공사 소개 글(overview)은 고치지 않는다 — 네 줄만 보이고 '더 보기' 로 편다 (행사 창과 같은 규칙).
+       ⚠️ 칸이 비었다고 '없다' 가 아니다 — 빈 칸은 줄을 안 그린다. */
+    var KTO_MORE = {};
+    function ktoDetail(region, cb) {
+        if (KTO_MORE[region]) return cb(KTO_MORE[region]);
+        fetch("places_kto/" + encodeURIComponent(region) + ".json").then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d) KTO_MORE[region] = d; cb(d); }).catch(function () { cb(null); });
+    }
+    function ktoMoreBox(p, d) {
+        var x = d && d[p.id];
+        if (!x) return null;
+        var lw = 66;
+        // 글자는 그대로 두고 줄만 나눈다 — '10:00~17:30- 점심 휴게시간' · '[뮤지컬]' · '※' 앞 (행사 창 festInfoHTML 과 같은 규칙)
+        var tidy = function (t) {
+            return String(t || "").replace(/(\S)\s*※/g, "$1\n※").replace(/(\S)\[/g, "$1\n[")
+                .replace(/(\S)\s*-\s(?=[가-힣A-Za-z(\[])/g, "$1\n- ");
+        };
+        var row = function (label, text, clampN) {
+            if (!text) return "";
+            text = tidy(text);
+            return '<div style="display:flex; gap:10px; padding:5px 0;">' +
+                '<div style="flex:0 0 ' + lw + 'px; font-size:12px; font-weight:800; color:var(--text-sub); line-height:1.5;">' + label + '</div>' +
+                '<div style="flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--text-m); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;' +
+                    (clampN ? ' display:-webkit-box; -webkit-line-clamp:' + clampN + '; -webkit-box-orient:vertical; overflow:hidden;' : '') + '">' +
+                    esc(text).replace(/\n/g, "<br>") + '</div></div>';
+        };
+        var w = x.w || {}, nursing = w.nursing, etc = w.etc;
+        if (nursing && !/수유/.test(nursing) && /기저귀/.test(nursing)) { etc = etc ? nursing + "\n" + etc : nursing; nursing = ""; }
+        var baby = row("유모차", ktoText(w.stroller)) + row("수유실", ktoText(nursing)) + row("유아용 의자", ktoText(w.chair)) + row("그 밖에", ktoText(etc));
+        var use = row("이용 시간", x.time, 4) + row("쉬는 날", x.rest, 3) + row("요금", x.fee, 4) + row("주차", x.park, 2) + row("체험 연령", x.age, 2);
+        var ov = String(x.ov || ""), long = ov.length > 110;
+        var at = /^(\d{4})-(\d{2})/.exec(x.at || ""), when = at ? at[1] + "년 " + Number(at[2]) + "월에 받은 자료" : "";
+        var box = document.createElement("div");
+        box.id = "kto-box";
+        box.style.cssText = "margin:0 0 12px; padding:13px 16px 12px; border:1px solid var(--border); border-radius:14px; background:var(--bg-card);";
+        box.innerHTML =
+            (baby ? '<div style="font-size:12px; font-weight:900; color:var(--text-m); margin-bottom:6px;">아기 편의 시설</div>' + baby : '') +
+            (use ? '<div style="font-size:12px; font-weight:900; color:var(--text-m); margin:' + (baby ? 12 : 0) + 'px 0 6px;">이용 안내</div>' + use : '') +
+            (ov ? '<div style="font-size:12px; font-weight:900; color:var(--text-m); margin:12px 0 6px;">소개</div>' +
+                '<div style="font-size:13px; font-weight:500; color:var(--text-m); line-height:1.6; word-break:keep-all;' +
+                    (long ? ' display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;' : '') + '">' + esc(ov).replace(/\n/g, "<br>") + '</div>' +
+                (long ? '<button type="button" onclick="var o=this.previousElementSibling; o.style.display=\'block\'; o.style.webkitLineClamp=\'unset\'; this.remove();" ' +
+                    'style="margin-top:4px; padding:4px 0; background:none; border:none; color:' + PURPLE + '; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit;">더 보기</button>' : '') : '') +
+            (x.home && /^https?:\/\//.test(x.home) ? '<div onclick="window.open(\'' + q(x.home) + '\', \'_blank\')" style="margin-top:10px; font-size:12.5px; font-weight:900; color:' + PURPLE + '; cursor:pointer;">누리집 열기 ›</div>' : '') +
+            '<div style="font-size:11px; font-weight:600; color:var(--text-sub); margin-top:8px; line-height:1.55; word-break:keep-all;">' +
+                '출처: 한국관광공사 무장애 여행 정보 · 국문 관광정보' + (when ? ' · ' + when : '') + '</div>';
+        return box;
     }
 
     function ktoBox(p) {
@@ -1019,7 +1114,16 @@
         if (maps && maps.parentNode) { d.style.marginTop = "0"; d.style.marginBottom = "10px"; maps.parentNode.insertBefore(d, maps); }
         else body.appendChild(d);
         // 공식 아기 편의 — '이곳은요' 아래, '바뀌었을 수 있어요' 안내 바로 위
-        var kb = ktoBox(placeOf(String(title || "")));
+        var pl = placeOf(String(title || ""));
+        if (pl && pl.src === "kto") {
+            // 공식 자료로 찾은 곳 — 자세히를 받아서 (창이 그새 닫히거나 다른 곳으로 바뀌었으면 안 붙인다)
+            ktoDetail(pl.region, function (dd) {
+                var kb2 = ktoMoreBox(pl, dd);
+                if (kb2 && d.parentNode && d.isConnected && !d.parentNode.querySelector("#kto-box")) d.parentNode.insertBefore(kb2, d);
+            });
+            return;
+        }
+        var kb = ktoBox(pl);
         if (kb && d.parentNode) d.parentNode.insertBefore(kb, d);
     }
 
@@ -1096,6 +1200,18 @@
 
         var si = document.getElementById("spot-search");
         if (si) si.addEventListener("keyup", function () { setTimeout(repaintList, 30); });
+
+        // 빌드 324 — 나들이 탭을 처음 열 때 공식 자료(places_kto.json)를 받는다
+        var stb = window.switchTab;
+        if (typeof stb === "function" && !stb.__smart2) {
+            var w6 = function (id) {
+                var out = stb.apply(this, arguments);
+                if (id === "hotplace" && typeof window.loadMorePlaces === "function") window.loadMorePlaces();
+                return out;
+            };
+            w6.__smart2 = true;
+            window.switchTab = w6;
+        }
     }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -2,7 +2,9 @@ name: 나들이 장소 모으기 (매일 · 앱은 그대로)
 
 # 무장애 여행 정보로 아기 편의(유모차 대여 · 수유실 · 유아용 의자)가 있는 곳을 매일 조금씩 모은다 (tools/collect_places.py).
 # 하루 호출 한도 때문에 후보 4,900곳을 다 받으려면 일주일쯤 걸린다.
-# 모은 자료는 robot-data 가지(kto_places.json · report.md)에만 쓴다 — 매일 한 커밋으로 덮어쓴다. main 과 앱은 그대로.
+# 모은 자료는 robot-data 가지(kto_places.json · report.md)에 쓴다 — 매일 한 커밋으로 덮어쓴다.
+# 빌드 324 — 그 자료로 앱의 '공식 자료로 찾은 곳'(places_kto.json · places_kto/)을 만들어 main 에 올린다 (바뀌었을 때만 · tools/build_places.py).
+#            만든 결과가 지금보다 30% 넘게 줄면 build_places.py 가 멈춘다 (자료가 깨졌을 수 있다) — 그날은 앱 자료를 안 바꾼다.
 on:
   schedule:
     # 매일 새벽 1시 17분 (한국 시간) — 하루 한도가 막 풀린 뒤. 목요일은 국문 관광정보를 안 쓴다 (밤 11시 행사 로봇 몫)
@@ -27,6 +29,8 @@ jobs:
     timeout-minutes: 50
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0   # 빌드 324 — 앱 자료를 main 에 올리기 전에 그사이 올라온 커밋 위로 다시 얹는다 (얕게 받으면 못 얹는다)
     - uses: actions/setup-python@v5
       with:
         python-version: '3.10'
@@ -56,3 +60,16 @@ jobs:
         git add -A
         git -c user.name="TosilRobot" -c user.email="robot@tosil.com" commit -q -m "🤖 나들이 장소 자료 $(TZ=Asia/Seoul date +%F)"
         git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" robot-data
+    - name: 앱 자료 만들기 (places_kto.json · places_kto/) — 바뀌었으면 main 에 올린다
+      if: ${{ success() && !inputs.dry }}
+      run: |
+        test -f rd/kto_places.json || exit 0
+        python tools/build_places.py rd/kto_places.json places.json places_kto.json places_kto
+        git add places_kto.json places_kto
+        if git diff --staged --quiet; then echo "앱 자료 그대로"; exit 0; fi
+        git -c user.name="TosilRobot" -c user.email="robot@tosil.com" commit -q -m "🤖 나들이 공식 자료 $(TZ=Asia/Seoul date +%F)"
+        for i in 1 2 3; do
+          git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+          sleep 5
+        done
+        exit 1

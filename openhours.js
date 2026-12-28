@@ -78,6 +78,9 @@
 
         // 날마다 다르거나 확인이 필요한 곳은 모른다고 한다
         if (/확인|시즌|계절/.test(s)) return null;
+        // ⚠️ 빌드 324 — '주간 10:00~17:30 · 야간 하절기 4~10월 19:30~21:00' 을 철 시각으로 읽어서
+        //    12월 오전 11시에 '19:00에 열어요' 라고 했다 (낮에 여는 곳). 낮 · 밤이 따로인 곳은 모른다고 한다
+        if (/야간/.test(s)) return null;
 
         var tm = s.match(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/);
         if (!tm) return null;
@@ -91,7 +94,9 @@
         if (/매일|연중무휴/.test(s)) { days = [true, true, true, true, true, true, true]; known = true; }
 
         // '화~일' 처럼 여는 요일 범위
-        var rg = s.match(/([월화수목금토일])\s*~\s*([월화수목금토일])/);
+        // ⚠️ 빌드 324 — '화요일~일요일' 을 '일~일' (화요일의 '일' ~ 일요일) 로 읽어서 일요일만 여는 곳이 됐다 (화요일에 '오늘 쉬어요').
+        //    '요일' 을 떼고 범위를 읽는다
+        var rg = s.replace(/요일/g, "").match(/([월화수목금토일])\s*~\s*([월화수목금토일])/);
         if (rg) {
             days = [false, false, false, false, false, false, false];
             var a = dayIdx(rg[1]), b = dayIdx(rg[2]);
@@ -191,12 +196,25 @@
         // 철마다 닫는 시각 — 이달이 든 철만 본다
         // ⚠️ 겨울에 한 시간 일찍 닫는 곳을 여름 시각으로 읽어서, 12월 16:30 에 '18:00까지 열어요' 라고 했다
         //    '3~10월 09:00~18:00' (철마다 여닫는 시각) · '11~2월은 17:00까지' · '11~2월은 1시간 일찍 닫아요'
-        var full = /(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g, fm;
+        var full = /(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g, fm, segs = [];
         while ((fm = full.exec(s))) {
+            segs.push({ a: +fm[1], b: +fm[2], at: fm.index });
             if (!inMonths(month, +fm[1], +fm[2])) continue;
             open = +fm[3] * 60 + +fm[4];
             close = +fm[5] * 60 + +fm[6];
             if (close <= open) close += 24 * 60;
+        }
+        // ⚠️ 빌드 324 — 철마다 입장 마감이 다른 곳 ('하절기 3~9월 … (입장 마감 17:30) 동절기 10~2월 … (입장 마감 16:30)') 에서
+        //    첫 입장 마감만 읽어서 12월에 '입장은 17:30까지예요' 라고 했다 (그날은 16:30). 이달이 든 철의 글에서만 읽는다
+        if (segs.length >= 2) {
+            var seasonLast = null;
+            for (var sg = 0; sg < segs.length; sg++) {
+                if (!inMonths(month, segs[sg].a, segs[sg].b)) continue;
+                var part = s.slice(segs[sg].at, sg + 1 < segs.length ? segs[sg + 1].at : s.length);
+                var pl = part.match(/(?:입장|매표)\s*마감\s*(\d{1,2}):(\d{2})/);
+                seasonLast = pl ? +pl[1] * 60 + +pl[2] : 0;
+            }
+            if (seasonLast !== null) lastIn = seasonLast;
         }
         var shiftRe = /(\d{1,2})\s*~\s*(\d{1,2})\s*월\s*(?:은|엔|에는)?\s*(?:(\d{1,2}):(\d{2})(?!\s*~)\s*(?:까지)?|(\d+)\s*시간\s*일찍\s*닫)/g, sm;
         while ((sm = shiftRe.exec(s))) {
