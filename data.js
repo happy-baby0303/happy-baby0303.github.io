@@ -13,7 +13,8 @@ const questionDB = [
     { id: 8, context: "부부", category: "사랑", question: "처음 손잡던 날과 지금, 서로의 손이 어떻게 다르게 느껴져요?" },
     { id: 9, context: "육아", category: "일상", question: "정신없는 하루 중에 둘이 잠깐 숨 돌리는 시간은 언제예요?" },
     { id: 10, context: "부부", category: "추억", question: "반지를 나눠 끼던 날, 그때 기분을 한 문장으로 적는다면?" },
-    { id: 11, context: "육아", category: "성장", question: "{babyName}가 걷게 되면 제일 먼저 같이 걷고 싶은 길은 어디예요?" },
+    { id: 11, context: "육아", category: "성장", question: "{babyName}가 걷게 되면 제일 먼저 같이 걷고 싶은 길은 어디예요?",
+      until: 18, alt: "{babyName}와 같이 걸어 본 길 중에 제일 좋았던 곳은 어디예요?" },   // 빌드 313 — 19개월부터는 지난 일로
     { id: 12, context: "부부", category: "위로", question: "피곤해서 날 선 말을 했던 날, 늦었지만 지금 하고 싶은 말은?" },
     { id: 13, context: "육아", category: "감사", question: "아침에 눈 떴을 때 옆에 잠든 가족을 보면 무슨 생각이 들어요?" },
     { id: 14, context: "부부", category: "사랑", question: "연애할 때와 비교해서, 요즘 짝꿍이 더 멋있어 보이는 점은?" },
@@ -55,7 +56,8 @@ const questionDB = [
     { id: 50, context: "부부", category: "위로", question: "짝꿍을 만나기로 한 그때의 나에게, 한마디 해준다면?" },
     { id: 51, context: "육아", category: "일상", question: "밖에 못 나가는 주말, 집에서 제일 재밌게 노는 방법은?" },
     { id: 52, context: "부부", category: "추억", question: "같이 찍은 사진 중에 제일 좋아하는 한 장은?" },
-    { id: 53, context: "육아", category: "미래", question: "{babyName}가 처음 ‘엄마’ ‘아빠’를 부르는 날, 뭐라고 대답해 줄 거예요?" },
+    { id: 53, context: "육아", category: "미래", question: "{babyName}가 처음 ‘엄마’ ‘아빠’를 부르는 날, 뭐라고 대답해 줄 거예요?",
+      until: 18, alt: "{babyName}가 우리를 부르는 소리 중에 제일 좋은 건요?" },   // 빌드 313 — 말이 늦은 아기도 있다 ('소리' 로 묻는다)
     { id: 54, context: "부부", category: "사랑", question: "말 안 해도 서로 같은 생각을 하고 있었던 적 있어요?" },
     { id: 55, context: "육아", category: "감사", question: "{babyName}가 오고 나서 좋게 달라진 내 모습 하나는?" },
     { id: 56, context: "부부", category: "위로", question: "해결책보다 '내 편'이 되어줘서 위로받았던 대화가 있어요?" },
@@ -253,8 +255,9 @@ window.swapDB = swapDB;
         var sp = sw ? "" : window.diarySpecialOf(day);
         var it = sw ? sw : (sp ? { question: specialText(sp) } : list[(day - 1) % list.length]);
         if (!it) return "";
+        var q = (!sw && !sp && altOn(day, it)) ? it.alt : it.question;     // 빌드 313 — 지나간 일을 앞날처럼 묻지 않는다
         var named = rawName() !== "우리 아기";
-        return String(it.question)
+        return String(q)
             // 이름을 아직 안 정했으면 "아기 이름(우리 아기)을" 이 된다 → 괄호째 뺀다
             .replace(/\(\{babyName\}\)/g, named ? "(" + rawName() + ")" : "")
             .replace(/\{babyName\}(이가|이라|가|은|는|을|를|과|와|라|아|야|의)?/g, function (m, j) {
@@ -274,6 +277,9 @@ window.swapDB = swapDB;
         if (window.diaryCustomOf(day) || window.diaryCustomOf(day - n)) return 0;
         // 바꾼 질문도 그렇다
         if (window.diarySwapOf(day) || window.diarySwapOf(day - n)) return 0;
+        // 지나간 일로 바꿔 묻는 질문(빌드 313)이 한쪽만 바뀌었으면 같은 질문이 아니다
+        var it = questionDB[(day - 1) % n];
+        if (it && it.alt && altOn(day, it) !== altOn(day - n, it)) return 0;
         return day - n;
     };
 
@@ -298,15 +304,143 @@ window.swapDB = swapDB;
         "첫 크리스마스": "{babyName}의 첫 크리스마스예요. {babyName}에게 주고 싶은 선물은요? 물건이 아니어도 좋아요",
         "첫 어린이날": "{babyName}의 첫 어린이날이에요. {babyName}가 어떤 어린이로 자랐으면 좋겠어요?"
     };
+    /* 빌드 313 — 달마다 다른 질문. 예전엔 몇 개월이든 '지난 한 달 사이 제일 많이 달라진 건 뭐예요?' 하나였다.
+       그 달 아기의 하루에서 나온 걸 묻는다. ⚠️ 견주지 않는다 — '했어요?' 대신 '요즘 뭐예요?' 로 묻는다
+       (아직 안 한 아기의 부모가 불안해지지 않게). 12개월은 첫 생일 질문이 대신한다.
+       ⚠️ 예전에 '생후 N개월' 이름표로 답한 쪽은 그때 질문 그대로 보여야 한다 — 새 질문은 새 이름표('개월|N')로만 남긴다. */
+    var MONTH_Q = {
+        1: "{babyName}와 보낸 첫 한 달, 제일 길었던 밤은 언제였어요?",
+        2: "요즘 {babyName}가 제일 오래 쳐다보는 건 뭐예요?",
+        3: "{babyName}가 내는 소리 중에 제일 좋아하는 소리는요?",
+        4: "{babyName}를 웃게 하는 우리만의 방법이 있어요?",
+        5: "요즘 {babyName}가 손에 쥐면 안 놓는 건 뭐예요?",
+        6: "{babyName}가 태어난 지 반년이에요. 지난 여섯 달, 서로에게 제일 고마웠던 순간은요?",
+        7: "{babyName}가 뭘 먹을 때 제일 웃긴 표정이 나와요?",
+        8: "{babyName}는 처음 보는 사람 앞에서 어떤 얼굴을 해요?",
+        9: "요즘 {babyName}가 집에서 제일 가고 싶어 하는 곳은 어디예요?",
+        10: "{babyName}가 우리를 따라 하는 것 중에 제일 귀여운 건 뭐예요?",
+        11: "요즘 {babyName}가 손가락으로 제일 많이 가리키는 건 뭐예요?",
+        13: "돌이 지나고 {babyName}가 제일 많이 달라진 건 뭐예요?",
+        14: "{babyName}가 알아듣는 말 중에 제일 신기했던 말은요?",
+        15: "{babyName}가 고집부릴 때, 우리 둘은 어떻게 다르게 달래요?",
+        16: "엄마랑 놀 때와 아빠랑 놀 때, {babyName} 얼굴이 어떻게 달라요?",
+        17: "{babyName}를 재우는 우리 집만의 방법이 있어요?",
+        18: "요즘 {babyName}가 제일 자주 하는 말이나 소리는 뭐예요?",
+        19: "{babyName}가 우리 흉내를 낸 것 중에 제일 웃겼던 건요?",
+        20: "{babyName}가 '내가 할래' 하는 일이 생겼어요?",
+        21: "다른 아이를 만났을 때, {babyName}에게서 처음 본 모습이 있었어요?",
+        22: "{babyName}가 기분 좋을 때 꼭 하는 행동이 있어요?",
+        23: "두 돌을 앞두고, 지난 2년 중에 다시 가 보고 싶은 하루는 언제예요?"
+    };
+    var DAY_MS = 86400000;
+    function kDate(k) { var p = String(k).split("-"); return (+p[1]) + "월 " + (+p[2]) + "일"; }
+    /* 기록이 묻는 질문의 이름표 — 'ms|아이디|날짜|도감 이름' · 'w|말|날짜' */
+    function eventOf(label) {
+        var p = String(label || "").split("|"), day = /^\d{4}-\d{2}-\d{2}$/;
+        if (p[0] === "ms" && p.length >= 4 && day.test(p[2])) return { kind: "ms", id: p[1], date: p[2], title: window.diaryCleanQuestion(p.slice(3).join(" ")) };
+        if (p[0] === "w" && p.length >= 3 && day.test(p[p.length - 1])) return { kind: "w", word: window.diaryCleanQuestion(p.slice(1, -1).join(" ")), date: p[p.length - 1] };
+        return null;
+    }
     function specialText(label) {
+        label = String(label || "");
         if (SPECIAL[label]) return SPECIAL[label];
-        var m = /^생후 (\d+)개월$/.exec(label || "");
+        var m = /^개월\|(\d+)$/.exec(label);
+        if (m) return MONTH_Q[+m[1]] || "";
+        m = /^생후 (\d+)개월$/.exec(label);
         if (m) return +m[1] === 6
             ? "{babyName}가 태어난 지 반년이에요. 지난 여섯 달, 서로에게 제일 고마웠던 순간은요?"
             : "{babyName}가 생후 " + m[1] + "개월이 됐어요. 지난 한 달 사이 제일 많이 달라진 건 뭐예요?";
-        m = /^(\d+)번째 생일$/.exec(label || "");
+        m = /^(\d+)번째 생일$/.exec(label);
         if (m) return "{babyName}의 " + m[1] + "번째 생일이에요. 올해 {babyName}에게 꼭 해 주고 싶은 말은요?";
+        var e = eventOf(label);
+        // ⚠️ '「옹알이 시작」. 그날' — 꺾쇠 바로 뒤 마침표가 떨어져 보였다 (명조 꺾쇠는 폭이 넓다). 쉼표 한 번으로 잇는다
+        if (e && e.kind === "ms" && e.title) return kDate(e.date) + " {babyName}의 「" + e.title + "」, 그날 무슨 생각이 들었어요?";
+        if (e && e.kind === "w" && e.word) return "{babyName}가 새로 한 말 「" + e.word + "」, 처음 들었을 때 어땠어요?";
         return "";
+    }
+    /* 쪽 이름표를 사람이 읽는 이름으로 — 홈 카드 · 문답 화면의 금빛 꼬리, 배냇함 연대기 (qacore spTag · diary.js tagOf) */
+    window.diarySpecialName = function (label) {
+        var s = String(label || ""), m = /^개월\|(\d+)$/.exec(s);
+        if (m) return "생후 " + m[1] + "개월";
+        var e = eventOf(s);
+        if (e) return e.kind === "ms" ? "처음 해낸 날" : "새로 한 말";
+        return s;
+    };
+
+    /* ── 기록이 묻는 질문 (빌드 313) ──────────────────────────────────
+       도감에 새로 찍힌 첫 순간 · 첫 단어 사전에 새로 담은 말 (요 7일 안). 가까운 것부터, 같은 일은 한 번만 (이름표가 쪽에 남는다).
+       ⚠️ 옛날 날짜로 뒤늦게 찍은 도감(석 달 전 뒤집기)은 묻지 않는다 — 한꺼번에 채우면 질문이 쏟아진다.
+       ⚠️ 도감 목록(MILESTONE_DATA)은 앱 본체(script.js)에만 있다. 문답 화면(diary.html)에선 본체가 오늘 적어 둔 목록을 쓴다
+          (안 그러면 홈 카드와 문답 화면이 같은 새 쪽에 다른 질문을 보인다). */
+    var EV_KEY = "tosil_qa_events", EV_DAYS = 7;
+    function msList() {
+        var l = null;
+        try { if (typeof MILESTONE_DATA !== "undefined" && MILESTONE_DATA) l = MILESTONE_DATA; } catch (e) {}
+        return l || window.MILESTONE_DATA || [];
+    }
+    function dayKeyOf(v) {
+        if (v == null || v === "") return "";
+        var t = String(v).trim(), m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+        if (m) return m[1] + "-" + pad2(+m[2]) + "-" + pad2(+m[3]);
+        var n = Number(t);
+        if (n > 946684800000) { var d = new Date(n); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+        return "";
+    }
+    function recentEvents() {
+        var now = new Date(), today = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+        var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        var fresh = function (k) { var p = k.split("-"), t = new Date(+p[0], +p[1] - 1, +p[2]).getTime(); return t <= t0 && t0 - t <= EV_DAYS * DAY_MS; };
+        var list = msList(), out = [];
+        if (list.length) {
+            var ms = [], alt = {};
+            try { ms = JSON.parse(localStorage.getItem("tosil_milestones")) || []; } catch (e) {}
+            try { alt = JSON.parse(localStorage.getItem("tosil_milestone_dates")) || {}; } catch (e) {}
+            (Array.isArray(ms) ? ms : []).forEach(function (a) {
+                var id = typeof a === "string" ? a : (a && a.id);
+                if (!id) return;
+                var k = dayKeyOf(a && a.date) || dayKeyOf(alt && alt[id]);
+                if (!k || !fresh(k)) return;
+                var m = list.filter(function (x) { return x.id === id; })[0];
+                if (!m || !m.title || m.title === "백일" || m.title === "첫돌") return;   // 그날 질문(백일 · 첫 생일)이 따로 있다
+                out.push({ k: k, label: "ms|" + id + "|" + k + "|" + String(m.title).replace(/\|/g, " ") });
+            });
+            try {
+                var keep = JSON.stringify({ day: today, ms: out.slice() });
+                if (localStorage.getItem(EV_KEY) !== keep) localStorage.setItem(EV_KEY, keep);
+            } catch (e) {}
+        } else {
+            var c = null; try { c = JSON.parse(localStorage.getItem(EV_KEY) || "null"); } catch (e) {}
+            if (c && c.day === today && Array.isArray(c.ms)) c.ms.forEach(function (x) { if (x && x.k && x.label) out.push(x); });
+        }
+        var ws = []; try { ws = JSON.parse(localStorage.getItem("tosil_first_words")) || []; } catch (e) {}
+        (Array.isArray(ws) ? ws : []).forEach(function (w) {
+            var k = dayKeyOf(w && w.date);
+            if (!k || !fresh(k)) return;
+            var word = window.diaryCleanQuestion(w.word).replace(/\|/g, " ").trim().slice(0, 20);
+            if (word) out.push({ k: k, label: "w|" + word + "|" + k });
+        });
+        out.sort(function (a, b) { return a.k < b.k ? 1 : a.k > b.k ? -1 : 0; });
+        return out.map(function (x) { return x.label; });
+    }
+
+    /* ── 지나간 일을 앞날처럼 묻지 않기 (빌드 313) ──────────────────────
+       '걷게 되면 …' 을 두 돌에 물었다. until 개월을 넘은 쪽은 alt 로 묻는다.
+       ⚠️ 그 쪽에 답한 날로 잰다 — 다섯 달에 답한 쪽을 두 돌에 다시 열어도 그때 질문 그대로 보인다. 안 쓴 쪽은 오늘. */
+    function monthsAt(t) {
+        var b = localStorage.getItem("tosil_startDate");
+        var p = String(b || "").split("-");
+        if (p.length < 3) return -1;
+        var d = new Date(t);
+        if (isNaN(d.getTime())) return -1;
+        var m = (d.getFullYear() - +p[0]) * 12 + (d.getMonth() + 1 - +p[1]);
+        if (d.getDate() < +p[2]) m--;
+        return m;
+    }
+    function altOn(day, it) {
+        if (!it || !it.alt || !(it.until >= 0)) return false;
+        var d = {}; try { d = JSON.parse(localStorage.getItem("day_" + day + "_data")) || {}; } catch (e) {}
+        var t = Date.parse(d.date || d.wifeAt || d.husbandAt || "");
+        return monthsAt(isNaN(t) ? Date.now() : t) > it.until;
     }
     // 같은 날 둘이 겹치면 (예: 첫 생일 = 생후 12개월은 이미 빠짐, 백일과 생후 3개월) 앞의 것
     var RANK = ["첫 번째 생일", "백일", "천일", "오백일", "첫 크리스마스", "첫 어린이날", "첫 설날", "첫 추석", "이백일", "삼백일", "오십일"];
@@ -321,8 +455,27 @@ window.swapDB = swapDB;
             var labels = (window.anniversariesOn(key) || []).map(function (a) { return a && a.label; })
                 .filter(function (l) { return !!specialText(l); });
             labels.sort(function (a, b) { return rank(a) - rank(b); });
-            return labels[0] || "";
+            var top = labels[0] || "";
+            var mm = /^생후 (\d+)개월$/.exec(top);
+            if (mm && MONTH_Q[+mm[1]]) top = "개월|" + (+mm[1]);     // 빌드 313 — 달마다 다른 질문 (새 이름표)
+            return top;
         } catch (e) { return ""; }
+    };
+    /* 새 쪽에 들어갈 수 있는 질문 — 그날의 날짜 질문, 그다음 요 며칠 사이 기록이 묻는 질문 (가까운 것부터) */
+    var candMemo = null;
+    window.diarySpecialCands = function () {
+        if (candMemo) return candMemo.slice();
+        var out = [];
+        try {
+            var st = localStorage.getItem("tosil_stage");
+            if (!st || st === "born") {
+                var top = window.diarySpecialToday();
+                if (top) out.push(top);
+                out = out.concat(recentEvents());
+            }
+        } catch (e) {}
+        candMemo = out; setTimeout(function () { candMemo = null; }, 0);
+        return out.slice();
     };
     var memo = null;
     function pages() {      // 아직 아무도 답하지 않은 첫 쪽 + 이미 쓴 특별한 날 이름들 (이번 차례 동안만 기억)
@@ -347,10 +500,12 @@ window.swapDB = swapDB;
         if (d.sq) return "";                                   // 바꾼 질문이 들어간 쪽
         if (d.sp) return specialText(d.sp) ? d.sp : "";
         if (d.husbandAns || d.wifeAns) return "";
-        var sp = window.diarySpecialToday();
-        if (!sp) return "";
         var pg = pages();
-        // ⚠️ 백일 질문에 답하고 나면 그다음 새 쪽도 '새 쪽' 이라 또 백일 질문이 됐다. 그날 이름은 한 번만.
-        return day === pg.fresh && !pg.used[sp] ? sp : "";
+        if (day !== pg.fresh) return "";
+        // ⚠️ 백일 질문에 답하고 나면 그다음 새 쪽도 '새 쪽' 이라 또 백일 질문이 됐다. 같은 이름표는 한 번만 —
+        //    그날 질문을 쓴 뒤의 새 쪽엔 요 며칠 사이 기록이 묻는 질문이 온다 (빌드 313)
+        var c = window.diarySpecialCands();
+        for (var i = 0; i < c.length; i++) if (!pg.used[c[i]]) return c[i];
+        return "";
     };
 })();

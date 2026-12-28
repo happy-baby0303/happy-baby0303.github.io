@@ -646,7 +646,7 @@
         if (d.cq) return Object.assign(base, { why: 'custom', by: d.cqBy || '' });
         if (d.sq) return Object.assign(base, { why: 'done' });
         var sp = (typeof window.diarySpecialOf === 'function') ? window.diarySpecialOf(day) : '';
-        if (sp) return Object.assign(base, { why: 'special', label: sp });
+        if (sp) return Object.assign(base, { why: 'special', label: spName(sp) });
         if (!swapPool().length) return Object.assign(base, { why: 'nopool' });
         if (c < SWAP_PRICE) return Object.assign(base, { why: 'short' });
         return Object.assign(base, { ok: true, why: '' });
@@ -817,10 +817,12 @@
     function nth(n) { return Number(n) === 1 ? '첫 번째' : n + '번째'; }
     /* 특별한 날의 질문이면 ' · 백일', 엄마나 아빠가 고른 질문이면 ' · 엄마의 질문' 같은 금빛 꼬리
        (홈 카드 · 문답 화면 · 책 쪽이 같이 쓴다) */
+    /* '개월|9' · 'ms|…' 같은 이름표를 '생후 9개월' · '처음 해낸 날' 로 (data.js · 빌드 313) */
+    function spName(l) { return (l && typeof window.diarySpecialName === 'function') ? window.diarySpecialName(l) : l; }
     function spTag(day) {
         var c = (typeof window.diaryCustomOf === 'function') ? window.diaryCustomOf(day) : null;
         var l = c ? (c.by ? word(c.by + 'Ans') + '의 질문' : '고른 질문')
-                  : ((typeof window.diarySpecialOf === 'function') ? window.diarySpecialOf(day) : '');
+                  : spName((typeof window.diarySpecialOf === 'function') ? window.diarySpecialOf(day) : '');
         return l ? ' · <span style="color:' + T.GOLD + '; font-weight:800;">' + esc(l) + '</span>' : '';
     }
 

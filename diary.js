@@ -58,7 +58,7 @@
         var cq = (typeof window.diaryCustomOf === "function") ? window.diaryCustomOf(day) : null;
         if (cq) return blank ? "" : (cq.by === "husband" ? "아빠의 질문" : cq.by === "wife" ? "엄마의 질문" : "고른 질문");
         var sp = (typeof window.diarySpecialOf === "function") ? window.diarySpecialOf(day) : "";
-        if (sp) return blank ? "" : sp;
+        if (sp) return blank ? "" : ((typeof window.diarySpecialName === "function") ? window.diarySpecialName(sp) : sp);   // '개월|9' → '생후 9개월' (빌드 313)
         return fallback;
     }
 
