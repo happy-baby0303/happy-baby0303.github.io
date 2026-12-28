@@ -338,11 +338,14 @@
         if (!localStorage.getItem("family_sync_code")) return false;
         return typeof window.sendKakaoInvite === "function";
     }
+    /* 빌드 311: 보라 글씨 한 줄이라 눈에 안 띄었다. 짝꿍이 없을 때만 카카오 노란 단추로 보인다.
+       자리는 늘 같은 높이로 잡아 둔다 (짝꿍이 있거나 모르면 빈 자리 · 위 단추가 움직이지 않는다) */
     function inviteLine() {
-        if (!canInvite()) return '<div aria-hidden="true" style="padding:15px; font-size:13px; font-weight:700; visibility:hidden;">·</div>';
+        var box = 'margin-top:8px; text-align:center; padding:13px; border-radius:16px; font-size:14.5px; line-height:20px; font-weight:800; visibility:hidden;';
+        if (!canInvite()) return '<div aria-hidden="true" style="' + box + '">·</div>';
         var who = ({ mom: "아빠", dad: "엄마" })[localStorage.getItem("user_role")] || "짝꿍";
-        return '<div id="ff-invite" onclick="window.firstFillInvite()" style="text-align:center; padding:15px; font-size:13px; ' +
-            'font-weight:800; color:#6A61CE; cursor:pointer; visibility:hidden;">' + who + '도 같이 보게 초대하기</div>';
+        return '<div id="ff-invite" onclick="window.firstFillInvite()" style="' + box + ' background:#FEE500; color:#3B322C; cursor:pointer;">' +
+            who + '도 같이 보게 초대하기</div>';
     }
     window.firstFillInvite = function () {
         if (typeof window.sendKakaoInvite === "function") window.sendKakaoInvite("master");

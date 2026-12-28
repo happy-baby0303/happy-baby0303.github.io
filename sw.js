@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v310';
+const CACHE = 'baenaet-v311';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -228,6 +228,7 @@ const ASSETS = [
     './carelog.js',         /* 가족 장부 — 두 폰이 같은 숫자를 낸다 */
     './recap.js',           /* 50일 · 백일 · 돌 한 장 */
     './joinhello.js',       /* 초대로 들어오면 초대한 사람에게 '들어왔어요' */
+    './partnercard.js',     /* 짝꿍이 없는 집 홈의 첫 할 일 — 초대하기 · 들어왔어요 */
     './nightcard.js',       /* 밤사이 — 아침에 어젯밤 한 장 */
     './shared/topping.js',
     './shared/foodfamily.js',   /* 이름이 달라도 같은 재료 (달걀 = 계란) — 토핑 기록 · 이유식이 같이 쓴다 */

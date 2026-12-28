@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="310">
+    <meta name="baenaet-build" content="311">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4116,7 +4116,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261226-3"></script>
+<script src="script.js?v=20261228-1"></script>
     <script src="./statweek.js?v=2"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=4"></script>
@@ -4170,10 +4170,10 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./data.js?v=5"></script>
 <script src="./notes.js?v=4"></script>
 <script src="./sealed.js?v=7"></script>
-<script src="./firstfill.js?v=9"></script>
+<script src="./firstfill.js?v=10"></script>
 <!-- 우리의 문답 — 저장 · 알림 · 코인을 문답 화면과 같이 쓴다 (홈에서 바로 쓰기) -->
 <script src="./qacore.js?v=11"></script>
-<script src="./diary.js?v=11"></script>
+<script src="./diary.js?v=12"></script>
 <script src="./photobook.js?v=9"></script>
 <script src="./premium.js?v=6"></script>
     <!-- 🎁 출시 기념 무료 개방 (구글 결제 붙이기 전까지) -->
@@ -4215,6 +4215,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./carelog.js?v=1"></script>
 <script src="./recap.js?v=4"></script>
 <script src="./joinhello.js?v=1"></script>
+<script src="./partnercard.js?v=1"></script>
 <!-- 밤사이 — 아침에 홈 위쪽에 어젯밤 한 장 (기록마다 누가 남겼는지도 붙인다) -->
 <script src="./nightcard.js?v=2"></script>
 <script src="./remind.js?v=4"></script>
@@ -4228,7 +4229,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./memories.js"></script>    
 <script src="./firstwords.js?v=9"></script>
 <script src="./babytab.js"></script> 
-<script src="./homelayout.js?v=5"></script>
+<script src="./homelayout.js?v=6"></script>
 <script src="./settingscards.js?v=8"></script>
 <script src="./emoji.js"></script>
 <script src="./feverguard.js?v=3"></script> 
@@ -4406,7 +4407,8 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     </div>
 </div>
 
-<!-- 💌 1회성 남편 강제 소환 바텀시트 (온보딩 직후 딱 1번만 등장) -->
+<!-- 짝꿍 초대 창 — 문답 창의 '아빠 초대하기' · ?go=invite 에서 연다
+     (기록 세 번 뒤 뜨던 일은 빌드 311부터 홈 '짝꿍과 같이' 카드가 맡는다 · partnercard.js) -->
 <div id="invite-bottom-sheet" style="display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(0,0,0,0.6); z-index: 99999; justify-content: center; align-items: flex-end; backdrop-filter: blur(2px);">
     <div style="background: #FFFFFF; width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 32px 24px 40px; box-sizing: border-box; animation: slideUp 0.4s cubic-bezier(0.1, 1, 0.2, 1); text-align: center; position: relative;">
         
@@ -4414,7 +4416,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <span id="invite-baby-name">우리 아기</span> 기록,<br>둘이 같이 볼까요?
         </h2>
         <p style="font-size: 14px; font-weight: 600; color: #8A7F76; margin: 0 0 26px 0; line-height: 1.7; word-break: keep-all;">
-            짝꿍을 초대하면 폰이 달라도 수유 · 잠 · 기저귀가 바로 같이 보여요.<br>한 사람이 남기면 다른 사람 폰에도 떠요.
+            짝꿍을 초대하면 폰이 달라도 맘마 · 잠 · 기저귀가 바로 같이 보여요.<br>문답은 둘 다 답해야 열려요.
         </p>
         
         <div style="display: flex; flex-direction: column; gap: 12px;">

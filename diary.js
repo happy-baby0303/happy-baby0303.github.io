@@ -328,6 +328,8 @@
         if (s.kind === "open") { btn = "💌 서로의 답 보기"; note = you + "가 답해서 서로의 답이 열렸어요"; }
         else if (s.kind === "wait") { btn = you + "의 답을 기다려요"; solid = false; }
         else btn = d[yk] ? you + "는 벌써 답했어요 · 내 답 쓰기" : "내 답 쓰기";
+        // ⚠️ 짝꿍이 가족방에 없으면 답을 써도 영영 안 열린다 — 그걸 말해 준다 (초대는 홈 '짝꿍과 같이' 카드 · 문답 창)
+        if (!note && A.partnerState && A.partnerState() === "no") note = you + "가 들어오면 서로의 답이 열려요";
 
         var bk = A.bookNow();
         /* ⚠️ 처음엔 '첫 쪽을 기다려요' 라고만 적혀서, 책이 있는 줄 모르는 사람은 무슨 쪽인지 몰랐다.
@@ -456,12 +458,17 @@
             el.style.display = "";
             if (el.innerHTML !== html) el.innerHTML = html;
             qaPull();
+            // 짝꿍이 가족방에 있나 — 한 번 물어서 없으면 카드에 한 줄 (qacore 가 10분 기억한다)
+            if (!qaPartnerAsked && Q().checkPartner) {
+                qaPartnerAsked = true;
+                Q().checkPartner().then(function (p) { if (p === "no") qaMount(); }, function () {});
+            }
         } catch (e) { console.warn("[문답 홈 카드]", e); }
     }
     window.refreshQaCard = qaMount;
 
     /* 짝꿍 답은 짝꿍 폰에서 서버로만 올라간다. 홈에서는 지금 카드의 그 날 한 칸만 물어본다 (5분에 한 번) */
-    var qaAsked = {};
+    var qaAsked = {}, qaPartnerAsked = false;
     function qaPull() {
         var A = Q(), s = qaState();
         if (!s || s.kind === "norole") return;

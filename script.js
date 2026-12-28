@@ -8319,11 +8319,14 @@ window.openFamilyInvite = async function (role = 'master', label = '') {
         inviteUntil: Date.now() + m * 60 * 1000
     }, { merge: true });
 
+    // 홈 '짝꿍과 같이' 카드(partnercard.js)가 '언제까지 열려 있어요' 를 말한다
+    const told = (m) => { if (typeof window.partnerInviteUntil === 'function') window.partnerInviteUntil(Date.now() + m * 60 * 1000); };
     try {
         await open(minutes);
+        told(minutes);
     } catch (e) {
         // 서버 규칙이 긴 창을 막으면 예전처럼 30분으로라도 연다 (초대가 아예 안 열리는 것보다 낫다)
-        if (minutes > 30) { try { await open(30); return; } catch (e2) { e = e2; } }
+        if (minutes > 30) { try { await open(30); told(30); return; } catch (e2) { e = e2; } }
         console.warn('초대창 열기 실패', e);
     }
 };
@@ -8367,6 +8370,8 @@ window.sendKakaoInvite = function(role = 'master', label) {
     
     const syncCode = localStorage.getItem('family_sync_code');
     if (!syncCode) return alert("가족 코드가 아직 없어요. 로그인한 뒤 다시 해 주세요.");
+    // 짝꿍 초대장을 보낸 때와 그때 가족방에 있던 사람 — 홈 카드가 '보냈어요 · 들어왔어요' 를 가려낸다
+    if (role === 'master' && typeof window.partnerInviteSent === 'function') window.partnerInviteSent();
 
     // 아기 이름을 같이 싣는다 — 받은 사람의 시작 화면이 로그인 전에도 '꿈이 기록에 초대받았어요' 라고 말한다
     const inviteName = String(localStorage.getItem('tosil_babyName') || '').trim().slice(0, 20);
@@ -8374,10 +8379,13 @@ window.sendKakaoInvite = function(role = 'master', label) {
         + (role === 'viewer' ? '&h=1' : '');   // 할머니 · 시터 링크 — 도우미 자리로 들어간다 (짝꿍 자리와 따로)
     const callBaby = (typeof window.babyCall === 'function') ? window.babyCall('') : (localStorage.getItem('tosil_babyName') || '우리 아기');
     const familyKind = label === '할머니' || label === '할아버지' || label === '가족';
-    const titleText = role === 'master' ? `${callBaby} 기록, 같이 봐요`
+    /* ⚠️ 짝꿍 초대장은 '기록, 같이 봐요' 뿐이었다. 다른 기록 앱을 쓰는 사람에겐 눌러 볼 까닭이 없다.
+          내가 먼저 답한 문답이 있으면 그 질문을 싣는다 — 짝꿍이 답해야 내 답도 열린다 (partnercard.js) */
+    const copy = (role === 'master' && typeof window.partnerInviteCopy === 'function') ? window.partnerInviteCopy() : null;
+    const titleText = role === 'master' ? (copy ? copy.title : `${callBaby} 기록, 같이 봐요`)
         : (familyKind ? `${label === '가족' ? '' : label + ', '}${callBaby} 기록 같이 봐요` : `${callBaby} 돌봄을 부탁드려요`);
     const descText = role === 'master'
-        ? `수유 · 잠 · 기저귀를 한 사람이 남기면 다른 사람 폰에도 바로 떠요. 눌러서 들어와 주세요.`
+        ? (copy ? copy.desc : `수유 · 잠 · 기저귀를 한 사람이 남기면 다른 사람 폰에도 바로 떠요. 눌러서 들어와 주세요.`)
         : (familyKind ? `맘마 먹고 자는 게 바로바로 보여요. 돌봐 주실 땐 버튼 하나로 남길 수 있어요. (10분 안에 눌러 주세요)`
                       : `맘마 · 기저귀 · 잠을 버튼 하나로 남길 수 있어요. 눌러서 들어와 주세요. (10분 안에)`);
     
@@ -8420,6 +8428,8 @@ window.familyHasPartner = async function () {
 
 // 🌟 스마트 초대 방아쇠 (트래커 3번 이상 썼을 때만 조용히 등장)
 window.checkAndShowInviteNudge = async function() {
+    // 빌드 311: 짝꿍이 없는 집은 홈 '짝꿍과 같이' 카드(partnercard.js)가 첫 할 일로 맡는다. 기록 세 번 뒤 화면을 덮는 창은 그만 띄운다
+    if (window.__partnerCardOn) return;
     if (localStorage.getItem('tosil_has_seen_invite')) return;
     if (localStorage.getItem('tosil_role_locked') === 'viewer' || localStorage.getItem('user_role') === 'senior') return;   // 도우미는 짝꿍을 초대하지 않는다
     

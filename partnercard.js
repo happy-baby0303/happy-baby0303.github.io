@@ -1,0 +1,316 @@
+/* ============================================================
+   배냇함 — 짝꿍과 같이 (partnercard.js)
+
+   배냇함이 큰 육아 앱들과 다른 건 '둘이 쓰는 앱' 이라는 것 하나다.
+     엄마가 남긴 기록이 아빠 폰에 바로 뜨고, 문답은 둘 다 답해야 열린다.
+   그런데 짝꿍 초대는 기록을 세 번 남긴 뒤 한 번 뜨는 창(checkAndShowInviteNudge),
+   첫 담기 끝의 작은 한 줄, 설정 깊숙한 단추뿐이었다. 짝꿍이 없으면 문답은 영영 안 열린다.
+
+   그래서 짝꿍이 없는 집의 홈에 '첫 할 일' 로 둔다 (기록 단추 바로 아래 · homelayout.js).
+     invite   짝꿍이 아직 없다                  → 카카오톡으로 초대하기 · 혼자 쓸게요
+     sent     초대장을 보냈고 아직 열려 있다      → 언제까지 열려 있는지 · 다시 보내기
+     expired  초대장이 닫혔는데 아직 안 들어왔다  → 다시 보내기 (보내면 하루 더 열린다)
+     joined   보낸 뒤 짝꿍이 들어왔다 (하루 동안) → 문답 열기
+     welcome  초대받아 들어온 폰 (사흘 동안) · 짝꿍이 먼저 답한 질문이 있다 → 내 답 쓰기
+
+   초대장 글(partnerInviteCopy) — 내가 먼저 답한 질문이 있으면 그 질문을 싣는다.
+     "엄마가 문답에 먼저 답했어요 · 「…」 아빠 답을 쓰면 서로의 답이 열려요"
+     받는 사람이 눌러 볼 까닭이 생긴다. 들어오면 welcome 카드가 그 질문으로 데려간다.
+
+   ⚠️ 짝꿍이 있는지 모르면(인터넷 · 로그인 전) 아무것도 안 띄운다. 이미 같이 쓰는 집에 초대하라고 하면 안 된다.
+   ⚠️ '들어왔어요' 는 보낼 때 가족방에 없던 사람이 생겼을 때만 (같은 엄마가 폰을 하나 더 쓰는 걸 짝꿍으로 보면 안 된다).
+   ⚠️ '혼자 쓸게요' 를 누르면 다시 안 띄운다 — 설정 '가족' 의 '아빠 초대하기' · 문답 창에서 언제든 초대할 수 있다.
+   ⚠️ 할머니 · 시터 선생님 폰, 엄마 · 아빠를 아직 안 고른 폰에는 없다.
+
+   index.html 에서 joinhello.js 다음에 로드하세요 (script.js 의 sendKakaoInvite · openFamilyInvite 가 여기 함수를 부른다).
+   ============================================================ */
+(function () {
+    'use strict';
+    if (window.__partnerCardOn) return;
+    window.__partnerCardOn = true;
+
+    var ID = "home-partner-card";
+    var K = {
+        mark: "tosil_partner_card",            // solo: 혼자 쓸게요 · done: 들어온 걸 봤다
+        sent: "tosil_invite_sent_at",          // 짝꿍 초대장을 보낸 때 (sendKakaoInvite)
+        until: "tosil_invite_until",           // 그 초대장이 닫히는 때 (openFamilyInvite)
+        base: "tosil_invite_base",             // 보낼 때 가족방에 있던 다른 보호자들
+        seen: "tosil_partner_joined_seen",     // 들어온 걸 처음 본 때 — 하루 동안 '들어왔어요'
+        welcome: "tosil_partner_welcome"       // 초대받은 폰 — 먼저 답한 질문에 답했으면 done
+    };
+    var DAY = 86400000;
+    var INK = "#4A413C", KAKAO = "#FEE500";
+
+    function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+    function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function toast(m) { try { if (typeof window.showToast === "function") window.showToast(m); } catch (e) {} }
+    function code() { return get("family_sync_code") || ""; }
+    function helper() { return get("tosil_role_locked") === "viewer" || get("user_role") === "senior"; }
+    function role() { var r = get("user_role"); return (r === "mom" || r === "dad") ? r : ""; }
+    function me() { return role() === "mom" ? "엄마" : (role() === "dad" ? "아빠" : ""); }
+    function you() { return role() === "mom" ? "아빠" : (role() === "dad" ? "엄마" : "짝꿍"); }
+    function myUid() { return (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : ""; }
+    function baby() {
+        try { if (typeof window.babyCall === "function") return window.babyCall(""); } catch (e) {}
+        return get("tosil_babyName") || "우리 아기";
+    }
+
+    /* ---------- 가족방에 누가 있나 (보호자만 · 1분 기억) ---------- */
+    var fam = null;
+    function readFamily(force) {
+        var c = code(), uid = myUid();
+        if (!c || !uid || !window.db || typeof window.getDoc !== "function" || typeof window.doc !== "function") return Promise.resolve(null);
+        if (!force && fam && fam.code === c && Date.now() - fam.at < 60000) return Promise.resolve(fam);
+        return window.getDoc(window.doc(window.db, "families", c)).then(function (snap) {
+            var m = snap && snap.exists() ? (snap.data() || {}).members : null;
+            var ids = !m ? [] : (Array.isArray(m) ? m.slice() : Object.keys(m).filter(function (u) { return m[u] !== "viewer"; }));
+            fam = { code: c, me: uid, at: Date.now(), others: ids.filter(function (u) { return u !== uid; }) };
+            return fam;
+        }).catch(function () { return null; });
+    }
+
+    /* ---------- 문답 — 내가 먼저 답했고 짝꿍은 아직인 질문 ---------- */
+    function QA() { return window.QA || null; }
+    function myAloneDay() {
+        var A = QA(); if (!A || !A.myKey()) return 0;
+        var mk = A.myKey(), yk = A.otherKey(mk), st = A.scan();
+        for (var i = 0; i < st.alone.length; i++) { var d = A.read(st.alone[i]); if (d[mk] && !d[yk]) return st.alone[i]; }
+        return 0;
+    }
+    function qaDay() {   // 문답을 열 날 — 짝꿍을 기다리는 내 답이 있으면 그날, 없으면 내가 안 쓴 첫 질문
+        var A = QA(); if (!A) return 1;
+        return myAloneDay() || A.scan().firstMine || 1;
+    }
+    function question(day) {
+        var A = QA(); if (!A) return "";
+        try { return String(A.question(day) || "").trim(); } catch (e) { return ""; }
+    }
+
+    /* ---------- 지금 어떤 카드인가 ---------- */
+    function welcomeState(joinedAt) {
+        if (get(K.welcome) === "done" || Date.now() - joinedAt > 3 * DAY) return null;
+        var A = QA(); if (!A || !A.myKey()) return null;
+        var st = A.scan();
+        if (st.done.length) { set(K.welcome, "done"); return null; }   // 서로의 답이 한 번 열렸다 — 이 카드는 할 일을 다 했다
+        var mk = A.myKey(), yk = A.otherKey(mk), day = st.firstMine, d = A.read(day);
+        return (d[yk] && !d[mk]) ? { kind: "welcome", day: day, q: question(day) } : null;
+    }
+    function state(f) {
+        if (helper() || !role() || !code() || !get("tosil_babyName")) return null;
+        var joinedAt = Number(get("tosil_joined_at") || 0);
+        if (joinedAt) return welcomeState(joinedAt);           // 초대받아 들어온 폰은 초대하지 않는다
+        if (!f) return null;                                    // 모르면 안 띄운다
+        var now = Date.now(), mark = get(K.mark), sent = Number(get(K.sent) || 0);
+        if (f.others.length) {
+            if (mark === "done") return null;
+            if (!sent) { set(K.mark, "done"); return null; }      // 처음부터 같이 쓰는 집 — 더 볼 일이 없다 (가족방을 다시 안 읽는다)
+            var base = null; try { base = JSON.parse(get(K.base) || "null"); } catch (e) {}
+            var fresh = Array.isArray(base) ? f.others.some(function (u) { return base.indexOf(u) < 0; }) : true;
+            if (!fresh) {
+                // 보낼 때부터 있던 사람뿐 — 초대장이 닫힐 때까지 새 사람이 없으면 끝
+                if (now > (Number(get(K.until) || 0) || (sent + DAY))) set(K.mark, "done");
+                return null;
+            }
+            var seen = Number(get(K.seen) || 0);
+            if (!seen) { seen = now; set(K.seen, seen); }
+            if (now - seen < DAY) return { kind: "joined" };
+            set(K.mark, "done");
+            return null;
+        }
+        if (mark === "solo") return null;
+        if (sent) {
+            var until = Number(get(K.until) || 0) || (sent + DAY);
+            return { kind: until > now ? "sent" : "expired", until: until };
+        }
+        return { kind: "invite" };
+    }
+
+    /* ---------- 그리기 ---------- */
+    function whenText(t) {
+        var d = new Date(t), n = new Date(), tm = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+        var day = d.toDateString() === n.toDateString() ? "오늘"
+                : d.toDateString() === tm.toDateString() ? "내일" : (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+        var h = d.getHours(), m = d.getMinutes();
+        return day + " " + (h < 12 ? "오전 " : "오후 ") + (h % 12 || 12) + "시" + (m ? " " + m + "분" : "");
+    }
+    function icon(id) {
+        return '<span class="pc-ico"><svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#' + id + '"/></svg></span>';
+    }
+    function btn(label, act, kind) {
+        return '<div class="pc-btn ' + kind + '" onclick="' + act + '">' + label + '</div>';
+    }
+    function cardHTML(s) {
+        var Y = you(), M = me(), title, sub, acts;
+        var who = role() === "dad" ? "bn-mom" : "bn-dad";
+        if (s.kind === "invite") {
+            title = Y + "도 같이 쓰게 초대해요";
+            sub = M + "가 남긴 맘마 · 잠 기록이 " + Y + " 폰에도 바로 떠요. 문답은 둘 다 답해야 열려요.";
+            acts = btn("카카오톡으로 초대하기", "window.__partnerInvite()", "kakao") + btn("혼자 쓸게요", "window.__partnerSolo()", "text");
+        } else if (s.kind === "sent") {
+            title = Y + "에게 초대장을 보냈어요";
+            sub = Y + "가 링크를 누르면 바로 같이 써요. " + whenText(s.until) + "까지 열려 있어요.";
+            acts = btn("초대장 다시 보내기", "window.__partnerInvite()", "line");
+        } else if (s.kind === "expired") {
+            title = "초대장이 닫혔어요";
+            sub = Y + "가 아직 못 들어왔어요. 다시 보내면 하루 더 열려요.";
+            acts = btn("카카오톡으로 다시 보내기", "window.__partnerInvite()", "kakao") + btn("혼자 쓸게요", "window.__partnerSolo()", "text");
+        } else if (s.kind === "joined") {
+            who = "bn-qa";
+            var waiting = myAloneDay();
+            title = Y + "가 들어왔어요";
+            sub = "이제 기록이 두 폰에 같이 떠요. " + (waiting ? M + "가 먼저 답한 질문이 " + Y + "를 기다려요." : "문답은 둘 다 답하면 열려요.");
+            acts = btn("문답 열기", "window.__partnerQa(" + qaDay() + ", 'joined')", "ink") + btn("닫기", "window.__partnerDone()", "text");
+        } else {   // welcome
+            who = "bn-qa";
+            title = Y + "가 먼저 답한 질문이 있어요";
+            sub = (s.q ? "「" + s.q + "」 " : "") + "내 답을 쓰면 서로의 답이 열려요.";
+            acts = btn("내 답 쓰기", "window.__partnerQa(" + s.day + ", 'welcome')", "ink");
+        }
+        return '<div class="pc-row">' + icon(who) +
+                '<div class="pc-txt"><div class="pc-title">' + esc(title) + '</div><div class="pc-sub">' + esc(sub) + '</div></div></div>' +
+            '<div class="pc-acts">' + acts + '</div>';
+    }
+    function css() {
+        if (document.getElementById("partner-card-css")) return;
+        var s = document.createElement("style");
+        s.id = "partner-card-css";
+        s.textContent =
+            '#' + ID + '{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:16px 16px 14px;margin-bottom:16px;box-sizing:border-box;}' +
+            '#' + ID + ' .pc-row{display:flex;gap:12px;align-items:flex-start;}' +
+            '#' + ID + ' .pc-ico{width:40px;height:40px;border-radius:13px;flex-shrink:0;background:rgba(127,119,221,0.10);display:flex;align-items:center;justify-content:center;}' +
+            '#' + ID + ' .pc-txt{flex:1;min-width:0;}' +
+            '#' + ID + ' .pc-title{font-size:15.5px;font-weight:900;color:var(--text-m);letter-spacing:-0.3px;word-break:keep-all;line-height:1.4;}' +
+            '#' + ID + ' .pc-sub{font-size:13px;font-weight:600;color:var(--text-sub);margin-top:4px;line-height:1.6;word-break:keep-all;}' +
+            '#' + ID + ' .pc-acts{display:flex;align-items:center;gap:8px;margin-top:13px;}' +
+            '#' + ID + ' .pc-btn{cursor:pointer;text-align:center;font-weight:800;-webkit-tap-highlight-color:transparent;}' +
+            '#' + ID + ' .pc-btn.kakao,#' + ID + ' .pc-btn.ink,#' + ID + ' .pc-btn.line{flex:1;padding:13px 10px;border-radius:14px;font-size:14.5px;}' +
+            '#' + ID + ' .pc-btn.kakao{background:' + KAKAO + ';color:#3B322C;}' +
+            '#' + ID + ' .pc-btn.ink{background:' + INK + ';color:#FFFDF9;}' +
+            '#' + ID + ' .pc-btn.line{border:1px solid var(--border);color:var(--text-m);background:transparent;}' +
+            '#' + ID + ' .pc-btn.text{flex-shrink:0;padding:13px 6px 13px 10px;font-size:13px;color:var(--text-sub);}' +
+            'body.dark-mode #' + ID + ' .pc-btn.ink{background:#FBF8F3;color:#1E2024;}';
+        document.head.appendChild(s);
+    }
+
+    function place(el) {
+        var host = document.getElementById("tab-home");
+        if (!host) return false;
+        var now = document.getElementById("now-status-card");
+        while (now && now.parentNode && now.parentNode !== host) now = now.parentNode;
+        if (now && now.parentNode === host) host.insertBefore(el, now.nextSibling); else host.appendChild(el);
+        if (typeof window.relayoutHome === "function") setTimeout(window.relayoutHome, 30);
+        return true;
+    }
+    var last = null;
+    function paint(s) {
+        last = s;
+        var el = document.getElementById(ID);
+        if (!s) { if (el) el.remove(); return; }
+        css();
+        if (!el) {
+            el = document.createElement("div");
+            el.id = ID;
+            el.className = "hide-on-senior";
+            if (!place(el)) return;
+        }
+        var html = cardHTML(s);
+        if (el.innerHTML !== html) el.innerHTML = html;
+    }
+
+    var pulled = {};
+    function mount(force) {
+        try {
+            if (helper() || !role() || !code()) { paint(null); return; }
+            var joinedAt = Number(get("tosil_joined_at") || 0);
+            if (joinedAt) {
+                paint(state(null));
+                // 초대받아 들어온 폰엔 짝꿍 답이 아직 없다 — 그날 한 칸만 받아 본다
+                var A = QA();
+                if (A && A.myKey() && get(K.welcome) !== "done" && Date.now() - joinedAt <= 3 * DAY) {
+                    var day = A.scan().firstMine;
+                    if (!pulled[day] || Date.now() - pulled[day] > 5 * 60000) {
+                        pulled[day] = Date.now();
+                        A.pull(day).then(function (changed) { if (changed) paint(state(null)); }, function () {});
+                    }
+                }
+                return;
+            }
+            var mark = get(K.mark);
+            if (mark === "done" || mark === "solo") { paint(null); return; }   // 끝났거나 혼자 쓴다고 했다 — 가족방을 읽지 않는다
+            readFamily(!!force).then(function (f) { paint(state(f)); });
+        } catch (e) { console.warn("[짝꿍 카드]", e); }
+    }
+    window.refreshPartnerCard = mount;
+
+    /* ---------- 누르기 ---------- */
+    window.__partnerInvite = function () {
+        if (typeof window.sendKakaoInvite === "function") window.sendKakaoInvite("master");
+        setTimeout(function () { mount(); }, 600);
+    };
+    window.__partnerSolo = function () {
+        set(K.mark, "solo");
+        paint(null);
+        toast("설정 '가족'에서 언제든 초대할 수 있어요");
+    };
+    window.__partnerDone = function () { set(K.mark, "done"); paint(null); };
+    window.__partnerQa = function (day, from) {
+        if (from === "joined") set(K.mark, "done");
+        if (typeof window.openQaSheet === "function") window.openQaSheet(Number(day) || 1);
+        else location.href = "diary.html";
+        setTimeout(function () { mount(); }, 400);
+    };
+
+    /* ---------- script.js 의 초대장이 부른다 ---------- */
+    /* 짝꿍 초대장을 보냈다 — 그때 가족방에 있던 사람을 적어 둔다 (나중에 '새로 들어온 사람' 을 가려낸다) */
+    window.partnerInviteSent = function () {
+        if (helper()) return;
+        set(K.sent, Date.now());
+        del(K.seen);
+        del(K.mark);       // 혼자 쓴다고 했거나 끝났던 집이 다시 초대장을 보냈다 — 카드가 다시 상황을 알려 준다
+        readFamily(true).then(function (f) { if (f) set(K.base, JSON.stringify(f.others)); else del(K.base); paint(state(f)); });
+    };
+    /* 초대장이 닫히는 때 (openFamilyInvite 가 서버에 연 시간) */
+    window.partnerInviteUntil = function (t) { if (t > Date.now()) set(K.until, t); };
+    /* 초대장 글 — 내가 먼저 답한 질문이 있으면 그 질문으로 */
+    window.partnerInviteCopy = function () {
+        var M = me(), Y = you(), b = baby(), day = myAloneDay(), q = day ? question(day) : "";
+        if (q && M) {
+            if (q.length > 60) q = q.slice(0, 58) + "…";
+            return { title: M + "가 문답에 먼저 답했어요",
+                     desc: "「" + q + "」 " + Y + " 답을 쓰면 서로의 답이 열려요. " + b + " 기록도 같이 봐요." };
+        }
+        return { title: b + " 기록, " + (M ? Y + "도 " : "") + "같이 봐요",
+                 desc: "맘마 · 잠 · 기저귀를 " + (M ? M + "가" : "한 사람이") + " 남기면 " + (M ? Y + " 폰" : "다른 사람 폰") + "에도 바로 떠요. 둘 다 답해야 열리는 문답도 있어요." };
+    };
+
+    /* ---------- 언제 다시 보나 ---------- */
+    var timer = null;
+    function tick() {
+        clearTimeout(timer);
+        // 초대장이 열려 있는 동안엔 들어왔는지 가끔 본다 (화면이 켜져 있을 때만 · 90초에 한 번)
+        timer = setTimeout(function () {
+            if (!document.hidden && last && last.kind === "sent") mount(true);
+            tick();
+        }, 90000);
+    }
+    function boot() {
+        [3500, 8000, 15000, 30000].forEach(function (t) { setTimeout(function () { if (!document.getElementById(ID) || t === 3500) mount(); }, t); });
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) mount(true); });
+        tick();
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+
+    window.partnerCardDebug = function () {
+        return readFamily(true).then(function (f) {
+            console.log("가족방:", f, "· 지금 카드:", state(f), "· 표시:", get(K.mark), "· 보낸 때:", get(K.sent), "· 닫히는 때:", get(K.until));
+            return state(f);
+        });
+    };
+    window.__partnerTest = { state: state, cardHTML: cardHTML, whenText: whenText, paint: paint, K: K };
+})();
