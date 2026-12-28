@@ -12286,9 +12286,8 @@ window.openAdminDashboard = function() {
         document.body.appendChild(dashboard);
     }
 
-    const posts = JSON.parse(localStorage.getItem('tosil_community_posts')) || [];
-    const comments = JSON.parse(localStorage.getItem('tosil_community_comments')) || [];
-    
+    /* 빌드 320 — 맨 위 두 칸은 '총 누적 게시글 · 댓글' 이었다. 열지도 않은 맘수다를 이 폰에서만 센 숫자라 늘 0이었다.
+       가입한 사람 · 최근 7일에 쓴 집으로 바꾼다 (opsstats.js 가 서버에서 받아 채운다) */
     dashboard.innerHTML = `
         <div style="background:#18181B; border-radius:24px 24px 0 0; padding:30px 20px 40px 20px; height:85vh; display:flex; flex-direction:column; transform:translateY(100%); transition:transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); border-top:1px solid rgba(255,255,255,0.1);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
@@ -12300,19 +12299,27 @@ window.openAdminDashboard = function() {
             </div>
 
             <div style="display:flex; gap:10px; margin-bottom:24px;">
-                <div style="flex:1; background:rgba(255,255,255,0.1); border-radius:16px; padding:16px; text-align:center;">
-                    <div style="font-size:12px; color:#B5A99E; margin-bottom:6px; font-weight:800;">총 누적 게시글</div>
-                    <div style="font-size:20px; font-weight:900; color:#FFF;">${posts.length}건</div>
+                <div onclick="window.openOpsStats && window.openOpsStats()" style="flex:1; background:rgba(255,255,255,0.1); border-radius:16px; padding:16px; text-align:center; cursor:pointer;">
+                    <div style="font-size:12px; color:#B5A99E; margin-bottom:6px; font-weight:800;">가입한 사람</div>
+                    <div id="adm-t-people" style="font-size:20px; font-weight:900; color:#FFF;">…</div>
                 </div>
-                <div style="flex:1; background:rgba(255,255,255,0.1); border-radius:16px; padding:16px; text-align:center;">
-                    <div style="font-size:12px; color:#B5A99E; margin-bottom:6px; font-weight:800;">총 누적 댓글</div>
-                    <div style="font-size:20px; font-weight:900; color:#7F77DD;">${comments.length}건</div>
+                <div onclick="window.openOpsStats && window.openOpsStats()" style="flex:1; background:rgba(255,255,255,0.1); border-radius:16px; padding:16px; text-align:center; cursor:pointer;">
+                    <div style="font-size:12px; color:#B5A99E; margin-bottom:6px; font-weight:800;">최근 7일에 쓴 집</div>
+                    <div id="adm-t-homes" style="font-size:20px; font-weight:900; color:#7F77DD;">…</div>
                 </div>
             </div>
 
             <div style="font-size:14px; font-weight:800; color:#B5A99E; margin-bottom:12px;">운영 모듈 제어</div>
             
             <div style="display:flex; flex-direction:column; gap:12px; overflow-y:auto; padding-bottom:20px;">
+                <!-- 숫자 보기 (opsstats.js · 빌드 320) -->
+                <button onclick="window.openOpsStats && window.openOpsStats()" style="background:#27272A; border:1px solid #3F3F46; padding:18px; border-radius:16px; display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer; transition:0.2s;">
+                    <div style="font-size:24px;">📈</div>
+                    <div>
+                        <div style="font-size:15px; font-weight:900; color:#FFF; margin-bottom:4px;">숫자 보기</div>
+                        <div style="font-size:12px; font-weight:600; color:#B5A99E;">가입부터 짝꿍 · 문답 · 일주일 뒤까지, 어디서 빠지는지 봅니다.</div>
+                    </div>
+                </button>
                 <!-- 의견함 (feedback.js) -->
                 <button onclick="window.openFeedbackInbox && window.openFeedbackInbox()" style="background:#27272A; border:1px solid #3F3F46; padding:18px; border-radius:16px; display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer; transition:0.2s;">
                     <div style="font-size:24px;">📮</div>
@@ -12345,6 +12352,7 @@ window.openAdminDashboard = function() {
 
     dashboard.style.display = 'flex';
     setTimeout(() => { dashboard.style.opacity = '1'; dashboard.firstElementChild.style.transform = 'translateY(0)'; }, 10);
+    if (typeof window.opsStatsTiles === 'function') window.opsStatsTiles();
 };
 
 window.closeAdminDashboard = function() {

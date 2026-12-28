@@ -1565,6 +1565,124 @@ exports.replyFeedback = onCall(SEOUL, async (request) => {
   }
 });
 
+/* ==================================================================
+ * 📈 숫자 보기 — 관리자만 (빌드 320)
+ * ------------------------------------------------------------------
+ * 다운로드가 왜 안 느는지, 들어온 사람이 어디서 빠지는지 감으로만 짐작하고 있었다.
+ * 관리자 화면(설정 → 앱 버전 다섯 번) '숫자 보기' 가 부른다.
+ *   사람  카카오로 로그인한 계정. 같은 카카오 계정이 웹 · 앱으로 두 번 잡히면 한 사람으로 센다
+ *         '마지막으로 연 때' = 로그인을 마지막으로 새로 받은 때 (앱을 열어 두면 한 시간마다 새로 받는다)
+ *         예전 익명 계정은 세지 않는다
+ *   집    가족방. 짝꿍 집으로 옮겨 가고 남은 빈 방은 뺀다
+ *         (그 방을 지금 쓰는 사람이 없고 · 혼자고 · 기록도 문답도 없는 방)
+ *   돌려주는 건 숫자뿐이다. 이름 · 아기 이름 · 글 · 가족 코드는 돌려주지 않는다.
+ *   우리 집(관리자가 들어 있는 방)과 그 방 사람들, 심사용 계정은 뺀다.
+ * ================================================================== */
+exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, async (request) => {
+  const uid = request.auth && request.auth.uid;
+  const db = admin.firestore();
+  const admins = await adminUids(db);
+  if (!uid || !admins.includes(uid)) return { ok: false, error: "admin" };
+  try {
+    const now = Date.now(), DAY = 86400000, WEEK = 7 * DAY;
+    const idsOf = (m) => (Array.isArray(m) ? m : Object.keys(m || {}));
+    const roleOf = (m, k) => (Array.isArray(m) ? "master" : String((m || {})[k] || ""));
+
+    // 1. 우리 집 — 관리자 · 심사용 계정이 들어 있는 방과 그 방 사람들
+    const famSnap = await db.collection("families").get();
+    const skipUid = new Set([...admins, REVIEW_UID]);
+    const ours = new Set();
+    famSnap.docs.forEach((d) => { if (idsOf((d.data() || {}).members).some((x) => skipUid.has(x))) ours.add(d.id); });
+    famSnap.docs.forEach((d) => { if (ours.has(d.id)) idsOf((d.data() || {}).members).forEach((x) => skipUid.add(x)); });
+
+    // 2. 사람
+    const accounts = [];
+    let pageToken;
+    do {
+      const r = await admin.auth().listUsers(1000, pageToken);
+      r.users.forEach((u) => {
+        let kid = "";
+        if (String(u.uid).startsWith("kakao:")) kid = String(u.uid).slice(6);
+        else {
+          const p = (u.providerData || []).find((x) => x && x.providerId === "oidc.kakao");
+          if (p) kid = String(p.uid);
+        }
+        if (!kid) return;
+        const meta = u.metadata || {};
+        const born = Date.parse(meta.creationTime || "") || 0;
+        const seen = Math.max(born, Date.parse(meta.lastSignInTime || "") || 0, Date.parse(meta.lastRefreshTime || "") || 0);
+        accounts.push({ uid: String(u.uid), kid, born, seen });
+      });
+      pageToken = r.pageToken;
+    } while (pageToken);
+    const skipKid = new Set(accounts.filter((a) => skipUid.has(a.uid)).map((a) => a.kid));
+    skipKid.add("review");
+    const people = new Map();
+    accounts.forEach((a) => {
+      if (skipKid.has(a.kid)) return;
+      const p = people.get(a.kid);
+      if (!p) people.set(a.kid, { born: a.born, seen: a.seen });
+      else { p.born = Math.min(p.born, a.born); p.seen = Math.max(p.seen, a.seen); }
+    });
+    const ppl = [...people.values()];
+    const weeks = [0, 0, 0, 0, 0, 0, 0, 0];         // [이번 7일, 그 전 7일, …] 새로 가입한 사람
+    ppl.forEach((p) => { const w = Math.floor((now - p.born) / WEEK); if (w >= 0 && w < 8) weeks[w]++; });
+    const old = ppl.filter((p) => p.born && p.born <= now - WEEK);
+    const person = {
+      total: ppl.length, weeks,
+      active7: ppl.filter((p) => p.seen >= now - WEEK).length,
+      d7Base: old.length, d7Kept: old.filter((p) => p.seen >= p.born + WEEK).length,
+    };
+
+    // 3. 집 — 이 방을 지금 쓰는지는 users 문서의 family_code(그 사람이 지금 쓰는 방)로 본다
+    const famOf = new Map();
+    (await db.collection("users").select("firebase_uid", "family_code").get()).docs.forEach((d) => {
+      const v = d.data() || {};
+      if (v.firebase_uid && v.family_code) famOf.set(String(v.firebase_uid), String(v.family_code));
+    });
+    const rooms = famSnap.docs.filter((d) => !ours.has(d.id));
+    const one = async (d) => {
+      const code = d.id, m = (d.data() || {}).members || {}, ids = idsOf(m);
+      const parents = ids.filter((k) => roleOf(m, k) === "master").length;
+      const helper = ids.some((k) => roleOf(m, k) === "viewer");
+      let recs = 0, recent = false, pages = 0, pagesWeek = 0;
+      try {
+        const t = await db.collection("tracker_" + code).doc("status").get();
+        const a = t.exists ? (t.data() || {}).records : null;
+        if (Array.isArray(a)) {
+          recs = a.length;
+          recent = a.some((r) => r && Number(r.timestamp) >= now - WEEK && Number(r.timestamp) <= now + DAY);
+        }
+      } catch (e) { /* 기록 없이 센다 */ }
+      try {
+        const q = await db.collection("diary_" + code).select("husbandAns", "wifeAns", "husbandAt", "wifeAt").get();
+        q.docs.forEach((x) => {
+          const v = x.data() || {};
+          const at = Math.max(Date.parse(v.husbandAt || "") || 0, Date.parse(v.wifeAt || "") || 0);
+          if (at >= now - WEEK) recent = true;
+          if (v.husbandAns && v.wifeAns) { pages++; if (at >= now - WEEK) pagesWeek++; }
+        });
+      } catch (e) { /* 문답 없이 센다 */ }
+      const live = ids.some((k) => famOf.get(k) === code) || parents >= 2 || recs > 0 || pages > 0;
+      return { live, recs: recs > 0, partner: parents >= 2, helper, qa: pages > 0, recent, pages, pagesWeek };
+    };
+    const res = [];
+    for (let i = 0; i < rooms.length; i += 20) res.push(...(await Promise.all(rooms.slice(i, i + 20).map(one))));
+    const live = res.filter((x) => x.live);
+    const cnt = (f) => live.filter(f).length;
+    const home = {
+      rooms: rooms.length, live: live.length,
+      recs: cnt((x) => x.recs), partner: cnt((x) => x.partner), qa: cnt((x) => x.qa),
+      recent: cnt((x) => x.recent), helper: cnt((x) => x.helper),
+      pages: live.reduce((s, x) => s + x.pages, 0), pagesWeek: live.reduce((s, x) => s + x.pagesWeek, 0),
+    };
+    return { ok: true, at: now, person, home };
+  } catch (e) {
+    logger.error("[숫자 보기] 실패", e);
+    return { ok: false, error: "server" };
+  }
+});
+
 /* 시험할 때만 꺼내 쓴다 (배포할 때는 이 줄이 아무 일도 안 한다) */
 if (process.env.BAENAET_TEST) {
   exports.__test = { pushNick, kTime, hm, softHm, careWords, sleepyWords, bedWords, careTargets, pushMessage, dayKeyOf, sleptSince };
