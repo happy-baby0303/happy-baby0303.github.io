@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="321">
+    <meta name="baenaet-build" content="322">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4237,9 +4237,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
     <script src="./nextstep.js?v=2"></script>
     <script src="./pushcheck.js?v=11"></script>
     <script src="./feedback.js?v=8"></script>
-    <script src="./opsstats.js?v=2"></script>   <!-- 빌드 320 — 관리자 화면 '숫자 보기' -->
+    <script src="./opsstats.js?v=3"></script>   <!-- 빌드 320 — 관리자 화면 '숫자 보기' -->
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
-    <script src="./inapp.js?v=3"></script>
+    <script src="./inapp.js?v=4"></script>
+    <!-- 빌드 322 — 안드로이드 브라우저로 쓰는 폰: 플레이스토어 앱으로 받아 두기 (아이폰은 iospush.js) -->
+    <script src="./keepapp.js?v=1"></script>
 <script src="./memories.js"></script>    
 <script src="./firstwords.js?v=9"></script>
 <script src="./babytab.js"></script> 
@@ -4255,11 +4257,11 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./sosplus.js?v=2"></script>
 <!-- 🍎 아이폰은 홈 화면에 담아둔 앱에만 알림을 준다.
      그 안내를 띄운다. 안드로이드·PC 에서는 아무 일도 안 한다. -->
-<script src="./iospush.js?v=3"></script>
+<script src="./iospush.js?v=4"></script>
 <!-- 💩 기저귀 시트 — 옛 이름을 진짜 기록 시트로 보내준다 -->
 <script src="./diapersheet.js?v=1"></script>
 <!-- ← 안드로이드 뒤로가기 — 덮은 화면을 닫는다. 앱이 꺼지지 않게 -->
-<script src="./backbutton.js?v=16"></script>
+<script src="./backbutton.js?v=17"></script>
 <script src="./tour.js?v=2"></script>   <!-- 로그인 없이 둘러보기 (시작 화면의 '먼저 둘러볼게요') -->
 <!-- 🔄 새 판이 올라오면 한 번 새로 고침 — 플레이 앱은 나가도 꺼지지 않아 옛 판이 며칠씩 떠 있었다 -->
 <script src="./freshen.js?v=1"></script>

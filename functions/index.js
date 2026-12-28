@@ -1575,6 +1575,8 @@ exports.replyFeedback = onCall(SEOUL, async (request) => {
  *         예전 익명 계정은 세지 않는다
  *   집    가족방. 짝꿍 집으로 옮겨 가고 남은 빈 방은 뺀다
  *         (그 방을 지금 쓰는 사람이 없고 · 혼자고 · 기록도 문답도 없는 방)
+ *   짝꿍을 초대한 집 (빌드 322) — 짝꿍 초대 창을 연 적이 있는 방 (카톡 초대장을 보냈거나 가족 코드를 꺼내 봤다).
+ *         가족방에 남는 inviteRole 로 센다 (초대가 닫혀도 지우지 않는다). 짝꿍이 이미 들어온 방도 초대한 걸로 센다
  *   돌려주는 건 숫자뿐이다. 이름 · 아기 이름 · 글 · 가족 코드는 돌려주지 않는다.
  *   우리 집(관리자가 들어 있는 방)과 그 방 사람들, 심사용 계정은 뺀다.
  * ================================================================== */
@@ -1664,7 +1666,8 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
         });
       } catch (e) { /* 문답 없이 센다 */ }
       const live = ids.some((k) => famOf.get(k) === code) || parents >= 2 || recs > 0 || pages > 0;
-      return { live, recs: recs > 0, partner: parents >= 2, helper, qa: pages > 0, recent, pages, pagesWeek };
+      const invited = (d.data() || {}).inviteRole === "master" || parents >= 2;
+      return { live, recs: recs > 0, invited, partner: parents >= 2, helper, qa: pages > 0, recent, pages, pagesWeek };
     };
     const res = [];
     for (let i = 0; i < rooms.length; i += 20) res.push(...(await Promise.all(rooms.slice(i, i + 20).map(one))));
@@ -1672,7 +1675,7 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
     const cnt = (f) => live.filter(f).length;
     const home = {
       rooms: rooms.length, live: live.length,
-      recs: cnt((x) => x.recs), partner: cnt((x) => x.partner), qa: cnt((x) => x.qa),
+      recs: cnt((x) => x.recs), invited: cnt((x) => x.invited), partner: cnt((x) => x.partner), qa: cnt((x) => x.qa),
       recent: cnt((x) => x.recent), helper: cnt((x) => x.helper),
       pages: live.reduce((s, x) => s + x.pages, 0), pagesWeek: live.reduce((s, x) => s + x.pagesWeek, 0),
     };

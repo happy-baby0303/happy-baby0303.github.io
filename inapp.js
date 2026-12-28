@@ -6,7 +6,8 @@
    다시 로그인해야 한다. 홈 화면에 앱처럼 깔 수도 없다.
    그래서 시작 화면에서 한 번, 바깥 브라우저로 여는 길을 보여 준다. 막지는 않는다.
 
-   ⚠️ 카카오톡 안은 건드리지 않는다. 카카오 로그인이 잘 되고, 가족 초대 링크가 카톡으로 온다.
+   ⚠️ 카카오톡 안은 여기서 다루지 않는다. index.html 맨 위 스크립트가 바로 바깥 브라우저(크롬 · 사파리)로 넘긴다
+      (초대장 주소 그대로). 넘김이 안 된 안드로이드 폰은 keepapp.js 가 앱을 권한다.
    ⚠️ 플레이 앱(껍데기)도 건드리지 않는다.
 
    index.html 에서 feedback.js 다음에 로드하세요.
@@ -41,7 +42,9 @@
     // 바깥에서 열 주소. 초대 링크로 들어왔으면 초대 코드를 다시 붙인다 (여기 저장한 건 바깥 브라우저가 모른다)
     function target() {
         var code = get('pending_invite_code'), name = get('pending_invite_name'), helper = get('pending_invite_helper') === '1';
-        var q = code ? '?code=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '') + (helper ? '&h=1' : '') : '';
+        var qa = get('pending_invite_qa');     // 빌드 322 — 초대장에 실린 질문 (빠뜨려서 바깥 브라우저에선 그 질문이 안 열렸다)
+        var q = code ? '?code=' + encodeURIComponent(code) + (name ? '&n=' + encodeURIComponent(name) : '') + (helper ? '&h=1' : '') +
+                       (/^\d{1,4}$/.test(qa) ? '&qa=' + qa : '') : '';
         return { host: location.host, path: '/' + q, url: 'https://' + location.host + '/' + q };
     }
 

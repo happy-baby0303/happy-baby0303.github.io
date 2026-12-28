@@ -111,6 +111,7 @@
         { id: "fb-sheet",               close: null },          // 의견 보내기 (수유실 '정보가 달라요' 도 여기로 연다)
         { id: "fb-inbox",               close: null },          // 의견함
         { id: "inapp-sheet",            close: null },          // 인스타 앱 안에서 열렸어요
+        { id: "keepapp-sheet",          close: null },          // 배냇함을 앱으로 받아 두세요 (안드로이드 브라우저 · keepapp.js)
         { id: "post-action-sheet",      close: null },
         { id: "comment-action-sheet",   close: null },
         { id: "admin-secret-dashboard", close: null },

@@ -156,9 +156,13 @@
             body:
                 "아이폰은 홈 화면에 추가한 앱에만 알림이 와요.<br>" +
                 "사파리에서 열면 알림이 울리지 않아요.",
+            /* ⚠️ 빌드 322 — iOS 26 사파리(기본 배치)는 공유 버튼이 주소창 옆 ⋯ 안에 숨어 있다.
+                  홈 화면 아이콘으로 처음 열면 사파리와 저장 공간이 따로라 시작 화면이 뜬다 — 말이 없어서
+                  기록이 다 날아간 줄 알았다. 카카오로 다시 시작하면 familyhome.js 가 원래 가족방으로 데려온다. */
             steps: [
                 "홈 화면에 배냇함이 있으면 <b>그 아이콘</b>으로 열어 주세요",
-                "없으면 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>",
+                "없으면 아래 <b>공유 버튼</b>(안 보이면 <b>⋯</b> → <b>공유</b>) → <b>홈&nbsp;화면에&nbsp;추가</b>",
+                "아이콘으로 처음 열면 <b>카카오로 시작하기</b>를 한 번 더 눌러 주세요. 지금 가족방으로 바로 들어와요",
                 "그다음 뜨는 <b>알림 켜기</b>를 눌러 주세요"
             ],
             cta: null
@@ -300,7 +304,7 @@
 
     "#iospush-sheet .iospush-steps{margin:18px 0 0;padding:16px 18px 16px 40px;" +
       "background:#fff;border-radius:16px;text-align:left;" +
-      "font-size:14px;line-height:1.9;color:#4A423A}" +
+      "font-size:14px;line-height:1.9;color:#4A423A;word-break:keep-all}" +
     "#iospush-sheet .iospush-steps li{padding-left:2px}" +
     "#iospush-sheet .iospush-steps b{color:" + PURPLE + ";font-weight:700}" +
 
@@ -327,7 +331,12 @@
           시작 · 역할 · 첫 담기 · 둘러보기 · 기록 창 같은 화면이 떠 있으면 닫힐 때까지 기다린다 (3분까지) */
     var BUSY = ["onboarding-overlay", "role-onboarding-overlay", "firstfill", "ob-tour",
                 "tracker-sheet-overlay", "seal-sheet", "pushask-sheet", "ask-sheet"];
+    /* ⚠️ 빌드 322 — 초대장으로 막 들어온 짝꿍 폰에서, 초대장에 실려 온 질문(문답 창) 뒤에 이 쪽지가 겹쳐 떴다
+          (어둡게 두 겹 · 문답을 닫으면 밑에 깔려 있던 쪽지가 나온다).
+          뒤로가기(backbutton.js)가 아는 덮는 화면을 다 본다. 문답 창은 막 열릴 때 투명해서 있는지만 본다. */
     function busy() {
+        if (document.getElementById("qa-sheet")) return true;
+        try { if (typeof window.__anyLayerOpen === "function" && window.__anyLayerOpen()) return true; } catch (e) {}
         for (var i = 0; i < BUSY.length; i++) {
             var el = document.getElementById(BUSY[i]);
             if (!el || !el.getClientRects().length) continue;
@@ -342,6 +351,7 @@
             if (!localStorage.getItem("tosil_babyName")) return true;
             if (!(localStorage.getItem("user_role") || localStorage.getItem("tosil_role_locked"))) return true;
             if (typeof window.firstFillPending === "function" && window.firstFillPending()) return true;
+            if (typeof window.partnerJoinQaPending === "function" && window.partnerJoinQaPending()) return true;   // 초대장에 실려 온 질문이 곧 뜬다
         } catch (e) {}
         return false;
     }

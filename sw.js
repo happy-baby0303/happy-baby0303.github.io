@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v321';
+const CACHE = 'baenaet-v322';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -140,6 +140,7 @@ const ASSETS = [
     './qamonth.js',         /* 한 달의 문답 — 새 달 홈 카드 · 달마다 다시 읽기 · 한 장 */
     './qabook.js',          /* 문답 책 파일 — 한 권을 인쇄할 수 있는 A5 PDF 로 (문답 화면) */
     './opsstats.js',        /* 관리자 화면 '숫자 보기' */
+    './keepapp.js',         /* 안드로이드 브라우저로 쓰는 폰 — 플레이스토어 앱으로 받아 두기 */
     './tonight.js',         /* 육퇴 후 둘이 5분 — 밤에만 · 오늘 칸 · 오늘 질문 */
     './emergency119.js',
     './emoji.js',
