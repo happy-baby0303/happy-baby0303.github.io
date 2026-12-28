@@ -340,14 +340,31 @@
     }
     /* 빌드 311: 보라 글씨 한 줄이라 눈에 안 띄었다. 짝꿍이 없을 때만 카카오 노란 단추로 보인다.
        자리는 늘 같은 높이로 잡아 둔다 (짝꿍이 있거나 모르면 빈 자리 · 위 단추가 움직이지 않는다) */
+    /* 빌드 317 — 아직 문답에 답한 게 없으면 '첫 질문 쓰고 아빠 부르기'.
+          답을 먼저 써야 초대장에 그 질문이 실린다 ("엄마가 문답에 먼저 답했어요 · 「…」 아빠 답을 쓰면 서로의 답이 열려요").
+          문답 창에서 답을 남기면 기다리는 칸의 '카톡으로 아빠 부르기' 가 그 질문을 실은 초대장을 연다 (qacore.js)
+          받은 폰은 들어오자마자 그 질문이 열린다 (partnercard.js). 이미 혼자 답한 질문이 있으면 바로 초대장. */
+    function firstQaDay() {
+        var A = window.QA;
+        if (!A || typeof A.myKey !== "function" || !A.myKey() || typeof A.scan !== "function") return 0;
+        var mk = A.myKey(), yk = A.otherKey(mk), st = A.scan();
+        for (var i = 0; i < st.alone.length; i++) { var d = A.read(st.alone[i]); if (d[mk] && !d[yk]) return 0; }
+        return st.firstMine || 1;
+    }
     function inviteLine() {
         var box = 'margin-top:8px; text-align:center; padding:13px; border-radius:16px; font-size:14.5px; line-height:20px; font-weight:800; visibility:hidden;';
         if (!canInvite()) return '<div aria-hidden="true" style="' + box + '">·</div>';
         var who = ({ mom: "아빠", dad: "엄마" })[localStorage.getItem("user_role")] || "짝꿍";
         return '<div id="ff-invite" onclick="window.firstFillInvite()" style="' + box + ' background:#FEE500; color:#3B322C; cursor:pointer;">' +
-            who + '도 같이 보게 초대하기</div>';
+            (firstQaDay() ? '첫 질문 쓰고 ' + who + ' 부르기' : who + '도 같이 보게 초대하기') + '</div>';
     }
     window.firstFillInvite = function () {
+        var day = firstQaDay();
+        if (day && typeof window.openQaSheet === "function") {
+            window.closeFirstFill();
+            window.openQaSheet(day);
+            return;
+        }
         if (typeof window.sendKakaoInvite === "function") window.sendKakaoInvite("master");
     };
 
@@ -374,6 +391,8 @@
     function shouldShow() {
         if (localStorage.getItem(FLAG)) return false;          // 한 번 보면 다시 안 뜬다
         if (isHelper()) return false;
+        // 빌드 317 — 초대장에 실려 온 질문을 열 차례 (받은 폰 · 30분까지). 그 질문이 먼저다 — 첫 담기는 다음에 열 때
+        if (typeof window.partnerJoinQaPending === "function" && window.partnerJoinQaPending()) return false;
         if (!localStorage.getItem("tosil_babyName")) return false;  // 온보딩 전
         if (!localStorage.getItem("tosil_startDate")) return false;
         var c = counts();

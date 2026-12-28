@@ -8113,6 +8113,7 @@ window.startOwnFamily = function () {
     localStorage.removeItem('pending_invite_code');
     localStorage.removeItem('pending_invite_name');
     localStorage.removeItem('pending_invite_helper');
+    localStorage.removeItem('pending_invite_qa');
     location.reload();
 };
 
@@ -8343,7 +8344,7 @@ window.closeFamilyInvite = async function () {
 };
 
 // 💬 카카오톡 초대장 보내기 (역할 선택)
-window.sendKakaoInvite = function(role = 'master', label) {
+window.sendKakaoInvite = function(role = 'master', label, qaDay) {
     /* 도우미 초대는 먼저 '누구인지' 를 묻는다. 할머니와 시터 선생님은 권한은 같아도 부르는 이름과 말투가 다르다 */
     if (role === 'viewer' && !label) {
         const pick = (l, icon, sub) => `<div onclick="document.getElementById('who-sheet').remove(); window.sendKakaoInvite('viewer', '${l}')" style="display:flex; align-items:center; gap:12px; padding:15px; border-radius:14px; border:1px solid var(--border); background:var(--bg-card); margin-top:8px; cursor:pointer;">
@@ -8373,15 +8374,17 @@ window.sendKakaoInvite = function(role = 'master', label) {
     // 짝꿍 초대장을 보낸 때와 그때 가족방에 있던 사람 — 홈 카드가 '보냈어요 · 들어왔어요' 를 가려낸다
     if (role === 'master' && typeof window.partnerInviteSent === 'function') window.partnerInviteSent();
 
+    /* ⚠️ 짝꿍 초대장은 '기록, 같이 봐요' 뿐이었다. 다른 기록 앱을 쓰는 사람에겐 눌러 볼 까닭이 없다.
+          내가 먼저 답한 문답이 있으면 그 질문을 싣는다 — 짝꿍이 답해야 내 답도 열린다 (partnercard.js)
+          빌드 317: 문답 창에서 부르면 그 쪽(qaDay)을 싣고, 링크에 쪽 번호(qa)를 붙인다 — 받은 폰은 들어오자마자 그 질문이 열린다 */
+    const copy = (role === 'master' && typeof window.partnerInviteCopy === 'function') ? window.partnerInviteCopy(qaDay) : null;
     // 아기 이름을 같이 싣는다 — 받은 사람의 시작 화면이 로그인 전에도 '꿈이 기록에 초대받았어요' 라고 말한다
     const inviteName = String(localStorage.getItem('tosil_babyName') || '').trim().slice(0, 20);
     const inviteUrl = `https://happy-baby0303.github.io/?code=${syncCode}` + (inviteName ? `&n=${encodeURIComponent(inviteName)}` : '')
-        + (role === 'viewer' ? '&h=1' : '');   // 할머니 · 시터 링크 — 도우미 자리로 들어간다 (짝꿍 자리와 따로)
+        + (role === 'viewer' ? '&h=1' : '')   // 할머니 · 시터 링크 — 도우미 자리로 들어간다 (짝꿍 자리와 따로)
+        + (copy && copy.day ? `&qa=${copy.day}` : '');
     const callBaby = (typeof window.babyCall === 'function') ? window.babyCall('') : (localStorage.getItem('tosil_babyName') || '우리 아기');
     const familyKind = label === '할머니' || label === '할아버지' || label === '가족';
-    /* ⚠️ 짝꿍 초대장은 '기록, 같이 봐요' 뿐이었다. 다른 기록 앱을 쓰는 사람에겐 눌러 볼 까닭이 없다.
-          내가 먼저 답한 문답이 있으면 그 질문을 싣는다 — 짝꿍이 답해야 내 답도 열린다 (partnercard.js) */
-    const copy = (role === 'master' && typeof window.partnerInviteCopy === 'function') ? window.partnerInviteCopy() : null;
     const titleText = role === 'master' ? (copy ? copy.title : `${callBaby} 기록, 같이 봐요`)
         : (familyKind ? `${label === '가족' ? '' : label + ', '}${callBaby} 기록 같이 봐요` : `${callBaby} 돌봄을 부탁드려요`);
     const descText = role === 'master'
@@ -9585,6 +9588,8 @@ window.selectRoleOnboarding = function(role) {
     if(typeof window.renderSettingsTab === 'function') window.renderSettingsTab();
     if(typeof window.updateTrackerDashboard === 'function') window.updateTrackerDashboard();
     if(typeof window.renderDadQuests === 'function') window.renderDadQuests();
+    // 빌드 317 — 초대받아 들어온 폰: 역할을 고르면 초대장에 실려 온 질문을 바로 연다 (partnercard.js)
+    if (typeof window.refreshPartnerCard === 'function') setTimeout(window.refreshPartnerCard, 600);
 };
 setTimeout(window.showRoleOnboarding, 500);
 

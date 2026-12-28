@@ -12,6 +12,7 @@
      expired  초대장이 닫혔는데 아직 안 들어왔다  → 다시 보내기 (보내면 하루 더 열린다)
      joined   보낸 뒤 짝꿍이 들어왔다 (하루 동안) → 문답 열기
      welcome  초대받아 들어온 폰 (사흘 동안) · 짝꿍이 먼저 답한 질문이 있다 → 내 답 쓰기
+              초대장 링크에 그 질문의 쪽 번호(qa)가 실려 왔으면, 엄마 · 아빠를 고르자마자 그 질문을 한 번 바로 연다 (빌드 317)
 
    초대장 글(partnerInviteCopy) — 내가 먼저 답한 질문이 있으면 그 질문을 싣는다.
      "엄마가 문답에 먼저 답했어요 · 「…」 아빠 답을 쓰면 서로의 답이 열려요"
@@ -108,6 +109,35 @@
         try { return String(A.question(day) || "").trim(); } catch (e) { return ""; }
     }
 
+    /* ---------- 초대장에 실려 온 질문 (빌드 317) ----------
+       초대장 링크에 짝꿍이 먼저 답한 질문의 쪽 번호(qa)가 실려 온다 (script.js sendKakaoInvite).
+       index.html 이 들어올 때 tosil_join_qa 로 넘긴다.
+       ⚠️ 예전엔 초대장에서 질문을 보고 들어와도 홈 카드 한 장뿐이었다. 그 질문을 찾으러 가야 했다.
+          엄마 · 아빠를 고르면 그 질문을 한 번 바로 연다. 닫으면 홈 welcome 카드가 사흘 동안 남는다.
+       ⚠️ 짝꿍 답이 서버에서 아직 안 왔으면 열지 않는다 (빈 질문만 열면 '서로의 답이 열려요' 가 거짓말이 된다).
+          30분 안에 못 열면 그만둔다 — 그동안 첫 담기도 기다린다 (firstfill.js) */
+    var JOIN = "tosil_join_qa", JOIN_OPEN = "tosil_join_qa_opened";
+    function joinDay() {
+        var n = parseInt(get(JOIN) || "", 10);
+        return n >= 1 && n <= 2000 ? n : 0;
+    }
+    function joinPending() {
+        var at = Number(get("tosil_joined_at") || 0);
+        return !!joinDay() && !get(JOIN_OPEN) && at > 0 && Date.now() - at < 30 * 60000;
+    }
+    window.partnerJoinQaPending = joinPending;
+    function openJoinQa() {
+        if (!joinPending()) return;
+        var A = QA(); if (!A || !A.myKey()) return;
+        var jd = joinDay(), mk = A.myKey(), yk = A.otherKey(mk), d = A.read(jd);
+        if (d[mk]) { set(JOIN_OPEN, "1"); return; }             // 이미 답했다
+        if (!d[yk]) return;                                       // 짝꿍 답이 아직 안 왔다 — 다음에 다시 받아 본다
+        if (document.getElementById("firstfill") || document.getElementById("role-onboarding-overlay")) return;
+        if (typeof window.openQaSheet !== "function") return;
+        set(JOIN_OPEN, "1");
+        window.openQaSheet(jd);
+    }
+
     /* ---------- 지금 어떤 카드인가 ---------- */
     function welcomeState(joinedAt) {
         if (get(K.welcome) === "done" || Date.now() - joinedAt > 3 * DAY) return null;
@@ -115,6 +145,9 @@
         var st = A.scan();
         if (st.done.length) { set(K.welcome, "done"); return null; }   // 서로의 답이 한 번 열렸다 — 이 카드는 할 일을 다 했다
         var mk = A.myKey(), yk = A.otherKey(mk), day = st.firstMine, d = A.read(day);
+        // 초대장에 실려 온 질문이 있으면 그 쪽 (빌드 317)
+        var jd = joinDay(), j = jd ? A.read(jd) : null;
+        if (j && j[yk] && !j[mk]) { day = jd; d = j; }
         return (d[yk] && !d[mk]) ? { kind: "welcome", day: day, q: question(day) } : null;
     }
     function state(f) {
@@ -252,11 +285,14 @@
                 // 초대받아 들어온 폰엔 짝꿍 답이 아직 없다 — 그날 한 칸만 받아 본다
                 var A = QA();
                 if (A && A.myKey() && get(K.welcome) !== "done" && Date.now() - joinedAt <= 3 * DAY) {
-                    var day = A.scan().firstMine;
-                    if (!pulled[day] || Date.now() - pulled[day] > 5 * 60000) {
+                    var day = joinDay() || A.scan().firstMine;
+                    // 그 질문을 바로 열 차례면 자주 받아 본다 (로그인이 막 붙는 중일 수 있다) · 아니면 5분에 한 번
+                    var gap = joinPending() ? 4000 : 5 * 60000;
+                    if (!pulled[day] || Date.now() - pulled[day] > gap) {
                         pulled[day] = Date.now();
-                        A.pull(day).then(function (changed) { if (changed) paint(state(null)); }, function () {});
-                    }
+                        A.pull(day).then(function (changed) { if (changed) paint(state(null)); openJoinQa(); }, function () {});
+                    } else openJoinQa();
+                    if (joinPending()) setTimeout(function () { mount(); }, gap + 500);
                 }
                 return;
             }
@@ -297,16 +333,22 @@
     };
     /* 초대장이 닫히는 때 (openFamilyInvite 가 서버에 연 시간) */
     window.partnerInviteUntil = function (t) { if (t > Date.now()) set(K.until, t); };
-    /* 초대장 글 — 내가 먼저 답한 질문이 있으면 그 질문으로 */
-    window.partnerInviteCopy = function () {
-        var M = me(), Y = you(), b = baby(), day = myAloneDay(), q = day ? question(day) : "";
+    /* 초대장 글 — 내가 먼저 답한 질문이 있으면 그 질문으로.
+       빌드 317: 문답 창의 '카톡으로 아빠 부르기' 는 지금 보고 있는 쪽(want)을 싣는다. day 는 링크의 qa 가 된다 */
+    window.partnerInviteCopy = function (want) {
+        var A = QA(), w = 0;
+        if (A && A.myKey() && want >= 1) {
+            var wd = A.read(Number(want)), mk = A.myKey();
+            if (wd[mk] && !wd[A.otherKey(mk)]) w = Number(want);
+        }
+        var M = me(), Y = you(), b = baby(), day = w || myAloneDay(), q = day ? question(day) : "";
         if (q && M) {
             if (q.length > 60) q = q.slice(0, 58) + "…";
             return { title: M + "가 문답에 먼저 답했어요",
-                     desc: "「" + q + "」 " + Y + " 답을 쓰면 서로의 답이 열려요. " + b + " 기록도 같이 봐요." };
+                     desc: "「" + q + "」 " + Y + " 답을 쓰면 서로의 답이 열려요. " + b + " 기록도 같이 봐요.", day: day };
         }
         return { title: b + " 기록, " + (M ? Y + "도 " : "") + "같이 봐요",
-                 desc: "맘마 · 잠 · 기저귀를 " + (M ? M + "가" : "한 사람이") + " 남기면 " + (M ? Y + " 폰" : "다른 사람 폰") + "에도 바로 떠요. 둘 다 답해야 열리는 문답도 있어요." };
+                 desc: "맘마 · 잠 · 기저귀를 " + (M ? M + "가" : "한 사람이") + " 남기면 " + (M ? Y + " 폰" : "다른 사람 폰") + "에도 바로 떠요. 둘 다 답해야 열리는 문답도 있어요.", day: 0 };
     };
 
     /* ---------- 언제 다시 보나 ---------- */

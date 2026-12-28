@@ -771,6 +771,7 @@
         '.qa-chip{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:999px;border:none;font-family:inherit;' +
             'font-size:13px;font-weight:700;cursor:pointer;background:' + T.INK + ';color:#FFFDF9;-webkit-tap-highlight-color:transparent;}' +
         '.qa-chip.done{background:' + T.TINT + ';color:' + T.MUTE + ';cursor:default;}' +
+        '.qa-chip.kakao{background:#FEE500;color:#3B322C;}' +
         '.qa-echo{margin-top:12px;padding:16px 16px 4px;border-radius:16px;border:1px dashed ' + T.DASH + ';text-align:left;}' +
         '.qa-echo-h{font-size:12px;font-weight:700;color:' + T.GOLD + ';margin-bottom:10px;}' +
         '.qa-echo .qa-who{margin-bottom:4px;}' +
@@ -848,8 +849,10 @@
         if (!code()) {
             h += '<div class="qa-text">짝꿍과 연결하면 여기에 ' + you + '의 답이 와요</div>';
         } else if (ps === 'no') {
-            h += '<div class="qa-text">' + you + '가 아직 가족방에 없어요. 초대하면 여기에 답이 와요</div>' +
-                 '<button type="button" class="qa-chip" onclick="QA.__invite()">' + you + ' 초대하기</button>';
+            /* 빌드 317 — 이 질문을 실은 카톡 초대장을 바로 연다 (설명 창을 한 번 더 거치지 않는다).
+               받은 폰은 들어오자마자 이 질문이 열린다 (partnercard.js). '가족방' 은 앱 안에서만 쓰는 말이라 뺐다 */
+            h += '<div class="qa-text">' + you + '는 아직 배냇함에 없어요. 이 질문을 실어 초대장을 보낼게요</div>' +
+                 '<button type="button" class="qa-chip kakao" onclick="QA.__invite(' + Number(day) + ')">카톡으로 ' + you + ' 부르기</button>';
         } else {
             var done = localStorage.getItem(K.nudge) === today();
             h += '<div class="qa-text">' + you + '의 답을 기다려요</div>' +
@@ -984,7 +987,13 @@
         if (el) { el.disabled = true; el.textContent = '보내는 중…'; }
         nudge(day).then(function () { rerender(day, { force: true }); });
     };
-    QA.__invite = function () {
+    QA.__invite = function (day) {
+        /* 빌드 317 — 기다리는 칸에서 부르면 이 질문을 실은 카톡 초대장을 바로 연다 (홈 · script.js 가 있을 때) */
+        if (day >= 1 && typeof window.sendKakaoInvite === 'function' && code()) {
+            window.sendKakaoInvite('master', undefined, Number(day));
+            setTimeout(function () { if (typeof window.refreshPartnerCard === 'function') window.refreshPartnerCard(); }, 600);
+            return;
+        }
         var sheet = document.getElementById('invite-bottom-sheet');
         if (sheet) {
             if (typeof window.closeQaSheet === 'function') window.closeQaSheet();
