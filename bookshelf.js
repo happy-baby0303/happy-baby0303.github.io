@@ -35,6 +35,13 @@
 
     var INK = "#3B322C", SUB = "#8A7F76", MUTE = "#B5AAA0", GOLD = "#B98A2E";
     var PAPER = "#FFFDF9", LINE = "#EFE7DC";
+    /* 빌드 319 — 밤 화면. 책장 머리말('1권 하고 30쪽')이 어두운 바탕에 어두운 글씨라 안 보였고,
+       펼친 책은 밤에도 하얀 종이가 화면 가득 번쩍였다. 문답 화면 밤 색(diary.html html.night)과 같은 색으로 */
+    function pal() {
+        var n = document.documentElement.classList.contains("night");
+        return n ? { ink: "#EDE7E1", sub: "#9A8E84", mute: "#7D7268", line: "#3A332D", gold: "#C9A45A", paper: "#16130F", btn: "#806956", btnInk: "#FFFFFF" }
+                 : { ink: INK, sub: SUB, mute: MUTE, line: LINE, gold: GOLD, paper: PAPER, btn: INK, btnInk: "#FFFDF9" };
+    }
     var SERIF = "'Gowun Batang', 'Noto Serif KR', 'Noto Serif CJK KR', serif";
 
     /* 책등에 붙는 이름. 순서대로 읽으면 한 문장이 된다 — 처음, 나란히, 깊어지는, 여전히, 오래.
@@ -194,6 +201,7 @@
         '.bs-slot{flex:0 0 auto;width:46px;height:62px;border-radius:3px;background:rgba(191,174,153,0.10);' +
             'border:1px solid rgba(191,174,153,0.18);opacity:0.8;}' +
         '.bs-alone{margin-top:16px;font-size:12.5px;font-weight:600;color:' + SUB + ';line-height:1.65;word-break:keep-all;}' +
+        'html.night .bs-title{color:#EDE7E1;}' +
         '@media (prefers-reduced-motion:reduce){.bs-fill,.bs-spine{transition:none;}}';
 
     function injectCSS() {
@@ -210,21 +218,22 @@
     function question(day) {
         return (typeof window.diaryQuestion === "function") ? window.diaryQuestion(day) : "";
     }
-    function entryHTML(meta, q, mom, dad) {
-        return '<div style="padding:24px 0 22px;border-bottom:1px solid ' + LINE + ';">' +
-            '<div style="font-size:12px;font-weight:600;color:' + SUB + ';margin-bottom:9px;">' + esc(meta) + '</div>' +
-            (q ? '<div style="font-family:' + SERIF + ';font-size:17.5px;font-weight:700;color:' + INK + ';line-height:1.6;' +
+    function entryHTML(meta, q, mom, dad, C) {
+        C = C || pal();
+        return '<div style="padding:24px 0 22px;border-bottom:1px solid ' + C.line + ';">' +
+            '<div style="font-size:12px;font-weight:600;color:' + C.sub + ';margin-bottom:9px;">' + esc(meta) + '</div>' +
+            (q ? '<div style="font-family:' + SERIF + ';font-size:17.5px;font-weight:700;color:' + C.ink + ';line-height:1.6;' +
                  'word-break:keep-all;margin-bottom:14px;">' + esc(q) + '</div>' : '') +
-            '<div style="font-size:12px;font-weight:700;color:' + GOLD + ';margin-bottom:5px;">엄마</div>' +
-            '<div class="user-text" style="font-size:14.5px;color:' + INK + ';line-height:1.8;white-space:pre-wrap;word-break:keep-all;margin-bottom:14px;">' + esc(mom) + '</div>' +
-            '<div style="font-size:12px;font-weight:700;color:' + GOLD + ';margin-bottom:5px;">아빠</div>' +
-            '<div class="user-text" style="font-size:14.5px;color:' + INK + ';line-height:1.8;white-space:pre-wrap;word-break:keep-all;">' + esc(dad) + '</div>' +
+            '<div style="font-size:12px;font-weight:700;color:' + C.gold + ';margin-bottom:5px;">엄마</div>' +
+            '<div class="user-text" style="font-size:14.5px;color:' + C.ink + ';line-height:1.8;white-space:pre-wrap;word-break:keep-all;margin-bottom:14px;">' + esc(mom) + '</div>' +
+            '<div style="font-size:12px;font-weight:700;color:' + C.gold + ';margin-bottom:5px;">아빠</div>' +
+            '<div class="user-text" style="font-size:14.5px;color:' + C.ink + ';line-height:1.8;white-space:pre-wrap;word-break:keep-all;">' + esc(dad) + '</div>' +
         '</div>';
     }
 
     function openVolume(vol) {
         var st = countPages(), full = Math.floor(st.done / PER_BOOK);
-        var eyebrow, title, meta, rows = "";
+        var eyebrow, title, meta, rows = "", C = pal();
 
         if (vol === "wait") {
             var w = waitPages();
@@ -234,7 +243,7 @@
             meta = "엄마 아빠가 너를 기다리며 쓴 " + w.length + "쪽";
             rows = w.map(function (p) {
                 var at = Math.max(Number(p.e.mom.at || 0), Number(p.e.dad.at || 0));
-                return entryHTML(p.wk + "주" + (md(at) ? " · " + md(at) : ""), p.q, p.e.mom.t, p.e.dad.t);
+                return entryHTML(p.wk + "주" + (md(at) ? " · " + md(at) : ""), p.q, p.e.mom.t, p.e.dad.t, C);
             }).join("");
         } else {
             var making = (vol === "making");
@@ -250,7 +259,7 @@
             rows = mine.map(function (day) {
                 var d = {};
                 try { d = JSON.parse(localStorage.getItem("day_" + day + "_data")) || {}; } catch (e) {}
-                return entryHTML((Number(day) === 1 ? "첫 번째" : day + "번째") + " 질문" + (md(d.date) ? " · " + md(d.date) : ""), question(day), d.wifeAns, d.husbandAns);
+                return entryHTML((Number(day) === 1 ? "첫 번째" : day + "번째") + " 질문" + (md(d.date) ? " · " + md(d.date) : ""), question(day), d.wifeAns, d.husbandAns, C);
             }).join("");
         }
 
@@ -258,22 +267,28 @@
         if (old) old.remove();
         var wrap = document.createElement("div");
         wrap.id = "bs-volume";
-        wrap.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9200;background:" + PAPER + ";" +
+        wrap.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9200;background:" + C.paper + ";" +
             "overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fade .25s ease-out;");
         wrap.innerHTML =
             '<div style="max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(50px + env(safe-area-inset-bottom,0px));">' +
                 '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">' +
                     '<div>' +
-                        '<div style="font-size:12px;font-weight:600;color:' + SUB + ';margin-bottom:10px;">' + esc(eyebrow) + '</div>' +
-                        '<div style="font-family:' + SERIF + ';font-size:28px;font-weight:700;color:' + INK + ';letter-spacing:-1px;">「' + esc(title) + '」</div>' +
-                        '<div style="font-size:12.5px;font-weight:600;color:' + SUB + ';margin-top:10px;line-height:1.65;">' + meta + '</div>' +
+                        '<div style="font-size:12px;font-weight:600;color:' + C.sub + ';margin-bottom:10px;">' + esc(eyebrow) + '</div>' +
+                        '<div style="font-family:' + SERIF + ';font-size:28px;font-weight:700;color:' + C.ink + ';letter-spacing:-1px;">「' + esc(title) + '」</div>' +
+                        '<div style="font-size:12.5px;font-weight:600;color:' + C.sub + ';margin-top:10px;line-height:1.65;">' + meta + '</div>' +
                     '</div>' +
                     '<button type="button" id="bs-vol-close" aria-label="닫기" style="background:none;border:none;width:40px;height:40px;' +
-                        'display:flex;align-items:center;justify-content:center;color:' + MUTE + ';cursor:pointer;flex-shrink:0;">' +
+                        'display:flex;align-items:center;justify-content:center;color:' + C.mute + ';cursor:pointer;flex-shrink:0;">' +
                         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
                     '</button>' +
                 '</div>' +
                 rows +
+                /* 빌드 319 — 읽던 책을 그대로 손에 (qabook.js). 「기다리며」는 따로 묶지 않는다 */
+                (vol !== "wait" && window.QABook && !window.QABook.helper()
+                    ? '<button type="button" id="bs-vol-pdf" style="display:block;width:100%;margin:30px 0 0;padding:15px;border:none;border-radius:14px;' +
+                          'background:' + C.btn + ';color:' + C.btnInk + ';font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;">이 책을 PDF로 받기</button>' +
+                      '<div style="text-align:center;font-size:12px;font-weight:600;color:' + C.sub + ';margin-top:9px;">인쇄할 수 있는 A5 크기예요</div>'
+                    : '') +
             '</div>';
         document.body.appendChild(wrap);
         document.body.style.overflow = "hidden";
@@ -281,6 +296,8 @@
             wrap.remove();
             document.body.style.overflow = "";
         });
+        var pdfBtn = wrap.querySelector("#bs-vol-pdf");
+        if (pdfBtn) pdfBtn.addEventListener("click", function () { window.QABook.open(vol === "making" ? "making" : Number(vol)); });
     }
 
     /* ----------------------------------------------------------

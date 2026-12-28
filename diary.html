@@ -256,6 +256,10 @@
                 <button class="row" onclick="openPdfPreview()">
                     <span class="row-t">책으로 미리보기</span><span class="qa-meta">둘 다 쓴 날이 한 쪽이 돼요 ›</span>
                 </button>
+                <!-- 빌드 319 — 둘이 쓴 문답을 인쇄할 수 있는 A5 PDF 로 (qabook.js) -->
+                <button class="row" id="row-pdf" onclick="window.QABook && QABook.open()">
+                    <span class="row-t">책 파일로 받기</span><span class="qa-meta">인쇄할 수 있는 PDF ›</span>
+                </button>
                 <button class="row" onclick="openStoreModal()">
                     <span class="row-t">책 꾸미기</span><span class="qa-meta" id="row-coin">모은 코인 0 ›</span>
                 </button>
@@ -349,13 +353,17 @@
                        ② "사전 예약" 은 법적으로 청약 유인이다. 받아 놓고 안 만들면 약속을 어긴 게 된다.
                        ③ 버튼을 눌러도 아무 데도 안 남으니, 정작 열었을 때 누구에게 알려야 할지 모른다.
 
-                     지금 사실대로 적고, 신청은 진짜로 남긴다 (paperbook.js → waitlist_paperbook). -->
-                <div style="font-size:12px; color:var(--sub); line-height:1.65; font-weight:600; word-break:keep-all;">
-                    100쪽이 차면 <b style="color:var(--ink);">종이책으로 만드는 걸 준비하고 있어요.</b><br>
-                    아직 값과 제작처를 정하는 중이라 신청은 못 받아요.
+                     지금 사실대로 적고, 신청은 진짜로 남긴다 (paperbook.js → waitlist_paperbook).
+
+                     빌드 319 — 지금 바로 되는 것(인쇄할 수 있는 PDF)을 앞에 두고, 아직 안 되는 것(배냇함이 만드는 종이책)은 뒤로. -->
+                <button id="pv-pdf" class="qa-btn solid" style="margin-top:0;" onclick="window.QABook && QABook.open()">책 파일로 받기</button>
+                <div style="font-size:12px; color:var(--sub); line-height:1.6; font-weight:600; margin-top:8px;">인쇄할 수 있는 A5 PDF예요</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); text-align:left;">
+                    <span style="font-size:12px; color:var(--sub); line-height:1.5; font-weight:600; word-break:keep-all;">배냇함 종이책은 준비하고 있어요</span>
+                    <button id="book-notify-btn" type="button" onclick="window.notifyPaperBook && window.notifyPaperBook()"
+                            style="flex-shrink:0; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;">열리면 알려 주세요</button>
                 </div>
-                <button id="book-notify-btn" class="qa-btn solid" onclick="window.notifyPaperBook && window.notifyPaperBook()">열리면 알려 주세요</button>
-                <div style="font-size:11px; color:var(--mute); margin-top:9px; line-height:1.5; font-weight:600;">
+                <div style="font-size:11px; color:var(--mute); margin-top:6px; line-height:1.5; font-weight:600; text-align:left;">
                     이름만 적어 두는 거예요. 결제도, 예약도 아니에요.
                 </div>
             </div>
@@ -1167,8 +1175,9 @@
     </script>
 
     <!--        100쪽마다 책 한 권이 꽂히는 책장 -->
-    <script src="bookshelf.js?v=5"></script>
+    <script src="bookshelf.js?v=6"></script>
     <!-- 📖 종이책 알림 신청 — 진짜로 남긴다 -->
-    <script src="paperbook.js?v=2"></script>
+    <script src="paperbook.js?v=3"></script>
+    <script src="qabook.js?v=1"></script>   <!-- 빌드 319 — 문답 책 파일 (A5 PDF) -->
 </body>
 </html>

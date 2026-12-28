@@ -44,9 +44,10 @@
         var b = document.getElementById("book-notify-btn");
         if (!b) return;
         if (done()) {
+            var night = document.documentElement.classList.contains("night");    // 빌드 319 — 밤 화면에서 하얀 칩이 떴다
             b.textContent = "신청해 두었어요";
-            b.style.background = "#F5EFE6";
-            b.style.color = "#8A7F76";
+            b.style.background = night ? "#2B2621" : "#F5EFE6";
+            b.style.color = night ? "#9A8E84" : "#8A7F76";
             b.style.boxShadow = "none";
         }
     }
