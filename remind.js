@@ -22,9 +22,9 @@
     var OFF_KEY    = "tosil_remind_off";
     var SYNCED_KEY = "tosil_remind_synced";
     var SNOOZE_KEY = "tosil_remind_snooze";    // (옛 버전이 쓰던 칸 — 비워 둔다)
-    /* 육퇴 알림을 눌러 들어왔나 (알림 주소가 ?go=memorybox).
+    /* 육퇴 알림을 눌러 들어왔나 (알림 주소가 ?go=memorybox · 빌드 318부터 오늘 질문이면 ?go=qa).
        ⚠️ 주소는 script.js 가 곧 지운다. 지우기 전, 이 파일이 읽히는 순간에 봐 둔다. */
-    var OPENED_FROM_BED = /[?&]go=memorybox/.test(location.search);
+    var OPENED_FROM_BED = /[?&]go=(memorybox|qa)(&|$)/.test(location.search);
     var MANUAL_KEY = "tosil_bedtime_manual";   // 분 단위 (예: 1230 = 20시 30분)
     var PURPLE     = "#7F77DD";
 

@@ -517,6 +517,9 @@
             else if (s.role === "viewer") set("bed", "off", "육퇴 알림은 엄마 · 아빠 폰으로만 가요");
             else if (b.snoozeUntil) set("bed", "warn", "한동안 아무도 앱을 안 열어서 " + md(b.snoozeUntil) + "까지 쉬어요. 앱을 열었으니 곧 다시 와요.");
             else if (b.stuck) set("bed", "bad", "오늘 " + bucketTime(b.bucket) + "에 갔어야 하는데 아직 안 갔어요.");
+            /* 빌드 318 — 서버가 오늘 질문을 싣는다 (qaPush). 짝꿍이 있는데 앱이 질문을 서버에 못 적었으면 그걸 말한다 */
+            else if (b.qaPush && (s.members || 1) > 1 && !b.qa) set("bed", "warn", "매일 " + bucketTime(b.bucket) + "쯤 · 오늘 질문이 아직 서버에 안 적혔어요. 앱을 닫았다 열면 적혀요.");
+            else if (b.qaPush) set("bed", "ok", "매일 " + bucketTime(b.bucket) + "쯤 · 오늘 질문을 실어 보내요. 둘이 답하고 사진도 담은 날엔 안 보내요" + (b.lastSentAt ? " · 마지막으로 보낸 날 " + md(b.lastSentAt) : ""));
             else set("bed", "ok", "매일 " + bucketTime(b.bucket) + "쯤 · 그날 사진을 담았으면 안 보내요" + (b.lastSentAt ? " · 마지막으로 보낸 날 " + md(b.lastSentAt) : ""));
 
             /* ⑨ 수유 · 기저귀 */

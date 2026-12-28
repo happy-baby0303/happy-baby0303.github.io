@@ -190,6 +190,7 @@
                 var loc = read(day), m = mergeDay(day, loc, snap.data() || {});
                 if (JSON.stringify(m) === JSON.stringify(loc)) return false;
                 write(day, m);
+                todaySoon(2500);        // 짝꿍 답이 왔다 — 오늘 질문 상태가 바뀌었을 수 있다 (빌드 318)
                 return true;
             }).catch(function () { return false; });
         } catch (e) { return Promise.resolve(false); }
@@ -221,6 +222,68 @@
                                    function () { flushing = false; return n; });
     }
     window.addEventListener('online', function () { flush(); });
+
+    /* ---------- 오늘 질문을 서버에 (빌드 318) ----------
+       둘이 같이 받는 알림은 육퇴 알림 하나뿐이다 (functions bedtimeReminder). 그 알림이 '오늘 질문' 을 말하려면
+       서버가 질문을 알아야 하는데, 질문 글은 앱(data.js)에만 있다. 그래서 가족 서버 문서(reminders/가족코드)의 qa 칸에 적어 둔다.
+         qa = { day: 지금 둘이 쓸 쪽 (한 사람만 답한 첫 쪽 · 없으면 다음 새 쪽), q: 그 쪽 질문 (아기 이름이 들어간 그대로),
+                w · h: 엄마 · 아빠가 그 쪽에 답했나, done: 마지막으로 서로의 답이 열린 날 (서울 날짜),
+                any: 한 번이라도 답한 적 있나, at: 적은 때 }
+       ⚠️ 두 폰이 같은 칸을 쓴다. 짝꿍 답을 아직 못 받은 폰이 '덜 된 상태' 로 덮지 않게 먼저 읽고 합친다
+          (쪽은 큰 쪽 · 날짜는 늦은 날 · 같은 쪽이면 둘 중 하나라도 답했으면 답한 것).
+       ⚠️ 이 칸만 따로 적는다 — 혹시 막혀도 육퇴 시각 · 사진 칸(remind.js)은 그대로 올라간다.
+       ⚠️ 할머니 · 시터 폰은 적지 않는다 (문답을 못 읽는다). 하루 한 번은 다시 적는다 (서버는 2주 넘게 안 적힌 질문을 안 쓴다). */
+    var TODAY_SIG = 'tosil_qa_today_sig';
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function kstKey(t) { var k = new Date(t + 9 * 3600000); return k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate()); }
+    function todayState() {
+        if (!role()) return null;
+        var st = scan(), done = '';
+        st.done.forEach(function (day) {
+            var d = read(day), t = Math.max(Date.parse(d.husbandAt || '') || 0, Date.parse(d.wifeAt || '') || 0);
+            if (t) { var k = kstKey(t); if (k > done) done = k; }
+        });
+        var day = st.alone.length ? st.alone[0] : st.last + 1;
+        var d = read(day), q = String(question(day) || '').replace(/\s+/g, ' ').trim();
+        if (!q) return null;
+        return { day: day, q: q.slice(0, 80), w: !!d.wifeAns, h: !!d.husbandAns, done: done, any: st.last > 0 };
+    }
+    function mergeToday(srv, me) {
+        var out = { day: me.day, q: me.q, w: me.w, h: me.h, done: me.done, any: me.any };
+        if (srv && typeof srv === 'object' && Number(srv.day) >= 1) {
+            var sd = Number(srv.day);
+            if (sd > me.day) { out.day = sd; out.q = String(srv.q || me.q); out.w = srv.w === true; out.h = srv.h === true; }
+            else if (sd === me.day) { out.w = me.w || srv.w === true; out.h = me.h || srv.h === true; }
+            if (String(srv.done || '') > out.done) out.done = String(srv.done);
+            if (srv.any === true) out.any = true;
+        }
+        out.at = Date.now();
+        return out;
+    }
+    var todayBusy = false, todayTimer = null;
+    function todaySync() {
+        var c = code(), me = todayState();
+        if (!c || !me || !authed() || !canWrite() || typeof window.getDoc !== 'function') return Promise.resolve(false);
+        var sig = JSON.stringify([c, me.day, me.q, me.w, me.h, me.done, me.any, today()]);
+        if (todayBusy || localStorage.getItem(TODAY_SIG) === sig) return Promise.resolve(false);
+        todayBusy = true;
+        var ref = window.doc(window.db, 'reminders', c);
+        return Promise.resolve().then(function () { return window.getDoc(ref); }).then(function (snap) {
+            var srv = snap && snap.exists() ? (snap.data() || {}).qa : null;
+            return window.setDoc(ref, { qa: mergeToday(srv, me) }, { merge: true }).then(function () {
+                try { localStorage.setItem(TODAY_SIG, sig); } catch (e) {}
+                return true;
+            });
+        }).catch(function (e) {
+            console.warn('[문답] 오늘 질문을 서버에 못 적었어요', e && (e.code || e.message));
+            return false;
+        }).then(function (r) { todayBusy = false; return r; });
+    }
+    function todaySoon(ms) { clearTimeout(todayTimer); todayTimer = setTimeout(todaySync, ms || 2500); }
+    window.addEventListener('diary:saved', function () { todaySoon(2000); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') todaySoon(4000); });
+    setTimeout(todaySync, 7000);
+    setTimeout(todaySync, 20000);           // 로그인이 늦게 붙는 폰
 
     /* ---------- 코인 ---------- */
     function coins() { return parseInt(localStorage.getItem(K.coins), 10) || 0; }
@@ -944,6 +1007,7 @@
         say: say, ASK_PRICE: ASK_PRICE, askState: askState, sendQuestion: sendQuestion, cleanQuestion: cleanQ,
         SWAP_PRICE: SWAP_PRICE, swapState: swapState, swapQuestion: swapQuestion, swapWhy: swapWhy,
         bookPull: bookPull, bookChanged: bookChanged, bookPush: bookPushSoon,
+        todayState: todayState, mergeToday: mergeToday, todaySync: todaySync,
         bodyHTML: bodyHTML, pillsHTML: pillsPart,
         editing: function (day) { return !!edit[day]; },
         setHost: function (h) { host = h; }

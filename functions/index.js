@@ -693,7 +693,36 @@ async function beat(db, key, now) {
  *    이제는 '지난 알림 뒤로 가족 누구도 앱을 안 열었을 때' 만 흘려보낸 걸로 센다.
  *    다섯 번 연달아 그랬을 때만 사흘 쉬고, 그 사이 누가 앱을 열면 바로 다시 보낸다.
  * ⚠️ 정기 작업이 한 번 늦게 깨면 그 15분 칸 집은 그날 알림을 못 받았다. 바로 앞 칸도 같이 본다.
+ *
+ * 🌙 빌드 318 — 오늘 질문. 둘이 같이 받는 알림은 이것 하나뿐인데 사진 얘기만 했다.
+ *    배냇함의 아이템은 '둘 다 답해야 열리는 문답' 이다. 앱(qacore.js)이 reminders/가족코드.qa 에
+ *    { day: 지금 둘이 쓸 쪽, q: 그 질문, w · h: 엄마 · 아빠가 답했나, done: 마지막으로 서로의 답이 열린 날, any, at } 을 적는다.
+ *      · 짝꿍이 있고, 오늘 아직 서로의 답이 안 열렸으면 → "🌙 육퇴했으면, 둘이 5분만" + 그 질문 (누르면 그 질문 창)
+ *      · 오늘 이미 열렸으면 → 예전처럼 사진 (사진도 담았으면 안 보낸다)
+ *      · 한 번도 답한 적 없는 집 → 이틀에 한 번만 질문으로 권한다 (나머지 날은 사진 · 사진을 담은 날엔 안 보낸다)
+ *      · 짝꿍이 없는 집 · qa 가 없는 집(옛 앱) · 2주 넘게 안 적힌 질문 → 예전 그대로
+ *    ⚠️ 받는 두 폰에 같은 글이 간다 — 누가 먼저 답했는지만 말한다 (견주지 않는다).
  * ================================================================== */
+function qaAsk(d, parents, photoDone, now, today) {
+  const q = d && d.qa;
+  if (parents < 2 || !q || typeof q !== "object") return null;            // 짝꿍이 없으면 열릴 수 없다
+  const day = Number(q.day), at = Number(q.at) || 0;
+  let text = String(q.q || "").replace(/\s+/g, " ").trim();
+  if (!(day >= 1 && day <= 2000) || !text || now - at > 14 * 86400000) return null;
+  if (String(q.done || "") === today) return null;                          // 오늘 서로의 답이 열렸다
+  const w = q.w === true, h = q.h === true;
+  if (w && h) return null;                                                   // 둘 다 썼다 (다음 쪽은 앱이 곧 적는다)
+  if (q.any !== true && (photoDone || kstDayNum(now) % 2)) return null;      // 처음 권하는 집은 이틀에 한 번
+  if (text.length > 40) text = text.slice(0, 39) + "…";
+  return { day, text, w, h };
+}
+function qaWords(a) {
+  const who = a.w && !a.h ? "엄마" : a.h && !a.w ? "아빠" : "";
+  return ["🌙 육퇴했으면, 둘이 5분만",
+    who ? `${who}는 벌써 답했어요 「${a.text}」 마저 쓰면 서로의 답이 열려요`
+        : `오늘 질문 「${a.text}」 둘 다 쓰면 서로의 답이 열려요`];
+}
+
 const BED_WORDS = [
   (n) => ["🌙 오늘도 육퇴 성공", `자는 ${n} 얼굴도 오늘뿐이에요. 한 장 남겨 둘까요?`],
   (n) => [`🌙 ${n} 재우느라 고생했어요`, "오늘 찍은 사진 중에 하나만 배냇함에 넣어 주세요"],
@@ -740,22 +769,28 @@ exports.bedtimeReminder = onSchedule(
       try {
         if (d.enabled !== true) continue;                        // 꺼 둔 집
         if (d.lastSentAt === today) continue;                    // 오늘 이미 보냄
-        if (d.lastPhotoAt === today) continue;                   // 오늘 사진을 담음
+        const photoDone = d.lastPhotoAt === today;               // 오늘 사진을 담음
+        if (photoDone && !d.qa) continue;                        // 오늘 질문을 모르는 집(옛 앱) — 예전처럼 쉰다
         if (d.snoozeUntil && today < d.snoozeUntil) continue;    // 쉬는 중
 
         const roles = await familyRoles(db, code);
         if (!roles) continue;
         const parents = Object.keys(roles).filter((u) => roles[u] !== "viewer");
+        const ask = qaAsk(d, parents.length, photoDone, now, today);   // 빌드 318 — 오늘 질문
+        if (!ask && photoDone) continue;                         // 사진도 담았고 질문도 오늘 몫은 끝났다
         const tk = await tokensOf(db, parents);
         if (!tk.list.length) continue;
 
-        const [title, body] = bedWords(d.babyName || "우리 아기", now);
-        const r = await sendTo(db, tk, { title, body, tag: "baenaet-bedtime", link: "index.html?go=memorybox", ttl: TTL.bed });
+        const [title, body] = ask ? qaWords(ask) : bedWords(d.babyName || "우리 아기", now);
+        const link = ask ? "index.html?go=qa&d=" + ask.day : "index.html?go=memorybox";
+        const r = await sendTo(db, tk, { title, body, tag: "baenaet-bedtime", link, ttl: TTL.bed });
 
-        // 지난 알림 뒤로 사진을 담았거나, 가족 누군가 앱을 열었으면 '본 것' 으로 친다
+        // 지난 알림 뒤로 사진을 담았거나 서로의 답이 열렸거나, 가족 누군가 앱을 열었으면 '본 것' 으로 친다
         const lastTs = Number(d.lastSentTs) || 0;
         const seen = Math.max(Number(d.seenAt) || 0, Number(d.openedAt) || 0, Number(d.updatedAt) || 0);
-        const answered = !lastTs || seen >= lastTs || (d.lastPhotoAt && d.lastSentAt && d.lastPhotoAt >= d.lastSentAt);
+        const qDone = d.qa && typeof d.qa === "object" ? String(d.qa.done || "") : "";
+        const answered = !lastTs || seen >= lastTs || (d.lastPhotoAt && d.lastSentAt && d.lastPhotoAt >= d.lastSentAt) ||
+          (qDone && d.lastSentAt && qDone >= d.lastSentAt);
         const miss = answered ? 0 : (Number(d.missStreak) || 0) + 1;
         const update = { lastSentAt: today, lastSentTs: now, missStreak: miss };
         if (miss >= 5) {
@@ -1327,6 +1362,8 @@ exports.pushCheck = onCall(SEOUL, async (request) => {
           lastSentAt: r.lastSentAt || "",
           lastPhotoAt: r.lastPhotoAt || "",
           snoozeUntil: r.snoozeUntil && r.snoozeUntil > today ? r.snoozeUntil : "",
+          qa: !!(r.qa && typeof r.qa === "object" && r.qa.q),   // 앱이 오늘 질문을 적어 두었나 (빌드 318)
+          qaPush: true,                                          // 이 서버는 육퇴 알림에 오늘 질문을 싣는다
         };
         // 오늘 보낼 시각이 30분 넘게 지났는데 안 보냈다 (사진을 담았거나 쉬는 날도 아닌데)
         out.bedtime.stuck = !!(out.bedtime.enabled && bucketMin !== null && nowMin > bucketMin + 30 &&

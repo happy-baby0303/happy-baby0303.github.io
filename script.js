@@ -3288,6 +3288,24 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 1200);
             return;
         }
+        /* 빌드 318 — 육퇴 알림 '오늘 질문' 을 누르면 그 질문 창 (?go=qa&d=쪽 · functions bedtimeReminder).
+              할머니 · 시터 폰, 엄마 · 아빠를 아직 안 고른 폰은 홈만 연다 */
+        if (go === 'qa') {
+            var qd = parseInt(new URLSearchParams(location.search).get('d') || '', 10);
+            var qTries = 0;
+            var qTick = setInterval(function () {
+                var homeNav = document.getElementById('nav-home');
+                var ready = homeNav && typeof window.switchTab === 'function' && typeof window.openQaSheet === 'function' && window.QA;
+                if (!ready) { if (++qTries > 40) clearInterval(qTick); return; }
+                clearInterval(qTick);
+                history.replaceState(null, '', location.pathname);
+                window.switchTab('home', homeNav);
+                var r = localStorage.getItem('user_role');
+                if (r !== 'mom' && r !== 'dad') return;
+                setTimeout(function () { window.openQaSheet(qd >= 1 && qd <= 2000 ? qd : 0); }, 500);
+            }, 250);
+            return;
+        }
         /* 우리의 문답에서 '짝꿍 초대하기' 를 누르면 ?go=invite 로 돌아온다 (문답 화면엔 카카오 공유가 없다) */
         if (go === 'invite') {
             setTimeout(function () {
