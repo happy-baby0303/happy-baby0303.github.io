@@ -732,6 +732,11 @@
         if (tag === "nightfeed") return st.nightFeeds >= 1;
         if (tag === "bottle") return st.milkCount > 0;
         if (tag === "both") return st.dawnByMe > 0 && st.dawnByPartner > 0;
+        // 빌드 329 — 숫자가 든 문장은 그 숫자가 기록에 있을 때만
+        if (tag === "feeds") return (st.milkCount || 0) + (st.breastCount || 0) > 0;
+        if (tag === "milkml") return st.milk > 0;
+        if (tag === "foodg") return st.food > 0;
+        if (tag === "diapers") return st.diaper > 0;
         return false;
     }
     function pickRaw(pool, key, st) {
@@ -749,7 +754,7 @@
           '심장 소리' · '기다려 준' · '내일은 ~할게' 가 한 편지에 두 번씩 나온 날도 있었다.
        고른 문장이 앞 문장과 겹치면 씨앗만 바꿔 다시 고른다. 안 겹치는 날은 예전과 같은 문장이 나온다. */
     var MOTIFS = [
-        ["drift", /눈을 감았다|잠들었다|잠이 왔다|졸음이 왔다/],   // 잠드는 장면
+        ["drift", /눈을 감았다|눈이 스르르|잠들었다|잠이 왔다|졸음이 왔다|잠든다|잠들 수 있었다|잠들 때/],   // 잠드는 장면
         ["wait", /기다려/],
         ["heart", /심장 소리/],
         ["song", /노래|자장가|흥얼/],
@@ -844,14 +849,15 @@
             var msFood = milestoneTitlesOn(key).some(function (t) { return t.indexOf("이유식") > -1; });   // 도감에 이미 적혔으면 겹치지 않게
             if (rd.foodFirst && !msFood && isFirstFoodDay(s0)) foodLine = pickApart(function (s) { return seedPick(rd.foodFirst, key + "ff" + s); }, used);
             // ⚠️ 덜 먹은 날 '입을 꼭 닫고 고개를 돌렸다' 바로 뒤에 '대답 대신 입을 또 벌렸다' 가 붙었다
-            else if (rd.food && fl !== "little" && dice("fd") < 0.7) foodLine = pickApart(function (s) { return seedPick(rd.food, key + "fo" + s); }, used);
+            else if (rd.food && fl !== "little" && dice("fd") < 0.7) foodLine = pickApart(function (s) { return pickFor(rd.food, key + "fo" + s, st); }, used);
         }
         if (foodLine) body.push(take(foodLine));
 
         /* 응가 얘기는 다섯 중 넷만 (이유식 얘기가 들어간 날은 둘 중 하나). 매일 나오면 편지가 아니라 보고서다.
            ⚠️ 기저귀를 안 적는 집에도 '오늘은 소식이 없었다' 가 매일 갔다. 기저귀를 적은 날만 말한다. */
-        if (st.poop > 0) body.push(take(pickApart(function (s) { return seedPick(rd.poopMuch, key + "g" + s); }, used)));
-        else if (st.diaper > 0 && dice("p") < (foodLine ? 0.5 : 0.8)) body.push(take(pickApart(function (s) { return seedPick(rd.poopZero, key + "h" + s); }, used)));
+        // 빌드 329 — 응가 · 이유식 문장에도 숫자 태그([diapers] · [foodg])가 붙어서 태그를 보고 고른다 (pickFor)
+        if (st.poop > 0) body.push(take(pickApart(function (s) { return pickFor(rd.poopMuch, key + "g" + s, st); }, used)));
+        else if (st.diaper > 0 && dice("p") < (foodLine ? 0.5 : 0.8)) body.push(take(pickApart(function (s) { return pickFor(rd.poopZero, key + "h" + s, st); }, used)));
         paras.push(body);
 
         // 열흘에 한 번쯤 오는 말. 매일 나오면 무뎌진다.
@@ -863,7 +869,35 @@
         var t = paras.map(function (g) {
             return g.map(clean).filter(function (x) { return x; }).join(" ");
         }).filter(function (x) { return x; }).join("\n\n");
-        return stripEmoji(fill(t));
+        return stripEmoji(fill(nums(t, st)));
+    }
+
+    /* 편지 속 숫자 (빌드 329) — 그날 기록으로 채운다. 횟수는 손글씨답게 '여덟 번'.
+       ⚠️ 숫자가 든 문장은 그 숫자가 있을 때만 고른다 (receiptData 태그 [feeds] · [milkml] · [foodg] · [diapers]) */
+    var KN = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+    function kTimes(n) {
+        n = Math.round(Number(n) || 0);
+        if (n <= 0) return "";
+        if (n <= 10) return KN[n] + " 번";
+        if (n < 20) return "열" + KN[n - 10] + " 번";
+        if (n === 20) return "스무 번";
+        return n + "번";
+    }
+    function hmWords(mins) {
+        mins = Math.round(Number(mins) || 0);
+        var h = Math.floor(mins / 60), m = mins % 60;
+        return h ? h + "시간" + (m ? " " + m + "분" : "") : m + "분";
+    }
+    function nums(t, st) {
+        st = st || {};
+        return String(t)
+            .replace(/\{feeds\}/g, kTimes((st.milkCount || 0) + (st.breastCount || 0)))
+            .replace(/\{milk\}/g, (Number(st.milk) || 0).toLocaleString("ko-KR") + "ml")
+            .replace(/\{food\}/g, (Number(st.food) || 0).toLocaleString("ko-KR") + "g")
+            .replace(/\{longNight\}/g, hmWords(st.longestNight))
+            .replace(/\{wakes\}/g, kTimes(st.wakes))
+            .replace(/\{poop\}/g, kTimes(st.poop))
+            .replace(/\{diapers\}/g, kTimes(st.diaper));
     }
 
     // 편지함에 남기는 그날의 숫자 (v2: 분유 · 유축 / 모유 / 이유식을 나눠 센다)
@@ -938,9 +972,11 @@
         var t = milestoneTitlesOn(key);
         if (!t.length) return "";
         var rd = rdata();
+        /* ⚠️ '오늘 나는 ‘백일’을 처음 해냈다' · '‘첫 감기’를 처음 해냈다' · '‘첫 뒤집기’를 처음 해냈다' —
+              도감 이름이 해낸 일만 있는 게 아니라(백일 · 첫 감기 · 첫 검진) 어색했고, '첫 … 처음' 이 겹쳤다. 도감에 적힌 걸 말한다 */
         var head = t.length === 1
-            ? "오늘 나는 ‘" + t[0] + "’" + josa(t[0], "을", "를") + " 처음 해냈다. "
-            : "오늘은 처음 해낸 게 " + t.length + "가지나 된다. ‘" + t.slice(0, 3).join("’, ‘") + "’" + (t.length > 3 ? " 말고도 더 있다. " : ". ");
+            ? "오늘 내 첫 순간 도감에 ‘" + t[0] + "’" + josa(t[0], "이", "가") + " 적혔다. "
+            : "오늘 내 첫 순간 도감에 " + t.length + "가지가 한꺼번에 적혔다. ‘" + t.slice(0, 3).join("’, ‘") + "’" + (t.length > 3 ? " 말고도 더 있다. " : ". ");
         var tail = (rd && rd.firstDay && rd.firstDay.length) ? seedPick(rd.firstDay, key + "ms") : "";
         return stripEmoji(fill(head + tail));
     }
@@ -1301,6 +1337,20 @@
         return { md: Number(p[1]) + "월 " + Number(p[2]) + "일", dow: WEEK[d.getDay()] + "요일", ym: p[0] + "년 " + Number(p[1]) + "월" };
     }
 
+    /* 편지지 줄 · 편지 쓴 날의 나이 (빌드 329) */
+    var LINED = " background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(185,138,46,0.15) 37px, rgba(185,138,46,0.15) 38.4px);";
+    function letterAge(k) {
+        var s = localStorage.getItem("tosil_startDate");
+        var p = String(s || "").split("-"), q = String(k || "").split("-");
+        if (p.length < 3 || q.length < 3) return "";
+        var b = new Date(+p[0], +p[1] - 1, +p[2]), d = new Date(+q[0], +q[1] - 1, +q[2]);
+        var days = Math.round((d.getTime() - b.getTime()) / DAY);
+        if (!(days >= 1)) return "";
+        var mb = (window.BabyAge && typeof window.BabyAge.monthsBetween === "function") ? window.BabyAge.monthsBetween(b, d) : Math.floor(days / 30.4375);
+        if (mb >= 1) return mb + "개월 ";
+        return "태어난 지 " + days + "일, ";
+    }
+
     function statLine(l) {
         var bits = [], v2 = Number(l.v) >= 2;
         var milk = Number(l.milk) || 0;
@@ -1447,14 +1497,16 @@
                     '</div>' +
                     /* ⚠️ style.css 의 '* { font-family: Pretendard }' 가 안쪽 칸마다 다시 걸려서
                           손글씨는 바깥 칸에만 있고 편지 글은 고딕으로 나왔다. 안쪽 칸은 바깥 글꼴을 물려받게 한다. */
+                    /* 줄 쳐진 편지지 (빌드 329) — 손글씨 한 줄(24px × 1.6 = 38.4px)마다 밑줄. 칸마다 따로 그어서 칸 사이가 떠도 줄이 글자에 맞는다 */
                     '<div style="font-family:\'Nanum Pen Script\', cursive; font-size:24px; line-height:1.6; color:var(--text-m); letter-spacing:0.4px; word-break:keep-all;">' +
-                        '<div style="margin-bottom:14px; font-family:inherit;">' + esc(me) + '에게,</div>' +
+                        '<div style="margin-bottom:14px; font-family:inherit;' + LINED + '">' + esc(me) + '에게,</div>' +
                         (l.ms ? '<div style="margin-bottom:16px; font-family:inherit;">' +
                             '<div style="display:inline-block; font-family:Pretendard, sans-serif; font-size:10.5px; font-weight:800; color:#7F77DD; background:rgba(127,119,221,0.12); padding:3px 9px; border-radius:8px; letter-spacing:0.5px; margin-bottom:8px;">오늘의 처음</div>' +
                             '<div style="color:#6C63D8; font-family:inherit;">' + esc(l.ms) + '</div>' +
                         '</div>' : '') +
-                        '<div style="white-space:pre-line; font-family:inherit;">' + esc(l.text) + '</div>' +
-                        '<div style="text-align:right; margin-top:16px; font-family:inherit;">— ' + esc(callName('가')) + '</div>' +
+                        '<div style="white-space:pre-line; font-family:inherit;' + LINED + '">' + esc(l.text) + '</div>' +
+                        /* 끝인사에 그날 나이 — 스무 살에 꺼내 읽을 때 '아홉 달 된 내가 쓴 편지' 로 읽힌다 */
+                        '<div style="text-align:right; margin-top:16px; font-family:inherit;' + LINED + '">— ' + esc(letterAge(k) + callName('가')) + '</div>' +
                     '</div>' +
                     (stats ? '<div style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--border); font-size:11.5px; font-weight:600; color:var(--text-sub);">' + esc(stats) + '</div>' : "") +
                     replyHtml +
