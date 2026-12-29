@@ -145,7 +145,8 @@
                 }
             } catch (e) {}
 
-            steps = (r && r.recipe) ? r.recipe.slice() : [];
+            /* 333: 카드와 같은 순서 — 쌀가루를 물에 푸는 단계 · 식혀서 얼리기를 채운 것 (app.js foodSteps) */
+            steps = (r && r.recipe) ? (typeof window.foodSteps === "function" ? window.foodSteps(r) : r.recipe.slice()) : [];
             at = 0;
             if (steps.length) setTimeout(paint, 20);
             keepAwake(true);

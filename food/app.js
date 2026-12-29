@@ -441,6 +441,28 @@ function foodWater(item) {
     const w = flour * ratio * 2 + raw * ratio;
     return w ? Math.round(w / 10) * 10 : 0;
 }
+/* 333: 조리 순서를 화면에 낼 때 빠진 것을 채운다 (데이터는 그대로 · 카드 미리보기와 따라 만들기가 같이 쓴다)
+        · 죽 레시피 다수가 쌀가루를 물에 푸는 단계 없이 '센 불에 끓어오르면…' 만 있었다 → 끓이기 앞에 물 양을 넣어
+        · 'A/B' 빗금 → 'A · B'
+        · 죽은 끝에 식혀서 먹이고 남은 건 1회분씩 얼리기 (질병관리청: 얼린 이유식은 1주일 안에) */
+window.foodSteps = function (r) {
+    let steps = ((r && Array.isArray(r.recipe)) ? r.recipe : []).map(s => String(s).replace(/^\s*\d+\.\s*/, ''));
+    const all = steps.join(' ');
+    const water = foodWater(r);
+    if (water && !/쌀가루|쌀|오트밀/.test(all)) {
+        const grain = (String(r.ingredients || '').match(/[^,]*(쌀가루|불린\s*쌀|오트밀가루)[^,]*/) || [''])[0]
+            .replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        const add = '냄비에 ' + (grain ? grain + '을' : '쌀가루를') + ' 찬물(또는 고기 삶은 물) ' + water + 'ml에 덩어리 없이 풀고, 손질한 재료를 넣어요.';
+        const i = steps.findIndex(s => /끓/.test(s));
+        if (i > -1) steps.splice(i, 0, add);
+        else steps.push(add, '센 불에 올려 끓어오르면 가장 약한 불로 줄여 10~15분, 바닥이 눋지 않게 저으며 끓여요.');
+    }
+    steps = steps.map(s => s.replace(/([가-힣])\/(?=[가-힣])/g, '$1 · '));
+    if (/배/.test(String(r && r.texture || '')) && !/식혀|소분|얼려|냉동|큐브/.test(all)) {
+        steps.push('한 김 식혀서 먹이고, 남은 건 1회분씩 나눠 바로 얼려요. 얼린 건 1주 안에 먹여요.');
+    }
+    return steps.map((s, i) => (i + 1) + '. ' + s);
+};
 /* extra — 카드 이름 바로 밑에 끼울 한 줄 (냉장고에 있는 재료 · 없는 재료 · 처음 먹는 재료 — fridge.js) */
 function generateCardHTML(item, extra) {
     const water = foodWater(item);
@@ -486,7 +508,7 @@ function generateCardHTML(item, extra) {
             <div class="recipe-box" style="background: #FFF; border: 1px solid #EDE6DE; padding: 16px; border-radius: 14px; margin-bottom:16px;">
                 <div style="font-weight: 800; font-size: 13.5px; color: #4A413C; margin-bottom: 8px;">조리 순서 미리보기</div>
                 <ul style="margin: 0; padding-left: 0; list-style: none; font-size: 13px; color: #7A6F68; line-height: 1.6;">
-                    ${item.recipe.map(step => `<li style="margin-bottom:6px;">${foodStepHTML(step)}</li>`).join('')}
+                    ${window.foodSteps(item).map(step => `<li style="margin-bottom:6px;">${foodStepHTML(step)}</li>`).join('')}
                 </ul>
             </div>
 
@@ -1004,7 +1026,7 @@ function openCookingMode(recipeName) {
     document.getElementById('cook-title').innerText = recipe.name;
     
     const stepsContainer = document.getElementById('cook-steps-container');
-    stepsContainer.innerHTML = recipe.recipe.map((step, index) => {
+    stepsContainer.innerHTML = window.foodSteps(recipe).map((step, index) => {
         const timeMatch = step.match(/(\d+)분/);
         let timerBtnHtml = '';
         if (timeMatch) {
@@ -1453,6 +1475,26 @@ window.triggerAutoDeduction = function() {
         return;
     }
 
+    /* 333: 글자 겹침으로 찾았다 — '소고기 애호박 죽' 에 단호박 큐브('애호박 = 호박 = 단호박' 표),
+            '소고기 양배추 사과 죽' 에 배추 큐브가 빠졌다. 소고기를 두 번 얼려 두면 두 묶음 다 띄우고 같은 묶음에서 두 번 뺐다.
+            메뉴를 낱말로 나눠 같은 재료일 때만 (shared/foodfamily.js tkey) · 재료마다 한 개 · 먼저 얼린 묶음에서 */
+    const FFk = (window.FoodFamily && window.FoodFamily.tkey) ? window.FoodFamily.tkey : null;
+    if (FFk) {
+        const words = menuName.split(/[\s,·+\/]+/)
+            .map(w => w.replace(/(죽|미음|진밥|무른밥|밥|국|탕|퓨레|볶음|리조또|덮밥|전|찜|수프)$/, ''))
+            .filter(Boolean).map(FFk);
+        const best = {};
+        const older = (a, b) => String(a.date || '') < String(b.date || '') ||
+            (String(a.date || '') === String(b.date || '') && (Number(a.at) || 0) < (Number(b.at) || 0));
+        cubes.forEach(cube => {
+            const nm = getCubeName(cube);
+            if (nm === "이름모름" || getCubeQty(cube) <= 0) return;
+            const k = FFk(nm);
+            if (!k || words.indexOf(k) === -1) return;
+            if (!best[k] || older(cube, best[k])) best[k] = cube;
+        });
+        matchedCubesForDeduction = Object.keys(best).map(k => best[k]);
+    } else {
     const safeMenuName = menuName.replace(/\s+/g, ''); 
 
     matchedCubesForDeduction = cubes.filter(cube => {
@@ -1476,6 +1518,7 @@ window.triggerAutoDeduction = function() {
             (alt && safeMenuName.includes(alt))
         );
     });
+    }
 
     if(matchedCubesForDeduction.length > 0) {
         let listHtml = '';
@@ -1486,7 +1529,7 @@ window.triggerAutoDeduction = function() {
             
             listHtml += `
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #FAF7F2; border-radius: 12px; border: 1px solid #EDE6DE; margin-bottom: 8px;">
-                <div style="font-size: 14.5px; font-weight: 800; color: #4A413C;">${icon} ${rawName}</div>
+                <div style="font-size: 14.5px; font-weight: 800; color: #4A413C;">${icon} ${foodEsc(rawName)}${cube.date ? ` <span style="font-size:12px; font-weight:700; color:#A3958A;">${foodEsc(String(cube.date).substring(5).replace('-', '.'))} 얼림</span>` : ''}</div>
                 <div style="font-size: 14px; font-weight: 800; color: #A3958A;">
                     잔여 <span style="text-decoration: line-through;">${rawQty}개</span> 👉 <span style="color: #7F77DD; font-size: 16px;">${parseInt(rawQty) - 1}개</span>
                 </div>
@@ -1506,7 +1549,8 @@ window.confirmDeduction = function() {
     
     matchedCubesForDeduction.forEach(match => {
         const matchName = getCubeName(match);
-        const idx = cubes.findIndex(c => getCubeName(c) === matchName);
+        /* 333: 이름으로 찾아서, 같은 이름 묶음이 둘이면 앞 묶음에서만 빠졌다 — 고른 그 묶음(id)에서 뺀다 */
+        const idx = match.id ? cubes.findIndex(c => c.id === match.id) : cubes.findIndex(c => getCubeName(c) === matchName);
 
         if(idx !== -1) {
             let currentQty = getCubeQty(cubes[idx]);
@@ -1529,7 +1573,9 @@ window.confirmDeduction = function() {
     document.getElementById('ai-deduction-modal').style.display = 'none';
     
     saveMealRecord();
-    setTimeout(() => { window.showToast("냉장고 큐브 1개를 뺐어요"); }, 300);
+    /* 333: 몇 개를 뺐든 '1개를 뺐어요' 였다 */
+    const outN = matchedCubesForDeduction.length, outNames = matchedCubesForDeduction.map(getCubeName).join(' · ');
+    setTimeout(() => { window.showToast(outN > 1 ? `냉장고 큐브 ${outN}개를 뺐어요 (${foodEsc(outNames)})` : `냉장고에서 ${foodEsc(outNames)} 큐브 1개를 뺐어요`); }, 300);
 };
 
 // [건너뛰기] 눌렀을 때
