@@ -16,7 +16,7 @@
 (function () {
     'use strict';
     var KEY = 'tosil_open_records', META = 'tosil_open_meta', TOMB_TTL = 180 * 86400000;
-    var LIMITS = { formula: 21, rx_syrup: 7, fever: 30, tub_oint: 30, tube_oint: 180, eye_drop: 30, cream: 180, puree: 2, wipe: 30 };
+    var LIMITS = { formula: 21, rx_syrup: 7, fever: 30, tub_oint: 30, tube_oint: 180, eye_drop: 30, cream: 180, puree: 1, wipe: 30 };   /* 퓨레 2 → 1 (빌드 331 · 질병관리청: 냉장한 이유식은 24시간 안에) */
     /* 기록에 남기는 이모지 — 화면은 이제 종류별 그림(script.js OPEN_ICO)을 그리지만, 옛 앱은 이걸 그린다 */
     var OLD_EMOJI = { formula: '🍼', rx_syrup: '💊', fever: '💊', tub_oint: '🧴', tube_oint: '🩹', eye_drop: '👁️', cream: '🧴', puree: '🥣', wipe: '🧼' };
 
@@ -84,7 +84,8 @@
     }
     function paint() {
         try { if (typeof window.renderOpenRecords === 'function') window.renderOpenRecords(); } catch (e) {}
-        try { if (typeof window.renderExpiryAlert === 'function') window.renderExpiryAlert(); } catch (e) {}
+        /* ⚠️ 없는 이름(renderExpiryAlert)을 불러서, 뜯은 걸 새로 하거나 짝꿍 폰에서 바뀌어도 홈의 '기한 지남' 알림이 그대로였다 */
+        try { if (typeof window.refreshExpiryAlert === 'function') window.refreshExpiryAlert(); } catch (e) {}
     }
     function push(g) {
         var r = ref();
@@ -159,14 +160,18 @@
     };
     function ask(o) { return typeof window.askChoice === 'function' ? window.askChoice(o) : Promise.resolve(o.options[0].value); }
     window.deleteOpenRecord = function (id) {
-        ask({ title: '이 기록을 지울까요?', sub: '엄마 · 아빠 폰 모두에서 지워져요', options: [{ label: '지우기', value: 'del', danger: true }] }).then(function (v) {
+        /* 카드 단추가 '다 씀' — 다 썼거나 버렸거나 잘못 적었을 때 모두 여기 */
+        ask({ title: '목록에서 뺄까요?', sub: '다 썼거나, 버렸거나, 잘못 적었을 때 빼요\n엄마 · 아빠 폰 모두에서 빠져요', options: [{ label: '빼기', value: 'del', danger: true }] }).then(function (v) {
             if (v !== 'del') return;
             var g = read(); g.deleted[id] = Date.now(); g.items = g.items.filter(function (r) { return r.id !== id; });
-            save(g); toast('지웠어요');
+            save(g); toast('목록에서 뺐어요');
         });
     };
     window.renewOpenRecord = function (id) {
-        ask({ title: '오늘 새로 뜯었나요?', sub: '뜯은 날을 오늘로 바꿔요', options: [{ label: '오늘 새로 뜯었어요', value: 'ok' }] }).then(function (v) {
+        /* 젖병 큐레이터가 넣는 젖병 부품은 '뜯은' 게 아니라 '바꾼' 것 */
+        var part = read().items.some(function (r) { return r.id === id && r.type === 'bottle_part'; });
+        ask({ title: part ? '오늘 새로 바꿨나요?' : '오늘 새로 뜯었나요?', sub: part ? '바꾼 날을 오늘로 해요' : '뜯은 날을 오늘로 해요',
+              options: [{ label: part ? '오늘 새로 바꿨어요' : '오늘 새로 뜯었어요', value: 'ok' }] }).then(function (v) {
             if (v !== 'ok') return;
             var g = read(), by = role();
             g.items = g.items.map(function (r) {
@@ -202,5 +207,13 @@
     };
 
     window.OpenSync = { read: read, merge: merge, needsPush: needsPush, sync: sync, listen: listen };
+    /* ⚠️ 밤새 켜 두고 아침에 다시 보면 남은 날이 어제 숫자였고, 뜯은 날 칸도 어제 날짜라 오늘 뜯은 걸 어제로 적었다.
+          다시 볼 때 다시 그린다. 뜯은 날 칸은 앱이 채운 날 그대로일 때만 오늘로 */
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        var di = $('open-item-date');
+        if (di && di.dataset.autoDay && di.value === di.dataset.autoDay && di.value !== todayStr()) { di.value = todayStr(); di.dataset.autoDay = di.value; }
+        paint();
+    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncCustomRow); else syncCustomRow();
 })();

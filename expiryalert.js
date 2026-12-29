@@ -142,7 +142,8 @@
         try {
             if (typeof window.switchTab === "function") window.switchTab("toolbox");
             setTimeout(function () {
-                if (typeof window.switchTool === "function") window.switchTool("cube");
+                /* ⚠️ 'cube'(냉장고 · 이유식 큐브)로 보냈다. 이 알림은 언제깠지 것이다 (빌드 331) */
+                if (typeof window.switchTool === "function") window.switchTool("tracker");
             }, 250);
         } catch (e) {}
     };

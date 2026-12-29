@@ -109,15 +109,25 @@
     }
     function save(g) { g = merge(g, {}); write(g); render(); sync(); }
 
-    /* ---------- 화면 ---------- */
-    function badge(dateStr) {
+    /* ---------- 화면 ----------
+       ⚠️ '2주 넘음' 이었다. 질병관리청 국가건강정보포털: '냉동 보관 시 1주일 이내에 먹는 것이 좋습니다'
+          · '한번 해동한 재료나 이유식은 다시 냉동하지 않으며' (빌드 331) */
+    var KEEP = 7;
+    function ageOf(dateStr) {
         var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
         var t = new Date(); t.setHours(0, 0, 0, 0);
-        var d = m ? Math.floor((t - new Date(+m[1], +m[2] - 1, +m[3])) / 86400000) : NaN;
-        var color = '#7F77DD', bg = '#F2F0FC', text = '보관 ' + d + '일째';
+        return m ? Math.floor((t - new Date(+m[1], +m[2] - 1, +m[3])) / 86400000) : NaN;
+    }
+    function badge(dateStr) {
+        var d = ageOf(dateStr), left = KEEP - d;
+        var color = '#7F77DD', bg = '#F2F0FC', text;
         if (!isFinite(d) || d < 0) { text = '날짜 확인'; color = '#A3958A'; bg = '#F7F3ED'; }
         else if (d === 0) { text = '오늘 얼림'; color = '#B98A2E'; bg = '#FAF4E6'; }
-        else if (d > 14) { text = '보관 ' + d + '일째 · 2주 넘음'; color = '#A07722'; bg = '#FBF3E4'; }
+        else if (d > KEEP) { text = d + '일째 · 1주 넘음'; color = '#A07722'; bg = '#FBF3E4'; }
+        else {
+            text = d + '일째 · ' + (left === 0 ? '오늘까지' : (left === 1 ? '내일까지' : left + '일 남음'));
+            if (left <= 1) { color = '#E0702A'; bg = '#FFF4EC'; }
+        }
         return '<span style="background:' + bg + '; color:' + color + '; font-size:11px; font-weight:800; padding:4px 8px; border-radius:6px; border:1px solid ' + color + ';">' + text + '</span>';
     }
     function render() {
@@ -132,21 +142,27 @@
         var old = 0;
         box.innerHTML = recs.map(function (r) {
             var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(r.date || ''));
-            if (m) { var t = new Date(); t.setHours(0, 0, 0, 0); if ((t - new Date(+m[1], +m[2] - 1, +m[3])) / 86400000 > 14) old++; }
+            if (m && ageOf(r.date) > KEEP) old++;
+            var sid = /^[\w-]+$/.test(String(r.id || '')) ? r.id : '';
             var by = r.by === 'mom' ? ' · 엄마' : (r.by === 'dad' ? ' · 아빠' : '');
             return '<div style="background:var(--bg-card); border:1px solid var(--border); padding:14px 16px; border-radius:16px; margin-bottom:8px;">' +
                 '<div style="display:flex; align-items:center; gap:12px;">' +
                     '<div style="background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#5B4636;">' +
                         '<svg width="26" height="26" aria-hidden="true"><use href="#bn-' + (CATS[r.cat] || 'cube') + '"/></svg></div>' +
                     '<div style="flex:1; min-width:0; font-size:15px; font-weight:900; color:var(--text-m); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(r.name) + '</div>' +
-                    '<button type="button" onclick="useCube(\'' + esc(r.id) + '\')" style="background:#F7F3ED; color:#7A6F68; border:none; border-radius:10px; width:52px; height:38px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; font-family:inherit;">1개 쓰기</button>' +
+                    /* '고치기' — 잘못 누른 '1개 쓰기' · 오래돼 버린 큐브 (예전엔 고칠 길이 없었다)
+                       ⚠️ '1개 쓰기' 단추가 52px 라 글자가 밖으로 나갔다 */
+                    (sid ? '<button type="button" onclick="cubeMenu(\'' + sid + '\')" style="background:none; border:none; color:#A3958A; height:38px; padding:0 4px; font-size:12.5px; font-weight:800; cursor:pointer; flex-shrink:0; font-family:inherit;">고치기</button>' +
+                    '<button type="button" onclick="useCube(\'' + sid + '\')" style="background:#F7F3ED; color:#7A6F68; border:none; border-radius:10px; height:38px; padding:0 12px; font-size:13px; font-weight:900; cursor:pointer; flex-shrink:0; font-family:inherit; white-space:nowrap;">1개 쓰기</button>' : '') +
                 '</div>' +
                 '<div style="display:flex; align-items:center; gap:6px; margin-top:10px; padding-left:2px; font-size:11.5px; color:var(--text-s); white-space:nowrap;">' +
                     '<span style="flex-shrink:0; display:inline-flex; align-items:center;">' + badge(r.date) + '</span>' +
                     '<span style="opacity:0.75; flex-shrink:0;">' + esc(String(r.date || '').substring(5).replace('-', '.')) + ' 얼림' + by + '</span>' +
                     '<span style="margin-left:auto; font-weight:900; color:var(--primary); font-size:13px; flex-shrink:0;">' + qtyOf(r) + '개</span>' +
                 '</div></div>';
-        }).join('') + (old ? '<div style="font-size:12px; font-weight:700; color:#8A7F78; line-height:1.55; margin-top:6px; word-break:keep-all;">얼린 지 2주가 지난 큐브가 ' + old + '가지 있어요. 먼저 쓰거나, 냄새 · 색이 이상하면 버려 주세요.</div>' : '');
+        }).join('') + '<div style="font-size:12px; font-weight:700; color:#8A7F78; line-height:1.6; margin-top:6px; word-break:keep-all;">' +
+            (old ? '<b style="color:#A07722;">얼린 지 1주가 지난 큐브가 ' + old + '가지 있어요.</b> 오래된 것부터 쓰고, 냄새 · 색이 이상하면 버려 주세요.<br>' : '') +
+            '질병관리청 안내 · 얼린 이유식은 1주일 안에 먹이고, 한 번 녹인 건 다시 얼리지 않아요.</div>';
     }
 
     /* ---------- 고치기 ---------- */
@@ -177,6 +193,27 @@
         save(g);
         toast(left > 0 ? name + ' 1개 썼어요 · ' + left + '개 남았어요' : name + ' 큐브를 다 썼어요');
     };
+    /* 고치기 — 남은 개수 (0 이면 다 쓴 걸로) · 모두 버리기 */
+    function drop(g, id) { g.records = g.records.filter(function (x) { return x.id !== id; }); g.deleted[id] = Date.now(); }
+    window.cubeMenu = function (id) {
+        var r = read().records.filter(function (x) { return x.id === id; })[0];
+        if (!r || typeof window.askChoice !== 'function') return;
+        var q = qtyOf(r), nm = String(r.name || '큐브');
+        window.askChoice({ title: nm + ' 큐브 · ' + q + '개', sub: String(r.date || '').substring(5).replace('-', '.') + ' 얼림',
+            options: [{ label: '남은 개수 고치기', value: 'qty' }, { label: '모두 버리기', value: 'drop', danger: true }] }).then(function (v) {
+            if (v === 'drop') { var g = read(); drop(g, id); save(g); toast(nm + ' 큐브를 버렸어요'); return; }
+            if (v !== 'qty' || typeof window.askText !== 'function') return;
+            window.askText({ title: '몇 개 남았나요?', sub: nm + ' 큐브', value: String(q), numeric: true, max: 2, yes: '고치기' }).then(function (t) {
+                if (t == null) return;
+                var n = parseInt(String(t).replace(/[^0-9]/g, ''), 10);
+                if (isNaN(n) || n < 0 || n > 99) return toast('0~99개로 적어 주세요');
+                var g = read();
+                if (n === 0) { drop(g, id); save(g); return toast(nm + ' 큐브를 다 쓴 걸로 뺐어요'); }
+                g.records = g.records.map(function (x) { if (x.id !== id) return x; var c = Object.assign({}, x); c.qty = n; c.at = Date.now(); return c; });
+                save(g); toast(nm + ' 큐브를 ' + n + '개로 고쳤어요');
+            });
+        });
+    };
     window.renderCubes = render;
     window.startCubeRealtimeSync = function () { listen(); };
     window.CubeSync = { read: read, merge: merge, needsPush: needsPush, sync: sync, listen: listen, render: render };
@@ -187,12 +224,17 @@
         if (p) sync();
     }
     /* 얼린 날 칸은 오늘로 (예전 script.js 가 하던 일 — 아침 9시 전에도 오늘이게 이 폰 날짜로) */
+    function ymd() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
     function today() {
-        var d = $('cube-date'); if (!d || d.value) return;
-        var n = new Date();
-        d.value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+        var d = $('cube-date'); if (!d) return;
+        /* 밤새 켜 두면 어제 날짜로 얼린 걸 적었다 — 앱이 채운 날 그대로면 오늘로 (빌드 331) */
+        if (d.value && !(d.dataset.autoDay && d.value === d.dataset.autoDay)) return;
+        d.value = ymd(); d.dataset.autoDay = d.value;
     }
-    function boot() { today(); render(); setTimeout(flushPending, 2500); }
+    function boot() {
+        today(); render(); setTimeout(flushPending, 2500);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) { today(); render(); } });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 })();

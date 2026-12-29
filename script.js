@@ -1691,7 +1691,8 @@ window.addDailyExpense = async function(type, opt) {
     }
     
     // 달별로 보려면 한 달치가 다 남아 있어야 한다 (30개면 두 달도 안 된다)
-    if(ledger.history.length > 200) ledger.history.pop(); 
+    /* ⚠️ 200 이었다 — 하루 서너 개면 두 달 만에 옛 기록이 지워졌고, 혼자 쓰는 폰은 그대로 사라졌다 (ledgersync.js 는 4000) */
+    if(ledger.history.length > 4000) ledger.history.pop(); 
     
     if (typeof saveLedgerToFirebase === 'function') await saveLedgerToFirebase(ledger);
     
@@ -1713,6 +1714,15 @@ window.addDailyExpense = async function(type, opt) {
     if(typeof updateHomeDashboard === 'function') updateHomeDashboard();
 }
 
+/* 적은 목표 금액 — 없으면 0. ⚠️ 예전엔 적은 적이 없어도 100,000 이 기본으로 들어갔다.
+   고친 시각(goalAt)이 있으면 그 금액 그대로 · 없으면 100,000 이 아닌 금액만 (예전에 직접 적은 것) */
+window.moneyGoalAmount = function (led) {
+    led = led || {};
+    const a = Number(led.goalAmount) || 0;
+    if (a <= 0) return 0;
+    return (Number(led.goalAt) > 0 || a !== 100000) ? a : 0;
+};
+
 window.saveGoal = function() {
     let ledger = JSON.parse(localStorage.getItem('tosil_ledger_data')) || { total: 0, savedTotal: 0, goal: "", goalAmount: 100000, history: [] };
     const textEl = document.getElementById('v-goal-text');
@@ -1721,7 +1731,7 @@ window.saveGoal = function() {
     if(textEl) ledger.goal = textEl.value;
     if(amtEl) {
         const amountVal = amtEl.value.replace(/,/g, '');
-        ledger.goalAmount = parseInt(amountVal) || 100000;
+        ledger.goalAmount = parseInt(amountVal) || 0;      // 비우면 목표 없음 (빌드 331 — 예전엔 비워도 100,000)
     }
     ledger.goalAt = Date.now();     // 두 폰이 고치면 나중에 고친 쪽 (ledgersync.js)
     if (typeof saveLedgerToFirebase === 'function') saveLedgerToFirebase(ledger);
@@ -1752,10 +1762,13 @@ window.updateLedgerUI = function() {
     const goalInput = document.getElementById('v-goal-text');
     if(goalInput && document.activeElement !== goalInput && ledger.goal) goalInput.value = ledger.goal;
 
+    /* ⚠️ 목표 금액을 적은 적이 없어도 칸에 '100,000' 이 차 있고 '달성률 30%' 였다 — 앱이 정해 둔 기본값이었다.
+          적은 목표가 없으면 칸은 비우고(흐린 예시만), 모은 돈만 말한다 (빌드 331) */
+    const goalAmt = window.moneyGoalAmount(ledger);
     const amountInput = document.getElementById('v-goal-amount');
-    if(amountInput && document.activeElement !== amountInput && ledger.goalAmount) {
-        amountInput.value = Number(ledger.goalAmount).toLocaleString();
-        window.resizeInput(amountInput); // 앱 로딩 시 목표액 칸도 넉넉하게 자동 조절
+    if(amountInput && document.activeElement !== amountInput) {
+        amountInput.value = goalAmt ? Number(goalAmt).toLocaleString() : '';
+        if (goalAmt) window.resizeInput(amountInput); // 앱 로딩 시 목표액 칸도 넉넉하게 자동 조절
     }
 
     const budgetInput = document.getElementById('v-budget');
@@ -1764,12 +1777,27 @@ window.updateLedgerUI = function() {
         window.resizeInput(budgetInput); // 앱 로딩 시 예산 칸도 넉넉하게 자동 조절
     }
 
-    const targetAmount = parseInt(ledger.goalAmount) || 100000;
-    let percent = 0;
-    if (targetAmount > 0) percent = Math.min(Math.round((ledger.savedTotal / targetAmount) * 100), 100);
-    
+    const savedNow = Number(ledger.savedTotal) || 0;
     const percentEl = document.getElementById('v-goal-percent');
-    if(percentEl) percentEl.innerText = percent + "%";
+    const goalLab = document.getElementById('v-goal-label');
+    const goalSub = document.getElementById('v-goal-sub');
+    if (goalAmt) {
+        const percent = Math.min(Math.round((savedNow / goalAmt) * 100), 100);
+        if (percentEl) percentEl.innerText = percent + "%";
+        if (goalLab) goalLab.innerText = '달성률';
+        if (goalSub) {
+            goalSub.style.display = '';
+            goalSub.innerText = savedNow >= goalAmt ? '목표만큼 다 모았어요 · ' + savedNow.toLocaleString() + '원'
+                : savedNow.toLocaleString() + '원 모았어요 · ' + (goalAmt - savedNow).toLocaleString() + '원 더 모으면 돼요';
+        }
+    } else {
+        if (percentEl) percentEl.innerText = savedNow.toLocaleString();
+        if (goalLab) goalLab.innerText = '모은 돈(원)';
+        if (goalSub) {
+            goalSub.style.display = savedNow > 0 ? '' : 'none';
+            goalSub.innerText = '지금까지 ' + savedNow.toLocaleString() + '원 모았어요 · 목표를 적으면 %로 보여 드려요';
+        }
+    }
 
     const listContainer = document.getElementById('ledger-history-list');
     if(listContainer) {
@@ -1854,7 +1882,10 @@ window.ledgerRowMenu = async function (idx) {
     if (!h || typeof window.askChoice !== 'function') return;
     const amt = Number(h.amount) || 0, isSave = h.type === 'saving';
     const what = String(h.catName || (isSave ? '저축' : '지출')).replace(/^[^가-힣]+/, '') + ' ' + amt.toLocaleString() + '원' + (h.memo ? ' · ' + h.memo : '');
-    const how = await window.askChoice({ title: '이 기록을 지울까요?', sub: what, options: [{ label: '지우기', value: 'del', danger: true }] });
+    /* ⚠️ 지우기뿐이었다 — 38,000 을 28,000 으로 잘못 적으면 지우고 다시 적어야 했다 (빌드 331) */
+    const how = await window.askChoice({ title: isSave ? '저금한 기록' : '쓴 돈 기록', sub: what, options: [
+        { label: '금액 고치기', value: 'amt' }, { label: '한마디 고치기', value: 'memo' }, { label: '지우기', value: 'del', danger: true }] });
+    if (how === 'amt' || how === 'memo') return window.ledgerRowEdit(h, how);
     if (how !== 'del') return;
     /* 지운 것도 짝꿍 폰에 알린다 — 안 그러면 합칠 때 되살아난다 (ledgersync.js 묘비) */
     if (window.Ledger && h.id) {
@@ -1879,6 +1910,37 @@ window.ledgerRowMenu = async function (idx) {
     window.updateLedgerUI(); window.analyzeMoney();
     if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
     if (typeof showToast === 'function') showToast('지웠어요');
+};
+
+/* 한 줄 고치기 — 같은 줄을 새 이름(id)으로 바꾸고 옛 이름엔 묘비를 단다.
+   ⚠️ 이름이 같으면 짝꿍 폰과 합칠 때 서버 것(고치기 전)이 이긴다 (ledgersync merge 는 먼저 본 쪽) */
+window.ledgerRowEdit = async function (h, how) {
+    const say = (m) => { if (typeof showToast === 'function') showToast(m); };
+    if (!window.Ledger || !h || !h.id || typeof window.askText !== 'function') return say('지우고 다시 적어 주세요');
+    const amt0 = Number(h.amount) || 0, memo0 = String(h.memo || '');
+    let amount = amt0, memo = memo0;
+    if (how === 'amt') {
+        const v = await window.askText({ title: '얼마였나요?', sub: String(h.catName || (h.type === 'saving' ? '저축' : '')).replace(/^[^가-힣]+/, '') + (memo0 ? ' · ' + memo0 : ''),
+            value: amt0 ? amt0.toLocaleString() : '', placeholder: '예) 32,900', numeric: true, max: 12, yes: '고치기' });
+        if (v == null) return;
+        amount = parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0;
+        if (amount <= 0) return say('금액을 적어 주세요');
+        if (amount === amt0) return;
+    } else {
+        const v = await window.askText({ title: '무엇을 샀나요?', sub: amt0.toLocaleString() + '원', value: memo0, placeholder: '예) 기저귀 3팩', max: 20, yes: '고치기' });
+        if (v == null) return;
+        memo = String(v).replace(/\s+/g, ' ').trim().slice(0, 20);
+        if (memo === memo0) return;
+    }
+    const led = window.Ledger.normalize(JSON.parse(localStorage.getItem('tosil_ledger_data')) || {});
+    const i = led.history.findIndex(x => x.id === h.id);
+    if (i < 0) return;
+    led.history[i] = Object.assign({}, led.history[i], { id: window.Ledger.newId(), amount: amount, memo: memo });
+    led.deleted[h.id] = Date.now();
+    await window.Ledger.save(led);
+    window.updateLedgerUI(); window.analyzeMoney();
+    if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
+    say('고쳤어요');
 };
 
 window.resetMoneyAll = async function() {
@@ -3150,9 +3212,10 @@ function updateHomeDashboard() {
     const ledgerCard = document.getElementById('db-ledger-card');
     if (ledgerCard) {
         const ledger = JSON.parse(localStorage.getItem('tosil_ledger_data')) || { total: 0, savedTotal: 0, goal: "", goalAmount: 100000 };
-        const targetAmount = ledger.goalAmount || 100000;
+        /* ⚠️ 목표 금액을 적은 적이 없어도 100,000 을 목표로 세서 '30%' 가 떴다 (빌드 331) — 없으면 모은 돈 */
+        const targetAmount = window.moneyGoalAmount(ledger);
         const saved = Number(ledger.savedTotal) || 0;
-        const percent = Math.min(Math.round((saved / targetAmount) * 100), 100);
+        const percent = targetAmount ? Math.min(Math.round((saved / targetAmount) * 100), 100) : 0;
         const goalName = (ledger.goal && ledger.goal !== '목표 설정하기') ? ledger.goal : '';
         /* ⚠️ 목표를 정한 적도 없는데 '0% · 목표 설정하기' 가 크게 떴다. 정한 게 없으면 무엇을 하는 칸인지만 말한다 */
         const started = !!goalName || saved > 0;
@@ -3163,13 +3226,13 @@ function updateHomeDashboard() {
 
         if(textEl) {
             textEl.innerHTML = started ? `
-                <div style="font-size:22px; font-weight:900; color:#4A413C; letter-spacing:-0.5px; margin-bottom:4px;">${percent}%</div>
+                <div style="font-size:22px; font-weight:900; color:#4A413C; letter-spacing:-0.5px; margin-bottom:4px;">${targetAmount ? percent + '%' : saved.toLocaleString() + '<span style="font-size:14px; margin-left:1px;">원</span>'}</div>
                 <div style="font-size:12px; font-weight:800; color:var(--text-s); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${window.escapeHTML ? window.escapeHTML(goalName || '모으는 중') : (goalName || '모으는 중')}</div>
             ` : `<div style="font-size:13px; font-weight:700; color:#A3958A; line-height:1.5;">사고 싶은 걸 정해 두고<br>조금씩 모아요</div>`;
         }
-        ledgerCard.classList.toggle('has-bar', started);
+        ledgerCard.classList.toggle('has-bar', started && !!targetAmount);
         if(progressWrap && progressBar) {
-            progressWrap.style.display = started ? 'block' : 'none';
+            progressWrap.style.display = (started && targetAmount) ? 'block' : 'none';
             progressBar.style.width = percent + "%";
         }
     }
@@ -3464,8 +3527,16 @@ async function addCustomBaton() {
 async function createBatonTask(text, reward) {
     let records = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
     
-    const isDuplicate = records.some(r => r.text === text);
-    if (isDuplicate) return showToast("같은 부탁을 이미 보냈어요"); 
+    /* '퇴근 완료, 이제 내가 볼게요' 는 부탁이 아니라 알림 (빌드 331) — 받은 쪽은 '고마워요' 하나.
+       알림은 하나면 된다. 내가 앞서 보낸 것은 새 것으로 바꾼다 */
+    const take = /이제 내가 볼게요/.test(text);
+    if (take) {
+        const me0 = (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : (localStorage.getItem('firebase_uid') || '');
+        records = records.filter(r => !(window.batonIsTake(r) && (!r.by || r.by === me0)));
+    } else {
+        const isDuplicate = records.some(r => r.text === text);
+        if (isDuplicate) return showToast("같은 부탁을 이미 보냈어요");
+    }
 
     const now = new Date(), timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         // 누가 보냈는지 남긴다. 이게 없으면 내가 보낸 걸 내가 접수하게 된다.
@@ -3476,10 +3547,11 @@ async function createBatonTask(text, reward) {
     records.unshift({
         id: "baton_" + now.getTime(),
         text, reward, time: timeStr, status: "requested",
-        by: myUid, byRole: myRole
+        by: myUid, byRole: myRole,
+        ...(take ? { kind: 'take' } : {})
     });
     await saveBatonToFirebase(records);
-    showToast("부탁을 보냈어요"); 
+    showToast(take ? "짝꿍 폰에 알렸어요" : "부탁을 보냈어요");
 
     // 아빠한테 진짜 푸시 알림 쏘기!
     const syncCode = window.getSyncCode ? window.getSyncCode() : localStorage.getItem('family_sync_code');
@@ -3495,7 +3567,7 @@ async function createBatonTask(text, reward) {
             excludeToken: window.myPushToken(),
             /* \u26a0\ufe0f "[OOO]님이 OOO을 요청합니다" 는 업무 알림 말투다.
                   부부 사이에 쓰는 말이 아니다. 이름을 앞세우지 않는다. */
-            title: "\uD83D\uDE4F " + roleWord + "가 부탁할 게 있대요",
+            title: take ? "\uD83D\uDE4C " + roleWord + "가 이제 아기 본대요" : "\uD83D\uDE4F " + roleWord + "가 부탁할 게 있대요",
             body: text,
             // 알림을 누르면 바통터치로 (제목에 '바통' 이 없어서 sw.js 가 짐작을 못 했다)
             link: "index.html?go=toolbox"
@@ -3547,13 +3619,54 @@ window.createBatonTask = createBatonTask;
 window.completeBaton = completeBaton;
 window.cancelBaton = cancelBaton;
 
+/* 바통 — 언제 보냈는지 · 알림인지 (빌드 331)
+   ⚠️ 어제 보낸 부탁도 '17:50' 만 떠서 오늘 것처럼 보였다. 보낸 날이 오늘이 아니면 '어제 17:50' · '12.27 17:50'
+   ⚠️ '퇴근 완료, 이제 내가 볼게요' 를 받은 쪽에 '기다리고 있어요 · [어려워요] [제가 할게요]' 가 떴다 — 부탁이 아니라 알림이다.
+      새 앱은 kind 'take' 를 달고, 옛 앱이 보낸 것은 글로 알아본다. 하루 지난 알림은 내린다 */
+window.batonBorn = function (r) { const m = /(\d{12,})/.exec(String((r && r.id) || '')); return m ? Number(m[1]) : (Number(r && r.at) || 0); };
+window.batonWhen = function (r) {
+    const t = window.batonBorn(r);
+    if (!t) return String((r && r.time) || '');
+    const d = new Date(t), now = new Date();
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 86400000);
+    const clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (diff <= 0) return clock;
+    if (diff === 1) return '어제 ' + clock;
+    return (d.getMonth() + 1) + '.' + String(d.getDate()).padStart(2, '0') + ' ' + clock;
+};
+window.batonIsTake = function (r) { return !!r && (r.kind === 'take' || /이제 내가 볼게요/.test(String(r.text || ''))); };
+window.batonStale = function (r) { return window.batonIsTake(r) && Date.now() - window.batonBorn(r) > 86400000; };
+
+/* 알림을 받은 쪽 — '고마워요' 를 누르면 내리고 보낸 쪽에 알린다 */
+async function thankBaton(id) {
+    const all = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
+    const rec = all.find(r => r.id === id);
+    if (!rec) return;
+    await saveBatonToFirebase(all.filter(r => r.id !== id));
+    showToast("고맙다고 전했어요");
+    const syncCode = window.getSyncCode ? window.getSyncCode() : localStorage.getItem('family_sync_code');
+    if (syncCode && window.functions && window.httpsCallable) {
+        window.httpsCallable(window.functions, 'sendFamilyPush')({
+            syncCode: syncCode,
+            excludeUid: window.myUid(),
+            excludeToken: window.myPushToken(),
+            title: "\uD83D\uDC9B " + window.myRoleWord() + "가 고맙대요",
+            body: String(rec.text || "").slice(0, 60),
+            link: "index.html?go=baton",
+            skipRoles: ['viewer']
+        }).catch(e => console.warn("푸시 발송 에러", e));
+    }
+}
+window.thankBaton = thankBaton;
+
 // ==========================================
 // 💌 1. 툴박스용 바통터치 미션 보드 렌더링 (1줄 짤림 방지 + 이모지 완전 삭제)
 // ==========================================
 function renderBatonTasks() {
     const container = document.getElementById('baton-list-container');
     if (!container) return;
-    let records = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
+    let records = (JSON.parse(localStorage.getItem('tosil_baton_records')) || []).filter(r => r && !window.batonStale(r));
     
     if (records.length === 0) {
         container.innerHTML = `
@@ -3573,24 +3686,32 @@ function renderBatonTasks() {
         let statusHtml = '';
         let actionBtn = '';
         const mine = !!(r.by && myId && r.by === myId);
+        const take = window.batonIsTake(r);
+        const sid = /^[\w-]+$/.test(String(r.id || '')) ? r.id : '';
         
         // 🚨 테마 간섭 회피용 RGB 코드 + 이모지 삭제
-        if (r.status === 'requested') {
+        if (take) {
+            statusHtml = mine ? chip('알렸어요', 'rgb(247, 243, 237)', 'rgb(122, 111, 104)', 'rgb(237, 230, 222)')
+                              : chip(window.escapeHTML(String(r.byRole || '짝꿍')) + '가 맡았어요', 'rgb(242, 240, 252)', 'rgb(127, 119, 221)', 'rgb(221, 217, 247)');
+            if (!mine) actionBtn = `<button onclick="thankBaton('${sid}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">고마워요</button>`;
+        } else if (r.status === 'requested') {
             statusHtml = mine ? chip('보냈어요', 'rgb(247, 243, 237)', 'rgb(122, 111, 104)', 'rgb(237, 230, 222)')
                               : chip('기다리고 있어요', 'rgb(255, 240, 241)', 'rgb(214, 74, 90)', 'rgb(255, 227, 227)');
-            if (!mine) actionBtn = `<button onclick="acceptBaton('${r.id}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">제가 할게요</button>`;
+            if (!mine) actionBtn = `<button onclick="acceptBaton('${sid}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">제가 할게요</button>`;
         } else if (r.status === 'accepted') {
             statusHtml = chip(mine ? '맡아 줬어요' : '제가 맡았어요', 'rgb(242, 240, 252)', 'rgb(127, 119, 221)', 'rgb(221, 217, 247)');
-            if (!mine) actionBtn = `<button onclick="completeBaton('${r.id}')" style="padding:14px; background:rgb(160, 119, 34) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(160,119,34,0.28);">다 했어요</button>`;
+            if (!mine) actionBtn = `<button onclick="completeBaton('${sid}')" style="padding:14px; background:rgb(160, 119, 34) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(160,119,34,0.28);">다 했어요</button>`;
         }
 
-        let cancelBtn = `<button onclick="cancelBaton('${r.id}')" style="padding:14px; background:var(--bg-sub) !important; color:rgb(139, 149, 161) !important; border:none; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; flex-shrink:0; white-space:nowrap;${actionBtn ? ' margin-right:8px;' : ''}">${mine ? '취소' : '어려워요'}</button>`;
+        // 받은 알림엔 '어려워요' 가 없다 (부탁이 아니다)
+        let cancelBtn = (take && !mine) ? '' : `<button onclick="cancelBaton('${sid}')" style="padding:14px; background:var(--bg-sub) !important; color:rgb(139, 149, 161) !important; border:none; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; flex-shrink:0; white-space:nowrap;${actionBtn ? ' margin-right:8px;' : ''}">${mine ? '취소' : '어려워요'}</button>`;
         
         // 보상 텍스트에서 이모지 제거 (✨, 🎁 등 제거)
         let cleanReward = r.reward ? r.reward.replace(/[✨🎁]/g, '').trim() : '';
         /* ⚠️ 보상 칸이 짧다고 보고 폭을 안 막았다 — 띄어쓰기 없는 긴 글(주소 등)이면 오른쪽 단추 밑으로 삐져나갔다. 칸 폭 안에서 줄을 바꾼다.
-              보상 · 시각은 짝꿍 폰이 적은 글자라 바꿔 넣는다 (safesync.js 가 받을 때 한 번 닦지만, 그리는 곳도 막는다) */
-        let rewardHtml = (cleanReward && cleanReward !== "없음") ? `<div style="display:inline-block; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; margin-top:8px; background:rgb(255, 249, 230) !important; color:rgb(183, 129, 3) !important; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:8px; border:1px solid rgb(255, 229, 143) !important;">보상: ${window.escapeHTML(cleanReward)}</div>` : '';
+              보상 · 시각은 짝꿍 폰이 적은 글자라 바꿔 넣는다 (safesync.js 가 받을 때 한 번 닦지만, 그리는 곳도 막는다)
+              '보상:' → '약속 ·' — 끝낼 때 '약속한 …, 꼭 받으세요' 와 같은 말 (빌드 331) */
+        let rewardHtml = (cleanReward && cleanReward !== "없음") ? `<div style="display:inline-block; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; margin-top:8px; background:rgb(255, 249, 230) !important; color:rgb(183, 129, 3) !important; font-size:11.5px; font-weight:800; padding:5px 10px; border-radius:8px; border:1px solid rgb(255, 229, 143) !important;">약속 · ${window.escapeHTML(cleanReward)}</div>` : '';
 
         // 🚨 글자 잘림 방지 (word-break:keep-all, line-height 조절)
         html += `
@@ -3599,7 +3720,7 @@ function renderBatonTasks() {
                 <div style="flex:1; min-width:0;">
                     <div style="font-size:15px; font-weight:900; color:var(--text-m); margin-bottom:6px; line-height:1.4; word-break:keep-all;">${window.escapeHTML(String(r.text || ''))}</div>
                     <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-s); font-weight:600;">
-                        ${statusHtml} <span style="margin-left:2px;">${window.escapeHTML(String(r.time || ''))}</span>
+                        ${statusHtml} <span style="margin-left:2px; white-space:nowrap;">${window.escapeHTML(window.batonWhen(r))}</span>
                     </div>
                     ${rewardHtml}
                 </div>
@@ -8777,6 +8898,7 @@ window.renderOpenRecords = function() {
     const dateInput = document.getElementById('open-item-date');
    if (dateInput && !dateInput.value) {
         dateInput.value = window.getSafeTodayStr();
+        dateInput.dataset.autoDay = dateInput.value;      // 앱이 채운 날 — 다음 날 다시 보면 오늘로 (opened.js)
     }
 
     /* ⚠️ 젖병·유모차 큐레이터의 '오늘 갈았어요' 가 이 목록에 기록을 넣는데 모양이 조금 달랐다.
@@ -8865,19 +8987,31 @@ window.renderOpenRecords = function() {
         let statusHtml = '';
         let borderColor = 'var(--border)';
 
-        /* ⚠️ 예전엔 🚨 기한 만료 · ⚠️ D-3 · ✅ D-20 (여유) · 🗓️ 주기 정보 없음 — 색이 이미 말해 준다 */
+        /* ⚠️ 예전엔 🚨 기한 만료 · ⚠️ D-3 · ✅ D-20 (여유) · 🗓️ 주기 정보 없음 — 색이 이미 말해 준다
+              빌드 331 — '기한 지남' · 'D-16 · 여유' 만으로는 언제까지인지 몰랐다. 끝나는 날을 같이 적는다 (뜯은 날 + 기한 = 마지막 날) */
+        const md = (d) => (d.getMonth() + 1) + '.' + String(d.getDate()).padStart(2, '0');
+        const lim = Number(r.limitDays);
+        const endD = (isFinite(lim) && lim > 0) ? new Date(openD.getFullYear(), openD.getMonth(), openD.getDate() + lim) : null;
         if (remainDays < 0) {
-            statusHtml = `<span style="color:#D32F2F; font-weight:900; font-size:12.5px; white-space:nowrap;">기한 지남</span>`;
+            statusHtml = `<span style="color:#D32F2F; font-weight:900; font-size:12.5px; white-space:nowrap;">${-remainDays}일 지났어요</span>`;
             borderColor = '#FCA5A5';
             expiredCount++; 
         } else if (remainDays <= 5) {
-            statusHtml = `<span style="color:#FF823A; font-weight:800; font-size:12.5px; white-space:nowrap;">${remainDays === 0 ? '오늘까지' : 'D-' + remainDays}</span>`;
+            statusHtml = `<span style="color:#E0702A; font-weight:800; font-size:12.5px; white-space:nowrap;">${remainDays === 0 ? '오늘까지' : (remainDays === 1 ? '내일까지' : remainDays + '일 남았어요')}</span>`;
             borderColor = '#FDBA74';
         } else {
             statusHtml = isFinite(remainDays)
-                ? `<span style="color:#B98A2E; font-weight:800; font-size:12.5px; white-space:nowrap;">D-${remainDays} · 여유</span>`
-                : `<span style="color:var(--text-sub); font-weight:800; font-size:12.5px; white-space:nowrap;">주기 정보 없음</span>`;
+                ? `<span style="color:var(--text-m); font-weight:800; font-size:12.5px; white-space:nowrap;">${remainDays}일 남았어요</span>`
+                : `<span style="color:var(--text-sub); font-weight:800; font-size:12.5px; white-space:nowrap;">기한 모름</span>`;
         }
+        const part = r.type === 'bottle_part';
+        /* 짝꿍 폰에서 온 id 가 따옴표를 품으면 단추가 깨진다 — 보통 id 모양일 때만 단추를 단다 */
+        const sid = /^[\w-]+$/.test(String(r.id || '')) ? r.id : '';
+        const btns = sid ? `
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button onclick="window.renewOpenRecord('${sid}')" style="background:#F0EEFB; border:1px solid #D5D1F4; border-radius:10px; height:34px; padding:0 10px; color:#6A61CE; cursor:pointer; font-size:12.5px; font-weight:800; font-family:inherit; white-space:nowrap;">${part ? '새로 바꿈' : '새로 뜯음'}</button>
+                    <button onclick="window.deleteOpenRecord('${sid}')" style="background:#F7F3ED; border:none; border-radius:10px; height:34px; padding:0 10px; color:#7A6F68; cursor:pointer; font-size:12.5px; font-weight:800; font-family:inherit; white-space:nowrap;">다 씀</button>
+                </div>` : '';
 
                // 뱃지 줄을 아래 단으로 내린다.
         // 이름·버튼과 같은 줄에 두면 138px 안에서 싸우다 잘린다.
@@ -8889,16 +9023,12 @@ window.renderOpenRecords = function() {
                 <div style="color:#5B4636; background:var(--bg-sub); width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="26" height="26" aria-hidden="true"><use href="#bn-${OPEN_ICO[r.type] || 'parcel'}"/></svg></div>
 
                 <div style="flex:1; min-width:0; font-size:15px; font-weight:900; color:var(--text-m); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${openEsc(r.name || r.title || r.item || '이름 없는 물건')}</div>
-
-                <div style="display:flex; gap:6px; flex-shrink:0;">
-                    <button onclick="window.renewOpenRecord('${r.id}')" style="background:#F0EEFB; border:1px solid #D5D1F4; border-radius:10px; width:38px; height:38px; color:#7F77DD; cursor:pointer; font-size:15px; display:flex; justify-content:center; align-items:center; transition:0.2s;" title="오늘 새로 뜯음" aria-label="오늘 새로 뜯음"><svg width="18" height="18" aria-hidden="true"><use href="#bn-renew"/></svg></button>
-                    <button onclick="window.deleteOpenRecord('${r.id}')" style="background:#F7F3ED; border:none; border-radius:10px; width:38px; height:38px; color:#A3958A; cursor:pointer; font-size:15px; font-weight:800; display:flex; justify-content:center; align-items:center; transition:0.2s;" title="지우기" aria-label="이 기록 지우기">✕</button>
-                </div>
+${btns}
             </div>
 
-            <div style="display:flex; align-items:center; gap:6px; margin-top:10px; padding-left:2px; font-size:11.5px; white-space:nowrap;">
+            <div style="display:flex; align-items:center; gap:8px; margin-top:10px; padding-left:2px; font-size:11.5px; white-space:nowrap;">
                 <span style="flex-shrink:0; display:inline-flex; align-items:center;">${statusHtml}</span>
-                <span style="color:var(--text-s); font-weight:600; flex-shrink:0;">${r.openDate.substring(5).replace('-', '.')} ${r.type === 'bottle_part' ? '교체' : '뜯음'}${r.by === 'mom' ? ' · 엄마' : (r.by === 'dad' ? ' · 아빠' : '')}</span>
+                <span style="color:var(--text-s); font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis;">${md(openD)} ${part ? '교체' : '뜯음'}${endD ? ' → ' + md(endD) + '까지' : ''}${r.by === 'mom' ? ' · 엄마' : (r.by === 'dad' ? ' · 아빠' : '')}</span>
             </div>
 
         </div>`;
@@ -8927,16 +9057,20 @@ window.updateOpenItemGuide = function() {
     const guideEl = document.getElementById('open-item-guide');
     
     const guides = {
-        'formula': '습기에 약해요. 열고 나서 <strong>3주(21일) 안에</strong> 다 쓰는 게 좋아요.',
+        /* 빌드 331 — 통에 적힌 기간이 먼저. 앱이 잡는 날수는 그게 없을 때 */
+        'formula': '습기에 약해요. 기한은 <strong>3주(21일)</strong>로 잡아요. 통에 적힌 개봉 후 기간이 다르면 그걸 따라요.',
         /* ⚠️ 예전엔 '시럽약' 하나로 묶어 말은 '처방 1주 · 병 1달' 인데 기한은 둘 다 30일로 셌다 */
-        'rx_syrup': '약국에서 받은 물약은 <strong>1주(7일) 안에</strong> 먹이고, 남으면 버려요. 항생제 시럽은 냉장 보관해요.',
+        /* ⚠️ '항생제 시럽은 냉장 보관해요' 는 틀린 말이었다. 클래리스로마이신 · 아지스로마이신 시럽은 실온 (냉장하면 써진다).
+              대한약사회: 포장에 냉장 보관이 적힌 약 말고는 대부분 실온 */
+        'rx_syrup': '처방받은 기간만 먹이고 남으면 버려요 (기한 <strong>7일</strong>). 냉장고엔 약 봉투에 ‘냉장’이라고 적힌 약만 넣어요. 냉장하면 써지는 항생제 시럽도 있어요.',
         'fever': '사서 연 시럽 병은 <strong>1달(30일) 안에</strong> 쓰는 게 좋아요.',
         'tub_oint': '약국에서 덜어 준 둥근 통 연고는 <strong>1달(30일) 안에</strong> 써요.',
         'tube_oint': '튜브형 연고(비판텐 등)는 연 뒤 <strong>6개월(180일)</strong>까지 써요.',
         'eye_drop': '세균이 들어가기 쉬워요. 열고 나서 <strong>1달(30일) 안에</strong> 다 써요.',
-        'cream': '피부에 바르는 건 연 뒤 <strong>6개월 안에</strong> 쓰는 게 좋아요.',
-        'puree': '침이 닿지 않게 덜어서 냉장 보관하면 <strong>2일 안에</strong> 먹여요.',
-        'wipe': '마르면서 세균이 생기기 쉬워서 <strong>1달 안에</strong> 쓰는 게 좋아요.'
+        'cream': '통에 <strong>6M · 12M</strong>처럼 적힌 게 열고 나서 쓰는 기간이에요. 안 보이면 <strong>6개월</strong>로 잡아요.',
+        /* 2일 → 1일 — 질병관리청 국가건강정보포털: 냉장 보관한 이유식은 24시간 이내 · 먹고 남은 건 다시 쓰지 않는다 */
+        'puree': '덜어서 먹이고 남은 건 바로 냉장해 <strong>하루 안에</strong> 먹여요 (질병관리청 기준). 아기 숟가락이 닿은 건 남기지 말고 버려요.',
+        'wipe': '열어 두면 마르고 오염되기 쉬워요. 포장에 적힌 개봉 후 기간을 먼저 보고, 없으면 <strong>1달</strong>로 잡아요.'
     };
 
     if(guideEl && guides[val]) {
@@ -10159,7 +10293,8 @@ window.renderHomeBatonList = function() {
 
     let activeRecords = records.filter(r =>
         (r.status === 'requested' || r.status === 'accepted') &&
-        (!r.by || r.by !== myUid)      // by 가 없는 옛날 기록은 그대로 보여준다
+        (!r.by || r.by !== myUid) &&    // by 가 없는 옛날 기록은 그대로 보여준다
+        !window.batonStale(r)           // 하루 지난 '이제 내가 볼게요' 는 내린다 (빌드 331)
     );
 
     /* 이 칸은 아빠 화면에만 있었다(엄마가 부탁하고 아빠가 받는 모양). 이제 아빠도 '아내한테 장볼 거' 를 보낸다.
@@ -10210,11 +10345,14 @@ window.renderHomeBatonList = function() {
     activeRecords.forEach(r => {
 
         var waiting = (r.status === 'requested');
+        var take = window.batonIsTake(r);          // '이제 내가 볼게요' — 부탁이 아니라 알림 (빌드 331)
+        var sid = /^[\w-]+$/.test(String(r.id || '')) ? r.id : '';
+        var who = (r.byRole === '아빠' || r.byRole === '엄마') ? r.byRole + '가 ' : '';
+        var when = '<b style="color:' + PURPLE + ' !important;">' + window.escapeHTML(window.batonWhen(r)) + '</b>';   // 어제 보낸 것은 '어제 17:50'
 
         // 머리말 — 지금 이 부탁이 어떤 상태인지를 사람 말로
-        var head = waiting
-            ? '\uD83D\uDC8C ' + (r.byRole === '아빠' || r.byRole === '엄마' ? r.byRole + '가 ' : '') +
-              '<b style="color:' + PURPLE + ' !important;">' + r.time + '</b>에 보낸 부탁'
+        var head = take ? '\uD83D\uDE4C ' + who + when + '에 보낸 소식'
+            : waiting ? '\uD83D\uDC8C ' + who + when + '에 보낸 부탁'
             : '\uD83E\uDD1D 제가 맡았어요';
 
         // 약속한 것
@@ -10223,23 +10361,28 @@ window.renderHomeBatonList = function() {
             ? '<div style="margin-top:12px; padding:10px 12px; background:' + CREAM + ' !important; ' +
                   'border-radius:12px; font-size:12.5px; font-weight:700; ' +
                   'color:rgb(160, 119, 34) !important; word-break:keep-all;">' +
-                  '\uD83E\uDD1E 끝내면 약속한 것 · ' + cleanReward + '</div>'
+                  '\uD83E\uDD1E 끝내면 약속한 것 · ' + window.escapeHTML(cleanReward) + '</div>'
             : '';
 
         // 버튼 — 눌렀을 때 무슨 일이 일어나는지를 그대로 적는다
-        var mainBtn = waiting
-            ? '<button onclick="acceptBaton(\'' + r.id + '\')" ' +
+        var mainBtn = take
+            ? '<button onclick="thankBaton(\'' + sid + '\')" ' +
+                  'style="flex:1; padding:15px; background:' + PURPLE + ' !important; color:#FFF !important; ' +
+                  'border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer; ' +
+                  'box-shadow:0 4px 14px rgba(127,119,221,0.32);">고마워요</button>'
+            : waiting
+            ? '<button onclick="acceptBaton(\'' + sid + '\')" ' +
                   'style="flex:1; padding:15px; background:' + PURPLE + ' !important; color:#FFF !important; ' +
                   'border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer; ' +
                   'box-shadow:0 4px 14px rgba(127,119,221,0.32);">제가 갈게요</button>'
-            : '<button onclick="completeBaton(\'' + r.id + '\'); if(window.updateDadBriefing) window.updateDadBriefing();" ' +
+            : '<button onclick="completeBaton(\'' + sid + '\'); if(window.updateDadBriefing) window.updateDadBriefing();" ' +
                   'style="flex:1; padding:15px; background:rgb(160, 119, 34) !important; color:#FFF !important; ' +
                   'border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer; ' +
                   'box-shadow:0 4px 14px rgba(160,119,34,0.28);">다 했어요</button>';
 
         // 거절은 '거절' 이라고 적지 않는다. 못 하는 날도 있는 거다.
-        var subBtn = waiting
-            ? '<button onclick="cancelBaton(\'' + r.id + '\')" ' +
+        var subBtn = (waiting && !take)
+            ? '<button onclick="cancelBaton(\'' + sid + '\')" ' +
                   'style="padding:15px 16px; background:transparent; color:rgb(163, 149, 138) !important; ' +
                   'border:1px solid var(--border) !important; border-radius:14px; ' +
                   'font-size:13px; font-weight:700; cursor:pointer; flex-shrink:0; ' +
