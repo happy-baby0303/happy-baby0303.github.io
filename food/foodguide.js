@@ -295,18 +295,25 @@
             어디에서도 그리지 않았다 (282 에서 고친 보관 문구도 화면에 안 나왔다). 걷어내고,
             보관 한 줄은 몇 끼 분량을 계산해 주는 '미음 만들기' 카드 끝으로 옮겼다 (mixCard). */
 
+    /* 332: '두 가지가 같이 오면 바로 119' 였다 — 쌕쌕거림이나 축 처짐 하나만 보이면 기다리게 되는 말이었다.
+            호주 ASCIA 응급 계획: 숨쉬기 힘듦 · 혀 붓기 · 목 붓기 · 쉰 목소리 · 쌕쌕/멈추지 않는 기침 · 쓰러짐 · (어린아이) 창백하고 축 처짐
+            — '이 중 하나라도' 아나필락시스. 세계알레르기기구(WAO) 2020: 피부 증상에 반복 구토가 같이 와도.
+            '숨이 차 보이면 앉히고' 도 뺐다 — ASCIA: 어린아이는 눕힌 채로 안고 세워 안지 않는다. 두드러기 없이 바로 심해지기도 한다 */
     function signBody() {
         return '<div style="background:#FFF2F2; border:1px solid #FCA5A5; border-radius:12px; padding:14px; margin-bottom:9px;">' +
-            '<div style="font-size:13.5px; font-weight:900; color:var(--fg-red); margin-bottom:6px;">두 가지가 같이 오면 바로 119</div>' +
+            '<div style="font-size:13.5px; font-weight:900; color:var(--fg-red); margin-bottom:6px;">하나라도 보이면 바로 119</div>' +
             '<div style="font-size:12.5px; font-weight:700; color:#7A6F68; line-height:1.75; word-break:keep-all;">' +
-            '전신 두드러기 · 쌕쌕거림 · 입술이나 눈두덩 붓기 · 반복 구토 · 축 처짐<br>' +
-            '먹던 것을 <b>즉시 멈추고</b> 눕히세요. 숨이 차 보이면 앉히고, 토할 것 같으면 옆으로. ' +
+            '숨쉬기 힘들어함 · 쌕쌕거리거나 그르렁거리는 숨 · 멈추지 않는 기침 · 혀나 목이 부음 · 목소리나 울음이 쉼 · 축 처지고 창백함<br>' +
+            '온몸 두드러기나 입술 붓기에 <b>반복 구토</b>가 같이 와도 119예요.<br>' +
+            '먹던 것을 <b>즉시 멈추고</b>, 아기는 <b>눕힌 채로</b> 안으세요(세워 안지 말고). 토하거나 의식이 흐리면 옆으로 뉘어요. ' +
+            '처방받은 에피네프린 주사가 있으면 바로 쓰세요. ' +
             '<b>좋아 보여도 병원에 가야 해요.</b> 몇 시간 뒤 다시 심해지기도 해요.</div></div>' +
 
         '<div style="background:#FFF9E6; border:1px solid #FDE68A; border-radius:12px; padding:14px; margin-bottom:9px;">' +
-            '<div style="font-size:13.5px; font-weight:900; color:var(--fg-gold); margin-bottom:6px;">그 재료를 빼고 진료</div>' +
+            '<div style="font-size:13.5px; font-weight:900; color:var(--fg-gold); margin-bottom:6px;">그 재료를 멈추고 진료</div>' +
             '<div style="font-size:12.5px; font-weight:700; color:#7A6F68; line-height:1.75; word-break:keep-all;">' +
-            '두드러기 · 평소와 다른 설사 · 피 섞인 변 · 먹고 나서 심하게 보챔</div></div>' +
+            '두드러기 · 입술이나 눈두덩 붓기 · 토함 · 평소와 다른 설사 · 피 섞인 변 · 먹고 나서 심하게 보챔<br>' +
+            '지켜보는 동안 위의 119 신호가 <b>하나라도</b> 생기면 바로 119. 두드러기 없이 바로 심해지기도 해요.</div></div>' +
 
         '<div style="background:#FBF8F3; border:1px solid #EDE6DE; border-radius:12px; padding:14px;">' +
             '<div style="font-size:13.5px; font-weight:900; color:#7A6F68; margin-bottom:6px;">이건 알레르기가 아닐 수 있어요</div>' +

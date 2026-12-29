@@ -425,8 +425,25 @@ function foodStepHTML(step) {
     return String(step || '')
         .replace(/\(안전\)\s*/g, '<b style="color:#B42318;">주의</b> ');
 }
+/* 332: 물 양 — 레시피 150개 중 94개에 물 양이 없었다 (소고기 미음도 '계산된 총 물양을 맞춰요' 라고만).
+        계량 계산기 · 미음 만들기와 같은 셈으로 적는다: 쌀가루는 배죽 × 2 (가루 무게의 스무 배가 10배죽) · 불린 쌀은 배죽.
+        진밥 · 밥으로 하는 것, 이미 물 양이 적힌 것은 그대로 */
+function foodWater(item) {
+    const ing = String(item.ingredients || ''), tex = String(item.texture || '');
+    if (/(물|육수|채수|분유|우유)[^,]*?\d+\s*ml/.test(ing)) return 0;
+    const ratio = Number((tex.match(/(\d+)\s*배/) || [])[1]) || 0;
+    if (!ratio) return 0;
+    let flour = 0, raw = 0, m;
+    const fr = /(쌀가루|오트밀가루)[^,\d]*(\d+)\s*g/g;
+    while ((m = fr.exec(ing))) flour += Number(m[2]);
+    const rr = /불린\s*(쌀|퀴노아)[^,\d]*(\d+)\s*g/g;
+    while ((m = rr.exec(ing))) raw += Number(m[2]);
+    const w = flour * ratio * 2 + raw * ratio;
+    return w ? Math.round(w / 10) * 10 : 0;
+}
 /* extra — 카드 이름 바로 밑에 끼울 한 줄 (냉장고에 있는 재료 · 없는 재료 · 처음 먹는 재료 — fridge.js) */
 function generateCardHTML(item, extra) {
+    const water = foodWater(item);
     const itemId = item.name;
     const favorites = JSON.parse(localStorage.getItem('favFoods')) || [];
     const isFav = favorites.includes(itemId);
@@ -457,8 +474,9 @@ function generateCardHTML(item, extra) {
             <div style="background: #FBF8F3; padding: 16px; border-radius: 14px; border: 1px solid #EDE6DE; margin-bottom: 16px;">
                 <div style="font-size: 13.5px; color: #7A6F68; line-height: 1.6; font-weight: 600;">
                     <span style="display:block; margin-bottom:6px;"><b>입자:</b> ${item.texture}</span>
-                    <span style="display:block;"><b>필요 재료:</b> ${item.ingredients}</span>
+                    <span style="display:block;"><b>필요 재료:</b> ${item.ingredients}${water ? `, <b style="color:#4A413C;">물(육수) ${water}ml</b>` : ''}</span>
                 </div>
+                ${water ? `<div style="font-size:11.5px; color:#A3958A; font-weight:700; line-height:1.55; margin-top:8px; word-break:keep-all;">물 양은 계량 계산기와 같은 셈이에요. 다 끓이고 되직하면 물을 조금 더, 묽으면 1~2분 더 끓여요.</div>` : ''}
             </div>
 
             <button onclick="openCookingMode('${item.name}')" style="display:flex; justify-content:center; align-items:center; gap:8px; width:100%; background:#4A413C; color:#FFFFFF; border:none; padding:18px 16px; border-radius:14px; font-weight:900; font-size:15px; cursor:pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.1); margin-bottom: 16px; transition: 0.2s;">
@@ -1800,15 +1818,25 @@ window.generatePremiumMealPlan = function() {
                                : bannedFoods.some(b => r.name.includes(b) || r.ingredients.includes(b));
 
     // 알레르기가 잘 생기는 재료 중 아직 먹여 본 기록이 없는 것 (반응이 있었던 것도 뺀다)
-    const dangerIngredients = ['계란', '밀가루', '치즈', '우유', '땅콩', '새우', '생선', '두부', '대두'];
+    /* 332: 잣 · 호두를 더했다 — 식약처 알레르기 표시 대상이고, 후기 레시피에 땅콩 · 잣이 같이 든다 (식단표가 그대로 넣었다) */
+    const dangerIngredients = ['계란', '밀가루', '치즈', '우유', '땅콩', '잣', '호두', '새우', '생선', '두부', '대두'];
     const untestedDangers = dangerIngredients.filter(f => !bannedFoods.includes(f) && !safeFoods.includes(f));
     window.currentPlanUntested = untestedDangers;   // 283: 카드의 '처음' 표시가 쓴다
+    /* 332: 노른자만 먹여 본 아기 — 노른자 레시피까지 '아직 안 먹여 본 달걀' 로 빼서, 냉장고에 노른자 · 애호박이 있어도 식단에 못 넣었다.
+            레시피에 든 달걀이 먹여 본 부분(노른자)뿐이면 막지 않는다. 흰자 · 통달걀이 들면 그대로 막는다 */
+    const eggParts = (r) => String(r.ingredients || '').split(',').filter(s => /달걀|계란|노른자|흰자|전란/.test(s));
+    const dangerIn = (r, u) => {
+        if (!planHas(r, u)) return false;
+        if (u !== '계란' || !(FF && FF.tried)) return true;
+        const eg = eggParts(r);
+        return !eg.length || eg.some(s => !FF.tried(s, safeFoods));
+    };
     /* 283: 테스트할 큰 알레르기 재료와 메뉴 — 아직 안 먹여 본 것 중, 그 재료 하나만 새로 드는 메뉴가 있는 것부터.
             예전엔 계란과 밀가루가 같이 든 메뉴로 '계란 테스트' 를 할 수 있었다. 반응이 와도 뭐 때문인지 모른다 */
     const testPick = (function () {
         const pool = babyFoodData.filter(r => r.age === currentAge && !isBanned(r));
         for (const u of untestedDangers) {
-            const r = pool.find(x => planHas(x, u) && !untestedDangers.some(v => v !== u && planHas(x, v)));
+            const r = pool.find(x => dangerIn(x, u) && !untestedDangers.some(v => v !== u && dangerIn(x, v)));
             if (r) return { food: u, recipe: r };
         }
         return null;
@@ -1826,7 +1854,7 @@ window.generatePremiumMealPlan = function() {
     let safeValidRecipes = babyFoodData.filter(r => {
         if (r.age !== currentAge) return false; // 월령 필터
         if (isBanned(r)) return false;           // 반응이 있었던 재료
-        if (untestedDangers.some(u => planHas(r, u))) return false; // 아직 안 먹여 본 큰 알레르기 재료
+        if (untestedDangers.some(u => dangerIn(r, u))) return false; // 아직 안 먹여 본 큰 알레르기 재료
         return true;
     });
 
@@ -1912,10 +1940,10 @@ window.generatePremiumMealPlan = function() {
 
     /* 283: '계란 노른자' 와 '달걀 노른자' 는 같은 것 (먹여 본 재료 칩 · 다음 재료 카드는 '달걀') */
     const eggName = (s) => String(s).replace(/계란/g, '달걀');
-    const newOnes = (r) => ingNames(r).filter(n => {
-        const a = eggName(n);
-        return !safeFoods.some(s => { const b = eggName(s); return a.indexOf(b) > -1 || b.indexOf(a) > -1; });
-    });
+    /* 332: 글자 겹침으로 셌다 — 양배추를 먹여 봤으면 배추도 '먹어 본 재료' 라서 식단표에 '먹어 본 재료로 · 소고기 배추 죽' 이 떴다.
+            같은 재료일 때만 (shared/foodfamily.js tried) */
+    const newOnes = (r) => ingNames(r).filter(n => (FF && FF.tried) ? !FF.tried(n, safeFoods)
+                                                    : !safeFoods.some(s => eggName(s) === eggName(n)));
 
     if (needBlocks) {
         let pool = recipePool;

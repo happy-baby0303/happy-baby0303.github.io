@@ -67,17 +67,17 @@
         { n: "쌀",       m: 4,  why: "알레르기 반응이 드물어 첫 이유식으로 많이 써요" },
         { n: "애호박",    m: 4,  why: "부드럽고 맛이 순해 첫 채소로 많이 써요" },
         { n: "감자",     m: 4,  why: "단맛이 순해서 잘 받아들여요" },
-        { n: "브로콜리",  m: 5,  why: "꽃송이만 데쳐 곱게 갈면 초기에도 돼요" },
+        { n: "브로콜리",  m: 5,  why: "꽃송이만 데쳐 곱게 갈면 초기에도 돼요", mid: "꽃송이만 데쳐 잘게 다져 주세요" },
         { n: "청경채",    m: 5,  why: "질긴 줄기를 빼고 잎만 쓰면 부드러워요" },
         { n: "소고기",    m: 5,  why: "생후 6개월쯤부터 철분이 부족해져요. 늦지 않게 시작하세요" },
         { n: "고구마",    m: 5,  why: "달아서 잘 먹는 편이라 초기에 많이 써요" },
         { n: "양배추",    m: 5,  why: "심을 빼고 잎만 쓰세요" },
         { n: "단호박",    m: 5,  why: "달아서 잘 먹는 편이에요" },
-        { n: "당근",     m: 6,  why: "푹 익혀 곱게 갈아 주세요. 데쳤다면 그 물은 버려요" },
+        { n: "당근",     m: 6,  why: "푹 익혀 곱게 갈아 주세요. 데쳤다면 그 물은 버려요", mid: "푹 익혀 잘게 다져 주세요. 데쳤다면 그 물은 버려요" },
         { n: "닭안심",    m: 6,  why: "소고기를 통과했다면 다음 단백질로 좋아요" },
         { n: "달걀",     m: 6,  why: "완전히 익혀서 조금씩. 늦게 시작한다고 알레르기를 막아 주지는 않아요" },
         { n: "시금치",    m: 6,  why: "잎만 데쳐 쓰고, 데친 물은 버려요" },
-        { n: "사과",     m: 6,  why: "강판에 갈거나 쪄서 퓨레로 줘요" },
+        { n: "사과",     m: 6,  why: "강판에 갈거나 쪄서 퓨레로 줘요", mid: "쪄서 잘게 다지거나 강판에 갈아 줘요" },
         { n: "땅콩버터",  m: 6,  why: "무가당 땅콩버터를 이유식에 묽게 풀어 아주 조금. 심한 아토피나 달걀 알레르기가 있었다면 먼저 소아과와 상의하세요" },
         { n: "배",       m: 6,  why: "물이 많고 달아서 잘 먹는 편이에요" },
         { n: "오트밀",    m: 6,  why: "'밀 함유' 표시가 있는 제품도 있어요. 처음엔 조금만" },
@@ -132,7 +132,10 @@
         /* 283: '계란' 으로 적은 것도 '달걀' 로 본다 (이 목록은 '달걀') */
         var nz = function (s) { return String(s || "").replace(/\([^)]*\)/g, "").replace(/\s+/g, "").replace(/계란/g, "달걀"); };
         var keys = Object.keys(pass).concat(Object.keys(fail)).map(nz);
-        var known = function (n) {
+        /* 332: 같은 재료일 때만 해본 것 — 노른자만 먹여 봤으면 달걀(흰자까지)은 아직이다 (shared/foodfamily.js tried) */
+        var FFt = window.FoodFamily && window.FoodFamily.tried ? window.FoodFamily : null;
+        var tried = Object.keys(pass).concat(Object.keys(fail));
+        var known = FFt ? function (n) { return FFt.tried(n, tried); } : function (n) {
             var t = nz(n);
             for (var i = 0; i < keys.length; i++) {
                 var k = keys[i];
@@ -169,7 +172,8 @@
         /* '사흘 지켜보기' 는 진짜 테스트만 센다. 예전에 먹여본 재료를 오늘 날짜로 적었다고
            "3일 더 지켜보세요" 가 뜨면 안 된다. */
         var real = recs.filter(function (r) { return !r.past; });
-        return { next: next, skipped: skipped, fridge: !!(next && inFridge(next.n)), left: pool.length, pass: Object.keys(pass), last: real[0] || null, count: recs.length };
+        var yolk = !!(FFt && FFt.tried('달걀노른자', Object.keys(pass)));
+        return { next: next, skipped: skipped, fridge: !!(next && inFridge(next.n)), left: pool.length, pass: Object.keys(pass), last: real[0] || null, count: recs.length, yolk: yolk };
     }
 
     /* ---------- 화면 ---------- */
@@ -251,7 +255,10 @@
             '</div>' +
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; ' +
-                'word-break:keep-all; margin-bottom:12px;">' + x.why + '<br>' +
+                'word-break:keep-all; margin-bottom:12px;">' +
+                /* 332: 7개월부터는 '곱게 갈아' 대신 '잘게 다져' · 노른자를 통과했으면 이번엔 흰자까지 */
+                ((x.n === '달걀' && r.yolk) ? '노른자는 통과했어요. 이번엔 흰자까지 — 완전히 익힌 달걀을 조금씩. 알레르기를 일으키는 단백질은 흰자에 더 많아요'
+                 : (m !== null && m >= 7 && x.mid) ? x.mid : x.why) + '<br>' +
                 /* 한 줄에 들어가게 짧게 (두 줄이면 '그다음이에요.' 만 다음 줄로 떨어졌다) */
                 (r.skipped ? '<span style="color:#1F7A52; font-weight:800;">냉장고에 있어서 ' + esc(r.skipped.n) + '보다 먼저 골랐어요.</span><br>'
                  : r.fridge ? '<span style="color:#1F7A52; font-weight:800;">냉장고에 있어요.</span><br>' : '') +

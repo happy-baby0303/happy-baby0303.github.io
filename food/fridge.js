@@ -157,13 +157,35 @@
         return s;
     }
 
+    /* 먹여본 재료 이름 그대로 (반응이 있었던 것은 빼고) — '처음 먹어요' 는 같은 재료일 때만 먹여 본 걸로 친다.
+       ⚠️ 장보기 이름(canon)으로 셌다 — 노른자를 먹여 봤으면 달걀(흰자까지)도, 대구를 먹여 봤으면 가자미도(흰살생선) '처음' 이 아니었다 (빌드 332) */
+    function passedRaw() {
+        var out = [];
+        try {
+            var cal = JSON.parse(localStorage.getItem('tosil_food_calendar')) || {};
+            Object.keys(cal).forEach(function (d) {
+                (Array.isArray(cal[d]) ? cal[d] : []).forEach(function (row) {
+                    if (!row || !row.ingredient || row.status === 'fail') return;
+                    String(row.ingredient).split(/[,\/·]/).forEach(function (x) { if (String(x).trim()) out.push(String(x).trim()); });
+                });
+            });
+        } catch (e) {}
+        return out;
+    }
+    function isNew(p, passed) {
+        var FF = window.FoodFamily;
+        if (FF && FF.tried && passed && passed.raw) {
+            return frac(p.raw).split('/').every(function (a) { return !FF.tried(a, passed.raw); });
+        }
+        return p.ns.every(function (n) { return !passed.has(n); });
+    }
     function score(r, have, passed) {
         var hv = [], miss = [], missRaw = [], fresh = [];
         parts(r).forEach(function (p) {
             var got = p.ns.filter(function (n) { return have.has(n); });
             if (got.length) hv.push(got[0]);
             else { miss.push(p.label); missRaw.push(p.raw); }
-            if (passed && p.ns.every(function (n) { return !passed.has(n); })) fresh.push(p.label);
+            if (passed && isNew(p, passed)) fresh.push(p.label);
         });
         return { have: uniq(hv), miss: uniq(miss), missRaw: missRaw, fresh: uniq(fresh) };
     }
@@ -187,6 +209,7 @@
         if (!have.size || !area || typeof generateCardHTML !== 'function') return false;
         var passed = (age === 'early' || age === 'mid') ? passedSet() : null;
         if (passed && !passed.size) passed = null;          // 달력이 비었으면 처음인지 알 수 없다 — 적지 않는다
+        if (passed) passed.raw = passedRaw();
         var rows = list.map(function (r, i) { return { r: r, i: i, sc: score(r, have, passed) }; });
         function by(a, b) {
             return (b.sc.have.length - a.sc.have.length) || (a.sc.miss.length - b.sc.miss.length) ||

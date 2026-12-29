@@ -308,7 +308,9 @@
         parseIng(r.ingredients).forEach(function (it) {
             var nm = tidy(it.name);
             if (!nm || BASIC.test(nm)) return;
-            var ok = passed.some(function (p) { return p && (nm.indexOf(p) > -1 || p.indexOf(nm) > -1); });
+            /* 332: 글자 겹침이었다 — 양배추를 먹여 봤으면 배추 · 노른자면 달걀도 '먹여 본 것' (shared/foodfamily.js tried) */
+            var ok = (window.FoodFamily && window.FoodFamily.tried) ? window.FoodFamily.tried(nm, passed)
+                   : passed.some(function (p) { return p && p === nm; });
             if (!ok) n++;
         });
         return n;
