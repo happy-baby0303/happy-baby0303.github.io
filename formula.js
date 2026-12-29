@@ -55,16 +55,24 @@
         var recs = []; try { recs = JSON.parse(localStorage.getItem('tosil_tracker_records')) || []; } catch (e) {}
         return recs.filter(function (r) { return r && r.type === 'feed' && r.subType !== '모유' && r.subType !== '이유식' && num(r.amount) > 0 && num(r.timestamp) > 0; });
     }
+    /* 모유(직접 수유) 기록 — 양이 없어도 센다 (빌드 330) */
+    function breasts() {
+        var recs = []; try { recs = JSON.parse(localStorage.getItem('tosil_tracker_records')) || []; } catch (e) {}
+        return recs.filter(function (r) { return r && r.type === 'feed' && r.subType === '모유' && num(r.timestamp) > 0; });
+    }
     function dayStat(off) {
-        var t = today(), a = new Date(t.getTime() - off * 86400000), b = new Date(a.getTime() + 86400000), n = 0, sum = 0;
+        var t = today(), a = new Date(t.getTime() - off * 86400000), b = new Date(a.getTime() + 86400000), n = 0, sum = 0, bf = 0;
         bottles().forEach(function (r) { var ts = num(r.timestamp); if (ts >= a.getTime() && ts < b.getTime()) { n++; sum += num(r.amount); } });
-        return { n: n, ml: sum };
+        breasts().forEach(function (r) { var ts = num(r.timestamp); if (ts >= a.getTime() && ts < b.getTime()) bf++; });
+        return { n: n, ml: sum, bf: bf };
     }
     /* 최근 사흘(어제부터) 하루 평균 몇 번 · 한 번에 얼마 */
+    /* ⚠️ '하루 몇 번' 을 젖병 횟수로만 셌다. 모유 · 분유를 번갈아 먹는 집은 4번으로 나와서
+          '한 번에 160~210ml' — 한 달 아기에게 두 배 양이 나왔다. 모유 횟수까지 센다 (빌드 330) */
     function habit() {
-        var days = 0, n = 0, sum = 0;
-        for (var i = 1; i <= 3; i++) { var s = dayStat(i); if (s.n) { days++; n += s.n; sum += s.ml; } }
-        return days ? { perDay: Math.round(n / days), perFeed: Math.round(sum / n / 10) * 10 } : null;
+        var days = 0, n = 0, sum = 0, all = 0;
+        for (var i = 1; i <= 3; i++) { var s = dayStat(i); if (s.n || s.bf) { days++; n += s.n; sum += s.ml; all += s.n + s.bf; } }
+        return days ? { perDay: Math.round(all / days), perFeed: n ? Math.round(sum / n / 10) * 10 : 0 } : null;
     }
 
     /* ---------- 나이에 맞는 하루 기준 ---------- */
@@ -125,10 +133,21 @@
         var html = '';
         if (y.n) {
             html += '<div class="fm-y"><span>어제 젖병으로</span><b>' + y.n + '번 · ' + ml(y.ml) + '</b></div>';
-            if (g && g.range && g.kind !== 'milk') {
-                var lo = g.range[0], hi = g.range[1];
-                var say = y.ml < lo * 0.8 ? '기준보다 적게 먹었어요. 아기마다 다르니, 며칠 계속 적으면 소아과에서 물어봐 주세요.'
-                    : (y.ml > hi * 1.15 ? '기준보다 많이 먹었어요. 며칠 계속 많으면 소아과에서 물어봐 주세요.' : '기준 안쪽이에요.');
+            /* ⚠️ 빌드 330
+                  · 모유도 먹은 날에 젖병 양만 기준과 견줘서 '적게 먹었어요 · 소아과에서' 가 떴다 → 모유를 먹은 날은 견주지 않는다
+                  · 7~11개월 기준(영국 NHS '600ml 안팎')은 NHS 가 '참고로만 보라' 는 양인데, 840ml 에 '많이 먹었어요 · 소아과에서'.
+                    미국소아과학회가 넘기지 말라는 하루 960ml 를 넘을 때만 소아과 말을 한다 */
+            if (y.bf) {
+                html += '<div class="fm-say">모유도 ' + y.bf + '번 먹은 날이라, 젖병 양만으로는 기준과 견주지 않아요.</div>';
+            } else if (g && g.range && g.kind !== 'milk') {
+                var lo = g.range[0], hi = g.range[1], say;
+                if (y.ml > CAP) say = '하루 960ml를 넘었어요. 미국소아과학회는 하루 960ml를 넘기지 않게 권해요. 며칠 계속이면 소아과에서 물어봐 주세요.';
+                else if (g.kind === 'band' && y.ml > hi) say = '기준보다 많지만 하루 960ml 안쪽이에요. 이 기준은 영국 NHS도 참고로만 보라고 하는 양이에요.';
+                else if (g.kind !== 'band' && y.ml > hi * 1.15) say = '기준보다 많이 먹었어요. 며칠 계속 많으면 소아과에서 물어봐 주세요.';
+                else if (y.ml < lo * 0.8) say = g.kind === 'band'
+                    ? '기준보다 적게 먹었어요. 이유식을 잘 먹으면 분유가 줄기도 해요. 며칠 계속 적으면 소아과에서 물어봐 주세요.'
+                    : '기준보다 적게 먹었어요. 아기마다 다르니, 며칠 계속 적으면 소아과에서 물어봐 주세요.';
+                else say = '기준 안쪽이에요.';
                 html += '<div class="fm-say">' + say + '</div>';
             }
         }

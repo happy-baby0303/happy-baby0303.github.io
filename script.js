@@ -1476,8 +1476,16 @@ window.analyzeMoney = function() {
     /* 고치는 중(칸에 커서가 있을 때)만 칸의 숫자를 쓴다. 아니면 같이 쓰는 예산 */
     const budgetInput = document.getElementById('v-budget');
     let userBudget = window.moneyBudget();
+    /* ⚠️ 예산을 정한 적이 없는데 칸에 흐리게 보이는 예시(500,000)를 정한 예산처럼 셌다 —
+          '남은 예산 450,000원' · '예산의 92%를 썼어요' · '예산보다 더 썼어요' (빌드 330). 정한 예산이 있을 때만 % 와 남은 돈 */
+    let hasBudget = false;
+    try {
+        const L0 = JSON.parse(localStorage.getItem('tosil_ledger_data')) || {};
+        hasBudget = Number(L0.budget) > 0 || (parseInt(localStorage.getItem('tosil_budget')) || 0) > 0;
+    } catch (e) {}
     if (budgetInput && budgetInput.value && document.activeElement === budgetInput) {
         userBudget = parseInt(budgetInput.value.replace(/,/g, '')) || 500000;
+        hasBudget = parseInt(budgetInput.value.replace(/,/g, '')) > 0;
         window.queueMoneyBudget(userBudget);
     }
     
@@ -1512,7 +1520,11 @@ window.analyzeMoney = function() {
     const progressBox = document.getElementById('v-budget-progress');
     const statusText = document.getElementById('budget-status-text');
 
-    if (progressBox && statusText) {
+    if (progressBox && statusText && !hasBudget) {
+        statusText.innerText = '위에 예산을 적으면 몇 %를 썼는지 같이 보여 드려요';
+        progressBox.style.background = '#F2F0FC';
+        statusText.style.color = '#8A80D8';
+    } else if (progressBox && statusText) {
         let visualPercent = Math.min(budgetPercent, 100); // 100%가 넘어도 배경색이 삐져나가지 않게 제한
 
         if (budgetPercent >= 90) {
@@ -1536,9 +1548,17 @@ window.analyzeMoney = function() {
           누구에게나 같은 말이라 볼 게 없었다. 남은 예산과 하루에 쓸 수 있는 돈, 어디에 얼마 썼는지를 적는다. */
     const won = (n) => Math.round(n).toLocaleString() + '원';
     const parts = window.MONEY_CATS.map(c => [c.n, sums[c.k]]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
-    const left = userBudget - detailsTotal;
+    const left = hasBudget ? userBudget - detailsTotal : 0;
     let head, sub;
-    if (ym === window.moneyThisYM()) {
+    if (!hasBudget) {
+        /* 예산이 없으면 쓴 돈과 하루 평균만 — 지난달은 그 달 날수로, 이번 달은 오늘까지 지난 날수로 나눈다 */
+        const p = String(ym).split('-').map(Number), now = new Date();
+        const thisMonth = ym === window.moneyThisYM();
+        const days = thisMonth ? now.getDate() : new Date(p[0], p[1], 0).getDate();
+        const perDay = Math.floor(detailsTotal / Math.max(1, days) / 100) * 100;
+        head = (thisMonth ? '이번 달 지금까지 ' : window.moneyMonthLabel(ym) + '에 ') + won(detailsTotal) + ' 썼어요';
+        sub = '하루 평균 ' + won(perDay) + '꼴' + (thisMonth ? '이에요. 위에 예산을 적으면 남은 돈과 하루에 쓸 수 있는 돈도 같이 보여 드려요.' : '이었어요.');
+    } else if (ym === window.moneyThisYM()) {
         const now = new Date(), last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), daysLeft = last - now.getDate() + 1;
         if (left >= 0) { head = '남은 예산 ' + won(left); sub = '이번 달이 ' + daysLeft + '일 남았어요. 하루 ' + won(Math.floor(left / daysLeft / 100) * 100) + '쯤 쓸 수 있어요.'; }
         else { head = '예산보다 ' + won(-left) + ' 더 썼어요'; sub = '이번 달이 ' + daysLeft + '일 남았어요.'; }
