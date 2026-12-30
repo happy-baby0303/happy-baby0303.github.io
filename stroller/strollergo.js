@@ -77,6 +77,20 @@
         return strollers().filter(function (s) { return s.name === n; })[0] || null;
     }
 
+    /* 335: 두 대 (strollerown 의 name · name2). '우리 유모차' 안의 '오늘은 뭘 갖고 나갈까' 를 여기로 합쳤다 —
+            같은 화면에 목적지 칩이 두 벌(백화점 · 마트 / 마트 · 쇼핑 …) 있었고, 이 칸은 늘 첫 번째 유모차로만 짚었다 */
+    function fleet() {
+        var o = {};
+        try { o = JSON.parse(localStorage.getItem("tosil_stroller_own")) || {}; } catch (e) {}
+        var out = [];
+        [o.name, o.name2].forEach(function (n) {
+            if (!n) return;
+            var s = strollers().filter(function (x) { return x.name === n; })[0];
+            if (s && out.indexOf(s) < 0) out.push(s);
+        });
+        return out;
+    }
+
     function monthsOld() {
         /* 이른둥이는 교정 나이로 — 예정일부터 센다 (shared/babyage.js) */
         var s = window.BabyAge ? window.BabyAge.key() : localStorage.getItem("tosil_startDate");
@@ -92,12 +106,12 @@
     /* ---------- 목적지 ---------- */
 
     var PLACES = [
-        { id: "mall",   icon: "🏬", name: "백화점 · 마트" },
-        { id: "metro",  icon: "🚇", name: "지하철 · 버스" },
-        { id: "park",   icon: "🌳", name: "공원 · 산책" },
-        { id: "eat",    icon: "🍽️", name: "식당 · 카페" },
-        { id: "car",    icon: "🚗", name: "차로 이동" },
-        { id: "trip",   icon: "✈️", name: "여행 · 비행기" }
+        { id: "mall",   icon: "🏬", name: "백화점 · 마트", when: "백화점 · 마트 갈 때" },
+        { id: "metro",  icon: "🚇", name: "지하철 · 버스", when: "지하철 · 버스 탈 때" },
+        { id: "park",   icon: "🌳", name: "공원 · 산책",   when: "공원 · 산책 갈 때" },
+        { id: "eat",    icon: "🍽️", name: "식당 · 카페",   when: "식당 · 카페 갈 때" },
+        { id: "car",    icon: "🚗", name: "차로 이동",     when: "차 타고 갈 때" },      // 335: '차로 이동 갈 때' 였다
+        { id: "trip",   icon: "✈️", name: "여행 · 비행기", when: "여행 갈 때" }
     ];
 
     // 받침에 맞는 '로/으로' (웨건으로 · 그램플러스로)
@@ -106,6 +120,17 @@
         if (!(ch >= 0xAC00 && ch <= 0xD7A3)) return "로";
         var jong = (ch - 0xAC00) % 28;
         return (jong === 0 || jong === 8) ? "로" : "으로";     // 받침 없음 · ㄹ 받침이면 '로'
+    }
+
+    // 받침에 맞는 조사 — 제품 이름이 숫자 · 영문으로 끝나도 (폭스 5 → 는 · 요요5 → 는 · 에어2 → 는)
+    function pp(w, pair) {
+        var s = String(w || "").trim(), c = s.charCodeAt(s.length - 1), jong;
+        if (c >= 0xAC00 && c <= 0xD7A3) jong = (c - 0xAC00) % 28 !== 0;
+        else if (/[0-9]$/.test(s)) jong = /[013678]$/.test(s);
+        else if (/[a-z]$/i.test(s)) jong = /[lmnr]$/i.test(s);
+        else jong = false;
+        var p = pair.split("/");
+        return jong ? p[0] : p[1];
     }
 
     function place() { return localStorage.getItem(KEY) || "mall"; }
@@ -120,9 +145,119 @@
           이미 있는 값을 목적지에 맞게 꺼내 읽어준다. -------- */
 
     function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+    function month() { return new Date().getMonth() + 1; }
+    function hot() { var m = month(); return m >= 5 && m <= 9; }
+    function cold() { var m = month(); return m >= 11 || m <= 3; }
+    /* 레인커버 칸(strollerown rainHTML)과 같은 말 — 비닐 안은 공기가 잘 안 통한다 */
+    var COVER = "씌웠다면 건물 · 지하철 안에서는 <b>걷어 주세요.</b> 비닐 안은 공기가 잘 안 통하고 금방 더워져요.";
 
-    function lines(st, where) {
+    /* ---------- 두 대 중 고르기 (335 — strollerown '오늘은 뭘 갖고 나갈까' 에서 옮겼다) ----------
+       판단은 숫자로만 — 무게 · 접은 크기 · 잰 트렁크 · 바구니 용량 · 제조사가 밝힌 바퀴 · 등받이.
+       고른 쪽의 약점도 같이 말한다. 안 그러면 광고가 된다. */
+    function kgOf(s) { return num(s && s.specs && s.specs.weight) || 0; }
+    function volOf(s) { var d = s && s.foldedDims; return (Array.isArray(d) && d.length === 3) ? d[0] * d[1] * d[2] / 1000 : null; }
+    function basketKg(s) { var m = String((s && s.fact && s.fact.basket) || "").match(/([\d.]+)\s*kg/); return m ? Number(m[1]) : null; }
+    function seatDeg(s) { var m = String((s && s.fact && s.fact.seat) || "").match(/등받이[^·]*?(\d{2,3})\s*도/); return m ? Number(m[1]) : null; }
+    function hasSusp(s) { return /서스펜션/.test(String((s && s.fact && s.fact.wheel) || "")); }
+    function rearCm(s) { var m = String((s && s.fact && s.fact.wheel) || "").match(/뒤\s*([\d.]+)\s*cm/); return m ? Number(m[1]) : null; }
+    function r1(x) { return Math.round(x * 10) / 10; }
+    var TYPE_RANK = { "디럭스": 3, "쌍둥이": 3, "웨건": 3, "절충형": 2, "휴대용": 1 };
+    var WHY2 = {
+        mall:  "장 본 짐은 아래 바구니에 실어요. <b>바구니가 큰 쪽</b>, 같으면 가벼운 쪽이에요.",
+        metro: "계단에서는 접어서 들어야 해요. <b>가벼운 쪽</b>이 덜 힘들어요.",
+        park:  "오래 태우고 다니니 <b>바퀴 · 서스펜션</b>을 봐요.",
+        eat:   "자리 옆에 접어 둬요. <b>작게 접히는 쪽</b>이 덜 차지해요.",
+        car:   "트렁크에 넣고 빼야 해요. <b>트렁크에 맞는 쪽</b>이 나아요.",
+        trip:  "공항 · 택시에서는 <b>작게 접히는 쪽</b>이 다루기 쉬워요."
+    };
+    function choose(f, where) {
+        var a = f[0], b = f[1], p = a, q = b, reason = "", weak = "";
+        var flip = function () { p = b; q = a; };
+        var ka = kgOf(a), kb = kgOf(b), qn = function () { return esc(q.name); };
+        var smaller = function (x, y) {            // x 가 더 작게 접히나 (모르면 뒤로)
+            var vx = volOf(x), vy = volOf(y);
+            if (vx === null) return false;
+            if (vy === null) return true;
+            return vx < vy || (vx === vy && kgOf(x) < kgOf(y));
+        };
+        var heavier = function () {
+            return kgOf(p) > kgOf(q) ? "다만 " + qn() + "보다 <b>" + r1(kgOf(p) - kgOf(q)) + "kg 무거워요.</b> 계단이 있으면 " + qn() + " 쪽이 몸이 편해요." : "";
+        };
+
+        if (where === "metro") {
+            if (kb < ka || (kb === ka && smaller(b, a))) flip();
+            reason = kgOf(p) === kgOf(q) ? "둘 다 " + kgOf(p) + "kg이에요"
+                   : kgOf(p) + "kg · " + qn() + "보다 " + r1(kgOf(q) - kgOf(p)) + "kg 가벼워요";
+            var pd = seatDeg(p), qd = seatDeg(q);
+            if (pd && qd && pd < qd)
+                weak = "다만 등받이가 <b>" + pd + "도까지</b>라 " + qn() + "(" + qd + "도)보다 덜 눕혀져요. 낮잠 시간이면 " + qn() + " 쪽이 나아요.";
+
+        } else if (where === "car" && typeof window.myTrunk === "function" && window.myTrunk() && typeof window.trunkFit === "function") {
+            /* 잰 트렁크가 있으면 들어가는 쪽 (data.js trunkFit — 고르기 탭 · 우리 차에 들어가나와 같은 계산) */
+            var T = window.myTrunk(), RK = { ok: 2, tight: 1, no: 0 }, WORD = { ok: "들어갈 것 같아요", tight: "빠듯해요", no: "넣기 어려워요" };
+            var fit = function (s) { return window.trunkFit(s.foldedDims, T); };
+            var fa = fit(a), fb = fit(b), ra = fa ? RK[fa.kind] : -1, rb = fb ? RK[fb.kind] : -1;
+            if (rb > ra || (rb === ra && smaller(b, a))) flip();
+            var fp = fit(p), fq = fit(q);
+            if (!fp) reason = "접은 크기 자료가 없어요";
+            else if (fq && fq.kind === fp.kind) reason = "둘 다 잰 트렁크에 " + WORD[fp.kind] + " · 작게 접히는 쪽으로";
+            else reason = "잰 트렁크에 " + WORD[fp.kind] + (fq ? " · " + qn() + pp(q.name, "은/는") + " " + WORD[fq.kind] : "");
+            if (fp && fp.kind === "no") weak = "둘 다 잰 트렁크에 넣기 어려워요. 아래 <b>우리 차에 들어가나</b>에서 어디가 얼마나 모자라는지 보세요.";
+            else weak = heavier();
+
+        } else if (where === "eat" || where === "car") {
+            if (smaller(b, a)) flip();
+            var vp = volOf(p), vq = volOf(q);
+            reason = (vp !== null && vq !== null)
+                ? p.foldedDims.join("\u00d7") + "cm · " + qn() + "보다 부피가 " + Math.round((1 - vp / vq) * 100) + "% 작아요"
+                : (vp !== null ? p.foldedDims.join("\u00d7") + "cm · " + qn() + pp(q.name, "은/는") + " 접은 크기 자료가 없어요" : "접은 크기 자료가 없어요");
+            weak = heavier();
+
+        } else if (where === "trip") {
+            var ca = window.strollerCabin ? window.strollerCabin(a) : { known: false }, cb = window.strollerCabin ? window.strollerCabin(b) : { known: false };
+            if (cb.known && (!ca.known || cb.sum < ca.sum || (cb.sum === ca.sum && kb < ka))) flip();
+            var cp = p === a ? ca : cb, cq = p === a ? cb : ca;
+            reason = !cp.known ? "접은 크기 자료가 없어요"
+                : "접은 세 변 합 " + cp.sum + "cm" + (cq.known && cq.sum > cp.sum ? " · " + qn() + "(" + cq.sum + "cm)보다 작아요" : "");
+
+        } else if (where === "mall") {
+            var ba = basketKg(a), bb = basketKg(b), bOk = ba !== null && bb !== null && ba !== bb;
+            if (bOk ? bb > ba : (kb < ka)) flip();
+            var bp = basketKg(p), bq = basketKg(q);
+            reason = bOk ? "바구니 " + bp + "kg까지 · " + qn() + pp(q.name, "은/는") + " " + bq + "kg"
+                   : (bp !== null && bp === bq ? "바구니는 둘 다 " + bp + "kg까지라 가벼운 쪽으로 · " + kgOf(p) + "kg"
+                                               : "바구니 용량은 견줄 자료가 없어 가벼운 쪽으로 · " + kgOf(p) + "kg");
+            if (bOk) weak = heavier();
+
+        } else {   // park — 제조사가 밝힌 서스펜션 → 뒷바퀴 크기 → 종류 → 무게
+            /* ⚠️ 예전엔 '무거운 쪽이 대개 서스펜션이 좋다' 며 무거운 쪽을 골랐다 */
+            var sa = hasSusp(a), sb = hasSusp(b), wa = rearCm(a), wb = rearCm(b), ta = TYPE_RANK[a.type] || 0, tb = TYPE_RANK[b.type] || 0, by;
+            if (sa !== sb) { if (sb) flip(); by = "susp"; }
+            else if (wa && wb && wa !== wb) { if (wb > wa) flip(); by = "wheel"; }
+            else if (ta !== tb) { if (tb > ta) flip(); by = "type"; }
+            else by = "same";                       // 견줄 게 없으면 바꾸지 않는다 (예전엔 무거운 쪽)
+            reason = by === "susp" ? "서스펜션이 있어요 · " + qn() + pp(q.name, "은/는") + " 서스펜션 자료가 없어요"
+                   : by === "wheel" ? "뒷바퀴 " + rearCm(p) + "cm · " + qn() + "(" + rearCm(q) + "cm)보다 커요"
+                   : by === "type" ? (sa ? "둘 다 서스펜션이 있어 " : "") + esc(p.type) + " 쪽으로"
+                   : "바퀴 · 서스펜션 자료로는 견주기 어려워요";
+            weak = by === "same" ? "" : heavier();
+        }
+        return { pick: p, other: q, reason: reason, weak: weak };
+    }
+    function chooseHTML(c, where) {
+        return '<div style="margin-top:12px; background:#FFFFFF; border:1.5px solid #DDD9F5; border-radius:14px; padding:14px 15px;">' +
+            '<div style="font-size:11.5px; font-weight:800; color:#7F77DD;">두 대 중 가져갈 것</div>' +
+            '<div style="margin-top:4px; font-size:16px; font-weight:900; color:' + DARK + '; word-break:keep-all;">' + esc(c.pick.name) + '</div>' +
+            '<div style="margin-top:3px; font-size:12.5px; font-weight:800; color:#7F77DD; line-height:1.6; word-break:keep-all;">' + c.reason + '</div>' +
+            '<div style="margin-top:8px; font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.75; word-break:keep-all;">' + WHY2[where] + '</div>' +
+            (c.weak ? '<div style="margin-top:9px; padding-top:9px; border-top:1px solid #F6F2EC; font-size:12px; font-weight:600; color:' + GOLD + '; ' +
+                      'line-height:1.7; word-break:keep-all;">' + c.weak + '</div>' : '') +
+        '</div>';
+    }
+
+    function lines(st, where, skip) {
         var out = [];
+        skip = skip || {};                       // 335: 두 대 고르기 상자에 이미 있는 줄 (공원 바퀴 · 차 트렁크)
         var w   = num(st.specs && st.specs.weight);
         var wd  = num(st.width);
         var fd  = Array.isArray(st.foldedDims) ? st.foldedDims : null;
@@ -139,6 +274,7 @@
             if (basket) add(GRAY, "바구니 " + basket,
                 "장 본 건 <b>아래 바구니</b>에 넣으세요. 손잡이에 걸면 유모차가 뒤로 넘어갈 수 있어요.");
             if (wd !== null) add(GRAY, "폭 " + wd + "cm", "펼쳤을 때 너비예요.");
+            if (cold()) add(GRAY, "방풍커버", COVER);
 
         } else if (where === "metro") {
             /* 276: '계단을 만나면 혼자 못 들어요' 는 단정이었다 — 드는 무게만 말한다.
@@ -161,14 +297,20 @@
             add(GRAY, "버스",
                 "<b>저상버스</b>는 경사판이 있어 유모차를 펼친 채 탈 수 있어요(서울시 안내). 계단이 있는 버스는 접어서 들고 타야 해요." +
                 (hardFold ? " 이 유모차는 <b>" + esc(fold) + "</b>라 버스 안에서 접기는 번거로워요." : ""));
+            if (cold()) add(GRAY, "방풍커버", COVER);
 
         } else if (where === "park") {
             /* 275: '노면' 줄은 출처 없는 말(road)이었다. 제조사가 밝힌 바퀴 · 서스펜션만 적는다 */
             var wheel = st.fact && st.fact.wheel;
-            if (wheel) add(GRAY, "바퀴", esc(wheel));
-            add(GRAY, "챙길 것",
+            if (wheel && !skip.wheel) add(GRAY, "바퀴", esc(wheel));
+            /* 335: 낮잠 — '우리 유모차' 의 한 대 안내에 있던 것. 제조사가 밝힌 등받이 각도 */
+            var deg = seatDeg(st);
+            if (deg) add(GRAY, "낮잠", "등받이가 <b>" + deg + "도까지</b> 눕혀져요. 잠들면 끝까지 눕히고 자주 들여다보세요.");
+            else if (st.type === "휴대용") add(GRAY, "낮잠", "등받이가 얼마나 눕는지 <b>설명서</b>에서 봐 두세요. 잠들면 끝까지 눕히고 자주 들여다보세요.");
+            /* 335: '담요로 덮으면 안쪽 온도가 빠르게 올라가요' 는 질병관리청 폭염 행동요령이다 — 한겨울에도 떴다. 더운 달(5~9월)에만 */
+            if (hot()) add(GRAY, "더운 날",
                 "그늘이 없는 구간에서는 <b>차양을 펴고</b> 다니세요. " +
-                "담요로 덮으면 안쪽 온도가 빠르게 올라가요.");
+                "유모차를 담요로 덮어 가리면 안쪽 온도가 빠르게 올라가요(질병관리청).");
             add(GRAY, "브레이크",
                 "경사진 산책로에서 손을 뗄 때는 <b>발로 브레이크를 확인</b>하세요.");
 
@@ -189,7 +331,13 @@
                     esc(nm("가")) + " " + (window.BabyAge ? window.BabyAge.pre() : "") + m + "개월이면 <b>하이체어가 있는지</b> 미리 물어보는 게 편해요.");
 
         } else if (where === "car") {
-            if (typeof window.refreshStrollerTrunk === "function")
+            /* 335: 트렁크를 이미 쟀는데도 '트렁크를 재서 넣으면 계산해 드려요' 였다 */
+            var T = (typeof window.myTrunk === "function") ? window.myTrunk() : null;
+            var tf = (T && typeof window.trunkFit === "function") ? window.trunkFit(st.foldedDims, T) : null;
+            if (tf) { if (!skip.trunk) add(tf.kind === "ok" ? GREEN : tf.kind === "tight" ? GOLD : RED, "트렁크",
+                "잰 트렁크에 <b>" + (tf.kind === "ok" ? "들어갈 것 같아요" : tf.kind === "tight" ? "빠듯해요" : "넣기 어려워요") + ".</b> " +
+                "어디가 얼마나 남는지는 아래 <b>우리 차에 들어가나</b>에서 봐요."); }
+            else if (!T && typeof window.refreshStrollerTrunk === "function")
                 add(GRAY, "트렁크", "아래 <b>우리 차에 들어가나</b>에 트렁크를 재서 넣으면 들어가는지 계산해 드려요.");
             if (hardFold) add(GOLD, "접기", esc(fold) + " · 주차장에서 아기 안고 하기엔 손이 많이 가요.");
             if (typeof window.strollerMatchDebug === "function")
@@ -257,7 +405,10 @@
 
         var cur = place();
         var plus = isPlus();
-        var rows = lines(st, cur);
+        var two = fleet();
+        var pick = (two.length >= 2 && plus) ? choose(two, cur) : null;
+        if (pick) st = pick.pick;                  // 걸리는 것도 고른 유모차로 짚는다
+        var rows = lines(st, cur, pick ? { wheel: cur === "park", trunk: cur === "car" } : null);
         var show = plus ? rows : rows.slice(0, 1);
 
         var here = PLACES.filter(function (p) { return p.id === cur; })[0] || PLACES[0];
@@ -270,10 +421,13 @@
 
             '<div style="font-size:12.5px; font-weight:600; color:' + GRAY + '; ' +
                 'margin:-16px 0 0; line-height:1.75; word-break:keep-all;">' +
-                '<b>' + esc(st.name) + '</b>' + ro(st.name) + ' ' + esc(here.name) + ' 갈 때 걸리는 것들이에요.<br>' +
-                '가져갈지 말지는 직접 정하시고, 배냇함은 뭐가 걸리는지만 짚어 드릴게요.</div>' +
+                (pick
+                    ? '<b>두 대 중</b> 어느 쪽이 나은지 숫자로 견주고, ' + esc(here.when) + ' 걸리는 것들을 짚어 드릴게요.</div>'
+                    : '<b>' + esc(st.name) + '</b>' + ro(st.name) + ' ' + esc(here.when) + ' 걸리는 것들이에요.<br>' +
+                      '가져갈지 말지는 직접 정하시고, 배냇함은 뭐가 걸리는지만 짚어 드릴게요.</div>') +
 
             chips(cur) +
+            (pick ? chooseHTML(pick, cur) : '') +
 
             (show.length
                 ? '<div style="margin-top:12px;">' + show.map(rowHTML).join("") + '</div>'

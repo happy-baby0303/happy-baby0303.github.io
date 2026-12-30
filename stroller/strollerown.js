@@ -319,6 +319,8 @@
         var totalKg = Math.round(kg * lifts * 10) / 10;
         var rk = weightRank(kg);
         var light = lightestSame(o);
+        var bw = babyW();
+        var s2 = byName(o.name2), kg2 = (s2 && o.name2 !== o.name) ? weightOf(s2) : 0;
 
         var out = '<div style="margin-top:16px; background: #FBF8F3; border:1px solid #EDE6DE; ' +
             'border-radius:14px; padding:16px;">' +
@@ -347,16 +349,28 @@
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; line-height:1.85; ' +
                 'word-break:keep-all;">' +
-                '<b style="font-size:15px; color:' + (totalKg >= 60 ? RED : DARK) + ';">' +
+                /* 335: '접고 펴는 것만요. 트렁크에 넣고 빼는 건 따로고요.' — 몇 번을 센 건지 알 수 없었다.
+                        60kg 이 넘으면 빨간 글씨였는데 그 선은 근거가 없었다.
+                        엘베 없이 3층을 적어도 '훨씬 무거워요' 뿐이었다 — 성장 기록의 아기 몸무게를 더한다 */
+                '<b style="font-size:15px; color:' + DARK + ';">' +
                     kg + 'kg \u00d7 ' + lifts + '번 = ' + totalKg + 'kg</b><br>' +
-                '접고 펴는 것만요. 트렁크에 넣고 빼는 건 따로고요.' +
+                '외출 한 번에 나갈 때 · 들어올 때 한 번씩 드는 걸로 셌어요. 차에 싣고 내리면 더 늘어요.' +
                 (floor
-                    ? '<br><br>여기에 <b>' + floor + '층 계단</b>이 더해져요. ' +
-                      '아기까지 안고 오르시면 실제로는 이보다 훨씬 무거워요.'
+                    ? '<br><br>' + (bw
+                        ? '계단에서는 유모차 ' + kg + 'kg에 ' + esc(nm()) + ' ' + bw + 'kg까지, <b>' + r1(kg + bw) + 'kg</b>을 들고 <b>' + floor + '층</b>을 오르내려요. '
+                        : '여기에 <b>' + floor + '층 계단</b>이 더해져요. ') +
+                      '<b>아기를 태운 채로 계단을 오르내리지는 마세요</b>(한국소비자원).'
                     : '') +
             '</div>';
 
-        if (rk) {
+        if (kg2 && kg2 < kg) {
+            /* 335: 두 대면 '같은 디럭스 중 제일 가벼운 걸로 바꾸면' 대신 가진 두 번째로 */
+            out += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid #EDE6DE; ' +
+                'font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; word-break:keep-all;">' +
+                '계단이나 차에 실을 일이 많은 날 <b>' + esc(o.name2) + ' ' + kg2 + 'kg</b>을 쓰시면 ' +
+                '하루 <b>' + r1((kg - kg2) * lifts) + 'kg</b> 덜 들어요. ' +
+                '어디 갈 때 어느 쪽이 나은지는 맨 위 <b>오늘 어디 가세요</b>에서 짚어 드려요.</div>';
+        } else if (rk) {
             var heavy = rk.rank <= Math.ceil(rk.total * 0.3);
             out += '<div style="margin-top:12px; padding-top:12px; border-top:1px solid #EDE6DE; ' +
                 'font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; word-break:keep-all;">' +
@@ -365,7 +379,7 @@
                     ? ' 같은 ' + esc(byName(o.name).type) + ' 중에 제일 가벼운 건 ' +
                       '<b>' + esc(light.name) + ' ' + weightOf(light) + 'kg</b>이에요. ' +
                       '바꾸시면 하루 <b>' +
-                      Math.round((kg - weightOf(light)) * lifts * 10) / 10 + 'kg</b> 이 줄어요.'
+                      Math.round((kg - weightOf(light)) * lifts * 10) / 10 + 'kg</b>이 줄어요.'
                     : '') +
                 '<br><span style="color:' + GRAY + ';">무거운 게 나쁜 건 아니에요. ' +
                 '무엇이 다른지는 카드의 <b>자세한 사양</b>(바퀴 \u00b7 시트)에서 견줘 보세요.</span></div>';
@@ -390,242 +404,27 @@
     }
 
     /* ==========================================================
-       2. 오늘은 뭘 갖고 나갈까 \u2014 두 대 쓰는 집이 매번 하는 고민
+       2. 오늘은 뭘 갖고 나갈까 — 335: 맨 위 '오늘 어디 가세요'(strollergo.js)로 합쳤다
        ----------------------------------------------------------
-       \u26a0\ufe0f 판단은 숫자로만 한다. weight \u00b7 foldedDims \u00b7 type \u00b7 바구니 용량(fact.basket).
-          기내 반입은 data.js 의 strollerCabin (접은 세 변 합 115cm) \u2014 276.
-          road \u00b7 trunk \u00b7 flight 는 자유 문장이라 우리가 해석하지 않고
-          '제조사/조사 기준' 그대로 근거로만 보여준다.
+       같은 화면에 목적지 칩이 두 벌(동네 산책 · 마트 · 쇼핑 … / 백화점 · 마트 · 공원 · 산책 …) 있었다.
+       두 대 중 고르기 · 한 대일 때 힘들어지는 상황(계단 · 기내 · 트렁크 · 낮잠)은 이제 그 칸이 한다.
        ---------------------------------------------------------- */
 
-    var GOING = [
-        { id: "walk",   icon: "\uD83D\uDEB6", label: "동네 산책",
-          want: "comfort", why: "오래 태우고 다니니 <b>승차감과 등받이</b>가 중요해요" },
-        { id: "mart",   icon: "\uD83D\uDED2", label: "마트 \u00b7 쇼핑",
-          want: "basket",  why: "짐이 늘어나요. <b>아래 바구니가 큰 쪽</b>이 편해요" },   // 276: 바구니를 말해 놓고 무게로 골랐다
-        { id: "metro",  icon: "\uD83D\uDE87", label: "지하철 \u00b7 버스",
-          want: "light",  why: "계단에서는 접어서 들어야 해요. <b>가벼운 쪽</b>이 덜 힘들어요" },
-        { id: "car",    icon: "\uD83D\uDE97", label: "차로 이동",
-          want: "small",  why: "트렁크에 넣고 빼야 해요. <b>접었을 때 작은 쪽</b>이 나아요" },
-        { id: "eat",    icon: "\uD83C\uDF7D\uFE0F", label: "식당 \u00b7 카페",
-          want: "small",  why: "테이블 옆에 세워둬요. <b>덜 차지하는 쪽</b>이 눈치가 덜 보여요" },
-        { id: "trip",   icon: "\u2708\uFE0F", label: "여행 \u00b7 비행기",
-          want: "cabin",  why: "작게 접히는 쪽이 공항 \u00b7 택시에서 다루기 쉬워요" }
-    ];
-
-    /* 한 대만 쓰실 때 \u2014 그 한 대의 약한 상황을 미리 알려준다.
-       \u26a0\ufe0f "사세요" 라고 하지 않는다. "이럴 땐 이렇게 하세요" 까지다. */
-    function soloHTML(o, x) {
-        var tips = [];
-        /* 276: '계단과 개찰구가 힘들어요' — 개찰구는 무게와 상관이 없다. '그냥 부치면 프레임이 상해요' 는 근거가 없었다 */
-        if (x.kg >= 10) {
-            tips.push(["\uD83D\uDE87 지하철 \u00b7 버스",
-                x.kg + "kg이라 계단에서는 아기를 안고 <b>같이 들어야</b> 해요. " +
-                "엘리베이터 있는 출구를 미리 찾아 두세요."]);
-        }
-        if (x.cab.known && !x.cab.ok) {
-            tips.push(["\u2708\ufe0f 여행 \u00b7 비행기",
-                "접으면 세 변 합이 " + x.cab.sum + "cm라 국내 항공사 기내 기준(115cm)보다 커요. " +
-                "<b>탑승구까지 밀고 가서</b> 맡기면 돼요. 컵홀더 같은 액세서리는 떼어 두세요."]);
-        }
-        if (x.vol && x.vol > 180) {
-            tips.push(["\uD83D\uDE97 차로 이동",
-                "접어도 " + x.dims.join("\u00d7") + "cm 예요. " +
-                "<b>내 차 트렁크에 들어가는지</b>는 아래 '우리 차에 들어가나'에 트렁크를 재서 넣으면 계산해 드려요."]);
-        }
-        /* 276: '휴대용은 등받이가 덜 눕는 것이 많아요' — 목록의 휴대용도 170도 넘게 눕는 것이 여럿이다. 제조사가 밝힌 각도로 */
-        if (x.type === "휴대용") {
-            var deg = seatDeg(x.raw);
-            tips.push(["\uD83D\uDE34 낮잠 시간",
-                (deg ? "등받이가 <b>" + deg + "도까지</b> 눕혀져요. " : "등받이가 얼마나 눕는지 <b>설명서</b>에서 봐 두세요. ") +
-                "잘 시간에 나가시면 끝까지 눕히고 자주 들여다보세요."]);
-        }
-        if (!tips.length) return "";
-
-        return '<div style="margin-top:16px; background: #FBF8F3; border:1px solid #EDE6DE; ' +
-            'border-radius:14px; padding:16px;">' +
-            '<div style="font-size:13px; font-weight:900; color:' + DARK + ';">' +
-                '\uD83D\uDEB6 ' + esc(ro(x.name)) + ' 나가실 때</div>' +
-            '<div style="margin-top:4px; margin-bottom:11px; font-size:11.5px; font-weight:600; ' +
-                'color:' + GRAY + '; line-height:1.7; word-break:keep-all;">' +
-                '한 대로 다 하시니까, <b>힘들어지는 상황만</b> 미리 짚어드릴게요.</div>' +
-            tips.map(function (t) {
-                return '<div style="padding:11px 0; border-bottom:1px solid #F6F2EC;">' +
-                    '<div style="font-size:12.5px; font-weight:900; color:#7A6F68;">' + t[0] + '</div>' +
-                    '<div style="margin-top:4px; font-size:12px; font-weight:600; color:#7A6F68; ' +
-                        'line-height:1.75; word-break:keep-all;">' + t[1] + '</div>' +
-                '</div>';
-            }).join("") +
-            '<div style="margin-top:10px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
-                'line-height:1.7;">두 대 쓰시면 <b>둘 다 등록</b>해주세요. ' +
-                '상황마다 뭘 갖고 나갈지 골라드려요.</div>' +
-        '</div>';
-    }
-
-    function goingOf(id) {
-        for (var i = 0; i < GOING.length; i++) if (GOING[i].id === id) return GOING[i];
-        return null;
-    }
-
-    window.pickGoing = function (id) {
-        var o = own();
-        o.going = (o.going === id) ? "" : id;
-        save(o); paint();
-    };
-
-    /* 276: 기내 반입 — data.js 의 계산 (국내 항공사 기준 접은 세 변 합 115cm) */
-    function cabOf(s) {
-        return (s && typeof window.strollerCabin === "function") ? window.strollerCabin(s) : { known: false, ok: false, sum: 0, over: 0 };
-    }
-    /* 276: 바구니 — 제조사가 밝힌 '10kg까지' 의 숫자. 'L' 만 적힌 것은 견줄 수 없다 */
-    function basketKg(s) {
-        var m = String((s && s.fact && s.fact.basket) || "").match(/([\d.]+)\s*kg/);
-        return m ? Number(m[1]) : null;
-    }
-    /* 276: 등받이가 몇 도까지 눕는지 — '등받이 95~175도' · '등받이 170도까지' 의 가장 큰 숫자 */
-    function seatDeg(s) {
-        var m = String((s && s.fact && s.fact.seat) || "").match(/등받이[^·]*?(\d{2,3})\s*도/);
-        return m ? Number(m[1]) : null;
-    }
-
-    /* 등록한 유모차를 {이름, 무게, 부피, 기내, 바구니, 종류, 원본} 으로 */
-    function fleet(o) {
-        var out = [];
-        [o.name, o.name2].forEach(function (n) {
-            if (!n) return;
-            var s = byName(n);
-            if (!s) return;
-            var d = s.foldedDims || [];
-            out.push({
-                name: n, kg: weightOf(s), type: s.type,
-                vol: d.length === 3 ? (d[0] * d[1] * d[2]) / 1000 : null,   // 리터
-                dims: d, cab: cabOf(s), basket: basketKg(s),   // 276: 손으로 매긴 cabin 표시 대신 접은 크기로
-                wheel: (s.fact && s.fact.wheel) || "", raw: s   // 275: road · trunk · flight 는 출처가 없어 뺐다
+    /* 335: 아기 몸무게 — 성장 기록의 가장 최근 값 (계단에서는 유모차와 아기를 같이 든다) */
+    function babyW() {
+        try {
+            var g = JSON.parse(localStorage.getItem("tosil_growth_records")) || [], best = null;
+            (Array.isArray(g) ? g : []).forEach(function (r) {
+                var w = parseFloat(r && r.weight);
+                if (isFinite(w) && w > 0 && w < 40 && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) && (!best || r.date > best.date))
+                    best = { kg: w, date: r.date };
             });
-        });
-        if (!out.length && o.custom && Number(o.customW)) {
-            out.push({ name: o.custom, kg: Number(o.customW), type: "", vol: null,
-                       dims: [], cab: cabOf(null), basket: null, wheel: "", raw: null });
-        }
-        return out;
+            if (best) return best.kg;
+        } catch (e) {}
+        var v = parseFloat(localStorage.getItem("tosil_latest_weight"));
+        return (isFinite(v) && v > 0 && v < 40) ? v : 0;
     }
-
-    function goingHTML(o) {
-        var f = fleet(o);
-
-        /* 한 대만 쓰시는 분에게는 '그 한 대로 오늘 나가도 되나' 를 말해준다.
-           고를 게 없다고 아무 말도 안 하면 그 분에게는 이 칸이 없는 것과 같다. */
-        if (f.length === 1) return soloHTML(o, f[0]);
-        if (!f.length) return "";
-
-        var g = goingOf(o.going);
-
-        var out = '<div style="margin-top:16px; background: #FBF8F3; border:1px solid #EDE6DE; ' +
-            'border-radius:14px; padding:16px;">' +
-            '<div style="font-size:13px; font-weight:900; color:' + DARK + ';">' +
-                '\uD83D\uDEB6 오늘은 뭘 갖고 나갈까</div>' +
-            '<div style="margin-top:4px; margin-bottom:11px; font-size:11.5px; font-weight:600; ' +
-                'color:' + GRAY + '; line-height:1.7; word-break:keep-all;">' +
-                '두 대를 두고 매번 고민하시죠. 어디 가시는지만 눌러주세요.</div>' +
-
-            '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px;">' +
-            GOING.map(function (x) {
-                var on = (o.going === x.id);
-                return '<div onclick="window.pickGoing(\'' + x.id + '\')" ' +
-                    'style="padding:12px 6px; border-radius:12px; cursor:pointer; text-align:center; ' +
-                    'font-size:11.5px; font-weight:800; line-height:1.35; word-break:keep-all; ' +
-                    (on ? 'background:' + DARK + '; color:#FFFFFF; border:1px solid ' + DARK + ';'
-                        : 'background: #FFFFFF; color:#7A6F68; border:1px solid #EDE6DE;') + '">' +
-                    '<div style="font-size:17px; margin-bottom:4px;">' + x.icon + '</div>' +
-                    esc(x.label) + '</div>';
-            }).join("") + '</div>';
-
-        if (!g) return out + '</div>';
-
-        /* 고르기 \u2014 숫자로만 */
-        var pick = null, other = null;
-        if (g.want === "light") {
-            f.sort(function (a, b) { return a.kg - b.kg; });
-        } else if (g.want === "small") {
-            f.sort(function (a, b) {
-                if (a.vol === null) return 1;
-                if (b.vol === null) return -1;
-                return a.vol - b.vol;
-            });
-        } else if (g.want === "cabin") {
-            /* 276: 작게 접히는 쪽 (접은 세 변 합). 모르면 뒤로 */
-            f.sort(function (a, b) {
-                if (!a.cab.known) return 1;
-                if (!b.cab.known) return -1;
-                return a.cab.sum - b.cab.sum || a.kg - b.kg;
-            });
-        } else if (g.want === "basket") {
-            /* 276: 바구니가 큰 쪽. 같거나 견줄 자료가 없으면 가벼운 쪽 (장 본 짐까지 들 일이 생긴다) */
-            var bOk = f[0].basket !== null && f[1].basket !== null && f[0].basket !== f[1].basket;
-            f.sort(function (a, b) { return bOk ? b.basket - a.basket : a.kg - b.kg; });
-        } else {   // comfort \u2014 무거운 쪽이 대개 서스펜션이 좋다. 다만 단정하지 않는다
-            f.sort(function (a, b) { return b.kg - a.kg; });
-        }
-        pick = f[0]; other = f[1];
-
-        var reason = "";
-        if (g.want === "light") reason = pick.kg + "kg \u00b7 " + other.name + "보다 " +
-            (Math.round((other.kg - pick.kg) * 10) / 10) + "kg 가벼워요";
-        else if (g.want === "small" && pick.vol && other.vol) reason =
-            pick.dims.join("\u00d7") + "cm \u00b7 " + other.name + "보다 부피가 " +
-            Math.round((1 - pick.vol / other.vol) * 100) + "% 작아요";
-        else if (g.want === "cabin") reason = !pick.cab.known ? "접은 크기 자료가 없어요"
-            : "접은 세 변 합 " + pick.cab.sum + "cm" +
-              (other.cab.known && other.cab.sum > pick.cab.sum ? " \u00b7 " + other.name + "(" + other.cab.sum + "cm)보다 작아요" : "");
-        else if (g.want === "basket") reason = (pick.basket !== null && other.basket !== null)
-            ? (pick.basket !== other.basket
-                ? "바구니 " + pick.basket + "kg까지 \u00b7 " + other.name + eun(other.name) + " " + other.basket + "kg"
-                : "바구니는 둘 다 " + pick.basket + "kg까지라 가벼운 쪽으로 \u00b7 " + pick.kg + "kg")
-            : "바구니 용량은 견줄 자료가 없어 가벼운 쪽으로 \u00b7 " + pick.kg + "kg";
-        else reason = pick.kg + "kg" + (pick.wheel ? " \u00b7 " + pick.wheel : "");
-
-        out += '<div style="margin-top:14px; background: #FFFFFF; border:1.5px solid #DDD9F5; ' +
-            'border-radius:14px; padding:16px;">' +
-            '<div style="font-size:11.5px; font-weight:800; color:' + BLUE + '; margin-bottom:5px;">' +
-                esc(g.icon + " " + g.label) + ' 이면</div>' +
-            '<div style="font-size:16px; font-weight:900; color:#4A413C;">' + esc(pick.name) + '</div>' +
-            '<div style="margin-top:4px; font-size:12.5px; font-weight:800; color:' + BLUE + ';">' +
-                esc(reason) + '</div>' +
-            '<div style="margin-top:9px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
-                'line-height:1.75; word-break:keep-all;">' + g.why + '</div>';
-
-        /* 고른 쪽의 약점도 같이 말한다. 안 그러면 광고가 된다. */
-        var weak = "";
-        var pd = seatDeg(pick.raw), od = seatDeg(other.raw);   // 276: 제조사가 밝힌 등받이 각도
-        if (g.want === "light" && pd && od && pd < od)
-            weak = "다만 등받이가 <b>" + pd + "도까지</b>라 " + esc(other.name) + "(" + od + "도)보다 덜 눕혀져요. " +
-                   "낮잠 시간이면 " + esc(other.name) + " 쪽이 나아요.";
-        else if (g.want === "small" && pick.kg > other.kg)
-            weak = "다만 " + esc(other.name) + "보다 <b>" +
-                   (Math.round((pick.kg - other.kg) * 10) / 10) + "kg 무거워요.</b> 드는 횟수가 많으면 다시 생각해보세요.";
-        else if (g.want === "comfort" && pick.kg > other.kg)
-            weak = "다만 <b>" + (Math.round((pick.kg - other.kg) * 10) / 10) +
-                   "kg 더 무거워요.</b> 계단이 있으면 " + esc(other.name) + " 쪽이 몸이 편해요.";
-        else if (g.want === "basket" && pick.kg > other.kg)
-            weak = "다만 " + esc(other.name) + "보다 <b>" +
-                   (Math.round((pick.kg - other.kg) * 10) / 10) + "kg 무거워요.</b> 계단이 있으면 " + esc(other.name) + " 쪽이 몸이 편해요.";
-        else if (g.want === "cabin" && pick.cab.known && !pick.cab.ok)
-            weak = (other.cab.known ? "둘 다 " : "") + "국내 항공사 기내 기준(115cm)보다 커요. <b>탑승구까지 밀고 가서</b> 맡기면 돼요.";
-        else if (g.want === "cabin" && pick.cab.ok)
-            weak = "아시아나는 이 크기면 돼요. 대한항공 \u00b7 제주항공은 <b>일자형으로 접히는 것</b>만 받아요.";
-
-        if (weak) {
-            out += '<div style="margin-top:10px; padding-top:10px; border-top:1px solid #F6F2EC; ' +
-                'font-size:12px; font-weight:600; color:' + GOLD + '; line-height:1.7; ' +
-                'word-break:keep-all;">' + weak + '</div>';
-        }
-
-        out += '</div>';
-
-        /* 275: '📌 조사 기준 · 세단 트렁크에 실려요' 같은 줄은 출처가 없는 말(trunk · flight · road)이라 뺐다 */
-
-        return out + '</div>';
-    }
+    function r1(x) { return Math.round(x * 10) / 10; }
 
     /* ==========================================================
        3. 두 번째 유모차 — 안 사도 되면 안 사도 된다고 한다
@@ -635,6 +434,8 @@
         var s = byName(o.name);
         var m = monthsOld();
         if (!s || m === null) return "";
+        /* 335: 두 번째 유모차를 적어 두셨는데도 10개월 · 디럭스면 '두 번째 유모차를 생각할 때예요' 와 살 만한 셋이 떴다 */
+        if (o.name2 && o.name2 !== o.name && byName(o.name2)) return "";
 
         var kg = weightOf(s);
         var t = s.type;
@@ -732,6 +533,17 @@
           why: "딸깍 하고 끝까지 잠기는지, 끈이 닳지 않았는지" }
     ];
 
+    /* 335: 시트 세탁 — '분리 방법은 설명서를 보세요' 뿐이었다. data.js fact.care 에 제조사 세탁 안내가 20종 있다 */
+    function careWhy(o, x) {
+        if (x.id !== "seat") return x.why;
+        var two = !!(o.name2 && o.name2 !== o.name), out = [];
+        [o.name, two ? o.name2 : ""].forEach(function (n) {
+            var s = byName(n), t = s && s.fact && s.fact.care;
+            if (t) out.push((two ? esc(n) + " · " : "") + esc(t));
+        });
+        return out.length ? out.join("<br>") + " (제조사 안내)" : x.why;
+    }
+
     /* \u26a0\ufe0f '우리 유모차' 한 카드에 다섯 덩어리를 다 넣으니 1,300자가 됐다.
           관리는 성격이 달라서 따로 뺀다. 카드 하나가 짧아야 읽힌다. */
     function careHTML(o) {
@@ -767,7 +579,7 @@
                                     : md(c[x.id]) + " \u00b7 " + (d === 0 ? "오늘 봤어요" : d + "일째") +
                                       (bad ? " \u00b7 볼 때가 됐어요" : "")) + '</div>' +
                     '<div style="margin-top:4px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
-                        'line-height:1.65; word-break:keep-all;">' + x.why + '</div>' +
+                        'line-height:1.65; word-break:keep-all;">' + careWhy(o, x) + '</div>' +
                     '<div style="display:flex; gap:7px; margin-top:10px;">' +
                         '<div onclick="window.markStrollerCare(\'' + x.id + '\')" ' +
                             'style="flex:1; text-align:center; padding:11px 8px; border-radius:11px; ' +
@@ -831,7 +643,7 @@
                          'cursor:pointer; line-height:1.7; word-break:keep-all;">무게를 적어 주시면 하루에 들어 올리는 무게를 알려 드려요</div>')) +
 
             goneHTML(o) +
-            liftHTML(o) + goingHTML(o) + secondHTML(o) +
+            liftHTML(o) + secondHTML(o) +
 
             '<div style="margin-top:12px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
                 'line-height:1.7; word-break:keep-all;">' +
@@ -906,7 +718,7 @@
             '<div style="font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.85; ' +
                 'margin:-16px 0 12px; word-break:keep-all;">' +
                 '유모차는 <b>잠자리가 아니라 이동 수단</b>이에요. 등받이가 서 있으면 고개가 앞으로 꺾여요. ' +
-                '집에 도착하면 <b>평평한 곳에 눕혀주세요.</b>' +
+                '집에 오면 되도록 빨리 <b>평평한 곳에 눕혀 주세요</b>(미국소아과학회).' +
                 (m !== null && m < 4
                     ? '<br><br><b style="color:' + RED + ';">' + esc(nm("는")) + ' 아직 ' + m +
                       '개월이에요.</b> 목을 못 가누는 시기라 <b>등받이를 최대한 눕히고</b> 자주 확인해주세요.'
@@ -916,9 +728,11 @@
                 'padding:14px 15px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.9; word-break:keep-all;">' +
                 '<b>옮기면 깨서 고민이시라면</b><br>' +
-                '\u00b7 도착하기 <b>5분 전에 등받이를 천천히</b> 눕혀두세요. 자세가 이미 바뀌어 있으면 덜 깨요<br>' +
+                /* 335: '같은 천을 그대로 들고 옮기면 냄새가 이어져요' — 돌 전에는 잠자리에 담요를 두지 않는다(미국소아과학회).
+                        '5분 전에 · 자세가 이미 바뀌어 있으면 덜 깨요' 는 근거가 없었다 */
+                '\u00b7 도착하기 전에 <b>등받이를 천천히</b> 눕혀 두면 옮길 때 자세가 덜 바뀌어요<br>' +
                 '\u00b7 안아 올릴 때 <b>발부터가 아니라 등과 머리를 먼저</b> 받치세요<br>' +
-                '\u00b7 유모차에 덮어두던 <b>같은 천을 그대로</b> 들고 옮기면 냄새가 이어져요<br>' +
+                '\u00b7 덮어 주던 <b>담요는 걷어 내고</b> 눕히세요. 돌 전에는 잠자리에 담요를 두지 않아요(미국소아과학회)<br>' +
                 '\u00b7 그래도 깨면 그날은 어쩔 수 없어요. <b>매번 되는 방법은 없어요</b>' +
             '</div>' +
         '</div>';
@@ -955,12 +769,12 @@
                  "‘네가 미는 거야’ 하고 손잡이를 잡게 하면 유모차가 자기 편이 돼요." },
             { t: "안전벨트는 그래도 채우기",
               d: "\u26a0\ufe0f 앉기 싫어한다고 벨트를 안 채우면 안 돼요. " +
-                 "<b>일어서다 앞으로 고꾸라지는 사고</b>가 이때 제일 많아요. " +
+                 "접수된 유모차 사고의 <b>3분의 2가 아이가 떨어진 사고</b>예요(한국소비자원). " +
                  "앉는 건 아이 뜻을 들어줘도 <b>벨트는 꼭 채워요.</b>" }
           ] },
 
         { id: "view", icon: "\uD83D\uDC40", label: "타면 바로 몸을 젖혀요",
-          note: "<b>보이는 게 없어서</b>일 때가 많아요. 앞을 보는 자리인지, " +
+          note: "<b>보이는 게 없어서</b>일 수 있어요. 앞을 보는 자리인지, " +
                 "차양이 시야를 다 가리고 있진 않은지 보세요.",
           ways: [
             { t: "차양을 반만 내리기",
@@ -979,10 +793,10 @@
           ] },
 
         { id: "hold", icon: "\uD83E\uDD31", label: "안아달라고만 해요",
-          note: "지쳤거나 불안한 거예요. <b>유모차 문제가 아닐 때</b>가 많아요.",
+          note: "지쳤거나 불안할 때 그래요. <b>유모차 문제가 아닐 수</b> 있어요.",
           ways: [
             { t: "먼저 안아주고 나서 태우기",
-              d: "<b>5분만 안아주세요.</b> 채워지고 나면 순순히 앉는 경우가 많아요. " +
+              d: "<b>5분만 안아주세요.</b> 채워지고 나면 순순히 앉기도 해요. " +
                  "태우려고 실랑이하는 시간이 더 길어요." },
             { t: "출발 시각을 옮기기",
               d: "<b>배고프거나 졸린 때</b>는 뭘 해도 안 돼요. " +
@@ -1011,7 +825,7 @@
             { t: "잠금 장치는 사지 마세요",
               d: "\uD83D\uDED1 버클을 못 풀게 막는 부품이 팔려요. <b>권하지 않아요.</b> " +
                  "넘어졌을 때 빨리 꺼내야 하는데 그게 막고, " +
-                 "제조사가 허가하지 않은 부품을 달면 <b>안전 인증이 깨져요.</b>" }
+                 "제조사가 시험하지 않은 부품이라 <b>안전을 장담할 수 없어요.</b>" }
           ] }
     ];
 

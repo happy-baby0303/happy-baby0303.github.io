@@ -77,6 +77,22 @@
         return hit || { name: n };
     }
 
+    /* 335: 두 대 — 예전엔 첫 번째만 봤다. 둘 다 판정해서 잘 맞는 쪽을 크게, 다른 쪽은 한 줄로 */
+    function myStrollers() {
+        var o = {};
+        try { o = JSON.parse(localStorage.getItem("tosil_stroller_own")) || {}; } catch (e) {}
+        var out = [];
+        [o.name, o.name2].forEach(function (n) {
+            if (!n || out.some(function (x) { return x.name === n; })) return;
+            out.push(strollers().filter(function (s) { return s.name === n; })[0] || { name: n });
+        });
+        return out;
+    }
+    var RANK = { direct: 0, included: 1, adapter: 2, eu: 3, brand: 4, unknown: 5, brandno: 6, notlisted: 7, none: 8 };
+    var SHORT = { direct: "어댑터 없이 얹혀요", included: "들어 있는 어댑터로 얹혀요", adapter: "어댑터를 사면 얹혀요",
+                  eu: "유럽판 어댑터로 얹혀요", brand: "모델을 확인하세요", unknown: "자료가 없어요",
+                  brandno: "확인한 목록에 없어요", notlisted: "어댑터 목록에 없어요", none: "못 얹어요" };
+
     /* 카시트 큐레이터가 적어둔 것. 브랜드만 봐도 충분하다. */
     function mySeatRaw() {
         try { return JSON.parse(localStorage.getItem("tosil_carseat_own")) || {}; } catch (e) { return {}; }
@@ -181,12 +197,22 @@
     /* ---------- 화면 ---------- */
 
     function html() {
-        var st = myStroller();
-        if (!st) return "";                       // 유모차를 아직 안 고르셨으면 안 띄운다
+        var mine = myStrollers();
+        if (!mine.length) return "";              // 유모차를 아직 안 고르셨으면 안 띄운다
 
         var seat = mySeatName();
-        var v = verdict(st, seat);
-        if (!v) return "";                        // 카시트 자료가 없는 제품 (직접 적은 이름)
+        var vs = mine.map(function (x) { return { st: x, v: verdict(x, seat) }; }).filter(function (x) { return !!x.v; });
+        if (!vs.length) return "";                // 카시트 자료가 없는 제품 (직접 적은 이름)
+        vs.sort(function (a, b) {
+            var ra = RANK[a.v.kind], rb = RANK[b.v.kind];
+            return (ra === undefined ? 9 : ra) - (rb === undefined ? 9 : rb);
+        });
+        var st = vs[0].st, v = vs[0].v, other = vs[1] || null;
+        /* 다른 한 대는 한 줄 — 둘 다 같은 판정(차에 고정하는 카시트 · 카시트 안 고름)이면 줄이 필요 없다 */
+        var otherLine = (other && seat && v.kind !== "fixed" && SHORT[other.v.kind])
+            ? '<div style="margin-top:11px; padding-top:10px; border-top:1px solid rgba(74,65,60,0.08); font-size:12px; font-weight:700; ' +
+              'color:#7A6F68; line-height:1.6; word-break:keep-all;"><b>' + esc(other.st.name) + '</b> · ' + SHORT[other.v.kind] + '</div>'
+            : "";
 
         var plus = isPlus();
         var f = v.f;
@@ -278,6 +304,7 @@
                 'color:' + tone + ';">' + esc(head) + '</div>' +
             '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.8; word-break:keep-all;">' + body + '</div>' +
+            otherLine +
             (seat
                 ? ''
                 : '<div onclick="location.href=\'../carseat/index.html\'" ' +
