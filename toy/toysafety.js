@@ -29,9 +29,15 @@
     var ID   = "toy-safety";
     var GRAY = "#A3958A", DARK = "#4A413C", RED = "#C62828", GOLD = "#8A6D00";
 
-    /* 단추형 전지가 들어갈 만한 것 — 이름으로 고른다 */
-    var BATT = /사운드|소리|멜로디|라이트|LED|불빛|리모컨|피아노|딸랑|뮤직|오르골|전자|버튼|미러볼|프로젝터|무드등/;
-    var NOT  = /책장|정리함|매트|타월|수건/;
+    /* 단추형 전지가 드는 것 — ⚠️ 이름(사운드 · 피아노 …)으로 골라서 AAA · C형 전지가 드는 튤립 사운드북 ·
+          개구리연못까지 '가지고 계신 것 중' 에 띄웠다 (빌드 334). 장난감마다 적어 둔 전지(data.js battery)를 본다 */
+    var COIN = /LR\s?\d|CR\s?\d|SR\s?\d|AG\s?\d|단추|코인|버튼형/i;
+    /* 전지가 드는 것 — '필요 없음' · 유선 충전이 아닌 것 (전지함 나사 안내). 이름으로 고르면 깜짝볼(AA 3개)은 빠지고
+       '소리' 가 든 책장에는 붙었다 */
+    function hasBatt(t) {
+        var b = String(t.battery || "").trim();
+        return !!b && !/필요\s*없|유선/.test(b);
+    }
 
     function esc(s) {
         return String(s == null ? "" : s)
@@ -52,7 +58,7 @@
         var have = mine();
         return toys().filter(function (t) {
             if (have.indexOf(t.id) === -1) return false;
-            return BATT.test(t.name) && !NOT.test(t.name);
+            return COIN.test(String(t.battery || ""));
         });
     }
 
@@ -73,11 +79,11 @@
 
             '<div style="font-size:13px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.8; word-break:keep-all;">' +
-                '사운드북·피아노·리모컨 장난감 안에 동전만 한 전지가 들어 있어요.<br>' +
+                '작은 리모컨 · 소리 나는 책 · 반짝이는 장난감에는 동전만 한 단추형 전지가 들어 있기도 해요.<br>' +
                 '삼키면 <b>식도에 걸린 채로 그 자리를 태워요.</b> 침에 닿아 전류가 흐르면서, 두 시간 안에도 구멍이 날 수 있어요. ' +
                 '<b>숨은 잘 쉬어져서</b> 부모가 알아차리기 어려워요.' +
                 (list.length
-                    ? '<br><br><b>가지고 계신 것 중</b> · ' + esc(names) +
+                    ? '<br><br><b>가지고 계신 것 중 단추형 전지가 드는 것</b> · ' + esc(names) +
                       (list.length > 4 ? ' 외 ' + (list.length - 4) + '개' : '')
                     : '') +
             '</div>' +
@@ -202,7 +208,7 @@
 
     function markCards() {
         toys().forEach(function (t) {
-            if (!BATT.test(t.name) || NOT.test(t.name)) return;
+            if (!hasBatt(t)) return;
             var card = document.getElementById("toy-card-" + t.id);
             if (!card || card.querySelector(".batt-note")) return;
 
@@ -239,7 +245,7 @@
     else boot();
 
     window.toySafetyDebug = function () {
-        var all = toys().filter(function (t) { return BATT.test(t.name) && !NOT.test(t.name); });
+        var all = toys().filter(hasBatt);
         console.log("전지 들어갈 만한 장난감(전체):", all.length + "개");
         all.forEach(function (t) { console.log("   " + t.name); });
         console.log("그중 갖고 계신 것:", myBatt().length + "개");

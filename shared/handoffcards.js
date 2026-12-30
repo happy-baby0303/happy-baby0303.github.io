@@ -5,7 +5,7 @@
 
        카시트   '우리 카시트' 에 적어 둔 것    → 사고 이력 · 유효기간 · 키 기준 · 장착 방식
        유모차   '우리 유모차' 에 적어 둔 것    → 접은 크기 · 무게 (두 대면 고른다)
-       장난감   '우리 집 장난감' 중 시기가 석 달 넘게 지난 것 (toylife.js 와 같은 기준)
+       장난감   '우리 집 장난감' 중 쓰는 나이(data.js upto)가 지난 것 — 모빌 · 바운서 · 점퍼 · 쏘서 · 보조기
        젖병     돌이 지나면 · '우리 집 수유 장비' 에 적어 둔 젖병 · 소독기
 
    ⚠️ 카드는 무료다. 다 쓴 물건을 정리하게 돕는 건 파는 앱이 안 하는 일이고, 믿음이 쌓이는 일이다.
@@ -221,10 +221,12 @@
     };
 
     /* ==========================================================
-       장난감 — 시기가 석 달 넘게 지난 것 (toylife.js lifeLine 과 같은 기준)
+       장난감 — 쓰는 나이(data.js upto)가 지난 것
+       ⚠️ 334 전에는 '시기 끝 + 석 달' 이었다. 9개월 아기의 오볼 · 강아지 사운드북(뒤집기 4~6개월)이
+          '시기가 지난 장난감 · 당근 글 만들기' 로 떴다. 시기는 제일 많이 노는 때일 뿐이고, 몇 년을 갖고 노는 게 많다.
+          놀이 기록으로 가려 보려 해도 지난 시기의 놀이는 더 안 나오니 근거가 못 된다.
+          나이로 끝이 정해진 것만 (모빌 5개월 · 바운서 앉기 시작 · 점퍼 · 쏘서 걷기 전 · 보조기 · 쿵방지)
        ---------------------------------------------------------- */
-    var RANGE = { newborn: [0, 1], tummy: [2, 3], flip: [4, 6], crawl: [7, 9], stand: [10, null], walk: [13, null], all: [0, null] };
-    var AGE = { newborn: "신생아 때", tummy: "2~3개월", flip: "4~6개월", crawl: "7~9개월", stand: "10개월부터", walk: "13개월부터" };
 
     function isPlayToy(t) {
         try { if (typeof window.toyPlayTime === "function") return !!window.toyPlayTime(t); } catch (e) {}
@@ -235,10 +237,13 @@
         if (m === null) return [];
         var have = getJSON("tosil_my_toys", []) || [];
         return data("toy").filter(function (t) {
-            if (have.indexOf(t.id) < 0 || !isPlayToy(t)) return false;
-            var r = RANGE[t.milestone];
-            return !!r && r[1] !== null && m - r[1] >= 3;
+            return have.indexOf(t.id) > -1 && isPlayToy(t) && t.upto != null && m > t.upto;
         });
+    }
+    /* 당근 글 · 물려줄 말에 '(신생아~4개월)' 처럼 쓰던 나이 */
+    function toyAge(t) {
+        var from = t.milestone === "newborn" ? "신생아" : (t.from != null ? t.from + "개월" : "");
+        return from + "~" + t.upto + "개월";
     }
     function toyHTML() {
         var list = doneToys();
@@ -246,9 +251,9 @@
         var names = list.slice(0, 3).map(function (t) { return t.name; }).join(" · ") + (list.length > 3 ? " 외 " + (list.length - 3) + "개" : "");
         return '<div id="toy-handoff" class="bnh-card">' +
             '<div style="font-size:18px; font-weight:900; color:' + DARK + '; letter-spacing:-0.4px; margin-bottom:6px;">' +
-                '시기가 지난 장난감 ' + list.length + '개</div>' +
+                '쓰는 나이가 지난 장난감 ' + list.length + '개</div>' +
             '<div style="font-size:12.5px; font-weight:600; color:' + SUB + '; line-height:1.7; margin-bottom:12px; word-break:keep-all;">' +
-                esc(names) + '<br>제일 많이 갖고 놀던 때가 석 달 넘게 지났어요. 정리하거나 물려주기 좋을 때예요.</div>' +
+                esc(names) + '<br>제조사 · 안전 기준으로 쓰는 나이가 끝났어요. 정리하거나 물려줘도 돼요.</div>' +
             '<div style="display:flex; gap:8px;">' + two("openToyHandoff") + '</div>' +
         '</div>';
     }
@@ -259,7 +264,7 @@
         window.Handoff.open({
             kind: "toy",
             items: list.map(function (t) {
-                return { id: String(t.id), name: t.name, sub: AGE[t.milestone] || "",
+                return { id: String(t.id), name: t.name, sub: toyAge(t),
                          battery: !/필요\s*없/.test(String(t.battery || "필요 없음")) };
             }),
             cares: [{ id: "clean", label: "다 닦아 뒀어요", sell: "다 닦아 뒀어요", give: "다 닦아 뒀어" },

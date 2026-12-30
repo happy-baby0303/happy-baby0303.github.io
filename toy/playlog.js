@@ -230,7 +230,8 @@
                         '<div style="font-size:10.5px; font-weight:800; color:' + GRAY + '; margin-top:2px;">놀이 수</div></div>' +
                     '<div style="flex:1; text-align:center; background:#EAF7F1; border-radius:13px; padding:13px 6px;">' +
                         '<div style="font-size:20px; font-weight:900; color:' + GREEN + ';">' + st.dadDays + '</div>' +
-                        '<div style="font-size:10.5px; font-weight:800; color:' + GRAY + '; margin-top:2px;">아빠 날</div></div>' +
+                        /* 334: '아빠 날' 이었다 — 누가 했는지가 아니라 몸 놀이 갈래(dad)를 한 날을 센다 */
+                        '<div style="font-size:10.5px; font-weight:800; color:' + GRAY + '; margin-top:2px;">몸 놀이 날</div></div>' +
                   '</div>' +
                   (topP ? '<div style="background:#FBF8F3; border-radius:12px; padding:12px 14px; ' +
                         'font-size:12.5px; font-weight:700; color:#7A6F68; line-height:1.6;">' +

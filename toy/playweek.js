@@ -298,36 +298,26 @@
             priority = rest.slice();
         }
 
-        /* 4) 좋아한 갈래를 앞으로 (playlike.js) */
-        try {
-            if (typeof window.playLikeScores === "function") {
-                var LS = window.playLikeScores();
-                if (LS.count >= 3) {
-                    var byLike = function (a, b) {
-                        return (LS.byCat[b.category] || 0) - (LS.byCat[a.category] || 0);
-                    };
-                    priority = priority.slice().sort(byLike);
-                    normal = normal.slice().sort(byLike);
-                }
-            }
-        } catch (e) {}
-
-        /* 5) 최근 2주에 한 놀이는 뒤로 (playlog.js) */
-        try {
-            if (typeof window.recentPlayIds === "function") {
-                var RC = window.recentPlayIds(14);
-                if (RC.length) {
-                    var fresh = function (a, b) {
-                        return (RC.indexOf(a.id) > -1 ? 1 : 0) - (RC.indexOf(b.id) > -1 ? 1 : 0);
-                    };
-                    priority = priority.slice().sort(fresh);
-                    normal = normal.slice().sort(fresh);
-                }
-            }
-        } catch (e) {}
-
+        /* 4) · 5) 좋아한 갈래를 앞으로 (playlike.js) · 최근 2주에 한 놀이는 뒤로 (playlog.js)
+           ⚠️ 둘 다 정렬해 놓고 바로 뒤에서 다시 섞어서 아무 효과가 없었다 (빌드 334) —
+              '5번 눌러주신 걸로 알아낸 것 · 다음 주에 이런 놀이를 더 넣어드릴게요' 가 빈말이었다.
+              먼저 섞고(같은 자리끼리는 매주 달라지게) 한 번에 정렬한다:
+              시큰둥했던 놀이 → 맨 뒤 · 최근 2주에 한 놀이 → 그 앞 · 나머지 안에서는 좋아한 갈래가 앞으로 */
         priority = shuffle(priority);
         normal = shuffle(normal);
+        try {
+            var LS = (typeof window.playLikeScores === "function") ? window.playLikeScores() : null;
+            var byCat = (LS && LS.count >= 3) ? LS.byCat : {};
+            var RC = (typeof window.recentPlayIds === "function") ? (window.recentPlayIds(14) || []) : [];
+            var likeOne = function (p) {
+                try { return (typeof window.playLikeOf === "function") ? (window.playLikeOf(p.id) || 0) : 0; } catch (e) { return 0; }
+            };
+            var tier = function (p) { return likeOne(p) < 0 ? 2 : (RC.indexOf(p.id) > -1 ? 1 : 0); };
+            var order = function (a, b) { return (tier(a) - tier(b)) || ((byCat[b.category] || 0) - (byCat[a.category] || 0)); };
+            priority = priority.slice().sort(order);
+            normal = normal.slice().sort(order);
+            dadPool = dadPool.slice().sort(order);
+        } catch (e) {}
 
         var out = [], used = {};
         function take(list) {
@@ -462,7 +452,7 @@
     }
 
     /* 왜 이 날인지 — 진짜 이유가 있을 때만 한 줄. 할 말이 없으면 아무 말도 안 한다. */
-    function whyLine(p, isToday) {
+    function whyLine(p, isToday, i) {
         if (isToday) {
             var aw = awakeMins();
             if (aw !== null && aw >= 60) {
@@ -470,7 +460,9 @@
                 return "깬 지 " + (h ? h + "시간 " : "") + mm + "분 됐어요. 다음 잠 오기 전에 하기 좋아요.";
             }
         }
-        if (p.category === "dad") return "주말이라 아빠 손이 있는 날이에요.";
+        /* 334: 몸 놀이는 금 · 토 자리에 놓는데, 금요일에도 '주말이라' 였다 */
+        if (p.category === "dad") return i === 4 ? "금요일 저녁, 아빠랑 몸으로 크게 놀기 좋은 날이에요."
+                                       : (i === 5 || i === 6) ? "주말이라 아빠 손이 있는 날이에요." : "";
         if (p.relatedToyId && haveToy(p.relatedToyId)) {
             var tn = toyName(p.relatedToyId);
             if (tn) return "갖고 계신 " + esc(tn) + " 꺼내 쓰는 날이에요.";
@@ -482,7 +474,7 @@
     function bodyHTML(p, i, isToday) {
         var isDad = p.category === "dad";
         var done = doneOf(p.id), like = likeOf(p.id);
-        var why = whyLine(p, isToday);
+        var why = whyLine(p, isToday, i);
 
         return (p.desc
             ? '<div style="margin-top:13px; font-size:13.5px; font-weight:600; color:#7A6F68; ' +

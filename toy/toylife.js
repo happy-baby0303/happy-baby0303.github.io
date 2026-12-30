@@ -148,9 +148,18 @@
         if (L.kind === "unknown" || isCare(t))
             return { c: GRAY, t: since + " 쓰는 물건이에요." };
 
+        /* 334: 쓰는 나이 끝(upto — 모빌 · 바운서 · 점퍼 · 쏘서 · 보조기)이 지난 건 '지금도 갖고 놀기 좋을 때예요' 였다
+                (석 달 안쪽). 13개월 아기의 점퍼에 그 말이 붙었다. 끝이 정해진 물건은 그 끝을 말한다 */
+        if (L.kind === "past" && t.upto != null)
+            return { c: GOLD, t: owned ? "쓰는 나이가 지났어요. 정리하거나 물려줘도 돼요." : "쓰는 나이가 지난 물건이에요." };
+        if (L.kind === "now" && t.upto != null && L.left <= 3)
+            return { c: GOLD, t: "쓰는 나이가 " + L.left + "개월쯤 남았어요." + (owned ? "" : " 지금 사면 쓸 날이 길지 않아요.") };
+
         if (L.kind === "past" && L.over >= 3)
             return owned
-                ? { c: GRAY, t: "제일 많이 갖고 놀던 시기는 지났어요. 정리하거나 물려주기 좋을 때예요." }
+                /* 334: 9개월 아기의 오볼 · 사운드북에 '정리하거나 물려주기 좋을 때예요' 였다.
+                        시기(RANGE)는 제일 많이 노는 때일 뿐, 몇 년을 갖고 노는 것도 많다 */
+                ? { c: GRAY, t: "많이 갖고 놀던 시기는 지났어요. 잘 갖고 놀면 계속 꺼내 주세요." }
                 : { c: GOLD, t: "주로 " + MSNAME[t.milestone] + " 시기에 갖고 노는 장난감이에요. 지금 사면 금방 시시해할 수 있어요." };
 
         if (L.kind === "past")
@@ -212,6 +221,8 @@
         return toys().filter(function (t) {
             if (have.indexOf(t.id) === -1) return false;
             if (!t.relatedPlayIds || !t.relatedPlayIds.length) return false;  // 판단 근거 없음
+            /* 334: 목욕 의자 같은 살림 · 위생 용품이 '잠자는 장난감 · 이걸로 다음 주 놀이 짜기' 로 떴다 — 장난감만 */
+            if (isCare(t)) return false;
 
             /* ⚠️ 지금 쓸 수 있는 시기의 것만 센다.
                   아직 때가 안 된 건 자고 있는 게 아니라 기다리는 것이다.
