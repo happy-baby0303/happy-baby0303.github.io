@@ -588,11 +588,27 @@ function renderList(isUserAction = false) {
             score -= 100; reasons.push(overWhy);
         }
 
+        /* 336: 승차감 — 제조사가 밝힌 바퀴 · 서스펜션 (fact.wheel). '아파트 단지 산책' · '무거워도 괜찮아요' 가 같이 쓴다 (한 번만 깎는다).
+                ⚠️ 예전엔 이 두 칸을 골라도 점수가 하나도 안 바뀌어서 38종이 다 '고르신 조건에 다 맞아요' 였고,
+                   맨 위 셋은 데이터 순서(신생아 칸이면 200만 원대 디럭스 셋)였다 */
+        let comfortHit = false;
+        const comfort = () => {
+            if (comfortHit) return;
+            comfortHit = true;
+            const wh = String((item.fact && item.fact.wheel) || '');
+            if (!wh) { score -= 5; reasons.push('바퀴 · 서스펜션 자료가 없어요'); }
+            else if (!/서스펜션/.test(wh)) { score -= 10; reasons.push('제조사 자료에 서스펜션이 없어요'); }
+        };
+
         // 2. 🏡 환경: 계단 없는 빌라면 무게가 깡패
         if (env === 'stairs' && item.specs.weight > 8.5) {
             score -= 40; reasons.push(`계단에서 들기엔 무거워요 (${item.specs.weight}kg)`);
-        } else if (env === 'mall' && item.width >= 60) {
-            score -= 15; reasons.push(`좁은 길에선 빠듯해요 (너비 ${item.width}cm)`);
+        } else if (env === 'mall') {
+            /* 336: 폭 60cm 를 넘으면 '좁은 길에선 빠듯해요' 였다 — 276 에서 근거 없다고 뺀 선이 여기 남아 있었다.
+                    장 본 짐은 아래 바구니에 싣는다 (손잡이에 걸면 넘어질 수 있다 — 한국소비자원). 바구니 용량을 밝힌 것을 앞으로 */
+            if (!(item.fact && item.fact.basket)) { score -= 5; reasons.push('바구니 용량 자료가 없어요'); }
+        } else if (env === 'apartment') {
+            comfort();      // 엘리베이터가 있고 오래 밀고 다닌다
         }
 
         // 3. 🚗 차/비행기 물리적 한계
@@ -640,7 +656,7 @@ function renderList(isUserAction = false) {
                몇 개월부터 태우는지 모르면(웨건 둘 · 앱티카 · 찰리 · 플렉스 탭3) 조금 — 예전엔 웨건이 근거 없는 '등받이 고정' 으로 −30 이었다 */
             if (si.deg && si.deg < 160) { score -= 10; reasons.push(`낮잠 잘 때 덜 눕혀져요 (등받이 ${si.deg}도까지)`); }
             if (si.from === null) { score -= 10; reasons.push('몇 개월부터 태우는지 자료가 없어요'); }
-        } else if (baby === 'toddler' || baby === 'walker') {
+        } else if ((baby === 'toddler' || baby === 'walker') && parent !== 'strong') {   // 336: 무거워도 괜찮다고 하셨으면 무게로 깎지 않는다
             if (baby === 'walker' && item.type !== '휴대용' && item.type !== '트라이크') {
                 score -= 20; reasons.push(`두 돌이 지나면 가벼운 휴대용 하나면 돼요 (${kg}kg)`);
             } else if (baby === 'toddler' && kg > 8.5) {
@@ -655,6 +671,8 @@ function renderList(isUserAction = false) {
         // 5. 🦴 부모 관절
         if (parent === 'joint' && item.specs.weight >= 9.0) {
             score -= 30; reasons.push(`손목에 무리가 갈 수 있어요 (${item.specs.weight}kg)`);
+        } else if (parent === 'strong') {
+            comfort();      // 무거워도 괜찮아요 · 승차감 먼저
         }
 
         // 결과 합산
@@ -700,7 +718,10 @@ function renderList(isUserAction = false) {
     }
 
     /* 앉기 시작한 뒤로는 점수가 같으면 가벼운 것부터 — 미는 사람 몸이 먼저 상한다 (정보 탭: '이 시기부터 무게가 제일 중요해져요') */
-    if (isMatrixActive) processedData.sort((a, b) => (b.matchRate - a.matchRate) || (lightFirst ? a.specs.weight - b.specs.weight : 0));
+    /* 336: 무거워도 괜찮다고 하셨으면 가벼운 순으로 세우지 않는다. 쇼핑몰 위주면 같은 점수끼리 폭이 좁은 순 */
+    if (isMatrixActive) processedData.sort((a, b) => (b.matchRate - a.matchRate)
+        || (lightFirst && parent !== 'strong' ? a.specs.weight - b.specs.weight : 0)
+        || (env === 'mall' ? (a.width || 99) - (b.width || 99) : 0));
 
     if(processedData.length === 0) { 
         topArea.innerHTML = `
