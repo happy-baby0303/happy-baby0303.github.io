@@ -111,6 +111,91 @@
         return parseInt(all[all.length - 1], 10) || null;
     }
 
+    /* 337: 제조사 기준(bodySpec)에서 최소 · 최대를 읽는다.
+              '40~105cm / 최대 19kg' · '76~150cm / 15개월~12세' · '9개월~12세 / 9~36kg' · '신생아~105cm / 18kg' */
+    function specOf(seat) {
+        var b = String((seat && seat.bodySpec) || "");
+        var cm = b.match(/(\d+)\s*~\s*(\d+)\s*cm/), cmTo = b.match(/~\s*(\d+)\s*cm/);
+        var kg = b.match(/(\d+)\s*~\s*(\d+)\s*kg/), kgTo = b.match(/(?:최대|~)\s*(\d+)\s*kg/) || b.match(/(\d+)\s*kg/);
+        var mo = b.match(/(\d+)\s*개월\s*~/);
+        return { minCm: cm ? +cm[1] : null, maxCm: cm ? +cm[2] : (cmTo ? +cmTo[1] : null),
+                 minKg: kg ? +kg[1] : null, maxKg: kg ? +kg[2] : (kgTo ? +kgTo[1] : null),
+                 minMo: mo ? +mo[1] : null };
+    }
+    /* 뒤보기 상한 — 제조사 설명(desc)의 '뒤보기로 105cm까지'. 바구니 카시트는 처음부터 끝까지 뒤보기 */
+    function rearMaxOf(seat) {
+        if (!seat) return null;
+        var m = String(seat.desc || "").match(/뒤보기로\s*(\d+)\s*cm까지/);
+        if (m) return +m[1];
+        if (seat.age && seat.age.length === 1 && seat.age[0] === "newborn") return specOf(seat).maxCm;
+        return null;
+    }
+    function bothWays(seat) { return !seat || !seat.age || (seat.age.indexOf("newborn") > -1 && seat.age.indexOf("toddler") > -1); }
+
+    /* 337: 언제 닿나 — WHO 성장 곡선(growthref.js — 성장 화면과 같은 표)에서 지금 백분위를 그대로 따라간다.
+            ⚠️ 예전엔 이 카드에 적은 키 두 번의 차이로 곧게 늘려 셌다(cmPerMonth). 아기는 갈수록 천천히 자라서
+               9개월 아기의 33cm 를 1년 반쯤으로 셌다 (곡선대로면 3년이 넘는다).
+            카시트는 실제 나이로 센다 (법 · 안전 기준 — shared/babyage.js 머리말). 표가 다섯 살까지라 그 뒤는 '다섯 살까지는 안 닿아요' */
+    function dayKey(k) { var p = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(k || "")); return p ? new Date(+p[1], +p[2] - 1, +p[3]) : null; }
+    function dDiff(x, y) { return Math.round((y - x) / 86400000); }
+    function sexOf() { var s = ""; try { s = localStorage.getItem("tosil_growth_gender") || ""; } catch (e) {} return (s === "boy" || s === "girl") ? s : ""; }
+    function latestRec(kind) {
+        var recs = [], best = null;
+        try { recs = JSON.parse(localStorage.getItem("tosil_growth_records")) || []; } catch (e) {}
+        (Array.isArray(recs) ? recs : []).forEach(function (r) {
+            var v = Number(kind === "h" ? (r && r.height) : (r && r.weight)), at = String((r && r.date) || "");
+            if (!(v > 0 && v < 200) || !/^\d{4}-\d{2}-\d{2}$/.test(at)) return;
+            if (!best || at > best.date) best = { v: v, date: at };
+        });
+        return best;
+    }
+    function reach(kind, lim, v, date) {
+        var G = window.GrowthRef, sex = sexOf();
+        if (!G || !sex || !(v > 0) || !(lim > 0) || !date) return null;
+        var b = dayKey(localStorage.getItem("tosil_startDate")), at = dayKey(date), now = new Date(); now.setHours(0, 0, 0, 0);
+        if (!b || !at) return null;
+        if (v >= lim) return { days: 0, over: true };
+        var dAt = dDiff(b, at), dNow = dDiff(b, now);
+        if (dAt < 0 || dAt > G.MAX_DAYS || dNow > G.MAX_DAYS) return null;
+        var z = G.z(kind, sex, dAt, v);
+        if (z === null || !isFinite(z)) return null;
+        for (var d = Math.max(dNow, dAt); d <= G.MAX_DAYS; d++) {          // 하루씩 (일주일씩 건너뛰면 '3년' 이 '3년 1개월' 로 밀렸다)
+            var x = G.at(kind, sex, d, z);
+            if (x !== null && x >= lim) return { days: Math.max(0, d - dNow) };
+        }
+        return { beyond: true };
+    }
+    function whenTxt(r) {
+        if (!r || r.over) return "";
+        if (r.beyond) return "다섯 살까지는 안 닿아요";
+        var m = Math.round(r.days / 30.4375);
+        if (m < 1) return "한 달 안에 닿아요";
+        var d = new Date(); d.setDate(d.getDate() + r.days);
+        var span = m >= 12 ? Math.floor(m / 12) + "년" + (m % 12 ? " " + (m % 12) + "개월" : "") : m + "개월";
+        return "약 " + span + " 뒤(" + d.getFullYear() + "년 " + (d.getMonth() + 1) + "월쯤) 닿아요";
+    }
+
+    /* 337: 앞보기 전용 · 주니어 카시트를 아직 기준이 안 되는 아기에게 —
+            베르사픽스(76cm · 15개월부터)를 9개월 72cm 아기로 적어도 '72 / 150cm · 앞으로 78cm 남았어요' 였다 */
+    function earlyHTML(o, seat, sp) {
+        if (!seat || !seat.age || seat.age.indexOf("newborn") > -1) return "";
+        var m = monthsOld(), h = Number(o.height) || 0, wr = latestRec("w"), w = wr ? wr.v : 0, short = false;
+        if (sp.minMo && m !== null && m < sp.minMo) short = true;
+        if (sp.minCm && h && h < sp.minCm) short = true;
+        if (sp.minKg && w && w < sp.minKg) short = true;
+        if (!short) return "";
+        var need = [sp.minCm ? sp.minCm + "cm" : "", sp.minKg ? sp.minKg + "kg" : "", sp.minMo ? sp.minMo + "개월" : ""].filter(Boolean).join(" · ");
+        var now = [m !== null ? m + "개월" : "", h ? h + "cm" : "", w ? w + "kg" : ""].filter(Boolean).join(" · ");
+        var junior = seat.age.indexOf("toddler") < 0;
+        return '<div style="background:#FFF2F2; border:1px solid #FCA5A5; border-radius:14px; padding:15px 16px; margin:4px 0 14px;">' +
+            '<div style="font-size:13.5px; font-weight:900; color:' + RED + ';">\u26A0\uFE0F 아직 이 카시트를 쓸 때가 아니에요</div>' +
+            '<div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.8; word-break:keep-all;">' +
+                '이 카시트는 제조사 기준으로 <b>' + need + '부터</b>' + (junior ? '' : ' 앞보기로') + ' 써요. ' +
+                esc(nm("는")) + ' 지금 <b>' + now + '</b>' + (/(kg|개월)$/.test(now) ? '이에요' : '예요') + '.<br>' +
+                (junior ? '그때까지는 <b>하네스가 있는 카시트</b>를 쓰세요.' : '그때까지는 <b>뒤보기 카시트</b>를 쓰세요.') +
+            '</div></div>';
+    }
+
     /* ---------- 조작 ---------- */
 
     window.pickMySeat = function (id) {
@@ -381,19 +466,27 @@
        다음 카시트 — 카시트는 두 번 산다
        ---------------------------------------------------------- */
 
-    function nextSeatHTML(o, autoMax) {
+    function nextSeatHTML(o, autoMax, proj, sp) {
         var h = Number(o.height) || 0;
         if (!h || !autoMax) return "";
         var leftCm = autoMax - h;
-        if (leftCm > 40) return "";                 // 아직 한참이면 말 안 한다
+        /* 337: 예전엔 키 상한까지 40cm 안쪽이면 띄웠다 — 아이스핀(105cm)이면 6개월 아기부터 '다음 카시트 · 주니어 셋' 이었다.
+                키 · 몸무게 중 먼저 닿는 쪽이 곡선으로 반년 안일 때. 곡선을 못 쓰면 8cm 안쪽일 때만 */
+        var soon = null, byKg = false;
+        [["h", proj && proj.h], ["w", proj && proj.w]].forEach(function (x) {
+            var r = x[1];
+            if (!r || r.beyond) return;
+            var d = r.over ? 0 : r.days;
+            if (soon === null || d < soon) { soon = d; byKg = x[0] === "w"; }
+        });
+        var near = leftCm <= 0 || (soon !== null ? soon <= 183 : leftCm <= 8);
+        if (!near) return "";
 
         var v = cmPerMonth(o);
         var when = "";
-        if (leftCm <= 0) when = "지금이 그때예요";
-        else if (v) {
-            var mo = Math.round(leftCm / v);
-            when = mo <= 1 ? "한 달쯤 뒤" : "약 " + mo + "개월 뒤";
-        }
+        if (leftCm <= 0 || soon === 0) when = "지금이 그때예요";
+        else if (soon !== null) { var mo = Math.round(soon / 30.4375); when = mo <= 1 ? "한 달쯤 뒤" : "약 " + mo + "개월 뒤"; }
+        else if (v) { var mo2 = Math.round(leftCm / v); when = mo2 <= 1 ? "한 달쯤 뒤" : "약 " + mo2 + "개월 뒤"; }
 
         var seat = seatById(o.id);
         var isJunior = seat && seat.age && seat.age.indexOf("junior") > -1;
@@ -424,9 +517,10 @@
             '</div>' +
             '<div style="margin-top:5px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                 'line-height:1.75; word-break:keep-all;">' +
-                (leftCm > 0 ? '키 상한까지 <b>' + leftCm + 'cm</b> 남았어요. ' : '') +
+                (byKg && sp && sp.maxKg ? '몸무게 상한(' + sp.maxKg + 'kg)에 먼저 닿을 것 같아요. '
+                    : (leftCm > 0 ? '키 상한까지 <b>' + leftCm + 'cm</b> 남았어요. ' : '')) +
                 '그다음은 <b>주니어 카시트</b>예요. 언제까지 쓰는지는 제품마다 <b>키 기준</b>으로 적혀 있어요.' +
-                (v ? '' : '<br><span style="color:' + GRAY + ';">키를 한 번 더 재서 적어주시면 ' +
+                (when ? '' : '<br><span style="color:' + GRAY + ';">성장 기록에 키와 성별을 적어 두시면 ' +
                           '<b>몇 개월 뒤인지</b>까지 알려드릴게요.</span>') +
             '</div>' +
             '<div style="margin-top:11px;">' +
@@ -570,6 +664,7 @@
 
         var seat = seatById(o.id);
         var autoMax = maxCmOf(seat);
+        var sp = specOf(seat);
         var h = Number(o.height) || 0;
         var hAge = daysSince(o.heightAt);
         var rear = Number(o.rearMax) || 0;
@@ -595,7 +690,8 @@
                 'style="display:block; text-align:center; padding:12px; background: #FBF8F3; ' +
                 'border:1px solid #EDE6DE; border-radius:12px; font-size:12.5px; font-weight:800; ' +
                 'color:#7A6F68; text-decoration:none; margin-bottom:6px;">' +
-                '\uD83D\uDCD6 설명서 찾기 \u203A</a>';
+                '\uD83D\uDCD6 설명서 찾기 \u203A</a>' +
+            earlyHTML(o, seat, sp);
 
         /* ── 키 ── */
         out += '<div style="margin-top:14px; font-size:12.5px; font-weight:900; color:' + DARK + '; ' +
@@ -617,29 +713,50 @@
                 '</span>' +
             '</div>';
 
+        var proj = { h: null, w: null };
+        var wRec = latestRec("w");
         if (h && autoMax) {
             var leftCm = autoMax - h;
+            proj.h = reach("h", autoMax, h, o.heightAt);
+            var hLine = whenTxt(proj.h);
+            var lin = (!proj.h && leftCm > 0 && leftCm <= 8) ? cmPerMonth(o) : null;   // 곡선을 못 쓸 때 · 가까울 때만 곧게
             out += bar(h, autoMax) +
                 '<div style="margin-top:8px; font-size:12.5px; font-weight:600; color:#7A6F68; ' +
                     'line-height:1.7; word-break:keep-all;">' +
                     '<b>' + h + " / " + autoMax + 'cm</b> \u00b7 ' +
                     (leftCm <= 0
                         ? '<b style="color:' + RED + ';">키 기준을 넘었어요. 바꾸실 때예요.</b>'
-                        : '앞으로 <b>' + leftCm + 'cm</b> 남았어요' +
-                          (function () {
-                              var v = cmPerMonth(o);
-                              if (!v) return '.';
-                              var mo = Math.round(leftCm / v);
-                              return ' \u00b7 <b>약 ' + (mo < 1 ? 1 : mo) + '개월</b> 더 써요. ' +
-                                     '<span style="color:' + GRAY + '; font-weight:600;">(한 달에 ' +
-                                     v.toFixed(1) + 'cm씩 자라고 계세요)</span>';
-                          })()) +
-                    '<br>몸무게가 남아도 <b>키가 먼저 차면 바꿔야 해요.</b> ' +
-                    '머리 위치 기준이 따로 있는 제품도 있으니 <b>설명서</b>를 같이 보세요.</div>';
+                        : '앞으로 <b>' + leftCm + 'cm</b> 남았어요.' +
+                          (hLine ? ' 지금 키 곡선대로면 <b>' + hLine + '</b>.'
+                           : lin ? ' <b>약 ' + Math.max(1, Math.round(leftCm / lin)) + '개월</b> 더 써요. ' +
+                                   '<span style="color:' + GRAY + '; font-weight:600;">(한 달에 ' + lin.toFixed(1) + 'cm씩 자라고 계세요)</span>'
+                           : '')) +
+                '</div>';
         } else if (h && !autoMax) {
             out += '<div style="font-size:12px; font-weight:600; color:' + GRAY + '; line-height:1.7; ' +
                 'word-break:keep-all;">이 제품은 키 기준이 안 적혀 있어요. ' +
                 '<b>설명서에서 상한 키를 보고</b> 아래에 적어주시면 남은 기간을 계산해드려요.</div>';
+        }
+        /* 337: 몸무게 한도 — 아이스핀 19kg · 블리바 18kg · 바구니 13kg … 예전엔 키만 셌다 */
+        if (sp.maxKg && wRec) {
+            var leftKg = Math.round((sp.maxKg - wRec.v) * 10) / 10;
+            proj.w = reach("w", sp.maxKg, wRec.v, wRec.date);
+            var wLine = whenTxt(proj.w);
+            out += '<div style="margin-top:9px; font-size:12.5px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">' +
+                '<b>몸무게 ' + wRec.v + " / " + sp.maxKg + 'kg</b> \u00b7 ' +
+                (leftKg <= 0 ? '<b style="color:' + RED + ';">몸무게 기준을 넘었어요. 바꾸실 때예요.</b>'
+                             : leftKg + 'kg 남았어요.' + (wLine ? ' 지금 몸무게 곡선대로면 <b>' + wLine + '</b>.' : '')) +
+                '</div>';
+        }
+        if (autoMax || sp.maxKg) {
+            var first = "";
+            if (proj.h && proj.w && proj.h.days !== undefined && proj.w.days !== undefined && !proj.h.over && !proj.w.over)
+                first = proj.h.days <= proj.w.days ? " 지금 곡선대로면 <b>키가 먼저</b> 차요." : " 지금 곡선대로면 <b>몸무게가 먼저</b> 차요.";
+            out += '<div style="margin-top:8px; font-size:12px; font-weight:600; color:' + GRAY + '; line-height:1.7; word-break:keep-all;">' +
+                '키와 몸무게 중 <b>먼저 닿는 쪽</b>이 이 카시트의 한계예요.' + first + ' ' +
+                '머리 위치 기준이 따로 있는 제품도 있으니 <b>설명서</b>를 같이 보세요.' +
+                ((h || wRec) && !sexOf() ? '<br>성장 기록에서 성별을 정해 두시면 언제쯤 닿는지도 계산해 드려요.' : '') +
+            '</div>';
         }
 
         /* ── 설명서에서 옮겨 적는 칸 ── */
@@ -652,15 +769,20 @@
                 '제품마다 달라서 <b>우리가 정할 수 없는 숫자</b>예요. ' +
                 '한 번만 옮겨 적어두시면 다시 설명서를 찾을 일이 없어요.</div>' +
 
-            '<div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">' +
-                '<span style="flex:1; font-size:12px; font-weight:800; color:#7A6F68;">뒤보기 상한 키</span>' +
-                '<input type="number" value="' + (rear || "") + '" placeholder="87" ' +
-                    'onchange="window.setSeatField(\'rearMax\', this.value)" ' +
-                    'style="width:78px; padding:10px; border-radius:10px; border:1px solid #DCD3C8; ' +
-                    'background: #FFFFFF; font-size:13.5px; font-weight:800; text-align:center; ' +
-                    'box-sizing:border-box;">' +
-                '<span style="font-size:12px; font-weight:800; color:' + GRAY + ';">cm</span>' +
-            '</div>' +
+            /* 337: 뒤보기 상한은 양쪽으로 쓰는 카시트만 묻는다 (바구니는 처음부터 끝까지 뒤보기 · 앞보기 전용 · 주니어는 뒤보기가 없다).
+                    데이터에 '뒤보기로 105cm까지' 가 있으면 그 숫자를 보여 준다 — 설명서와 다르면 적으신 숫자가 먼저 */
+            (bothWays(seat)
+                ? '<div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">' +
+                    '<span style="flex:1; font-size:12px; font-weight:800; color:#7A6F68; line-height:1.45;">뒤보기 상한 키' +
+                        (rearMaxOf(seat) ? '<br><span style="font-size:11px; font-weight:700; color:' + GRAY + ';">제조사 안내 ' + rearMaxOf(seat) + 'cm</span>' : '') + '</span>' +
+                    '<input type="number" value="' + (rear || "") + '" placeholder="' + (rearMaxOf(seat) || 87) + '" ' +
+                        'onchange="window.setSeatField(\'rearMax\', this.value)" ' +
+                        'style="width:78px; padding:10px; border-radius:10px; border:1px solid #DCD3C8; ' +
+                        'background: #FFFFFF; font-size:13.5px; font-weight:800; text-align:center; ' +
+                        'box-sizing:border-box;">' +
+                    '<span style="font-size:12px; font-weight:800; color:' + GRAY + ';">cm</span>' +
+                  '</div>'
+                : '') +
 
             '<div style="display:flex; align-items:center; gap:8px;">' +
                 '<span style="flex:1; font-size:12px; font-weight:800; color:#7A6F68;">만료일 (옆면 스티커)</span>' +
@@ -671,20 +793,23 @@
         /* ── 세어주는 것들 ── */
         out += '<div style="margin-top:16px;">';
 
-        // 뒤보기
-        if (rear && h) {
-            var rleft = rear - h;
+        // 뒤보기 — 337: 데이터에 '뒤보기로 105cm까지' 가 있으면 미리 채운다 (적으신 숫자가 먼저). 양쪽으로 쓰는 카시트만
+        var rearData = rearMaxOf(seat), rearEff = rear || (bothWays(seat) ? rearData : 0) || 0;
+        if (rearEff && h && bothWays(seat)) {
+            var rleft = rearEff - h, rr = rleft > 0 ? reach("h", rearEff, h, o.heightAt) : null, rl = whenTxt(rr);
             out += row("뒤보기로 더 쓸 수 있는 키",
                 rleft > 0 ? rleft + "cm 남음" : "상한을 넘었어요",
-                rleft > 0
-                    ? "<b>더 오래 뒤를 볼수록 안전해요.</b> 다리가 접히는 건 문제가 안 돼요."
-                    : "<b>뒤보기 키 한계를 넘었어요.</b> 앞보기로 바꾸거나, 뒤보기 한계가 더 높은 카시트로 바꾸세요.",
+                (rleft > 0
+                    ? (rl ? "지금 키 곡선대로면 <b>" + rl + "</b>. " : "") + "<b>더 오래 뒤를 볼수록 안전해요.</b> 다리가 접히는 건 문제가 안 돼요."
+                    : "<b>뒤보기 키 한계를 넘었어요.</b> 앞보기로 바꾸거나, 뒤보기 한계가 더 높은 카시트로 바꾸세요.") +
+                (!rear && rearData ? " (뒤보기 " + rearData + "cm까지 · 제조사 안내)" : ""),
                 rleft > 0 ? GREEN : GOLD);
-        } else if (m !== null && m < 15) {
-            out += row("앞보기 전환",
-                (15 - m) + "개월 남음",
+        } else if (m !== null && m < 15 && bothWays(seat)) {
+            /* 337: '앞보기 전환 · 6개월 남음' 이었다 — 15개월에 돌리라는 말처럼 읽혔다 */
+            out += row("앞보기로 돌릴 수 있는 때",
+                "빨라도 " + (15 - m) + "개월 뒤",
                 "i-Size 카시트는 15개월 전에는 앞보기를 할 수 없어요. 그 뒤에도 <b>키 · 몸무게 한계까지 뒤보기</b>로 두라고 미국소아과학회가 권해요. " +
-                "위에 뒤보기 상한 키를 적어주시면 더 정확히 세어드려요.",
+                "위에 뒤보기 상한 키를 적어주시면 얼마나 남았는지 세어드려요.",
                 RED);
         }
 
@@ -719,7 +844,7 @@
                 dleft > 180 ? "#7A6F68" : RED);
         }
 
-        out += '</div>' + nextSeatHTML(o, autoMax) + carChangeHTML(o) +
+        out += '</div>' + nextSeatHTML(o, autoMax, proj, sp) + carChangeHTML(o) +
             '<div style="display:flex; gap:8px; align-items:center; margin-top:14px;">' +
                 '<div onclick="window.markHarness()" style="flex:1; text-align:center; ' +
                     'padding:13px; background:#FFFFFF; color:' + DARK + '; border:1.5px solid #DCD3C8; border-radius:13px; ' +

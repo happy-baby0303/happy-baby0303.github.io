@@ -130,7 +130,7 @@
         if (dAt < 0 || dAt > G.MAX_DAYS || dNow > G.MAX_DAYS) return null;
         var z = G.z("w", sex, dAt, w.kg);
         if (z === null || !isFinite(z)) return null;
-        for (var d = Math.max(dNow, dAt); d <= G.MAX_DAYS; d += 7) {
+        for (var d = Math.max(dNow, dAt); d <= G.MAX_DAYS; d++) {          // 337: 하루씩 (일주일씩이면 한 달 늦게 셀 수 있었다)
             var x = G.at("w", sex, d, z);
             if (x !== null && x >= lim) return { days: Math.max(0, d - dNow) };
         }

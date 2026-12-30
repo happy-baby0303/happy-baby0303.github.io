@@ -142,6 +142,37 @@ function photoLinkHtml(q) {
         `<svg width="16" height="16" aria-hidden="true" style="display:block; color:#6A61CE;"><use href="../shared/bn.svg#bn-photo"/></svg>사진 보기</a>`;
 }
 
+/* 337: 아직 기준이 안 되는 카시트 — 앞보기 전용(베르사픽스 76cm · 15개월 · 브이가드 9kg · 9개월 · 이지캐리2 12개월) · 주니어(100cm)가
+        돌 무렵 아기의 '돌 이후' 칸에 그대로 떴다. 제조사 기준(bodySpec)의 최소 키 · 몸무게 · 개월과 성장 기록으로 (카시트는 실제 나이) */
+function seatEarly(item) {
+    if (!item.age || item.age.includes('newborn')) return '';
+    const b = String(item.bodySpec || '');
+    const cm = b.match(/(\d+)\s*~\s*\d+\s*cm/), kg = b.match(/(\d+)\s*~\s*\d+\s*kg/), mo = b.match(/(\d+)\s*개월\s*~/);
+    const s = localStorage.getItem('tosil_startDate') || '', p = s.split('-').map(Number);
+    let months = null;
+    if (p.length === 3 && p[0]) {
+        const bd = new Date(p[0], p[1] - 1, p[2]), t = new Date();
+        months = (t.getFullYear() - bd.getFullYear()) * 12 + (t.getMonth() - bd.getMonth()) - (t.getDate() < bd.getDate() ? 1 : 0);
+        if (bd > t) months = -1;   // 배 속 아기
+    }
+    let h = 0, w = 0, hAt = '', wAt = '';
+    try {
+        (JSON.parse(localStorage.getItem('tosil_growth_records')) || []).forEach(r => {
+            const at = String((r && r.date) || '');
+            if (Number(r.height) > 0 && at > hAt) { h = Number(r.height); hAt = at; }
+            if (Number(r.weight) > 0 && at > wAt) { w = Number(r.weight); wAt = at; }
+        });
+    } catch (e) {}
+    const short = (mo && months !== null && months < +mo[1]) || (cm && h && h < +cm[1]) || (kg && w && w < +kg[1]);
+    if (!short) return '';
+    const need = [cm ? cm[1] + 'cm' : '', kg ? kg[1] + 'kg' : '', mo ? mo[1] + '개월' : ''].filter(Boolean).join(' · ');
+    const name = (typeof window.babyNm === 'function') ? window.babyNm('는') : '아기는';
+    const now = [months !== null && months >= 0 ? months + '개월' : '', h ? Math.round(h) + 'cm' : '', w ? w + 'kg' : ''].filter(Boolean).join(' · ');   // 우리 카시트 카드와 같이 cm 는 반올림
+    return `<div class="seat-early" style="background:#FFF2F2; border:1px solid #FCA5A5; padding:14px 15px; border-radius:14px; margin-bottom:16px; font-size:13px; font-weight:600; color:#7A6F68; line-height:1.7; word-break:keep-all;">` +
+        `<b style="color:#C62828;">아직 이른 카시트예요.</b> 제조사 기준으로 <b>${need}부터</b>${item.age.includes('toddler') ? ' 앞보기로' : ''} 써요.` +
+        (now ? ` ${name} 지금 ${now}${/(kg|개월)$/.test(now) ? '이에요' : '예요'}.` : '') + `</div>`;
+}
+
 function generateReportHTML(item) {
     const favorites = JSON.parse(localStorage.getItem('favCarseats')) || [];
     const isFav = favorites.includes(item.id);
@@ -255,7 +286,7 @@ function generateReportHTML(item) {
                 </div>
             </div>
             
-            ${aiReportHtml}
+            ${seatEarly(item)}${aiReportHtml}
 
             <div style="background: #FBF8F3; padding: 16px; border-radius: 14px; border: 1px solid #EDE6DE; margin-bottom: 16px;">
                 <div style="font-weight: 800; color: #4A413C; margin-bottom: 8px;">인증 · 장착 방식</div>
