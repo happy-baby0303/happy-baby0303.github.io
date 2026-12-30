@@ -407,7 +407,7 @@
         /* ── 젖병 : 소모품 ── */
         var PARTS = [
             { id: "nipple", label: "젖꼭지", days: 60, key: "tosil_nipple_changed" },
-            { id: "paci", label: "쪽쪽이", days: 45 },
+            { id: "paci", label: "쪽쪽이", days: 28 },          // 338: 젖병 화면과 같이 28일 (필립스 아벤트 4주). 여기만 45일이었다
             { id: "brush", label: "젖병솔", days: 30 },
             { id: "straw", label: "빨대컵 빨대", days: 60 },
             { id: "gasket", label: "빨대컵 패킹", days: 90 }
@@ -426,17 +426,24 @@
         var stock = getJSON("tosil_milk_stock", []);
         if (Array.isArray(stock) && stock.length) {
             var LIM = { fridge: 3, freeze: 90, thaw: 1 };
-            var soon = 0, over = 0;
+            var soon = 0, over = 0, overThaw = 0;
             stock.forEach(function (r) {
-                var base = (r.place === "thaw") ? (r.thawAt || r.at) : r.at;
-                var left = (LIM[r.place] || 3) - (daysSince(base) || 0);
+                /* 338: 해동은 24시간 — 날짜로 세면 어제 녹인 걸 오늘 밤까지 '오늘까지' 라고 했다 (bottlemilk.js 와 같은 셈) */
+                if (r.place === "thaw") {
+                    var ts = Number(r.thawTs) || 0;
+                    if (!ts) { var tp = String(r.thawAt || r.at || "").split("-").map(Number); if (tp.length === 3 && tp[0]) ts = new Date(tp[0], tp[1] - 1, tp[2]).getTime(); }
+                    if (ts && Date.now() - ts > 86400000) { over += (r.n || 1); overThaw += (r.n || 1); } else soon += (r.n || 1);
+                    return;
+                }
+                var left = (LIM[r.place] || 3) - (daysSince(r.at) || 0);
                 if (left < 0) over += (r.n || 1);
                 else if (left === 0) soon += (r.n || 1);
             });
             if (over) push("\uD83E\uDDCA", "기한이 지난 모유 " + over + "팩",
-                           "열어서 냄새를 맡아보세요", "bottle/index.html", true);
-            else if (soon) push("\uD83E\uDDCA", "오늘까지인 모유 " + soon + "팩",
-                                "먼저 쓰시면 좋아요", "bottle/index.html");
+                           overThaw ? "해동한 지 24시간이 지난 게 있어요. 다시 얼리지 말고 정리해 주세요"
+                                    : "열어서 냄새를 맡아보세요", "bottle/index.html?tab=tools", true);
+            else if (soon) push("\uD83E\uDDCA", "먼저 쓸 모유 " + soon + "팩",
+                                "해동한 것 · 오늘이 기한인 것이에요", "bottle/index.html?tab=tools");
         }
 
         /* ── 카시트 ──

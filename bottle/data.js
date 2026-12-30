@@ -155,7 +155,9 @@ const bottleData = [
         id: "b14", brand: "닥터브라운", name: "옵션스플러스 PP 젖병", 
         age: ["infant", "toddler"], rejection: "normal", wash: "normal",
         material: "pp", price: "low", antiColic: "super", compatible: "no", 
-        sterilization: "열탕(O) / UV(소재 특성상 비권장)",
+        /* 338: 'UV(소재 특성상 비권장)' 은 출처가 없었다. 제조사 설명서 — 식기세척기(위 칸만) · 전자레인지용 소독기 ·
+                전기 소독기 · 끓는 물 (drbrownsbaby.com 설명서). UV는 적혀 있지 않다 */
+        sterilization: "열탕(O) / 스팀(O) / 식세기(O, 위 칸만) / 전자레인지(O, 전용 소독기)",
         desc: "닥터브라운 통기 구조를 가벼운 PP 소재로 만든 제품이에요. PP는 긁히기 쉬워서, 뿌옇게 되거나 흠집이 나면 바로 바꾸세요.",
         searchKeyword: "닥터브라운 pp 젖병 더블팩",
         coupangLink: ""

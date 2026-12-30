@@ -85,19 +85,57 @@
     }
     function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
 
-    /* 남은 날. 음수면 지난 것 */
+    /* 남은 날. 음수면 지난 것 (냉장 · 냉동 — 짠 날부터 날짜로) */
     function leftOf(r) {
-        var base = (r.place === "thaw") ? (r.thawAt || r.at) : r.at;
-        var n = daysSince(base);
+        if (r.place === "thaw") { var h = hoursLeft(r); return h === null ? null : (h > 0 ? 0 : -1); }
+        var n = daysSince(r.at);
         if (n === null) return null;
         return (LIMIT[r.place] || LIMIT.fridge).days - n;
+    }
+    /* 338: 해동은 24시간이다 (CDC — 다 녹은 때부터 24시간 · 질병관리청 — 녹인 건 24시간 안에).
+            예전엔 날짜로 세서 어제 녹인 걸 오늘 밤까지 '오늘까지예요' 라고 했다 (길게는 47시간).
+            해동 단추를 누른 때부터 시간으로 센다 — 꺼낸 때부터라 실제보다 조금 짧다. 짧은 쪽이 안전하다.
+            예전 기록(시간이 없는 것)은 해동한 날 0시부터 */
+    function thawTs(r) {
+        if (Number(r.thawTs) > 0) return Number(r.thawTs);
+        var p = String(r.thawAt || r.at || "").split("-").map(Number);
+        return p.length === 3 && p[0] ? new Date(p[0], p[1] - 1, p[2]).getTime() : null;
+    }
+    function hoursLeft(r) {
+        var t = thawTs(r);
+        return t === null ? null : 24 - (Date.now() - t) / 3600000;
+    }
+    function okDay(v) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && daysSince(v) !== null && daysSince(v) >= 0;
     }
 
     /* ---------- 조작 ---------- */
 
-    window.addMilk = function (place) {
-        var a = stock();
-        a.push({ id: "m" + Date.now(), at: today(), place: place, n: 1 });
+    /* 338: 짠 날을 고를 수 있게 — 예전엔 늘 오늘이라, 어제 짠 걸 오늘 적으면 기한이 하루 밀렸다.
+            같은 날 · 같은 곳이면 줄을 새로 만들지 않고 팩 수만 늘린다 (두 번 누르면 줄이 둘 생겼다) */
+    window.addMilk = function (place, when) {
+        if (place !== "freeze" && place !== "fridge") return;
+        var at = when ? String(when) : today();
+        if (!okDay(at)) return;                                   // 이상한 날 · 미래는 안 받는다
+        var a = stock(), hit = null;
+        for (var i = 0; i < a.length; i++) if (a[i].place === place && a[i].at === at) { hit = a[i]; break; }
+        if (hit) hit.n = (hit.n || 1) + 1;
+        else a.push({ id: "m" + Date.now(), at: at, place: place, n: 1 });
+        save(a); paintStock();
+        if (when && at !== today() && typeof window.bottleToast === "function")
+            window.bottleToast(pretty(at) + "에 짠 걸로 적었어요. 기한도 그날부터 세요.");
+    };
+    /* 338: 냉장에 둔 걸 얼렸을 때 — 예전엔 '−' 하고 냉동에 새로 넣어야 해서 짠 날이 오늘로 바뀌었다. 짠 날 그대로 옮긴다 */
+    window.freezeMilk = function (id) {
+        var a = stock(), src = null;
+        for (var i = 0; i < a.length; i++) if (a[i].id === id && a[i].place === "fridge") src = a[i];
+        if (!src) return;
+        src.n = Math.max(0, (src.n || 1) - 1);
+        var hit = null;
+        for (var j = 0; j < a.length; j++) if (a[j].place === "freeze" && a[j].at === src.at) { hit = a[j]; break; }
+        if (hit) hit.n = (hit.n || 1) + 1;
+        else a.push({ id: "m" + Date.now(), at: src.at, place: "freeze", n: 1 });
+        a = a.filter(function (r) { return (r.n || 0) > 0; });
         save(a); paintStock();
     };
     window.bumpMilk = function (id, d) {
@@ -116,7 +154,7 @@
         for (var i = 0; i < a.length; i++) if (a[i].id === id) src = a[i];
         if (!src) return;
         src.n = Math.max(0, (src.n || 1) - 1);
-        a.push({ id: "m" + Date.now(), at: src.at, place: "thaw", thawAt: today(), n: 1 });
+        a.push({ id: "m" + Date.now(), at: src.at, place: "thaw", thawAt: today(), thawTs: Date.now(), n: 1 });
         a = a.filter(function (r) { return r.n > 0; });
         save(a); paintStock();
     };
@@ -195,29 +233,35 @@
         var over = (L !== null && L < 0);
         var soon = (L !== null && L >= 0 && L <= (r.place === "freeze" ? 14 : 1));
         var c = over ? RED : soon ? GOLD : "#7A6F68";
+        var h = r.place === "thaw" ? hoursLeft(r) : null;
+        var when = L === null ? "날짜 확인이 필요해요"
+            : r.place === "thaw"
+                ? (h <= 0 ? "24시간이 지났어요"
+                          : h < 1 ? "1시간이 안 남았어요" : "앞으로 " + Math.floor(h) + "시간")
+            : over ? "기한이 " + (-L) + "일 지났어요"
+            : L === 0 ? "오늘까지예요"
+            : "앞으로 " + L + "일";
+        /* 338: 냉동 · 냉장 · 해동을 왼쪽 칸(40px)에서 이 줄 앞으로 — 단추(해동 · 얼렸어요)가 들어간 줄은
+                '12월 27일 / 유축 · 2팩' 으로 접혔다. 두 자리 날짜면 거의 늘 */
+        when = '<span style="color:' + GRAY + '; font-weight:900;">' + lim.label + '</span> \u00b7 ' + when;
+        var btn = function (on, label) {
+            return '<div onclick="' + on + '" style="padding:9px 10px; border-radius:10px; cursor:pointer; font-size:11.5px; ' +
+                'font-weight:800; background: #FFFFFF; color:#7A6F68; border:1px solid #DCD3C8;">' + label + '</div>';
+        };
 
         return '<div style="padding:13px 0; border-bottom:1px solid #F6F2EC;">' +
             '<div style="display:flex; align-items:center; gap:10px;">' +
-                '<div style="flex-shrink:0; width:40px; font-size:11px; font-weight:900; ' +
-                    'color:' + GRAY + ';">' + lim.label + '</div>' +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:13.5px; font-weight:900; color:' + DARK + ';">' +
                         pretty(r.at) + ' 유축' +
-                        '<span style="font-weight:700; color:' + GRAY + '; font-size:11.5px;"> \u00b7 ' +
+                        '<span style="font-weight:700; color:' + GRAY + '; font-size:11.5px; white-space:nowrap;"> \u00b7 ' +
                         (r.n || 1) + '팩</span></div>' +
-                    '<div style="margin-top:3px; font-size:12px; font-weight:800; color:' + c + ';">' +
-                        (L === null ? "날짜 확인이 필요해요"
-                            : over ? "기한이 " + (-L) + "일 지났어요"
-                            : L === 0 ? "오늘까지예요"
-                            : "앞으로 " + L + "일") + '</div>' +
+                    '<div style="margin-top:3px; font-size:12px; font-weight:800; color:' + c + ';">' + when + '</div>' +
                 '</div>' +
                 '<div style="flex-shrink:0; display:flex; gap:6px;">' +
-                    (r.place === "freeze"
-                        ? '<div onclick="window.thawMilk(\'' + r.id + '\')" ' +
-                          'style="padding:9px 10px; border-radius:10px; cursor:pointer; font-size:11.5px; ' +
-                          'font-weight:800; background: #FFFFFF; color:#7A6F68; border:1px solid #DCD3C8;">' +
-                          '해동</div>'
-                        : '') +
+                    (r.place === "freeze" ? btn("window.thawMilk(\'" + r.id + "\')", "해동")
+                     : r.place === "fridge" ? btn("window.freezeMilk(\'" + r.id + "\')", "얼렸어요")
+                     : '') +
                     '<div onclick="window.bumpMilk(\'' + r.id + '\',1)" ' +
                         'style="width:34px; text-align:center; padding:9px 0; border-radius:10px; ' +
                         'cursor:pointer; font-size:13px; font-weight:900; background: #FFFFFF; ' +
@@ -235,14 +279,21 @@
         var a = stock();
 
         /* 오래된 것부터 = 먼저 써야 하는 것부터 */
+        var key = function (r) {                  // 남은 날 (해동은 남은 시간을 날로)
+            if (r.place === "thaw") { var h = hoursLeft(r); return h === null ? null : (h <= 0 ? -1 : h / 24); }
+            return leftOf(r);
+        };
         a.sort(function (x, y) {
-            var lx = leftOf(x), ly = leftOf(y);
+            var lx = key(x), ly = key(y);
             if (lx === null) return 1;
             if (ly === null) return -1;
             return lx - ly;
         });
 
-        var urgent = a.filter(function (r) { var L = leftOf(r); return L !== null && L <= 0; });
+        var urgent = a.filter(function (r) {
+            if (r.place === "thaw") { var h = hoursLeft(r); return h !== null && h <= 0; }
+            var L = leftOf(r); return L !== null && L <= 0;
+        });
         var byPlace = { fridge: 0, freeze: 0, thaw: 0 };
         a.forEach(function (r) { byPlace[r.place] = (byPlace[r.place] || 0) + (r.n || 1); });
 
@@ -267,14 +318,28 @@
                             'margin-top:2px;">' + x[0] + '</div></div>';
                 }).join("") + '</div>';
 
+            /* 338: 해동한 지 24시간이 지난 건 냄새로 고를 게 아니다 — 24시간 안에 먹이고 다시 얼리지 않는다 (질병관리청 · CDC).
+                    줄 수(N건) 대신 팩 수로 */
+            var packs = function (l) { return l.reduce(function (s, r) { return s + (r.n || 1); }, 0); };
+            var uThaw = urgent.filter(function (r) { return r.place === "thaw"; });
+            var uDate = urgent.filter(function (r) { return r.place !== "thaw"; });
             if (urgent.length) {
                 out += '<div style="background:#FFF2F2; border:1px solid #FCA5A5; border-radius:14px; ' +
                     'padding:15px 16px; margin-bottom:12px; font-size:13px; font-weight:800; ' +
                     'color:' + RED + '; line-height:1.7; word-break:keep-all;">' +
-                    '\u26A0\uFE0F 오늘까지거나 기한이 지난 게 ' + urgent.length + '건 있어요.<br>' +
-                    '<span style="font-weight:600; color:#7A6F68;">' +
-                    '날짜만 세는 것이니 <b>열어서 냄새를 꼭 맡아보세요.</b> ' +
-                    '조금이라도 이상하면 아까워도 버리시고요.</span></div>';
+                    (uThaw.length
+                        ? '\u26A0\uFE0F 해동한 지 24시간이 지난 모유가 ' + packs(uThaw) + '팩 있어요.<br>' +
+                          '<span style="font-weight:600; color:#7A6F68;">' +
+                          '해동한 모유는 <b>24시간 안에 먹이고, 다시 얼리지 않아요.</b> (질병관리청 \u00b7 CDC)</span>'
+                        : '') +
+                    (uThaw.length && uDate.length ? '<div style="height:10px;"></div>' : '') +
+                    (uDate.length
+                        ? '\u26A0\uFE0F 오늘까지거나 기한이 지난 모유가 ' + packs(uDate) + '팩 있어요.<br>' +
+                          '<span style="font-weight:600; color:#7A6F68;">' +
+                          '날짜만 세는 것이니 <b>열어서 냄새를 꼭 맡아보세요.</b> ' +
+                          '조금이라도 이상하면 아까워도 버리시고요.</span>'
+                        : '') +
+                    '</div>';
             }
 
             out += a.map(row).join("");
@@ -283,19 +348,29 @@
         /* ⚠️ 한쪽만 검게 칠해져 있어서 '이미 눌러둔 것' 처럼 보였다 (문의 들어온 것).
               둘 다 누르는 단추다. 같은 모양으로 두고 글자로 구분한다. (색이 달라 한쪽이 눌린 것처럼 보였다)
               누르는 느낌(살짝 눌리는 효과)도 같이 준다. */
-        out += '<div style="display:flex; gap:8px; margin-top:14px;">' +
-            '<div class="milk-btn" onclick="window.addMilk(\'freeze\')" style="flex:1; text-align:center; padding:14px; ' +
-                'background:#FFFFFF; color:#4A413C; border:1px solid #DCD3C8; border-radius:12px; ' +
-                'font-size:13px; font-weight:800; cursor:pointer;">냉동실에 넣었어요</div>' +
-            '<div class="milk-btn" onclick="window.addMilk(\'fridge\')" style="flex:1; text-align:center; padding:14px; ' +
-                'background:#FFFFFF; color:#4A413C; border:1px solid #DCD3C8; border-radius:12px; ' +
-                'font-size:13px; font-weight:800; cursor:pointer;">냉장실에 넣었어요</div>' +
-        '</div>';
+        /* 338: 오늘 짠 것 · 다른 날 짠 것 (예전엔 늘 오늘이었다) */
+        var addRow = function (place, label) {
+            return '<div style="display:flex; gap:8px; margin-top:8px;">' +
+                '<div class="milk-btn" onclick="window.addMilk(\'' + place + '\')" style="flex:1.4; text-align:center; padding:14px 8px; ' +
+                    'background:#FFFFFF; color:#4A413C; border:1px solid #DCD3C8; border-radius:12px; ' +
+                    'font-size:13px; font-weight:800; cursor:pointer;">' + label + '</div>' +
+                '<label class="milk-btn" style="flex:1; position:relative; display:flex; align-items:center; justify-content:center; ' +
+                    'padding:14px 6px; border-radius:12px; background:#FBF8F3; color:#7A6F68; border:1px solid #EDE6DE; ' +
+                    'font-size:12px; font-weight:800; cursor:pointer; overflow:hidden; text-align:center;">다른 날 짰어요' +
+                    '<input type="date" aria-label="' + label + ' · 짠 날 고르기" max="' + today() + '" ' +
+                        'onchange="window.addMilk(\'' + place + '\', this.value)" ' +
+                        'onclick="try{ this.showPicker && this.showPicker(); }catch(e){}" ' +
+                        'style="position:absolute; top:0; left:0; width:100%; height:100%; margin:0; padding:0; border:0; opacity:0; cursor:pointer; font-size:16px;">' +
+                '</label>' +
+            '</div>';
+        };
+        out += '<div style="margin-top:14px;">' + addRow("freeze", "냉동실에 넣었어요") + addRow("fridge", "냉장실에 넣었어요") + '</div>';
 
         if (a.length) {
             out += '<div style="margin-top:11px; font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
                 'line-height:1.7; word-break:keep-all;">' +
-                '같은 날 여러 번 유축하셨으면 그 줄의 <b>+</b> 를 누르시면 돼요. ' +
+                '같은 날 짠 건 한 줄에 모여요. 팩 수는 그 줄의 <b>+</b> \u00b7 <b>\u2212</b> 로 고치세요. ' +
+                (byPlace.thaw ? '해동한 건 <b>해동</b>을 누른 때부터 24시간을 세요. 다 녹은 때부터 세는 기준(CDC)보다 조금 짧게 잡혀요. ' : '') +
                 '<span onclick="window.clearMilk()" style="color:' + BLUE + '; cursor:pointer;">전부 지우기</span></div>';
         }
 
@@ -364,6 +439,12 @@
     }
 
     window.refreshMilk = paint;
+    /* 338: 해동 시간을 세니 열어 둔 채로 두면 숫자가 낡는다 — 다시 볼 때 · 10분마다 (해동한 게 있을 때만) */
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) paintStock(); });
+    setInterval(function () {
+        if (document.hidden) return;
+        if (stock().some(function (r) { return r.place === "thaw"; })) paintStock();
+    }, 600000);
 
     function mount() {
         var ex = document.getElementById(HOST);
@@ -397,6 +478,7 @@
                     a.reduce(function (s, r) { return s + (r.n || 1); }, 0) + "팩");
         a.forEach(function (r) {
             var L = leftOf(r);
+            if (r.place === "thaw") console.log("      해동 남은 시간: " + (hoursLeft(r) === null ? "?" : hoursLeft(r).toFixed(1) + "h"));
             console.log("   " + (LIMIT[r.place] || {}).label + "  " + r.at +
                 (r.thawAt ? " (해동 " + r.thawAt + ")" : "") +
                 "  " + (r.n || 1) + "팩  \u2192 " +

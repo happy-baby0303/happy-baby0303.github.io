@@ -438,7 +438,7 @@
                 'padding:13px 15px; margin-bottom:14px; font-size:13px; font-weight:800; ' +
                 'color:' + (d >= 60 ? "var(--gd-red,#E32636)" : "#7A6F68") + ';">' +
                 '마지막 교체 후 <b>' + d + '일</b>' +
-                (d >= 60 ? " \u00b7 갈 때가 됐어요" : " 지났어요") + '</div>';
+                (d >= 60 ? " \u00b7 볼 때가 됐어요" : " 지났어요") + '</div>';     /* 338: '갈 때' — 갈 때가 된 것 카드는 '볼 때' 다 */
         }
 
         return '<div class="matrix-panel" style="margin-bottom:20px;">' +

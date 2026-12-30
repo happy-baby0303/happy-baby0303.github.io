@@ -162,8 +162,9 @@
                      "늘어났거나 끈적이면 바꿀 때예요", "bottle/index.html?tab=tools");
         var parts = getJSON("tosil_bottle_parts", {}) || {};
         var paci = parseDay(parts.paci);
-        if (paci) add("paci", at10Of(paci, 45), "🍼 쪽쪽이 바꾼 지 한 달 반 됐어요",
-                      "찢어졌거나 늘어났는지 한번 봐 주세요", "bottle/index.html?tab=tools");
+        /* 338: 젖병 화면은 28일(필립스 아벤트 4주)인데 여기는 45일 · '한 달 반' 이었다 */
+        if (paci) add("paci", at10Of(paci, 28), "🍼 쪽쪽이 바꾼 지 4주 됐어요",
+                      "필립스 아벤트는 4주마다 바꾸라고 해요. 늘어났거나 찢어졌는지 봐 주세요", "bottle/index.html?tab=tools");
         var straw = parseDay(parts.straw);
         if (straw) add("straw", at10Of(straw, 60), "🥤 빨대컵 빨대 바꾼 지 두 달 됐어요",
                        "갈라졌거나 물때가 끼었는지 봐 주세요", "bottle/index.html?tab=tools");

@@ -148,7 +148,9 @@
        ⚠️ 순서가 중요하다. "공식금지, 현실은 변색 감수하고 씀" 은 금지가 먼저고,
           "특화-변색 거의 없음" 은 변색이 들어 있어도 괜찮은 쪽이다. */
     function judge(inner) {
-        if (/금지|불가|비권장|안\s?됨|안돼|X/.test(inner)) return "no";
+        /* 338: '비권장' 을 '제조사가 안 된다고 해요' 로 읽었다 — 권하지 않는 것과 안 되는 것은 다르다 */
+        if (/비권장|권장\s?안|권장하지/.test(inner)) return "notrec";
+        if (/금지|불가|안\s?됨|안돼|X/.test(inner)) return "no";
         if (/무제한|특화|거의\s?없|권장|^O$/.test(inner)) return "ok";
         if (/주의|변색|끈적|감수|올\s?수\s?있/.test(inner)) return "care";
         return "ok";
@@ -170,6 +172,7 @@
 
     var V = {
         no:      { icon: "\uD83D\uDD34", c: RED,   t: "제조사가 안 된다고 해요" },
+        notrec:  { icon: "\uD83D\uDD34", c: RED,   t: "제조사가 권하지 않아요" },
         care:    { icon: "\uD83D\uDFE1", c: "#8A6D00", t: "되지만 변색·끈적임이 올 수 있어요" },
         ok:      { icon: "\uD83D\uDFE2", c: GREEN, t: "괜찮아요" },
         unknown: { icon: "\u26AA", c: GRAY, t: "이 방식은 적혀 있지 않아요. 제조사에 확인하세요" }
@@ -457,16 +460,23 @@
         }
 
         var list = matchList() || [];
-        var bad  = list.filter(function (x) { return x.v === "no"; });
+        var bad  = list.filter(function (x) { return x.v === "no" || x.v === "notrec"; });
         var care = list.filter(function (x) { return x.v === "care"; });
         var unk  = list.filter(function (x) { return x.v === "unknown"; });
 
+        var kinds = function (n) { return n > 1 ? " " + n + "종류" : ""; };
+        var obj = function (w) {
+            var c = w.charCodeAt(w.length - 1);
+            return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? "을" : "를");
+        };
+        var onlyNotrec = bad.length && bad.every(function (x) { return x.v === "notrec"; });
         var head = bad.length
             ? { bg: "#FFF2F2", bd: "#FCA5A5", c: RED,
-                t: mt.label + "에 안 맞는 젖병이 " + bad.length + "개 있어요" }
+                t: onlyNotrec ? obj(mt.label) + " 제조사가 권하지 않는 젖병이" + kinds(bad.length) + " 있어요"
+                              : mt.label + "에 안 맞는 젖병이" + kinds(bad.length) + " 있어요" }
             : care.length
                 ? { bg: "#FFF9E6", bd: "#F5E1A4", c: "#8A6D00",
-                    t: mt.label + "에 조심할 젖병이 " + care.length + "개 있어요" }
+                    t: mt.label + "에 조심할 젖병이" + kinds(care.length) + " 있어요" }
                 : { bg: "#EAF7F1", bd: "#A7DFC8", c: "#1F6F52",
                     t: "지금 조합은 괜찮아요" };
 
@@ -475,7 +485,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:center; ' +
                 'margin:-16px 0 16px; gap:10px;">' +
                 '<div style="font-size:13px; font-weight:700; color:#7A6F68; min-width:0; ' +
-                    'word-break:keep-all;">' + esc(mt.label) + ' \u00b7 젖병 ' + have.length + '개</div>' +
+                    'word-break:keep-all;">' + esc(mt.label) + ' \u00b7 젖병 ' + have.length + '종류</div>' +   /* 338: 고른 건 종류다 (같은 걸 넷 써도 하나) */
                 '<div onclick="window.openGearSheet()" style="flex-shrink:0; font-size:12.5px; ' +
                     'font-weight:800; color:' + BLUE + '; cursor:pointer;">고치기</div>' +
             '</div>' +
