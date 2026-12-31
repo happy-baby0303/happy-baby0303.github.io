@@ -83,6 +83,97 @@
 
     function mb(bytes) { return (bytes / 1048576).toFixed(1) + "MB"; }
 
+    /* ---------- 343: 육아 기록 — 엑셀 · 구글 시트에서 바로 열리게 CSV (한글이 안 깨지게 BOM) ----------
+       ⚠️ 내려받기에 사진 · 소리 · 편지 · 도감만 있었다. 날마다 남긴 맘마 · 기저귀 · 잠, 키 · 몸무게, 열 기록은 없었다. */
+    function readList(k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function csvCell(v) {
+        var s = v == null ? "" : String(v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function csv(rows) { return "\uFEFF" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
+    function hhmm(ts) { var d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    function sleepWord(m) { m = Math.round(Number(m) || 0); var h = Math.floor(m / 60), r = m % 60; return m ? (h ? h + "시간" + (r ? " " + r + "분" : "") : r + "분") : ""; }
+
+    function trackerList() {
+        return readList("tosil_tracker_records").filter(function (r) { return r && Number(r.timestamp); })
+            .sort(function (a, b) { return Number(a.timestamp) - Number(b.timestamp); });
+    }
+    function trackerRows(list) {
+        var rows = [["날짜", "시각", "종류", "세부", "양", "단위", "끝난 시각", "메모"]];
+        list.forEach(function (r) {
+            var t = Number(r.timestamp), sub = String(r.subType || ""), amt = Number(r.amount) || 0;
+            var kind = "", unit = "", end = "", memo = "", showAmt = true;
+            if (r.type === "feed") {
+                kind = "맘마";
+                if (sub.indexOf("모유") > -1) {
+                    unit = "분";
+                    memo = [r.status || "", (r.left != null && r.right != null) ? "왼쪽 " + r.left + "분 · 오른쪽 " + r.right + "분" : ""].filter(Boolean).join(" · ");
+                } else if (sub.indexOf("이유식") > -1 || sub.indexOf("유아식") > -1) {
+                    unit = "g";
+                    if (Array.isArray(r.parts)) memo = r.parts.map(function (p) { return String((p && p.n) || "") + " " + (Number(p && p.g) || 0) + "g"; }).join(" · ");
+                } else unit = "ml";
+            } else if (r.type === "diaper") { kind = "기저귀"; memo = r.status || ""; showAmt = false; }
+            else if (r.type === "sleep") {
+                kind = "잠"; unit = "분";
+                var e = r.endTs ? Number(r.endTs) : (amt ? t + amt * 60000 : 0);
+                end = e ? (localKey(e) !== localKey(t) ? localKey(e) + " " : "") + hhmm(e) : "자는 중";
+                if (!e) showAmt = false;
+            } else if (r.type === "med") { kind = "약"; showAmt = false; }
+            else { kind = String(r.type || ""); showAmt = !!amt; }
+            rows.push([localKey(t), hhmm(t), kind, sub, showAmt ? amt : "", showAmt ? unit : "", end, memo]);
+        });
+        return rows;
+    }
+    /* 하루 합계 — 하루 요약(daysum.js)이 있으면 그걸로 (4주가 지나 기록이 잘린 날도 들어 있다) */
+    function dayTable() {
+        var ds = {};
+        if (window.DaySum) { try { window.DaySum.update(); ds = window.DaySum.all(); } catch (e) { ds = {}; } }
+        if (!Object.keys(ds).length && window.DaySum && window.DaySum.count) ds = window.DaySum.count(trackerList());
+        return ds;
+    }
+    function dayRows(ds) {
+        var rows = [["날짜", "분유·유축(ml)", "분유·유축(번)", "모유(분)", "모유(번)", "이유식(g)", "이유식(번)", "기저귀(번)", "소변(번)", "대변(번)", "잠", "잠(분)"]];
+        Object.keys(ds).sort().forEach(function (k) {
+            var v = ds[k], n = function (f) { return Number(v[f]) || 0; };
+            rows.push([k, n("m"), n("mn"), n("b"), n("bn"), n("f"), n("fn"), n("d"), n("dp"), n("dc"), sleepWord(n("s")), n("s")]);
+        });
+        return rows;
+    }
+    function growthList() {
+        return readList("tosil_growth_records").filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")); })
+            .sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
+    }
+    function growthRows(list) {
+        var rows = [["날짜", "키(cm)", "몸무게(kg)", "머리둘레(cm)"]];
+        list.forEach(function (g) { rows.push([g.date, Number(g.height) || "", Number(g.weight) || "", Number(g.head) || ""]); });
+        return rows;
+    }
+    function feverList() {
+        return readList("tosil_fever_records").filter(function (r) { return r && Number(r.timestamp); })
+            .sort(function (a, b) { return Number(a.timestamp) - Number(b.timestamp); });
+    }
+    function feverRows(list) {
+        var rows = [["날짜", "시각", "체온(℃)", "해열제", "증상"]];
+        list.forEach(function (r) {
+            var pill = r.type === "red" ? "아세트아미노펜" : (r.type === "blue" ? "이부프로펜" : "");
+            var sym = typeof window.feverSym === "function" ? window.feverSym(r.symptoms) : (Array.isArray(r.symptoms) ? r.symptoms.join(", ") : "");
+            rows.push([localKey(Number(r.timestamp)), hhmm(Number(r.timestamp)), r.temp != null ? r.temp : "", pill, sym]);
+        });
+        return rows;
+    }
+    function vaccineDone() {
+        if (typeof window.vaccineList !== "function") return [];
+        try { return window.vaccineList().filter(function (v) { return v && v.done; }); } catch (e) { return []; }
+    }
+    function vaccineRows(list) {
+        var rows = [["접종", "차수", "맞은 날", "권장일"]];
+        list.forEach(function (v) {
+            var at = v.doneAt && /^\d{4}-\d{2}-\d{2}/.test(String(v.doneAt)) ? String(v.doneAt).slice(0, 10) : (Number(v.doneAt) ? localKey(Number(v.doneAt)) : "");
+            rows.push([v.name || v.id, v.dose || "", at, v.at || ""]);
+        });
+        return rows;
+    }
+
     /* ---------- JSZip 은 누를 때만 ---------- */
 
     function loadJSZip() {
@@ -361,6 +452,13 @@
             (d.diaryN ? '<h2>우리 둘의 문답 <small>' + d.diaryN + '쪽</small></h2><ul><li>우리 둘의 문답.txt 에 날짜순으로 들어 있어요</li></ul>' : '') +
             (d.babyN ? '<h2>아기가 쓴 편지 <small>' + d.babyN + '통</small></h2><ul><li>아기가 쓴 편지 폴더에 해마다 한 파일씩, 엄마·아빠의 한 줄과 함께 들어 있어요</li></ul>' : '') +
             (d.noteN ? '<h2>부모의 한 줄 <small>' + d.noteN + '줄</small></h2><ul><li>부모의 한 줄.txt 에 날짜순으로 들어 있어요</li></ul>' : '') +
+            (d.trkN || d.dayN ? '<h2>육아 기록 <small>' + d.dayN + '일</small></h2><ul>' +
+                (d.trkN ? '<li>육아 기록.csv — 맘마 · 기저귀 · 잠 · 약 ' + d.trkN + '개' + (d.trkFrom ? ' (' + esc(pretty(d.trkFrom)) + '부터)' : '') + '</li>' : '') +
+                (d.dayN ? '<li>하루 요약.csv — 날마다 분유 · 모유 · 이유식 · 기저귀 · 잠 합계' + (d.dayFrom ? ' (' + esc(pretty(d.dayFrom)) + '부터)' : '') + '</li>' : '') +
+                '<li>엑셀 · 구글 시트 · 넘버스에서 바로 열려요</li></ul>' : '') +
+            (d.growN ? '<h2>키 · 몸무게 <small>' + d.growN + '번</small></h2><ul><li>키 몸무게.csv 에 날짜순으로 들어 있어요</li></ul>' : '') +
+            (d.fevN ? '<h2>열 기록 <small>' + d.fevN + '번</small></h2><ul><li>열 기록.csv — 체온 · 해열제 · 증상</li></ul>' : '') +
+            (d.vacN ? '<h2>예방접종 <small>' + d.vacN + '번</small></h2><ul><li>예방접종.csv — 맞은 날</li></ul>' : '') +
             '<h2>사진 <small>' + d.photoN + '장</small></h2><ul><li>사진 폴더에 날짜순으로 들어 있어요</li></ul>' +
             '<h2>소리 <small>' + d.voiceN + '개</small></h2><ul><li>소리 폴더에 날짜순으로 들어 있어요</li></ul>' +
             '<div class="box">이 폴더는 배냇함 없이도 열립니다.<br>' +
@@ -401,6 +499,7 @@
 
             /* 1. 글자로 된 것들 — 항상 담긴다 */
             setProgress(6, "기록을 옮기고 있어요…");
+            var trk = trackerList(), days = dayTable(), grow = growthList(), fev = feverList(), vac = vaccineDone();
 
             root.file("기록.json", JSON.stringify({
                 내보낸날: new Date().toISOString(),
@@ -416,8 +515,20 @@
                 }),
                 소리목록: allVoices().map(function (x) {
                     return { 날짜: x.key, id: x.v.id, 길이초: x.v.sec || 0, 메모: x.v.note || "", 주소: x.v.url || "" };
-                })
+                }),
+                육아기록: trk,
+                하루요약: days,
+                키몸무게: grow,
+                열기록: fev,
+                예방접종: vac
             }, null, 2));
+
+            /* 343: 육아 기록 — 엑셀 · 구글 시트에서 바로 열린다 */
+            if (trk.length) root.file("육아 기록.csv", csv(trackerRows(trk)));
+            if (Object.keys(days).length) root.file("하루 요약.csv", csv(dayRows(days)));
+            if (grow.length) root.file("키 몸무게.csv", csv(growthRows(grow)));
+            if (fev.length) root.file("열 기록.csv", csv(feverRows(fev)));
+            if (vac.length) root.file("예방접종.csv", csv(vaccineRows(vac)));
 
             if (stones.length) {
                 root.file("도감.txt", stones.map(function (m, i) {
@@ -522,7 +633,10 @@
                 milestones: stones,
                 letters: letters,
                 photoN: photos.length,
-                voiceN: voices.length
+                voiceN: voices.length,
+                trkN: trk.length, trkFrom: trk.length ? localKey(Number(trk[0].timestamp)) : "",
+                dayN: Object.keys(days).length, dayFrom: Object.keys(days).sort()[0] || "",
+                growN: grow.length, fevN: fev.length, vacN: vac.length
             }));
 
             if (failed.length) {
@@ -586,10 +700,15 @@
         if (bN) textParts.push("아기 편지 " + bN);
         if (dN) textParts.push("문답 " + dN + "쪽");
         if (mN) textParts.push("도감 " + mN);
+        /* 343: 육아 기록도 담긴다 — 며칠치인지 */
+        var dayN = 0;
+        try { dayN = Object.keys(dayTable()).length; } catch (e) {}
+        if (dayN) textParts.unshift("육아 기록 " + dayN + "일");
+        var lf = (window.DaySum && window.DaySum.liveFrom) ? window.DaySum.liveFrom() : "";
         var allParts = [];
         if (pN) allParts.push("사진 " + pN + "장");
         if (vN) allParts.push("소리 " + vN + "개");
-        allParts.push("글 전부");
+        allParts.push(dayN ? "글 · 육아 기록 전부" : "글 전부");
 
         var old = document.getElementById("export-sheet");
         if (old) old.remove();
@@ -618,6 +737,7 @@
                 // ⚠️ '폴더 하나로 만들어 드려요' 라고 해 놓고 받는 건 압축 파일(.zip)이었다
                 '압축 파일 하나로 묶어 드려요. 풀면 앱이 없어도 열려요.<br>' +
                 '컴퓨터나 외장 하드에 옮겨 두면 오래 간직할 수 있어요.' +
+                (lf ? '<br>맘마 · 기저귀 · 잠은 ' + esc(pretty(lf).replace(/^\d+년 /, "")) + '부터는 하나하나, 그 전은 하루 합계로 담겨요.' : '') +
             '</div>' +
                                    btn("window.exportMemoryBox(true)", "전부 받기",
                 allParts.join(" · ") + (heavy ? " · 와이파이에서 받으세요" : ""), true) +
@@ -649,7 +769,7 @@
                 '<img src="./box.webp" alt="" width="34" height="27" style="width:34px; height:auto; flex-shrink:0;">' +
                 '<div style="flex:1; min-width:0;">' +
                     '<div style="font-size:15px; font-weight:900; color:var(--text-m);">배냇함 내려받기</div>' +
-                    '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px;">사진 · 소리 · 편지를 통째로 보관하세요</div>' +
+                    '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px;">사진 · 소리 · 편지 · 육아 기록까지 통째로</div>' +
                 '</div>' +
                 '<div style="font-size:12px; color:var(--text-sub);">›</div>';
 

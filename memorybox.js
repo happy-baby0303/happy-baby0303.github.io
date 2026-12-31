@@ -136,6 +136,15 @@
                 else s.milk += amt;
             } else if (r.type === "diaper") s.diaper++;
         });
+        /* 343: 기록은 최근 500개(4주 남짓)만 남는다 — 그 전 날 · 앞부분이 잘린 날은 하루 요약(daysum.js)으로 */
+        if (window.DaySum && typeof window.DaySum.all === "function") {
+            var ds = window.DaySum.all(), from = window.DaySum.liveFrom();
+            Object.keys(ds).forEach(function (k) {
+                if (out[k] && !(from && k < from)) return;
+                var v = ds[k];
+                out[k] = { milk: Number(v.m) || 0, breast: Number(v.b) || 0, food: Number(v.f) || 0, diaper: Number(v.d) || 0, sleep: Number(v.s) || 0 };
+            });
+        }
         dayNumCache = out;
         return out;
     }

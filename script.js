@@ -27,6 +27,8 @@ const BABY_SPECIFIC_KEYS = [
     // 단계 (stage.js) — 기다림 · 임신 중 · 태어남. 둘째만 임신 중일 수 있으니 아기마다 따로
     'tosil_stage', 'tosil_due_date', 'tosil_preg_checks', 'tosil_born_from_preg', 'tosil_stage_at', 'tosil_preg_log', 'tosil_preg_since', 'tosil_preg_qa', 'tosil_preg_weeks', 'tosil_apply', 'tosil_ready', 'tosil_news_id', 'tosil_prep',
     'tosil_tracker_records', 'tosil_sleep_start', 'tosil_sleep_type',
+    // 하루 요약 (daysum.js · 빌드 343) — 기록이 500개에서 잘려도 그날의 숫자는 남는다
+    'tosil_daysums',
     'tosil_fever_records','tosil_latest_weight', 'tosil_growth_records', 'tosil_growth_gender', 'tosil_growth_meta', 'tosil_latest_height', 'tosil_pong_plan', 'tosil_open_meta', 'tosil_cube_meta', 'tosil_baton_meta', 'tosil_milestones', 'tosil_routine_data',
     'tosil_routine_date',
     // 👶 배냇함도 아이별로 갈라야 한다.
@@ -5926,6 +5928,9 @@ window.updateTrackerDashboard = function() {
             `;
 
             let shownAny = false;
+            /* 343: 기록은 최근 500개만 남는다 — 맨 끝 날은 앞부분이 잘렸을 수 있다 (daysum.js 가 안다) */
+            const liveFrom = (window.DaySum && typeof window.DaySum.liveFrom === 'function') ? window.DaySum.liveFrom() : '';
+            const dkOf = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
             // 날짜 칸 옆 생후일수 — 홈의 D+228일 과 같은 셈 (태어난 날이 D-Day). 태어나기 전 날짜에는 안 붙인다
             const birth0 = (() => {
                 const v = localStorage.getItem('tosil_startDate');
@@ -5946,7 +5951,7 @@ window.updateTrackerDashboard = function() {
                 historyHtml += `
                     <div data-hday="${dayStart}" style="height:0;"></div>
                     <div style="position: sticky; top: var(--hist-sticky, -1px); z-index: 10; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 10px 16px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
-                        <div style="font-size: 14px; font-weight: 900; color: var(--text-m); margin-bottom: 6px;">${date}${dNum >= 0 ? `<span data-dplus style="font-size: 12px; font-weight: 800; color: var(--text-s); margin-left: 6px;">· ${dNum === 0 ? '태어난 날' : 'D+' + dNum}</span>` : ''}</div>
+                        <div style="font-size: 14px; font-weight: 900; color: var(--text-m); margin-bottom: 6px;">${date}${(liveFrom && dkOf(dayStart) < liveFrom) ? '<span style="font-size: 11.5px; font-weight: 800; color: #B07A22; margin-left: 6px;">일부만 남음</span>' : ''}${dNum >= 0 ? `<span data-dplus style="font-size: 12px; font-weight: 800; color: var(--text-s); margin-left: 6px;">· ${dNum === 0 ? '태어난 날' : 'D+' + dNum}</span>` : ''}</div>
                         ${window.getDailySummaryHtml(grouped[date], { dayStart: dayStart, all: records })}
                     </div>
                 `;
@@ -6048,6 +6053,12 @@ window.updateTrackerDashboard = function() {
             }
             if (!shownAny) historyHtml += `<div style="padding:28px 12px; text-align:center; font-size:13px; font-weight:700; color:var(--text-s);">이 종류는 아직 기록이 없어요</div>`;
             historyHtml += '</div>';
+            if (liveFrom && shownAny) {
+                const lf = liveFrom.split('-');
+                historyHtml += `<div style="margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--bg-sub); font-size:12px; font-weight:700; color:var(--text-s); line-height:1.6; word-break:keep-all;">
+                    기록은 최근 500개까지 하나하나 남아요. ${Number(lf[1])}월 ${Number(lf[2])}일 전 날은 하루 합계(분유 · 기저귀 · 잠)로 남아서
+                    배냇함 하루 카드와 설정 → 배냇함 내려받기에서 볼 수 있어요.</div>`;
+            }
 
             historyHtml += `
                 <div style="display:flex; gap:8px; margin-top:16px;">
@@ -6876,6 +6887,7 @@ window.toggleRoutine = async function(id) {
       저장하는 곳(1500)은 예전에 늘렸는데 여기(합치기)서 다시 100 으로 잘렸다.
       500 이면 3주 남짓이다. 저장마다 통째로 올리는 크기도 100KB 안쪽이고, 창 그리기도 빠르다 */
 const TRK_MAX = 500;
+window.__TRK_MAX = TRK_MAX;   // 하루 요약(daysum.js)이 '목록이 꽉 찼나' 를 본다
 // 지운 기록 목록은 한 번만 읽는다 (기록 100개마다 저장소를 다시 읽으면 느리다)
 function trkGrave() { return (window.Grave && typeof window.Grave.peek === 'function') ? window.Grave.peek('trk') : {}; }
 // 고친 시각(mt)을 뺀 내용 — '내용이 바뀌었나' 를 볼 때 쓴다
@@ -15530,7 +15542,8 @@ window.deleteBabyProfile = function(targetId, babyName) {
             /* ⚠️ 위는 'status' 문서만 지운다. 설정 폴더는 문서 이름이 달라서 그대로 남았다.
                   (info = 아기 설정 · baby_profile = 아기 사진)
                   편지함(letters_)은 해마다 문서가 하나씩 생긴다 (2026년에 시작). */
-            ['info', 'baby_profile'].forEach(function (id) {
+            /* 343: 아기 칸 문서가 더 있다 — 상자 표지 · 자는 중 · 접종 · 큐레이터 · 하루 요약 (남아 있으면 같은 번호 아기를 새로 만들 때 되살아난다) */
+            ['info', 'baby_profile', 'box_covers', 'sleep_now', 'vaccines', 'curator_state', 'daysums'].forEach(function (id) {
                 refs.push(window.doc(window.db, 'settings_' + code + targetId, id));
             });
             /* 임신 · 준비 기록 (stage.js) 은 growth_ 칸의 'stage' 문서에 있다. 가족 소식 페이지도 닫는다 */
