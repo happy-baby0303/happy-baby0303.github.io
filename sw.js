@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v340';
+const CACHE = 'baenaet-v341';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -130,6 +130,7 @@ const ASSETS = [
     './carealarm.js',
     './nextstep.js',
     './pushcheck.js',
+    './alarminfo.js',       /* 341: 알림 설정에 우리 아기 기준 */
     './feedback.js',
     './inapp.js',
     './bookshelf.js',

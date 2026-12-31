@@ -88,15 +88,17 @@
         return { at: at, from: g.wake, for: g.at, gap: Math.round(g.gap) || 0, night: !!g.night };
     }
 
-    function plan() {
+    /* 341: over = { feed: 분, diaper: 분 } — 알림 설정 창이 저장 전 칩 값으로 '다음 알림' 을 센다 (alarminfo.js) */
+    function plan(over) {
         var out = {};
         [["feed", "tosil_feed_interval"], ["diaper", "tosil_diaper_interval"]].forEach(function (x) {
-            var m = every(x[1]), r = latest(x[0]);
+            var m = (over && over[x[0]] != null) ? Math.max(0, Number(over[x[0]]) || 0) : every(x[1]), r = latest(x[0]);
             out[x[0]] = (m > 0 && r) ? { at: Number(r.timestamp) + m * 60000, from: Number(r.timestamp), every: m } : null;
         });
         out.sleepy = sleepyPlan();
         return out;
     }
+    window.careAlarmPlan = plan;
 
     function sent() { try { return JSON.parse(localStorage.getItem(SENT_KEY)) || {}; } catch (e) { return {}; } }
     function markSent(k, from) {

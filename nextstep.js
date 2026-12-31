@@ -33,6 +33,7 @@
 
     var ON_KEY = "tosil_next_push";        // 'off' 면 이 폰은 바꿀 때 알림을 안 받는다
     var UP_KEY = "tosil_next_up";          // 마지막으로 서버에 적은 값 (같으면 다시 안 적는다)
+    var LAST_KEY = "tosil_next_last";      // 서버가 마지막으로 보낸 때 (341 · 다음 알림 날짜를 이틀 간격까지 따져 보여 주려고)
     var SENT_KEY = "tosil_next_sent";      // 서버가 이미 보낸 것 (서버 문서를 읽을 때마다 옮겨 둔다 · 설정 창 '다음 알림' 줄에 쓴다)
     var DAY = 86400000;
     var AHEAD = 120 * DAY;                 // 이만큼 앞까지만 적는다 (넉 달 동안 아무도 안 열면 알림도 멈춘다)
@@ -205,7 +206,12 @@
     }
 
     /* 아직 안 간 것 (이 폰 목록에서 본 것 · 서버가 이미 보낸 것을 뺀다) — 설정 창 '다음 알림' 줄 */
-    function keepSent(srv) { try { localStorage.setItem(SENT_KEY, JSON.stringify((srv && srv.nextSent) || {})); } catch (e) {} }
+    function keepSent(srv) {
+        try {
+            localStorage.setItem(SENT_KEY, JSON.stringify((srv && srv.nextSent) || {}));
+            localStorage.setItem(LAST_KEY, String(Number(srv && srv.nextLastTs) || 0));   // 341: 이틀 간격을 따지려고
+        } catch (e) {}
+    }
     function upcoming() {
         var seen = seenMap(), sent = (getJSON(SENT_KEY, {}) || {})[babyKey()] || {};
         return plan().filter(function (x) { return !seen[x.id] && Number(sent[x.id]) !== x.at; });
@@ -222,13 +228,19 @@
         }
         return upcoming()[0] || null;
     };
-    /* 그 알림이 가는 날 — '곧'(지났는데 아직 안 간 것: 다음 아침 10시) · 오늘 · 내일 · 11월 9일 */
+    /* 그 알림이 실제로 가는 때 — '오늘 아침 10시' · '내일 아침 10시' · '1월 3일 아침 10시'
+       ⚠️ 341 전엔 때가 지났는데 아직 안 간 것을 '곧' 이라고만 했다. 서버(stageDaily)는 매일 아침 10시 5분에 한 번 돌고,
+          앞 알림과 이틀(-1시간)은 띄운다 (functions/index.js nextPlan) — 그 셈 그대로 다음 아침을 짚는다 */
     window.nextStepWhen = function (x) {
-        if (!x || !(x.at > Date.now())) return "곧";
-        var d = new Date(x.at), a = new Date(x.at), t = new Date();
+        if (!x || !x.at) return "";
+        var now = Date.now(), last = Number(get(LAST_KEY)) || 0;
+        var base = Math.max(Number(x.at), now, last ? last + 2 * DAY - 3600000 : 0);
+        var b = new Date(base), run = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 10, 5, 0, 0);
+        if (run.getTime() < base) run.setDate(run.getDate() + 1);
+        var a = new Date(run.getTime()), t = new Date(now);
         a.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0);
         var n = Math.round((a - t) / DAY);
-        return n === 0 ? "오늘" : n === 1 ? "내일" : (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+        return (n === 0 ? "오늘" : n === 1 ? "내일" : (run.getMonth() + 1) + "월 " + run.getDate() + "일") + " 아침 10시";
     };
 
     /* ==========================================================

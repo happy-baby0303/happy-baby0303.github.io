@@ -239,14 +239,17 @@
         else if (p !== "granted") line = '<span style="color:' + WARN + '; font-weight:800;">' + (typeof window.pushPermLine === "function" ? window.pushPermLine(p) : "이 폰 알림이 꺼져 있어요") + '</span>';
         else {
             /* 한 줄에 다 넣으면 '바꾸기 ›' 만 다음 줄로 떨어진다. 졸릴 때 · 바꿀 때는 둘째 줄로 */
-            var t = [f > 0 ? "수유 " + hm(f) : "", d > 0 ? "기저귀 " + hm(d) : ""].filter(Boolean).join(" · ");
+            var t = [f > 0 ? "맘마 " + hm(f) : "", d > 0 ? "기저귀 " + hm(d) : ""].filter(Boolean).join(" · ");   // 341: 폰 알림 글 · 설정 창과 같은 말
             var more = [z ? "졸릴 때" : "", nx ? "바꿀 때" : ""].filter(Boolean).join(" · ");
-            line = (t ? esc(t) + "마다" + (more ? "<br>" + more + "도" : "") : more) +
-                   ' 알려 드려요  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
+            /* 341: 다음 알림이 언제인지 한 줄 (alarminfo.js) — 예전엔 알림이 와 봐야 되는 줄 알았다 */
+            var soon = typeof window.careNextSummary === "function" ? window.careNextSummary() : "";
+            line = (t ? esc(t) + "마다" + (more ? "<br>" + more + "도" : "") : more) + ' 알려 드려요' +
+                   (soon ? '<br><span style="color:var(--text-s); font-weight:800;">' + esc(soon) + '</span>' : '') +
+                   '  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
         }
         return '<svg class="bn-ico" width="26" height="26" aria-hidden="true"><use href="#bn-bottle"/></svg>' +   // ⚠️ 예전엔 🍼 이모지
             '<div style="flex:1; min-width:0;">' +
-                '<div style="font-size:15px; font-weight:900; color:var(--text-m);">수유 · 기저귀 · 졸릴 때 알림</div>' +
+                '<div style="font-size:15px; font-weight:900; color:var(--text-m);">맘마 · 기저귀 · 졸릴 때 알림</div>' +
                 '<div style="font-size:12px; font-weight:600; color:var(--text-sub); margin-top:2px; word-break:keep-all;">' + line + '</div>' +
             '</div>';
     }
@@ -261,7 +264,7 @@
         var on = every("tosil_feed_interval") > 0 || every("tosil_diaper_interval") > 0 || sleepyOn() || nextOn();
         if (on && perm() === "default") {
             var ok = await window.askPush();
-            return toast(ok ? "이제 수유 · 기저귀 · 졸릴 때 알려 드릴게요" : "알림을 허용해야 폰으로 알려 드릴 수 있어요");
+            return toast(ok ? "이제 맘마 · 기저귀 · 졸릴 때 알려 드릴게요" : "알림을 허용해야 폰으로 알려 드릴 수 있어요");
         }
         if (on && perm() === "denied") return window.openPushCheck();
         if (typeof window.openTrackerSettings === "function") window.openTrackerSettings();
@@ -330,7 +333,7 @@
         ["server", "서버에 이 폰 저장"],
         ["family", "가족 연결"],
         ["bed", "육퇴 알림"],
-        ["care", "수유 · 기저귀 알림"],
+        ["care", "맘마 · 기저귀 알림"],
         ["sleepy", "졸릴 때 알림"],
         ["next", "바꿀 때 알림"]
     ];
@@ -529,11 +532,11 @@
             var me = s.careMe || null, now = Date.now();
             if (careW && careW.ok === false && careW.code !== "not-ready") set("care", "bad", writeErr(careW), ["다시 적기", "caresync"]);
             else if (!(f > 0) && !(d > 0)) set("care", "off", "이 폰은 꺼 뒀어요 (텀 0)", ["텀 정하기", "careset"]);
-            else if (!c) set("care", "warn", "아직 다음 알림 시각이 없어요. 수유나 기저귀를 하나 적으면 잡혀요.");
+            else if (!c) set("care", "warn", "아직 다음 알림 시각이 없어요. 맘마나 기저귀를 하나 적으면 잡혀요.");
             else if (s.careStuck) set("care", "bad", "알림 시각이 15분 넘게 지났는데 서버가 보내지 않았어요.");
             else {
                 var bits = [];
-                if (f > 0 && c.feedAt) bits.push((c.feedAt > now ? "다음 수유 " : "수유 ") + kTime(c.feedAt) + (c.feedAt <= now && c.feedPushed === c.feedAt ? " 보냄" : ""));
+                if (f > 0 && c.feedAt) bits.push((c.feedAt > now ? "다음 맘마 " : "맘마 ") + kTime(c.feedAt) + (c.feedAt <= now && c.feedPushed === c.feedAt ? " 보냄" : ""));
                 if (d > 0 && c.diaperAt) bits.push((c.diaperAt > now ? "기저귀 " : "기저귀 ") + kTime(c.diaperAt) + (c.diaperAt <= now && c.diaperPushed === c.diaperAt ? " 보냄" : ""));
                 var tail = me && me.away ? " · 지금 '밖에 있어요' 라서 아기 곁에 있는 가족 폰으로 가요" : "";
                 set("care", "ok", (bits.length ? bits.join(" · ") : "기록을 하나 남기면 다음 알림 시각이 잡혀요") + tail);

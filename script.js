@@ -5701,12 +5701,15 @@ window.openTrackerSettings = function() {
     paintIntervalChips('set-feed-chips', 'set-feed-interval', [0, 1.5, 2, 2.5, 3, 3.5, 4]);
     paintIntervalChips('set-diaper-chips', 'set-diaper-interval', [0, 2, 3, 4]);
     paintSleepySetting(localStorage.getItem('tosil_sleepy_push') !== 'off');
-    /* 다음에 올 '바꿀 때 알림' 하나 — '12월 25일 · 빨대컵으로 물을 줘 볼 때예요' (이미 때가 됐으면 '곧') */
+    /* 다음에 올 '바꿀 때 알림' 하나 — '12월 25일 아침 10시 · 빨대컵으로 물을 줘 볼 때예요' (때가 지났으면 실제로 갈 아침 · nextstep.js) */
     const pv = document.getElementById('set-next-preview');
     /* 이 폰에서 눌러 본 것 · 서버가 이미 보낸 것은 빼고 (nextstep.js). 서버 장부를 한 번 읽고 나서 다시 그린다 */
     const nextLine = function (n) {
         if (!pv) return;
-        pv.textContent = (n && typeof window.nextStepWhen === 'function') ? '다음 알림 · ' + window.nextStepWhen(n) + ' · ' + String(n.t).replace(/^\S+\s+/, '') : '';
+        const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const w = (n && typeof window.nextStepWhen === 'function') ? window.nextStepWhen(n) : '';
+        /* 341: 맘마 · 기저귀 칸과 같은 모양 — 시각만 보라색 */
+        pv.innerHTML = w ? '다음 알림 · <b style="color:#6B63C9;">' + e(w) + '</b> · ' + e(String(n.t).replace(/^\S+\s+/, '')) : '';
         const r = document.getElementById('set-next-row');
         paintNextSetting(!!(r && r.getAttribute('data-on') === '1'));
     };
@@ -15425,15 +15428,28 @@ window.openBabyManagementModal = function() {
         /* ⚠️ 아기가 하나뿐이어도, 첫째(지울 수 없는 칸)여도 빨간 '삭제' 단추가 늘 떠 있었다. 누르면 '지울 수 없어요' 만 나왔다.
               지울 수 있는 아기에만 단추를 단다. 이름은 단추 속 글자에 넣지 않는다 (이름에 ' 가 있으면 단추가 깨졌다) */
         const canDelete = !!p.id && profiles.length > 1;
+        /* 341: 이름만 있어서 생일이 맞게 들어갔는지 보려면 하나씩 열어야 했다 — '2026년 3월 28일생 · 생후 9개월' (아직이면 예정일) */
+        const bdLine = (function (s) {
+            const d = s && window.parseLocalDate ? window.parseLocalDate(s) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            const t = new Date(); t.setHours(0, 0, 0, 0);
+            const ymd = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+            if (d.getTime() > t.getTime()) return '출산 예정일 ' + ymd;
+            const days = Math.floor((t.getTime() - d.getTime()) / 86400000);
+            return ymd + '생 · ' + (days < 62 ? '생후 ' + days + '일' : '생후 ' + Math.floor(days / 30.436875) + '개월');
+        })(originalGetItem.call(localStorage, 'tosil_startDate' + p.id) || '');
 
+        /* 341: 흰 바탕 · 밤색 글자로 박혀 있어서 밤 화면에서도 하얗게 떴다 — 테마 색으로.
+                  bg-card 는 index.html 의 카드 규칙(24px · 그림자)에 걸려 스크롤 칸 아래에 그림자가 잘려 보였다 → bg-sub */
         listHtml += `
-            <div style="background: #FFFFFF; border: 1px solid #EDE6DE; border-radius: 12px; padding: 16px; margin-bottom: 12px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                    <span style="font-size: 15px; font-weight: 800; color: #4A413C;">${safeName}</span>
+            <div style="background: var(--bg-sub); border-radius: 14px; padding: 16px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: ${bdLine ? '3px' : '12px'};">
+                    <span style="font-size: 15px; font-weight: 800; color: var(--text-m);">${safeName}</span>
                     ${isCurrent ? '<span style="background: #F2F0FC; color: #7F77DD; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 12px;">현재 보는 중</span>' : ''}
                 </div>
+                ${bdLine ? `<div style="font-size: 12px; font-weight: 600; color: var(--text-s); margin-bottom: 12px;">${bdLine}</div>` : ''}
                 <div style="display: flex; gap: 8px;">
-                    <button onclick="window.editBabyProfile('${p.id}')" style="flex:1; background: #FFFFFF; color: #5A4D44; border: 1px solid #EDE6DE; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;">정보 수정</button>
+                    <button onclick="window.editBabyProfile('${p.id}')" style="flex:1; background: var(--bg-card); color: var(--text-m); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;">정보 수정</button>
                     ${canDelete ? `<button onclick="window.deleteBabyProfile('${p.id}')" style="flex:1; background: #FFF0F1; color: #D32F2F; border: 1px solid #FFE3E8; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;">삭제</button>` : ''}
                 </div>
             </div>
@@ -15442,9 +15458,9 @@ window.openBabyManagementModal = function() {
 
     const modalHtml = `
         <div id="baby-mgmt-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; display: flex; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(2px);">
-            <div style="background: #FFFFFF; width: 100%; max-width: 320px; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); box-sizing: border-box;">
+            <div style="background: var(--bg-card); width: 100%; max-width: 320px; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); box-sizing: border-box;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <div style="font-size: 18px; font-weight: 800; color: #4A413C;">아기 정보 관리</div>
+                    <div style="font-size: 18px; font-weight: 800; color: var(--text-m);">아기 정보 관리</div>
                     <button onclick="document.getElementById('baby-mgmt-modal').remove()" style="background: none; border: none; font-size: 20px; color: #A3958A; cursor: pointer; padding: 0;">✕</button>
                 </div>
                 <div style="max-height: 300px; overflow-y: auto; margin-bottom: 16px;">${listHtml}</div>

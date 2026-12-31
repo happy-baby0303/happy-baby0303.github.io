@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="340">
+    <meta name="baenaet-build" content="341">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -530,6 +530,9 @@ div[style*="color: #7A6F68"] {
     color: #9A8F86 !important; /* 서브 텍스트: 웜 그레이 */
     letter-spacing: -0.2px !important;
 }
+/* 341: 알림 설정 '바꿀 때' 의 다음 알림 칸 — JS 가 display 를 바꾸면 style 글이 'color: var(--text-s)' 로 다시 써져 위 규칙에 걸려
+        맘마 · 기저귀 · 졸릴 때 칸보다 흐려졌다. 같은 색으로 */
+#set-next-preview { color: var(--text-s) !important; letter-spacing: inherit !important; }
 
 /* 4. 메인 액션 버튼
    ⚠️ 예전 파란색(#3182F6) 버튼을 보라로 바꿀 때 이 줄의 '고르는 칸' 만 보라로 바뀌고 칠은 파란 그라데이션 그대로였다.
@@ -3504,7 +3507,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
             <div>
                 <label style="font-size:13.5px; font-weight:800; color:var(--text-m); display:block; margin-bottom:8px;"><svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-moon"/></svg>졸릴 때 미리 알림</label>
                 <div id="set-sleepy-row" role="switch" aria-checked="true" data-on="1" onclick="window.toggleSleepySetting()" style="display:flex; align-items:center; gap:12px; padding: 12px 14px 12px 16px; border-radius: 16px; border: 1.5px solid var(--border); cursor: pointer;">
-                    <div style="flex:1; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-s); line-height:1.55; word-break:keep-all;">평소 잠들던 때 10분쯤 전에 알려 드려요<br>잠을 사흘 넘게 적으면 시작해요</div>
+                    <div style="flex:1; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-s); line-height:1.55; word-break:keep-all;">평소 잠들던 때 10분쯤 전에 알려 드려요<br>낮잠 · 밤잠 기록으로 짐작해요</div>
                     <div id="set-sleepy-knob" style="width:46px; height:27px; border-radius:14px; flex-shrink:0; background:#7F77DD; position:relative; transition:0.2s;">
                         <div style="position:absolute; top:3px; left:22px; width:21px; height:21px; border-radius:50%; background:#FFFFFF; transition:0.2s; box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>
                     </div>
@@ -3521,7 +3524,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                     </div>
                 </div>
                 <!-- 무엇이 언제 오는지 미리 — 알림이 오기 전엔 이 기능이 있는지도 모른다 -->
-                <div id="set-next-preview" style="display:none; margin-top:8px; padding:0 4px; font-size:12px; font-weight:700; color:var(--text-sub); line-height:1.55; word-break:keep-all;"></div>
+                <div id="set-next-preview" style="display:none; margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--bg-sub); font-size:12px; font-weight:700; color:var(--text-s); line-height:1.6; word-break:keep-all;"></div>
             </div>
         </div>
 
@@ -4204,7 +4207,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20261231-1"></script>
+<script src="script.js?v=20270101-1"></script>
     <script src="./statweek.js?v=3"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=4"></script>
@@ -4309,10 +4312,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <!-- 밤사이 — 아침에 홈 위쪽에 어젯밤 한 장 (기록마다 누가 남겼는지도 붙인다) -->
 <script src="./nightcard.js?v=2"></script>
 <script src="./remind.js?v=5"></script>
-    <script src="./carealarm.js?v=6"></script>
+    <script src="./carealarm.js?v=7"></script>
     <!-- 바꿀 때 알림 — 이유식 단계 · 컵 · 젖꼭지 · 카시트 어깨끈을 그날 아침 폰으로 (서버 nextStepDaily 가 보낸다) -->
-    <script src="./nextstep.js?v=3"></script>
-    <script src="./pushcheck.js?v=11"></script>
+    <script src="./nextstep.js?v=4"></script>
+    <script src="./pushcheck.js?v=12"></script>
+    <!-- 빌드 341 — 알림 설정에 우리 아기 기준 (다음 알림 시각 · 요즘 보통 간격 · 졸릴 때 지금 상태) -->
+    <script src="./alarminfo.js?v=1"></script>
     <script src="./feedback.js?v=8"></script>
     <script src="./opsstats.js?v=4"></script>   <!-- 빌드 320 — 관리자 화면 '숫자 보기' -->
     <!-- 인스타 · 페북 · 네이버 앱 안에서 열렸을 때 — 바깥 브라우저로 여는 길 -->
