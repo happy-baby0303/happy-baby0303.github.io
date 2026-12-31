@@ -35,6 +35,7 @@
     var HOME_ID = "home-e119";
     var INFO_ID = "info-e119";
     var RED     = "#D32F2F";
+    var GOLD    = "#A07722";
 
     function esc(s) {
         return String(s == null ? "" : s)
@@ -66,6 +67,25 @@
         return { line: line, months: months, days: days };
     }
     window.babyAgeForEmergency = ageText;
+
+    /* 339: 열 기준을 한 곳에서 — 육아정보 '열날 때' 카드(infopick.js) · SOS '열이 나요'(firstaid.js) · 이 카드가 같은 말을 하게.
+            예전엔 화면마다 달랐다 (3~6개월 '38.5도면 소아과 · 39도면 응급실', 6개월부터 '39도가 넘으면 응급실').
+            질병관리청 국가건강정보포털 「소아 발열 대처법」(2026.9): 3개월 미만 38℃ 이상 즉시 응급실 · 3~6개월 39℃ 이상 진료 ·
+            "체온 숫자만으로 응급도를 판단하지 마세요. 39℃라도 잘 놀면 집에서 지켜볼 수 있고, 38℃여도 처지면 진료가 필요합니다" */
+    window.feverAdvice = function (days) {
+        if (days === undefined) days = ageText().days;
+        if (days === null || days === undefined || days < 0) return null;
+        var age = days < 62 ? "생후 " + days + "일" : "생후 " + Math.floor(days / 30.436875) + "개월";
+        if (days < 91) return { level: 3, color: RED, age: age,
+            head: "38.0℃ 이상이면 컨디션과 상관없이 바로 응급실이에요",
+            body: "3개월 미만은 해열제로 기다리지 말고, 밤이어도 진료를 먼저 받으세요." };
+        if (days < 183) return { level: 2, color: GOLD, age: age,
+            head: "39℃ 이상이면 오늘 안에 진료를 받으세요",
+            body: "숫자가 낮아도 축 처지거나 잘 먹지 않으면 진료가 필요해요." };
+        return { level: 1, color: GOLD, age: age,
+            head: "체온 숫자보다 아이 상태를 보세요",
+            body: "39℃라도 잘 놀면 집에서 지켜보고, 38℃라도 처지면 진료를 받으세요. 열이 5일 넘게 가면 진료예요." };
+    };
 
     /* 이른둥이면 태어난 주수와 교정 나이를 같이 (구급대 · 응급실에서 묻는다) — shared/babyage.js */
     function pretermText() {
@@ -129,6 +149,39 @@
             });
         } catch (e) {}
         return out;
+    }
+
+    /* 339: 경련 시간(firstaid.js) · 삼킨 시각(sosplus.js) — 응급실이 제일 먼저 묻는 '언제부터 얼마나' */
+    function secs(ms) {
+        var s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60), r = s % 60;
+        return m ? m + "분" + (r ? " " + r + "초" : "") : r + "초";
+    }
+    function seizureInfo() {
+        var live = typeof window.seizureLive === "function" ? window.seizureLive() : 0;
+        if (live) return { value: clock(live) + "부터 · 지금 " + secs(Date.now() - live) + "째", sub: "경련 중" };
+        var l = typeof window.seizureLog === "function" ? window.seizureLog() : [];
+        var x = l && l[0];
+        if (x && Date.now() - x.e < 24 * 3600000) return { value: clock(x.s) + "부터 " + secs(x.e - x.s), sub: agoText(x.s) };
+        return null;
+    }
+    function swallowInfo() {
+        var at = Number(localStorage.getItem("tosil_swallow_at"));
+        if (!at || Date.now() - at > 24 * 3600000) return null;
+        return { value: clock(at), sub: agoText(at) };
+    }
+    /* 몸무게를 언제 쟀는지 — 성장 기록 맨 끝이 같은 몸무게면 그 날짜. 한 달이 넘었으면 그렇다고 */
+    function weightWhen(w) {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem("tosil_growth_records")) || []; } catch (e) {}
+        var best = null;
+        (Array.isArray(list) ? list : []).forEach(function (r) {
+            if (!r || !Number(r.weight) || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ""))) return;
+            if (!best || r.date > best.date) best = r;
+        });
+        if (!best || Math.abs(Number(best.weight) - Number(w)) > 0.001) return "";
+        var p = best.date.split("-").map(Number);
+        var old = (Date.now() - new Date(p[0], p[1] - 1, p[2]).getTime()) / 86400000 > 31;
+        return p[1] + "월 " + p[2] + "일에 잰 몸무게" + (old ? " · 지금은 더 나갈 수 있어요" : "");
     }
 
     function summary() {
@@ -195,6 +248,9 @@
 
         if (s.symptom) L.push("증상 " + s.symptom);
         if (s.reactions.length) L.push("이유식에서 반응 있었던 재료 " + s.reactions.join(", "));
+        var sz = seizureInfo(), sw = swallowInfo();
+        if (sz) L.push("경련 " + sz.value + " (" + sz.sub + ")");
+        if (sw) L.push("삼킨 시각 " + sw.value + " (" + sw.sub + ")");
 
         return L.join("\n");
     }
@@ -265,7 +321,7 @@
         var pt = pretermText();
         if (pt) body += row("출생", pt.split(" · ")[0], pt.split(" · ")[1] || "");
 
-        if (s.weight) body += row("몸무게", s.weight + " kg");
+        if (s.weight) body += row("몸무게", s.weight + " kg", weightWhen(s.weight));
         else { body += row("몸무게", "—", "", null, true); empty++; }
 
         if (s.last && Number(s.last.temp)) {
@@ -294,6 +350,9 @@
         if (s.reactions.length) body += row("반응 있었던 음식",
             s.reactions.slice(0, 4).join(", ") + (s.reactions.length > 4 ? " 외 " + (s.reactions.length - 4) + "개" : ""),
             "이유식 기록에서", RED);
+        var szr = seizureInfo(), swr = swallowInfo();
+        if (szr) body += row("경련", szr.value, szr.sub, RED);
+        if (swr) body += row("삼킨 시각", swr.value, swr.sub, RED);
 
         var youngNote = (a.days !== null && a.days < 91)
             ? '<div style="background:rgba(211,46,46,0.08); border:1px solid rgba(211,46,46,0.28); border-radius:13px; ' +
@@ -325,7 +384,8 @@
             '<div style="font-size:11.5px; font-weight:700; color:var(--text-sub); ' +
                 'line-height:1.6; margin-bottom:16px;">119와 응급실 접수에서 묻는 것들이에요</div>' +
 
-            '<div style="background:var(--bg-card); border:1px solid var(--border); ' +
+            '<style>#e119-card .e119-rows > div:last-child { border-bottom:none !important; }</style>' +
+            '<div class="e119-rows" style="background:var(--bg-card); border:1px solid var(--border); ' +
                 'border-radius:18px; padding:4px 16px 2px;">' + body + '</div>' +
 
             youngNote + hint +

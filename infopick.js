@@ -433,21 +433,14 @@
        달라지는 건 하나뿐이다 — 부모가 새벽에 개월수를 계산하지 않아도 된다.
        ---------------------------------------------------------- */
 
-    function feverLine(m) {
-        if (m === null) return null;
-        if (m < 3) {
-            return { color: RED,
-                     head: "생후 " + m + "개월이에요",
-                     body: "3개월 미만은 38.0도만 넘어도 해열제보다 진료가 먼저입니다. 밤이어도 병원에 가세요." };
-        }
-        if (m < 6) {
-            return { color: RED,
-                     head: "생후 " + m + "개월이에요",
-                     body: "38.5도가 넘으면 소아과에 가고, 39도가 넘거나 축 처지면 응급실입니다." };
-        }
-        return { color: GOLD,
-                 head: "생후 " + m + "개월이에요",
-                 body: "39도가 넘거나, 열보다 아이 상태가 나빠 보이면(축 처짐 · 경련 · 소변이 줄어듦) 응급실입니다." };
+    /* 339: 열 기준은 emergency119.js 의 feverAdvice 한 곳에서 (질병관리청 「소아 발열 대처법」).
+            예전엔 3~6개월 '38.5도면 소아과 · 39도면 응급실', 6개월부터 '39도가 넘으면 응급실' — 숫자만으로 응급실을 정하지 않는다 */
+    function feverLine() {
+        var b = birthTime();
+        var days = b === null ? null : Math.floor((Date.now() - b) / 86400000);
+        var a = typeof window.feverAdvice === "function" ? window.feverAdvice(days) : null;
+        if (!a) return null;
+        return { color: a.color, head: a.age + " · " + a.head, body: a.body };
     }
 
     function injectFeverGuide() {
@@ -493,7 +486,7 @@
             '</div>' +
             '<div style="font-size:11px; font-weight:600; color:var(--text-sub); ' +
                 'line-height:1.6; margin-top:9px; word-break:keep-all;">' +
-                '망설여지면 119에 전화해서 의사 상담을 먼저 받을 수 있어요. 무료고 24시간 합니다.</div>';
+                '망설여지면 119에 물어보세요. 간호사 · 1급 응급구조사가 24시간 상담하고, 필요하면 의사와 이어 줘요.</div>';
 
         var sum = el.querySelector("summary");
         if (sum && sum.nextSibling) el.insertBefore(card, sum.nextSibling);

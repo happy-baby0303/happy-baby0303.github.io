@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v338';
+const CACHE = 'baenaet-v339';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -217,6 +217,7 @@ const ASSETS = [
     './settingscards.js',
     './sleepsync.js',
     './sosplus.js',
+    './firstaid.js',        /* 339: 응급 처치 화면 (열경련 시간 재기 · 돌 전 / 돌 지난 아이) */
     './theme.js',
     './night.js',           /* 밤 화면 (설정 '화면') */
     './shared/safenet.js',
