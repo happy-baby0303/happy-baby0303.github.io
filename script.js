@@ -29,6 +29,8 @@ const BABY_SPECIFIC_KEYS = [
     'tosil_tracker_records', 'tosil_sleep_start', 'tosil_sleep_type',
     // 하루 요약 (daysum.js · 빌드 343) — 기록이 500개에서 잘려도 그날의 숫자는 남는다
     'tosil_daysums',
+    // 소아과 진료 브리핑의 '여쭤볼 것' (visitbrief.js · 빌드 344)
+    'tosil_visit_q',
     'tosil_fever_records','tosil_latest_weight', 'tosil_growth_records', 'tosil_growth_gender', 'tosil_growth_meta', 'tosil_latest_height', 'tosil_pong_plan', 'tosil_open_meta', 'tosil_cube_meta', 'tosil_baton_meta', 'tosil_milestones', 'tosil_routine_data',
     'tosil_routine_date',
     // 👶 배냇함도 아이별로 갈라야 한다.
@@ -4095,130 +4097,10 @@ window.updateSmartBanner = updateSmartBanner; // 명시적 등록
 // ==========================================
 // 👨‍⚕️ 소아과 진료 브리핑 리포트 엔진 (영유아 검진 + 아플 때 통합 지원)
 // ==========================================
-window.openPediatricianReport = function() {
-    let records = JSON.parse(localStorage.getItem('tosil_fever_records')) || [];
-    
-    // 🚨 기존 "기록 없으면 튕겨내는 로직" 완전 삭제! 건강해도 검진용으로 쓸 수 있게 엽니다.
-    
-    let weight = localStorage.getItem('tosil_latest_weight') || '';
-    let height = localStorage.getItem('tosil_latest_height') || ''; // 키 데이터도 가져옴
-    
-    let recordHtml = '';
-    if (records.length === 0) {
-        recordHtml = `
-            <div style="background: #FAF4E6; border: 1px dashed #B98A2E; border-radius: 12px; padding: 20px; text-align: center;">
-                <div style="font-size: 14px; font-weight: 800; color: #B98A2E; margin-bottom: 4px;">최근에 적은 열 · 해열제 기록이 없어요</div>
-                <div style="font-size: 12px; font-weight: 600; color: #A07722;">영유아 검진 · 예방접종 때도 이 한 장을 보여 드리면 돼요</div>
-            </div>
-        `;
-    } else {
-        recordHtml = '<div class="box-sub" style="max-height: 200px; overflow-y: auto; padding:16px; border-radius:12px; border:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">';
-        records.slice(0, 10).forEach(r => {
-            let pillText = '<span style="color:#A3958A; font-weight:700;">약 안 먹음</span>';
-            if (r.type === 'red') pillText = '<span style="color:#FF4B2B; font-weight:900;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#E0524F; margin-right:6px; vertical-align:1px;"></span>아세트 (빨강)</span>';
-            else if (r.type === 'blue') pillText = '<span style="color:#7F77DD; font-weight:900;"><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4E7BD9; margin-right:6px; vertical-align:1px;"></span>이부/덱시 (파랑)</span>';
-            
-            let tempStyle = r.temp >= 38.0 ? 'color:#E32636; font-weight:900; font-size:16px;' : 'color:var(--text-m); font-weight:800; font-size:15px;';
-            
-            recordHtml += `
-                <div style="border-bottom:1px dashed var(--border); padding-bottom:12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="color:var(--text-s); font-weight:800; font-size:13px;">⏱️ ${r.time}</span>
-                        <span style="${tempStyle}">${r.temp}℃</span>
-                    </div>
-                    <div style="font-size:13px;">${pillText}</div>
-                </div>
-            `;
-        });
-        recordHtml += '</div>';
-    }
-
-    const body = document.getElementById('modal-dynamic-body');
-    if(!body) return;
-
-    /* ⚠️ '의사 선생님께 보여드릴 자료를 선택하세요 · 최근 발열 및 투약 기록이 없습니다 · A4 종합 건강 리포트 발급' —
-          앱의 다른 말과 달리 딱딱한 안내문 말투였고, 칸마다 그림 글자가 붙어 있었다. 고를 것도 없는데 '선택하세요' 였다 */
-    body.innerHTML = `
-        <div style="text-align: center; margin-bottom: 24px;">
-            <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 900; color: var(--text-m);">소아과 진료 브리핑</h3>
-            <p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--text-s); line-height: 1.5; word-break: keep-all;">
-                진료실에서 선생님께 보여 드리기 좋게 한 장으로 모아요
-            </p>
-        </div>
-        
-        <!-- 🚨 병원 체중계 앞에서 바로 적을 수 있는 실시간 입력칸! -->
-        <div style="background: var(--bg-sub); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--border);">
-            <div style="font-size: 12px; font-weight: 800; color: var(--text-m); margin-bottom: 12px;">오늘 병원에서 잰 키 · 몸무게 <span style="font-weight: 600; color: var(--text-sub);">(안 적어도 돼요)</span></div>
-            <div style="display: flex; gap: 10px;">
-                <div style="flex: 1; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px;">
-                    <span style="font-size: 12px; color: var(--text-s); font-weight: 700; width: 40px;">몸무게</span>
-                    <input type="number" id="report-weight-input" value="${window.escapeHTML(String(weight))}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
-                    <span style="font-size: 13px; font-weight: 800; color: var(--text-m); margin-left: 4px;">kg</span>
-                </div>
-                <div style="flex: 1; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px;">
-                    <span style="font-size: 12px; color: var(--text-s); font-weight: 700; width: 30px;">키</span>
-                    <input type="number" id="report-height-input" value="${window.escapeHTML(String(height))}" placeholder="0.0" step="0.1" style="flex: 1; width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 900; color: var(--text-m); text-align: right;">
-                    <span style="font-size: 13px; font-weight: 800; color: var(--text-m); margin-left: 4px;">cm</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="box-main" style="border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-            <div style="font-size: 13px; font-weight: 800; color: var(--text-s); margin-bottom: 12px;">최근 열 · 해열제 기록</div>
-            ${recordHtml}
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button onclick="window.downloadPediatricianPDF()" style="width: 100%; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #7F77DD 0%, #6A61CE 100%); color: #FFF; font-weight: 900; font-size: 15px; border: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    A4 한 장으로 받기
-                </div>
-                ${(() => {
-                    // ⚠️ 'PREMIUM' 이었다. 무료로도 한 장은 받을 수 있는데 그 말이 없었다 (downloadPediatricianPDF)
-                    if (window.isPremiumUser && window.isPremiumUser()) return '';
-                    const first = localStorage.getItem('tosil_trial_report') !== 'used';
-                    return '<span style="background: rgba(255,255,255,0.22); color: #FFF; padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; white-space: nowrap;">' + (first ? '처음 한 장 무료' : 'PLUS') + '</span>';
-                })()}
-            </button>
-            
-            <button onclick="window.copySymptomMemo()" style="width: 100%; padding: 16px; border-radius: 16px; background: var(--bg-sub); color: #7A6F68; font-weight: 800; font-size: 14.5px; border: 1px solid var(--border); cursor: pointer;">
-                글로 요약만 복사하기
-            </button>
-        </div>
-        <div style="height: 20px; width: 100%;"></div>
-    `;
-
-    const modalWrap = document.getElementById('premium-modal');
-    if(modalWrap) modalWrap.style.display = 'flex';
-};
-
-// 무료용 텍스트 복사 (건강할 때도 복사되도록 방어막 해제)
-window.copySymptomMemo = function() {
-    let records = JSON.parse(localStorage.getItem('tosil_fever_records')) || [];
-    const wInput = document.getElementById('report-weight-input');
-    const hInput = document.getElementById('report-height-input');
-    let weight = wInput && wInput.value ? wInput.value : (localStorage.getItem('tosil_latest_weight') || '미입력');
-    let height = hInput && hInput.value ? hInput.value : (localStorage.getItem('tosil_latest_height') || '미입력');
-    
-    // 몸무게 저장 동기화
-    if(wInput && wInput.value) localStorage.setItem('tosil_latest_weight', wInput.value);
-    if(hInput && hInput.value) localStorage.setItem('tosil_latest_height', hInput.value);
-
-    let text = `[영유아 브리핑]\n- 체중: ${weight}kg\n- 키: ${height}cm\n`;
-    
-    if(records.length > 0) {
-        let latest = records[0];
-        let pillName = latest.type === 'red' ? '아세트아미노펜' : '이부프로펜';
-        let symp = (latest.symptoms && latest.symptoms.length > 0) ? window.feverSym(latest.symptoms) : '특이증상 없음';
-        text += `- 최근 체온: ${latest.temp}도\n- 복용: ${pillName}\n- 증상: ${symp}`;
-    } else {
-        text += `- 최근 발열 및 특이사항 없음 (건강함)`;
-    }
-    
-    navigator.clipboard.writeText(text).then(() => {
-        window.showToast("진료 메모를 복사했어요. 진료실에서 보여 주세요");
-    });
-};
+/* 🏥 소아과 진료 브리핑 창 · 글로 복사 — visitbrief.js 로 옮겼다 (빌드 344)
+   ⚠️ 예전 창은 열 · 해열제 기록 열 줄을 시각만(날짜 없이) 늘어놨고, 복사는 마지막 체온 하나와 약 이름 하나뿐이었다.
+      이제 이번 열(언제부터 · 가장 높을 때) · 해열제 24시간 · 증상 · 최근 24시간 먹은 양과 기저귀(평소와 견주어) · 최근 접종 · 여쭤볼 것.
+   A4 한 장(downloadPediatricianPDF)은 아래에 그대로 있고, 같은 숫자 칸을 visitbrief.js 에서 받는다. */
 
 // ==========================================
 // 📱 원터치 육아 트래커 엔진 (바텀시트 + 대시보드 완벽 통합본)
@@ -16501,6 +16383,7 @@ window.downloadPediatricianPDF = function() {
   const hInput = document.getElementById('report-height-input');
   if (wInput && wInput.value) localStorage.setItem('tosil_latest_weight', wInput.value);
   if (hInput && hInput.value) localStorage.setItem('tosil_latest_height', hInput.value);
+  if (typeof window.visitBriefKeep === 'function') window.visitBriefKeep();   // 344: 여쭤볼 것도 남긴다
   const weight = (wInput && wInput.value) || localStorage.getItem('tosil_latest_weight') || '-';
    const height = (hInput && hInput.value) || localStorage.getItem('tosil_latest_height') || '-';
     const fevers = JSON.parse(localStorage.getItem('tosil_fever_records')) || [];
@@ -16556,7 +16439,7 @@ window.downloadPediatricianPDF = function() {
             const sym = (r.symptoms && r.symptoms.length) ? r.symptoms.join(', ').replace(/[^가-힣, ]/g, '') : '-';
             return `<tr>
                 <td style="padding:9px 8px;border-bottom:1px solid #EDE6DE;">${d.getMonth()+1}/${d.getDate()} ${r.time}</td>
-                <td style="padding:9px 8px;border-bottom:1px solid #EDE6DE;font-weight:800;${r.temp>=38?'color:#D32F2F;':''}">${r.temp}℃</td>
+                <td style="padding:9px 8px;border-bottom:1px solid #EDE6DE;font-weight:800;${r.temp>=38?'color:#D32F2F;':''}">${isFinite(Number(r.temp)) && r.temp !== '' ? Number(r.temp).toFixed(1) : r.temp}℃</td>
                 <td style="padding:9px 8px;border-bottom:1px solid #EDE6DE;">${pill}</td>
                 <td style="padding:9px 8px;border-bottom:1px solid #EDE6DE;color:#7A6F68;">${sym}</td>
             </tr>`;
@@ -16577,7 +16460,6 @@ window.downloadPediatricianPDF = function() {
     box.innerHTML = `
         <div style="border-bottom:3px solid #4A413C;padding-bottom:18px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;">
             <div>
-                <div style="font-size:12px;font-weight:800;color:#A3958A;letter-spacing:3px;margin-bottom:8px;">MEDICAL BRIEFING</div>
                 <div style="font-size:27px;font-weight:900;">소아과 진료 참고 자료</div>
             </div>
             <div style="text-align:right;font-size:11px;color:#A3958A;font-weight:700;line-height:1.7;">
@@ -16594,7 +16476,9 @@ window.downloadPediatricianPDF = function() {
                 </div>`).join('')}
         </div>
 
-        <div style="font-size:15px;font-weight:900;margin-bottom:11px;">🌡️ 발열 및 투약 이력</div>
+        ${window.visitBriefA4Html ? window.visitBriefA4Html() : ''}
+
+        <div style="font-size:15px;font-weight:900;margin-bottom:11px;">열 · 해열제 기록</div>
         <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:26px;">
             <tr style="background:#F6F2EC;">
                 ${['일시','체온','투약','동반 증상'].map(h=>`<th style="padding:10px 8px;text-align:left;font-weight:800;">${h}</th>`).join('')}
@@ -16602,7 +16486,7 @@ window.downloadPediatricianPDF = function() {
             ${feverRows}
         </table>
 
-        <div style="font-size:15px;font-weight:900;margin-bottom:11px;">📏 성장 계측 기록</div>
+        <div style="font-size:15px;font-weight:900;margin-bottom:11px;">키 · 몸무게 기록</div>
         <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:26px;">
             <tr style="background:#F6F2EC;">
                 ${['측정일','월령','키','몸무게'].map(h=>`<th style="padding:10px 8px;text-align:left;font-weight:800;">${h}</th>`).join('')}
@@ -16610,18 +16494,18 @@ window.downloadPediatricianPDF = function() {
             ${growthRows}
         </table>
 
-        <div style="font-size:15px;font-weight:900;margin-bottom:11px;">🍼 최근 7일 생활 패턴 <span style="font-size:11.5px;font-weight:700;color:#A3958A;">${loggedDays === 0 ? '(기록 없음)' : (loggedDays < 7 ? '(기록한 ' + loggedDays + '일 평균)' : '(하루 평균)')}</span></div>
+        ${window.visitBriefA4Html ? '' : `<div style="font-size:15px;font-weight:900;margin-bottom:11px;">최근 7일 생활 패턴 <span style="font-size:11.5px;font-weight:700;color:#A3958A;">${loggedDays === 0 ? '(기록 없음)' : (loggedDays < 7 ? '(기록한 ' + loggedDays + '일 평균)' : '(하루 평균)')}</span></div>
         <div style="display:flex;gap:10px;margin-bottom:30px;">
             ${lifeBoxes.map(([k,v,c])=>`
                 <div style="flex:1;min-width:0;background:#FBF8F3;border:1px solid #EDE6DE;border-radius:12px;padding:15px 8px;text-align:center;">
                     <div style="font-size:11px;font-weight:800;color:#A3958A;margin-bottom:7px;">${k}</div>
                     <div style="font-size:17px;font-weight:900;color:${c};">${v}</div>
                 </div>`).join('')}
-        </div>
+        </div>`}
 
        ${window.isPremiumUser() ? '' : `
         <div style="text-align:center; padding:14px; background:#FFF9E6; border:1px dashed #B98A2E; border-radius:12px; margin-bottom:16px; font-size:12px; font-weight:800; color:#B45309;">
-            🔒 체험판으로 생성된 리포트입니다 · 배냇함 PLUS
+            체험판으로 만든 한 장이에요 · 배냇함 PLUS
         </div>`}
 
         <div style="border-top:1px solid #EDE6DE;padding-top:16px;font-size:10.5px;color:#A3958A;line-height:1.6;">
