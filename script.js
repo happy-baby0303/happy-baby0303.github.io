@@ -12222,9 +12222,11 @@ window.logoutKakao = function() {
    서버(deleteUserAccount): 가족방에 나 혼자면 방째 지우고, 가족이 남아 있으면 나만 빠진다 (같이 쓴 기록은 가족에게 남는다). */
 window.unlinkKakao = function() {
     const family = !!localStorage.getItem('family_sync_code');
+    /* 342: 지우기 전에 받아 둘 길을 말하지 않았다 — 설정 '배냇함 내려받기' */
+    const keep = "<br>사진 · 편지는 먼저 설정 → 기록 보관 → '배냇함 내려받기'로 받아 둘 수 있어요.";
     const sub = family
-        ? "내 계정이 지워지고 되돌릴 수 없어요.<br>가족과 같이 쓰던 기록은 가족에게 남아요."
-        : "기록과 계정이 모두 지워지고, 되돌릴 수 없어요.";
+        ? "내 계정이 지워지고 되돌릴 수 없어요.<br>가족과 같이 쓰던 기록은 가족에게 남아요." + keep
+        : "기록과 계정이 모두 지워지고, 되돌릴 수 없어요." + keep;
     window.showConfirm("탈퇴할까요?<br><span style='font-size:12px; color:#A3958A;'>" + sub + "</span>", async function() {
         // 가족이 있으면, 내가 올린 사진 · 목소리까지 지울지 묻는다. 지우면 가족 배냇함에서도 사라진다.
         let purgeUploads = false;
@@ -17128,11 +17130,13 @@ window.__pushBlockedTap = function () {
             window.showToast('가족 소식을 바로 알려 드릴게요');
         }
         card.innerHTML = inner();
+        if (typeof window.__registerDevice === 'function') window.__registerDevice();   // 342: 짝꿍 폰 '우리 가족' 줄에 알림 상태가 바로 맞게
     }
     // 다른 곳(알림 켜기 · 점검)에서 허용이 바뀌면 이 카드 글도 바로 바뀌게
     window.redrawPushPermissionCard = function () {
         var c = document.getElementById('push-permission-card');
         if (c) c.innerHTML = inner();
+        if (typeof window.__registerDevice === 'function') window.__registerDevice();   // 342
     };
 
     var _origin = window.renderSettingsTab;

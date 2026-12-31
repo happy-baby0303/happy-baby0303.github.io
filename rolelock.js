@@ -95,7 +95,11 @@
             noteSize(m);
             var role = m[uid] || null;
             applyRole(role);
-            if (role) registerDevice(role);   // 가족 명단에 '이 폰은 아빠 · 오늘' 을 적는다 (6시간에 한 번)
+            if (role) {
+                registerDevice(role);   // 가족 명단에 '이 폰은 아빠 · 오늘' 을 적는다 (6시간에 한 번)
+                /* 342: 앱(플레이)은 알림 허용 여부를 몇 초 뒤에야 안다 — 그 뒤에 한 번 더 (바뀐 게 없으면 적지 않는다) */
+                setTimeout(function () { registerDevice(role); }, 8000);
+            }
             return role;
         } catch (e) {
             console.warn("[역할] 확인 실패", e);
@@ -287,13 +291,22 @@
     function kakaoName() {
         try { return typeof window.realKakaoName === "function" ? window.realKakaoName() : ""; } catch (e) { return ""; }
     }
+    /* 342: 이 폰에 가족 알림이 오는지 — 짝꿍 줄에 '알림 꺼짐' 을 띄우려고
+         on · off(가족 알림을 꺼 둠) · blocked(폰에서 막음) · ask(아직 허용 안 함) · na(이 브라우저는 못 받음) */
+    function pushState() {
+        var p = ("Notification" in window) ? Notification.permission : "unsupported";
+        if (p === "granted") return localStorage.getItem("tosil_baton_push_off") === "true" ? "off" : "on";
+        return p === "denied" ? "blocked" : (p === "default" ? "ask" : "na");
+    }
+    var lastRole = null;
     async function registerDevice(serverRole) {
+        if (serverRole) lastRole = serverRole; else serverRole = lastRole;   // 342: 알림을 켜고 끌 때 · 앱으로 돌아올 때 다시 부른다
         var code = syncCode(), uid = myUid();
-        if (!code || !uid || !window.db || typeof window.setDoc !== "function" || typeof window.getDoc !== "function") return;
+        if (!serverRole || !code || !uid || !window.db || typeof window.setDoc !== "function" || typeof window.getDoc !== "function") return;
         var role = serverRole === "viewer" ? "senior" : (localStorage.getItem("user_role") || "");
         var label = localStorage.getItem("tosil_helper_label") || "";
-        var me = { role: role, label: label, name: kakaoName(), app: appKind() };
-        var sig = [code, uid, me.role, me.label, me.name, me.app].join("|");
+        var me = { role: role, label: label, name: kakaoName(), app: appKind(), push: pushState() };
+        var sig = [code, uid, me.role, me.label, me.name, me.app, me.push].join("|");
         var last = {};
         try { last = JSON.parse(localStorage.getItem(DEV_MARK) || "{}") || {}; } catch (e) {}
         if (last.sig === sig && Date.now() - (last.at || 0) < 6 * 3600000) return;
@@ -308,6 +321,10 @@
         } catch (e) { /* 인터넷이 없으면 다음에 다시 */ }
     }
     window.__registerDevice = registerDevice;
+    /* 342: 폰 설정에서 알림을 켜고 돌아오면 바로 가족 명단에 (바뀐 게 없으면 적지 않는다) */
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && lastRole) registerDevice();
+    });
 
     /* 빌드 323 — 가족방에 이미 있는 엄마 · 아빠 자리 (이 폰을 뺀 엄마 · 아빠 폰이 가족 보관함에 적어 둔 역할).
        '이 폰은 누구 폰인가요?' 가 쓴다 (script.js showRoleOnboarding).
@@ -397,7 +414,7 @@
             try { await window.updateDoc(window.doc(window.db, "families", syncCode()), { labels: labels, inviteLabel: "", helperLabel: "" }); famCache = null; } catch (e) {}
         }
         card.style.display = "";
-        var me = myUid(), ids = Object.keys(m), helpers = 0, tidy = 0;
+        var me = myUid(), ids = Object.keys(m), helpers = 0, tidy = 0, quiet = null;
         /* 나 → 엄마 · 아빠 → 확인 전 → 도우미 순서 */
         function rank(u) {
             if (u === me) return 0;
@@ -411,22 +428,27 @@
             var title = lb || word || roleName(r);
             var old = stale(uid, m, dev, me);
             if (old) tidy++;
-            var sub = "";
+            /* 342: 할머니 · 시터 선생님 줄엔 이름표뿐이었다 — 이름 · 그 폰에서 마지막으로 연 날도 (기기 기록이 있을 때) */
+            var bits = [];
+            var nm = isMe ? kakaoName() : (info && info.name);
+            if (nm) bits.push(escName(nm));
+            if (isMe) bits.push("이 폰");
+            else if (info && info.at) bits.push(seenText(info.at));
             if (r !== "viewer") {
-                var bits = [];
-                var nm = isMe ? kakaoName() : (info && info.name);
-                if (nm) bits.push(escName(nm));
-                if (isMe) bits.push("이 폰");
-                else if (info && info.at) bits.push(seenText(info.at));
                 if (!info && !isMe) bits.push(old ? "예전 로그인으로 남은 연결 같아요" : "아직 확인 전이에요");
-                sub = bits.join(" · ");
+                /* 342: 짝꿍 폰 알림이 꺼져 있으면 부탁 · 교대를 보내도 안 울리는데, 보내는 쪽은 몰랐다 */
+                if (!isMe && !old && info && info.push && info.push !== "on") {
+                    bits.push('<span style="color:#B07A22;font-weight:800;">' + (info.push === "off" ? "가족 알림 꺼 둠" : "알림 꺼짐") + '</span>');
+                    if (!quiet) quiet = { who: word || "짝꿍", off: info.push === "off" };
+                }
             }
+            var sub = bits.join(" · ");
             return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);">' +
                 '<span style="width:34px;height:34px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:800;' +
                     'color:' + (r === "viewer" ? "#8A7F76" : "#7F77DD") + ';background:' + (r === "viewer" ? "#F3EFE9" : "#EFEDFB") + ';">' + initial(title) + '</span>' +
                 '<div style="flex:1;min-width:0;">' +
                     '<div style="font-size:14.5px;font-weight:700;color:var(--text-m);">' + title + (!lb && n && helpers > 1 ? ' ' + n : '') +
-                        (r === "viewer" ? ' <span onclick="window.__nameHelper(\'' + uid + '\')" style="font-size:11.5px;font-weight:700;color:var(--text-sub);cursor:pointer;margin-left:4px;">' + (lb ? '바꾸기' : '이름 붙이기') + '</span>' : '') +
+                        (r === "viewer" ? ' <span onclick="window.__nameHelper(\'' + uid + '\')" style="font-size:11.5px;font-weight:700;color:var(--text-sub);cursor:pointer;margin-left:4px;">' + (lb ? '호칭 바꾸기' : '호칭 정하기') + '</span>' : '') +
                         (isMe ? ' <span style="font-size:11.5px;font-weight:800;color:#7F77DD;background:#EFEDFB;padding:2px 7px;border-radius:7px;margin-left:4px;">나</span>' : '') + '</div>' +
                     (sub ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div>' : '') +
                 '</div>' +
@@ -438,7 +460,11 @@
         }).join("");
         card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">' +
                 '<span style="font-size:16px;font-weight:900;color:var(--text-m);">우리 가족</span>' +
-                '<span style="font-size:12.5px;font-weight:700;color:var(--text-sub);">' + ids.length + '명</span></div>' + rows +
+                '<span style="font-size:12.5px;font-weight:700;color:var(--text-sub);">' + (ids.length - tidy) + '명</span></div>' + rows +   // 342: 예전 로그인 줄은 사람이 아니다
+            (quiet ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +
+                (quiet.off ? quiet.who + (quiet.who === "짝꿍" ? "이" : "가") + ' 가족 알림을 꺼 둬서 부탁 · 교대 · 문답을 보내도 폰이 울리지 않아요.'
+                           : quiet.who + ' 폰은 알림이 꺼져 있어서 부탁 · 교대 · 문답을 보내도 울리지 않아요. ' + quiet.who +
+                             ' 폰 배냇함 설정에서 \'알림이 안 오나요?\' 를 누르면 차례로 고칠 수 있어요.') + '</div>' : '') +
             (tidy ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +
                 '\'정리\'는 예전 로그인으로 남은 줄을 지우는 거예요. 기록은 그대로예요.</div>' : '') +
             (helpers ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +
@@ -489,7 +515,10 @@
             return '<div onclick="window.__setHelperName(\'' + uid + '\',\'' + l + '\')" style="padding:13px;border-radius:13px;border:1px solid var(--border,#EDE6DE);' +
                 'font-size:15px;font-weight:700;color:var(--text-m,#4A413C);cursor:pointer;">' + l + '</div>';
         }).join("");
-        box('<div style="font-size:18px;font-weight:800;color:var(--text-m,#4A413C);margin-bottom:14px;">누구신가요?</div>' +
+        /* 342: 부모가 고르는 창인데 '누구신가요?' 였다. 호칭에 따라 그 폰 화면이 달라지는 것도 여기서 말한다 (grandhome.js) */
+        box('<div style="font-size:18px;font-weight:800;color:var(--text-m,#4A413C);">이분을 어떻게 부를까요?</div>' +
+            '<div style="font-size:12.5px;font-weight:600;color:var(--text-sub,#8A7F76);line-height:1.6;margin:6px 0 14px;word-break:keep-all;">' +
+                '할머니 · 할아버지 · 가족은 그 폰에서 배냇함 사진도 보여요. 시터 선생님은 홈 맨 위 사진 한 장만 보여요.</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + b + '</div>' +
             '<div onclick="window.__pinCancel()" style="margin-top:14px;font-size:13.5px;font-weight:700;color:var(--text-sub,#8A7F76);cursor:pointer;">취소</div>');
     };
