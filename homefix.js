@@ -606,13 +606,12 @@
             'border-radius:20px; padding:18px; margin-bottom:20px; ' +
             'box-shadow:0 4px 16px rgba(0,0,0,0.04);">' +
 
-            '<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">' +
+            /* 345: '때가 된 것만 모았어요. 급한 건 아니에요.' 가 한 줄을 따로 먹었다 ('홈이 길다') — 제목 줄 오른쪽으로 */
+            '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">' +
                 '<div style="font-size:15px; font-weight:900; color:' + DARK + ';">오늘 챙길 것</div>' +
                 '<div style="font-size:12.5px; font-weight:900; color:' + BLUE + ';">' + list.length + '</div>' +
+                '<div style="margin-left:auto; font-size:11.5px; font-weight:600; color:' + GRAY + ';">급한 건 아니에요</div>' +
             '</div>' +
-            '<div style="font-size:11.5px; font-weight:600; color:' + GRAY + '; ' +
-                'line-height:1.6; margin-bottom:12px;">' +
-                '때가 된 것만 모았어요. 급한 건 아니에요.</div>' +
 
             show.map(function (x, i) {
                 /* 마지막 줄 밑줄은 카드 끝선과 겹쳐 두 줄로 보였다 */

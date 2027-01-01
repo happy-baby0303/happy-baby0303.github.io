@@ -121,7 +121,8 @@
             'style="display:flex; align-items:center; gap:13px; background:' + bg + '; ' +
             'border:1px solid ' + line + '; border-radius:20px; padding:15px 16px; margin-bottom:24px;">' +
 
-            '<div style="font-size:20px; flex-shrink:0;">' + (isBad ? "🚨" : "⏳") + '</div>' +
+            /* 345: 🚨 ⏳ 그림 글자였다 (폰마다 모양이 다르고 앱 그림과 안 맞는다) */
+            '<svg class="bn-ico" width="24" height="24" aria-hidden="true" style="flex-shrink:0; color:' + color + ';"><use href="' + (isBad ? '#bn-siren' : '#bn-cal') + '"/></svg>' +
 
             '<div style="flex:1; min-width:0; cursor:pointer;" onclick="window.goToOpenTool()">' +
                 '<div style="font-size:14px; font-weight:900; color:' + color + '; letter-spacing:-0.3px; ' +

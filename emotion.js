@@ -1146,16 +1146,19 @@
             tail = '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub); margin-top:8px;">기록을 시작한 뒤로 모두 ' + total.toLocaleString() + '번 달려갔어요.</div>';
         }
 
+        /* 345: 한 줄로 — 큰 숫자 · 제목 · 작은 글 세 줄에 172px 이었다 ('홈이 길다'). 숫자는 왼쪽, 말은 오른쪽 두 줄 */
+        var small = [sub.replace(/\.$/, ''), gradeMsg.replace(/\.$/, '')].filter(Boolean).join(' · ');
+        if (tail && total >= 50 && total % 100 !== 0) small += (small ? ' · ' : '') + '모두 ' + total.toLocaleString() + '번';
         return '' +
-        '<div class="hide-on-senior" style="background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:22px; margin-bottom:16px; box-shadow:0 4px 12px rgba(0,0,0,0.02);">' +
-            '<div style="font-size:11.5px; font-weight:800; color:var(--text-sub); letter-spacing:1px; margin-bottom:12px;">오늘의 우리</div>' +
-            '<div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px;">' +
-                '<span style="font-size:16px; font-weight:700; color:var(--text-m);">' + esc((typeof window.babyCall === "function") ? window.babyCall("에게") : babyName() + "에게") + '</span>' +
-                '<span style="font-size:32px; font-weight:900; color:#7F77DD; letter-spacing:-1px;">' + today.care + '</span>' +
-                '<span style="font-size:16px; font-weight:700; color:var(--text-m);">번 달려갔어요</span>' +
+        '<div class="hide-on-senior" style="display:flex; align-items:center; gap:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:18px; padding:13px 16px; margin-bottom:16px;">' +
+            '<div style="flex-shrink:0; min-width:44px; text-align:center;">' +
+                '<span style="font-size:26px; font-weight:900; color:#7F77DD; letter-spacing:-1px; line-height:1;">' + today.care + '</span>' +
+                '<span style="font-size:12px; font-weight:800; color:#7F77DD;">번</span></div>' +
+            '<div style="flex:1; min-width:0;">' +
+                '<div style="font-size:14px; font-weight:800; color:var(--text-m); letter-spacing:-0.3px; word-break:keep-all;">오늘 ' + esc((typeof window.babyCall === "function") ? window.babyCall("에게") : babyName() + "에게") + ' 달려갔어요</div>' +
+                (small ? '<div style="font-size:12px; font-weight:600; color:var(--text-s); line-height:1.5; margin-top:2px; word-break:keep-all;">' + esc(small) + '</div>' : '') +
+                (total > 0 && total % 100 === 0 ? tail : '') +      // 100번째 같은 날은 작은 띠를 그대로
             '</div>' +
-            '<div style="font-size:13.5px; font-weight:600; color:var(--text-s); line-height:1.5;">' + esc(sub) + '<br><span style="color:var(--text-m); font-weight:800;">' + gradeMsg + '</span></div>' +
-            tail +
         '</div>';
     }
 

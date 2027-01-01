@@ -680,9 +680,11 @@
             '</div>';
         }).join("");
 
-        return '<div id="' + MON_ID + '" onclick="window.openInfoWord(\'통잠\')" ' +
+        /* 345: 홈에선 한 줄 — 일곱 밤 칸 · 설명까지 178px 이었다 ('홈이 길다'). 누르면 펼치고, 펼친 데서 '통잠 이야기' 로 */
+        var open = !!window.__nightFeedOpen;
+        return '<div id="' + MON_ID + '" onclick="window.__nightFeedOpen = !window.__nightFeedOpen; window.refreshNightFeedRow && window.refreshNightFeedRow();" ' +
             'style="cursor:pointer; background:var(--bg-card); border:1px solid var(--border); ' +
-            'border-radius:16px; padding:14px 16px; margin-bottom:16px;">' +
+            'border-radius:16px; padding:13px 16px; margin-bottom:16px;">' +
 
             '<div style="display:flex; align-items:center; gap:12px;">' +
                 '<svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-moon"/></svg>' +   // ⚠️ 예전엔 🌙 이모지
@@ -691,14 +693,14 @@
                         esc(head) + '</div>' +
                     (line ? '<div style="font-size:11.5px; font-weight:800; color:' + color + '; margin-top:2px;">' + esc(line) + '</div>' : '') +
                 '</div>' +
-                '<div style="font-size:12px; color:var(--text-sub); flex-shrink:0;">›</div>' +
+                '<div style="font-size:12px; font-weight:700; color:var(--text-sub); flex-shrink:0; display:inline-block; transform:rotate(' + (open ? '-90' : '90') + 'deg);">›</div>' +
             '</div>' +
 
-            '<div style="display:flex; gap:5px; margin-top:12px;">' + cells + '</div>' +
-
+            (open ? '<div style="display:flex; gap:5px; margin-top:12px;">' + cells + '</div>' +
             '<div style="font-size:10.5px; font-weight:600; color:var(--text-sub); ' +
                 'margin-top:10px; padding-top:9px; border-top:1px solid var(--border); line-height:1.55; word-break:keep-all;">' +
-                '밤 10시~새벽 6시에 남긴 수유만 셌어요. 아무것도 안 적은 밤은 빼고 셌어요.</div>' +
+                '밤 10시~새벽 6시에 남긴 수유만 셌어요. 아무것도 안 적은 밤은 빼고 셌어요. ' +
+                '<span onclick="event.stopPropagation(); window.openInfoWord(\'통잠\')" style="color:#7F77DD; font-weight:800; white-space:nowrap;">통잠 이야기 ›</span></div>' : '') +
         '</div>';
     }
 

@@ -40,53 +40,52 @@
        ⚠️ 목록에 없는 덩어리는 '목록에 있는 것들 뒤로' 밀려난다 (relayout 이 그렇게 꽂는다).
           그래서 돌봄 도우미 화면 · 오늘 챙길 것 · 밤중 수유 · 오늘의 우리 같은
           나중에 붙는 것들도 전부 자리를 적어 둔다. 안 적으면 맨 아래로 떨어진다. */
+    /* ⚠️ 빌드 345 — '홈이 긴 느낌'. 재 보니 저녁 홈이 15칸, 폰 화면 4.7장이었다.
+          하루 열 번 누르는 '지금 꿈이'(기록 단추)가 첫 화면 아래(770px)에 있었다 — 그 위에 사진 칸 · 기한 지남 · 꿈이의 한 주가 끼어 있었다.
+          짝꿍이 보낸 소식은 맨 아래 영수증과 챙겨두기 사이에 있었다.
+          다시 세운다: 받은 부탁(있을 때만) → 사진 → 아기랑/밖에 → 지금 꿈이 → 오늘 하루 → 챙길 것 → 편지 → 한 주 · 이달 → 챙겨두기.
+          '지금 꿈이' 위에는 그날만 뜨는 안전 카드(열 · 119)만 둔다. 기한 지남 · 한 주 · 알림 켜기 · 기념일 카드는 그 아래로. */
     var ORDER = [
         { find: "home-main-banner-wrapper", note: "공지 배너" },
-        /* ⚠️ 다둥이 아기 전환 칩(#baby-profile-switcher)이 목록에 없어서 맨 아래로 밀려 있었다.
-              renderBabyInfo 는 사진 카드 바로 위에 꽂는데, 여기서 다시 끌어내린 것이다.
-              원래 자리(사진 위)를 목록에 적어 둔다. */
+        { find: "home-baton-top",           note: "받은 부탁 · 짝꿍 소식 (있을 때만 · 345: 맨 아래에서 맨 위로)" },
+        /* ⚠️ 다둥이 아기 전환 칩(#baby-profile-switcher)이 목록에 없어서 맨 아래로 밀려 있었다. 원래 자리(사진 위)를 적어 둔다 */
         { find: "baby-profile-switcher",    note: "아기 전환 (다둥이일 때만)" },
-        { find: "baby-dashboard",note: "아기 사진 (D+)" },
+        { find: "baby-dashboard",           note: "아기 사진 (D+)" },
         { find: "duty-seg-wrap",            note: "아기랑 있어요 / 밖에 있어요 (duty.js)" },
         { find: "duty-away-card",           note: "내가 나간 뒤로 (밖에 있을 때만)" },
-        { find: "home-push-ask",            note: "알림 켜기 (폰 알림이 꺼져 있을 때만 · pushcheck.js)" },
         { find: "senior-status-board",      note: "돌봄 도우미 화면 (그 모드에서만 보임)" },
-        { find: "home-e119",                note: "열 — 119에 읽어줄 카드 (열날 때만)" },
-        { find: "home-expiry-alert",        note: "기한 지남 (그때만)" },
-        /* ⚠️ 아래 둘도 목록에 없어서 홈 맨 아래로 밀려 있었다 (아기 전환 칩과 같은 일).
-              "봉인이 풀렸어요" 는 그날 맨 위에서 봐야 하는 카드다. */
+        { find: "home-e119",                note: "열 — 119에 읽어줄 카드 (열날 때만 · 웹)" },
+        { find: "now-status-card",          note: "지금 상태 + 기록 버튼 (345: 첫 화면에)" },
+        /* 빌드 315: 육퇴 시각 ~ 새벽 2시 — 오늘 칸 · 오늘 질문. 이 카드가 있을 땐 '우리의 문답' 카드를 쉬게 한다 (dedupe) */
+        { find: "home-tonight",             note: "육퇴 후 둘이 5분 (tonight.js)" },
+        { find: "home-push-ask",            note: "알림 켜기 (폰 알림이 꺼져 있을 때만 · 345: 기록 단추 아래로)" },
         { find: "home-seal-open",           note: "봉인 편지가 열린 날 (그날만)" },
         { find: "home-recap-card",          note: "50일 · 백일 · 돌 한 장 (그날부터 일주일 · recap.js)" },
-        { find: "home-vaccine-card",        note: "예방접종 D-7 (일주일 안쪽일 때만)" },
-        { find: "home-apply-cal",           note: "태어난 뒤 신청할 것 (임신 단계에서 넘어온 집, 출생 후 120일까지)" },
-        { find: "home-week-card",           note: "이번 주 한 장 (일요일 저녁 ~ 화요일 · weekly.js)" },
-        /* ⚠️ 여기 '오늘 챙길 것' · '오늘의 편지' 가 있어서 사진 카드(321) + 알림 켜기(125) + 챙길 것(161) + 편지(256) 아래,
-              화면 맨 아래(860px)에서야 기록 버튼이 나왔다 — 하루 열 번 누르는 단추를 매번 내려서 찾았다 (외부 평가 '홈이 너무 길다').
-              기록 → 오늘 숫자 → 문답 → 배냇함 다음으로 내린다 (빌드 232) */
-        { find: "now-status-card",          note: "지금 상태 + 기록 버튼" },
-        /* 빌드 315: 육퇴 시각 ~ 새벽 2시 — 오늘 칸 · 오늘 질문 (밤에만 · 둘이 같이 쓰는 몇 안 되는 때) */
-        { find: "home-tonight",             note: "육퇴 후 둘이 5분 — 오늘을 배냇함에 · 오늘 질문 (tonight.js)" },
-        /* 빌드 311: 짝꿍이 없는 집의 첫 할 일. 기록 단추를 밀어내지 않게 '아래', 첫 화면에 보이게 바로 아래 */
-        { find: "home-partner-card",        note: "짝꿍과 같이 — 초대하기 · 보냈어요 · 들어왔어요 · 먼저 답한 질문 (partnercard.js)" },
-        /* 밤사이는 기록 버튼 '아래' 에 둔다. 위에 두면 아침마다 기록 버튼이 화면 밖으로 밀려서 늘 누르던 자리가 바뀐다 */
-        { find: "home-night-card",          note: "밤사이 — 어젯밤 잠 · 깬 때 · 맘마 · 기저귀 (아침 5시 ~ 낮 12시 · nightcard.js)" },
+        { find: "home-partner-card",        note: "짝꿍과 같이 — 초대하기 (짝꿍이 없는 집 · partnercard.js)" },
+        /* 밤사이는 기록 버튼 '아래'. 위에 두면 아침마다 기록 버튼이 화면 밖으로 밀린다 */
+        { find: "home-night-card",          note: "밤사이 — 어젯밤 잠 · 깬 때 (아침 5시 ~ 낮 12시 · nightcard.js)" },
         { find: "tracker-stats-container",  note: "오늘 하루 + 오늘 통계" },
-        { find: "info-month-home",          note: "이번 달 밤중 수유 (통계에 붙어서)" },
-        { find: "em-count",                 note: "오늘의 우리" },
-        { find: "home-qa-card",             note: "우리의 문답 — 지금 질문 · 누가 답했는지 (diary.js)" },
-        { find: "home-qa-month",            note: "한 달의 문답 — 새 달 1~7일, 지난달에 같이 쓴 쪽 (qamonth.js · 빌드 314)" },
+        { find: "info-month-home",          note: "밤중 수유 (한 줄 · 누르면 일곱 밤)" },
+        { find: "em-count",                 note: "오늘의 우리 (한 줄)" },
+        { find: "home-expiry-alert",        note: "기한 지남 (그때만 · 345: 첫 화면에서 챙길 것 위로)" },
+        { find: "home-vaccine-card",        note: "예방접종 D-7 (일주일 안쪽일 때만)" },
+        { find: "home-apply-cal",           note: "태어난 뒤 신청할 것 (출생 후 120일까지)" },
+        { find: "home-todo",                note: "오늘 챙길 것 (급한 건 아니에요)" },
+        { find: "routine-checklist-container", note: "매일 챙기기 (345: 챙길 것 바로 밑 — 둘 다 '챙기는' 칸)" },
+        { find: "home-qa-card",             note: "우리의 문답 (낮 · 밤엔 육퇴 카드가 같은 질문을 띄운다)" },
+        { find: "home-qa-month",            note: "한 달의 문답 — 새 달 1~7일 (qamonth.js)" },
+        { find: "em-letter",                note: "오늘의 편지 (저녁)" },
+        { find: "home-receipt-slot",        note: "영수증 (345: 편지 바로 밑 한 줄 · 예전엔 맨 아래 큰 칸)" },
+        { find: "home-week-card",           note: "이번 주 한 장 (일요일 저녁 ~ 화요일 · 345: 첫 화면에서 여기로)" },
+        { find: "home-month-gift",          note: "이달의 배냇함" },
         { find: "home-memorybox-card",      note: "배냇함" },
-        { find: "em-letter",                note: "오늘의 편지 한 줄 (빌드 232 — 기록 버튼 위에서 여기로)" },
-        { find: "home-todo",                note: "오늘 챙길 것 (빌드 232 — 기록 버튼 위에서 여기로 · 급한 건 아니에요)" },
         { find: "home-memory-card",         note: "그날의 오늘" },
         { find: "home-words-card",          note: "첫 단어 사전" },
-        { find: "home-month-gift",          note: "이달의 배냇함" },
         { find: "outing-return-card",       note: "나들이 돌아옴" },
         { find: "em-moment",                note: "지나간 순간" },
         { find: "em-resume",                note: "다시 시작된 순간" },
-        { find: "routine-checklist-container", note: "루틴" },
         { find: "home-plus",                note: "PLUS 안내 (무료 회원만)" },
-        { find: "receipt-banner-btn",       note: "영수증·바통·도감·엽서·가계부" },
+        { find: "db-ledger-card",           note: "챙겨두기 (성장 기록 · 목표 저금통 — 보호 구역 덩어리)" },
         { find: "dad-quest-container",      note: "아빠 작전 상황판" }
     ];
 
@@ -146,6 +145,8 @@
         if (!h) return;
 
         hideBriefing();
+        slots();          // 345: 받은 부탁 · 영수증을 제자리(맨 위 · 편지 밑)로 꺼낸다
+        dedupe();         // 345: 같은 질문 · 빈 칸은 하나만
         setTimeout(trimCards, 60);      // 카드가 다 붙은 뒤에 솎아낸다
 
         var blocks = [];
@@ -194,6 +195,102 @@
 
       window.relayoutHome = relayout;
 
+    /* ---------- 345: 제자리로 꺼내기 · 겹치는 것 하나만 ----------
+       받은 부탁(바통)과 영수증은 index.html 맨 아래 '보호 구역'(hide-on-senior) 한 덩어리 안에 챙겨두기와 같이 있어서
+       덩어리째로만 움직였다 — 그래서 짝꿍 소식이 늘 맨 아래였다. 각자 칸을 만들어 꺼낸다 (도우미 폰에선 여전히 안 보인다). */
+    function ensureSlot(id, h) {
+        var s = document.getElementById(id);
+        if (!s) {
+            s = document.createElement("div");
+            s.id = id;
+            s.className = "hide-on-senior";
+            h.appendChild(s);
+        }
+        return s;
+    }
+    function shown(el) { return !!(el && el.isConnected && getComputedStyle(el).display !== "none"); }
+    function slots() {
+        var h = home();
+        if (!h) return;
+        var list = document.getElementById("home-dad-baton-list");
+        var block = list && list.closest ? list.closest(".show-on-dad-block") : null;
+        if (block) {
+            var top = ensureSlot("home-baton-top", h);
+            if (block.parentNode !== top) top.appendChild(block);
+            top.style.display = shown(block) ? "" : "none";      // 부탁이 없으면 칸째로 (빈 칸 여백도 없게)
+            watch(block, { attributes: true, attributeFilter: ["style", "class"] });
+            watch(list, { childList: true });
+        }
+        var rb = document.getElementById("receipt-banner-btn");
+        if (rb) {
+            var rs = ensureSlot("home-receipt-slot", h);
+            if (rb.parentNode !== rs) rs.appendChild(rb);
+            rs.style.display = rb.classList.contains("letter-in") ? "" : "none";   // bedtime.js 가 letter-in 으로 띄운다
+            watch(rb, { attributes: true, attributeFilter: ["class"] });
+        }
+    }
+    /* 부탁이 막 도착하거나(renderHomeBatonList) 육퇴 때 영수증이 뜨면(bedtime.js) 그 순간 칸도 열고 닫는다.
+       ⚠️ 예전처럼 1분마다 도는 정리만 기다리면 짝꿍 소식이 1분 늦게 보였다 */
+    function watch(el, opt) {
+        if (!el || el.__hlWatch || !window.MutationObserver) return;
+        el.__hlWatch = true;
+        new MutationObserver(function () { clearTimeout(watch.t); watch.t = setTimeout(function () { try { slots(); relayout(); } catch (e) {} }, 30); }).observe(el, opt);
+    }
+    /* 밤(육퇴 ~ 새벽 2시)엔 육퇴 카드가 '오늘 질문' 을 띄운다. 그 밑에 '우리의 문답' 카드가 같은 질문을 또 띄웠다.
+       육퇴 카드가 있을 땐 문답 카드를 쉬게 한다 (낮엔 문답 카드 그대로 · 지난 문답은 배냇함 · 문답 창에서). */
+    function dedupe() {
+        joinCare();
+        var qa = blockOf("home-qa-card");
+        if (!qa) return;
+        var tn = document.getElementById("home-tonight");
+        if (shown(tn)) {
+            if (qa.style.display !== "none") { qa.style.display = "none"; qa.setAttribute("data-rest", "tonight"); }
+        } else if (qa.getAttribute("data-rest") === "tonight") {
+            qa.style.display = ""; qa.removeAttribute("data-rest");
+        }
+    }
+
+    /* '오늘 챙길 것' 바로 밑에 '매일 챙기기' 가 오면 한 장으로 붙인다 (둘 다 챙기는 칸 · 사이 여백 · 테두리 두 겹을 없앤다) */
+    function joinCare() {
+        var t = document.getElementById("home-todo"), r = document.getElementById("routine-checklist-container");
+        var nx = t && t.nextElementSibling;
+        while (nx && !shown(nx)) nx = nx.nextElementSibling;
+        var on = !!(t && r && shown(t) && shown(r) && t.parentNode === home() && nx === r);
+        if (t) t.classList.toggle("hl-join", on);
+        if (r) r.classList.toggle("hl-join", on);
+    }
+
+    /* 줄인 모양 — 각 파일이 그린 칸을 홈에서만 작게. 한곳에 모아 둔다 */
+    (function css() {
+        if (document.getElementById("homelayout-345-css")) return;
+        var s = document.createElement("style");
+        s.id = "homelayout-345-css";
+        s.textContent =
+            /* 받은 부탁 — 맨 위라 작게. 제목 '바통터치 · 받은 부탁' 은 카드 머리말(아빠가 19:02에 보낸 소식)과 겹친다 */
+            "#home-baton-top .show-on-dad-block{margin-bottom:0 !important;}" +
+            "#home-baton-top .show-on-dad-block>div:first-child{display:none !important;}" +
+            "#home-baton-top #home-dad-baton-list{gap:8px !important;}" +
+            "#home-baton-top #home-dad-baton-list>div{padding:14px 16px 12px !important;margin-bottom:0 !important;border-color:rgba(127,119,221,0.35) !important;}" +
+            "#home-baton-top #home-dad-baton-list>div>div:nth-child(2){font-size:15.5px !important;}" +
+            "#home-baton-top #home-dad-baton-list>div>div:last-child{margin-top:12px !important;}" +
+            "#home-baton-top #home-dad-baton-list button{padding:11px 14px !important;}" +
+            /* 영수증 — 편지 바로 밑 한 줄 (가운데 큰 칸 → 왼쪽 그림 · 글 · 오른쪽 ›) */
+            "#tab-home #home-receipt-slot #receipt-banner-btn.letter-in{flex-direction:row !important;flex-wrap:wrap !important;justify-content:flex-start !important;" +
+                "align-items:center !important;column-gap:10px !important;row-gap:0 !important;padding:13px 16px !important;margin:0 !important;border-radius:16px !important;text-align:left !important;}" +
+            "#tab-home #home-receipt-slot #receipt-banner-btn.letter-in::before{width:20px !important;height:20px !important;}" +
+            "#tab-home #home-receipt-slot #receipt-banner-btn.letter-in>span:first-of-type{font-size:14.5px !important;flex:1 1 auto;min-width:0;}" +
+            "#tab-home #home-receipt-slot #receipt-banner-btn.letter-in>span:last-of-type{font-size:11.5px !important;flex-basis:100%;padding-left:30px;}" +
+            /* 오늘 챙길 것 + 매일 챙기기 — 한 장 */
+            "#tab-home>#home-todo.hl-join{margin-bottom:0 !important;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;box-shadow:none !important;border-bottom:0 !important;padding-bottom:10px !important;}" +
+            "#tab-home>#routine-checklist-container.hl-join>div{border-top-left-radius:0 !important;border-top-right-radius:0 !important;border-top:1px dashed var(--border) !important;box-shadow:none !important;padding-top:14px !important;}" +
+            /* 지금 꿈이 — 맘마 · 기저귀 · 잠 위 그림 칸(36px)을 작게. 같은 그림이 바로 아래 기록 단추에 또 있다 */
+            "#now-status-card div[style*='width: 36px; height: 36px']{width:26px !important;height:26px !important;border-radius:9px !important;margin-bottom:5px !important;}" +
+            "#now-status-card div[style*='width: 36px; height: 36px'] svg{width:18px !important;height:18px !important;}" +
+            /* 칸 사이 */
+            "#tab-home>#home-baton-top,#tab-home>#home-receipt-slot{margin-bottom:16px !important;}";
+        document.head.appendChild(s);
+    })();
+
     /* ---------- 카드 두 개까지만 ----------
        조건부 카드가 넷이다. 운 나쁜 날엔 한꺼번에 뜬다.
        넷이 쌓이면 넷 다 안 읽는다.
@@ -218,7 +315,8 @@
         "home-memory-card",      // 그날의 오늘 — 있으면 좋다
         "home-words-card"        // 첫 단어 — 언제 봐도 된다
     ];
-    var MAX_CARDS = 2;
+    /* 345: 둘 → 하나. 이달의 배냇함 + 배냇함 카드가 같이 뜨면 200px 이 넘었다 ('홈이 길다'). 가장 급한 하나만 — 나머지는 배냇함 탭에 늘 있다 */
+    var MAX_CARDS = 1;
 
     function trimCards() {
         var shown = 0;

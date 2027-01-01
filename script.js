@@ -6156,7 +6156,7 @@ window.updateTrackerDashboard = function() {
     const showFoodKey = /이유식|유아식/.test(localStorage.getItem('tosil_feedingStage') || '') ||
         records.some(r => r && r.type === 'feed' && r.subType === '이유식');
 
-    /* 오늘 시간표 — 최근 것부터 여섯 개 */
+    /* 오늘 시간표 — 최근 것부터 세 개 (345: 여섯 개가 두 줄을 먹었다 · '홈이 길다'. 나머지는 '기록 · 통계') */
     const timeline = todayRecords.filter(r => r.type === 'feed' || r.type === 'diaper' || r.type === 'sleep')
         .map(r => {
             if (r.type === 'sleep') {
@@ -6170,7 +6170,7 @@ window.updateTrackerDashboard = function() {
             }
             /* ⚠️ '대변' 을 여기서만 '응가' 로 바꿔 적었다. 옆 칸은 '소변' 이고, 기록 창 · 기록 목록은 '대변' 이라 한 줄에 말이 섞였다 */
             return { id: r.id, t: r.timestamp, html: `<b>${hhmm(r.timestamp)}</b> ${(r.subType === '소변+대변' || r.subType === '둘 다') ? '소변 · 대변' : (r.subType || '기저귀')}` };
-        }).filter(Boolean).sort((x, y) => y.t - x.t).slice(0, 6);
+        }).filter(Boolean).sort((x, y) => y.t - x.t).slice(0, 3);
     /* ⚠️ 시간표 칸은 글자뿐이었다. 방금 적은 양이 틀렸으면 '기록 · 통계' 를 열고 목록을 밀어서 고쳐야 했다.
           칸을 누르면 바로 그 기록을 고치는 창 (editTrackerRecord — 목록에서 고칠 때와 같은 창).
           id 에 이상한 글자가 있으면 누를 수 없는 글자 칸으로 둔다 (onclick 안에 들어가니까) */

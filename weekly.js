@@ -243,7 +243,9 @@
             "#" + CARD + " .wk-thumbs{display:flex;gap:6px;margin-top:12px;}" +
             "#" + CARD + " .wk-thumbs div{width:64px;height:64px;border-radius:12px;background:" + TINT + " center/cover no-repeat;}" +
             "#" + CARD + " .wk-meta{font-size:12.5px;font-weight:600;color:" + SUB + ";margin-top:10px;line-height:1.6;}" +
-            "#" + CARD + " .wk-go{margin-top:14px;text-align:center;padding:14px;border-radius:14px;background:" + INK + ";color:#FFFDF9;font-size:14.5px;font-weight:700;cursor:pointer;}" +
+            /* 345: 홈 칸 크기를 줄인다 — 큰 검은 단추(48px) 대신 오른쪽 글자 단추 */
+            "#" + CARD + " .wk-go{margin-top:8px;text-align:right;padding:4px 0;background:transparent;color:#7F77DD;font-size:13.5px;font-weight:800;cursor:pointer;}" +
+            "#" + CARD + " .wk-go::after{content:' ›';}" +
             "#" + SHEET + "{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100002;background:rgba(43,36,30,0.45);display:flex;align-items:flex-end;justify-content:center;}" +
             "#" + SHEET + " .wk-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:" + PAPER + ";border-radius:24px 24px 0 0;" +
                 "padding:12px 22px calc(24px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;color:" + INK + ";}" +
