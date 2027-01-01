@@ -538,7 +538,8 @@
                 var bits = [];
                 if (f > 0 && c.feedAt) bits.push((c.feedAt > now ? "다음 맘마 " : "맘마 ") + kTime(c.feedAt) + (c.feedAt <= now && c.feedPushed === c.feedAt ? " 보냄" : ""));
                 if (d > 0 && c.diaperAt) bits.push((c.diaperAt > now ? "기저귀 " : "기저귀 ") + kTime(c.diaperAt) + (c.diaperAt <= now && c.diaperPushed === c.diaperAt ? " 보냄" : ""));
-                var tail = me && me.away ? " · 지금 '밖에 있어요' 라서 아기 곁에 있는 가족 폰으로 가요" : "";
+                var tail = me && me.away ? " · 지금 '밖에 있어요' 라서 아기 곁에 있는 가족 폰으로 가요"
+                         : (me && me.plan === "off" ? " · 지금은 밤 교대로 짝꿍 차례라 짝꿍 폰으로 가요" : "");   // 355
                 set("care", "ok", (bits.length ? bits.join(" · ") : "기록을 하나 남기면 다음 알림 시각이 잡혀요") + tail);
             }
 
@@ -548,6 +549,7 @@
             if (!sleepyOn()) set("sleepy", "off", "이 폰은 꺼 뒀어요", ["켜기", "careset"]);
             else if (!s.version || s.version < SLEEPY_SINCE) set("sleepy", "warn", "알림 서버를 새로 올려야 와요");
             else if (me && me.away) set("sleepy", "ok", "지금 '밖에 있어요' 라서 아기 곁에 있는 가족 폰으로 가요");
+            else if (me && me.plan === "off") set("sleepy", "ok", "지금은 밤 교대로 짝꿍 차례라 짝꿍 폰으로 가요");   // 355
             else if (asleep) set("sleepy", "ok", "자는 중이에요. 깨면 다음 알림 시각을 잡아요");
             else if (c && c.sleepyAt > now && c.sleepyPushed !== c.sleepyFrom) set("sleepy", "ok", "다음 알림 " + kTime(c.sleepyAt) + " · " + kTime(c.sleepyFor || c.sleepyAt) + "쯤 졸려할 때예요");
             else if (c && c.sleepyFrom && c.sleepyPushed === c.sleepyFrom) set("sleepy", "ok", "이번에 깬 건 알려 드렸어요. 다시 자고 깨면 또 잡아요");

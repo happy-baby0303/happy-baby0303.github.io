@@ -1038,16 +1038,37 @@ async function sleptSince(db, code, key, wake) {
 }
 
 /* 이 알림을 받을 사람 */
+/* 빌드 355: 밤 교대 — 앱 nightplan.js 가 reminders/<가족코드> 에 적는다
+     plan = { on: true, first: "mom" | "dad", second: 반대, from, split, to }   (한국 시각 · 자정부터 몇 분)
+     who  = { <uid>: "mom" | "dad" }   (폰마다 제 역할을 적어 둔다 · 한 사람이 폰 두 대면 둘 다)
+   from ~ split 은 first 차례, split ~ to 는 second 차례 — 차례가 아닌 역할을 돌려준다 (그 밖의 시간엔 null).
+   계획이 이상하면 (역할이 같다 · 시각이 범위 밖 · split 이 from ~ to 밖) 없는 것으로 친다 */
+function inSpan(m, a, b) { return a <= b ? (m >= a && m < b) : (m >= a || m < b); }
+function planOffRole(plan, now) {
+  if (!plan || plan.on !== true) return null;
+  const R = ["mom", "dad"];
+  if (!R.includes(plan.first) || !R.includes(plan.second) || plan.first === plan.second) return null;
+  const from = Number(plan.from), split = Number(plan.split), to = Number(plan.to);
+  const ok = (x) => Number.isInteger(x) && x >= 0 && x < 1440;
+  if (!ok(from) || !ok(split) || !ok(to) || from === to || split === from || !inSpan(split, from, to)) return null;
+  const k = kstOf(now), m = k.getUTCHours() * 60 + k.getUTCMinutes();
+  if (inSpan(m, from, split)) return plan.second;
+  if (inSpan(m, split, to)) return plan.first;
+  return null;
+}
+
 function careTargets(d, roles, kind, now) {
   const kh = kstOf(now).getUTCHours();
   const night = kh >= 22 || kh < 7;
   const away = d.away || {}, mute = d.mute || {};
+  const off = planOffRole(d.plan, now), who = d.who || {};   // 355: 밤 교대 — 지금 차례가 아닌 역할
   const base = Object.keys(roles).filter((u) => {
     if (night && roles[u] === "viewer") return false;
     const m = mute[u];
     return !(m && m[kind] === true);
   });
   const here = base.filter((u) => {
+    if (off && who[u] === off) return false;                  // 355: 밤 교대 — 차례가 아닌 사람 폰
     const a = Number(away[u]) || 0;
     return !(a && now - a < AWAY_MAX);
   });
@@ -1397,6 +1418,8 @@ exports.pushCheck = onCall(SEOUL, async (request) => {
             diaper: careTargets(r, roles, "diaper", now).includes(uid),
             sleepy: careTargets(r, roles, "sleepy", now).includes(uid),
             away: !!(Number((r.away || {})[uid]) && now - Number((r.away || {})[uid]) < AWAY_MAX),
+            /* 355: 밤 교대 — 지금 이 폰 주인 차례가 아니면 'off', 차례면 'on', 계획 밖이면 '' */
+            plan: (() => { const o = planOffRole(r.plan, now); return !o ? "" : ((r.who || {})[uid] === o ? "off" : "on"); })(),
           };
         }
       }
@@ -1718,5 +1741,5 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
 
 /* 시험할 때만 꺼내 쓴다 (배포할 때는 이 줄이 아무 일도 안 한다) */
 if (process.env.BAENAET_TEST) {
-  exports.__test = { pushNick, kTime, hm, softHm, careWords, sleepyWords, bedWords, careTargets, pushMessage, dayKeyOf, sleptSince };
+  exports.__test = { pushNick, kTime, hm, softHm, careWords, sleepyWords, bedWords, careTargets, planOffRole, pushMessage, dayKeyOf, sleptSince };
 }

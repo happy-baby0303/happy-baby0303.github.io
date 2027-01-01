@@ -108,9 +108,11 @@
 
     function segHTML() {
         var w = where(), h = new Date().getHours();
-        /* 351: 밤에 먼저 자는 사람 — 한 번 써 보면 이 줄은 안 띄운다 */
-        var hint = (w === "with" && (h >= 20 || h < 1) && localStorage.getItem("tosil_rest_used") !== "1")
-            ? '<div class="duty-hint">먼저 자는 사람은 \'쉬는 중\'으로 바꿔 두면 새벽 알림이 아기 보는 사람 폰으로만 가요</div>' : '';
+        /* 355: 밤 교대 (nightplan.js) — 정해 둔 집은 지금 누구 차례인지, 안 정한 집은 저녁에 '정하기' 한 줄.
+                351 의 '먼저 자는 사람은 쉬는 중으로…' 는 nightplan.js 가 없을 때만 (손으로 두 번 바꿔야 했다) */
+        var hint = (typeof window.nightPlanLine === "function") ? window.nightPlanLine(w)
+            : ((w === "with" && (h >= 20 || h < 1) && localStorage.getItem("tosil_rest_used") !== "1")
+                ? '<div class="duty-hint">먼저 자는 사람은 \'쉬는 중\'으로 바꿔 두면 새벽 알림이 아기 보는 사람 폰으로만 가요</div>' : '');
         return '<div class="duty-seg">' +
             '<div data-w="with" class="' + (w === "with" ? "on" : "") + '" onclick="window.setDutyWhere(\'with\')">아기랑 있어요</div>' +
             '<div data-w="rest" class="' + (w === "rest" ? "on" : "") + '" onclick="window.setDutyWhere(\'rest\')">쉬는 중</div>' +
@@ -212,7 +214,8 @@
                 'style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(127,119,221,0.08);cursor:pointer;">' +
                 '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;color:#5B53B8;"><svg width="15" height="15" aria-hidden="true" style="display:inline-block;vertical-align:-0.25em;margin-right:5px;"><use href="#bn-mail"/></svg>받은 부탁 ' + bat.length + '개' + (firstAsk ? ' · ' + firstAsk.replace(/</g, "&lt;") : '') + '</span>' +
                 '<span style="flex-shrink:0;white-space:nowrap;font-size:13px;font-weight:800;color:#5B53B8;">보기 ›</span></div>' : '') +
-            (rest ? '<div style="font-size:12px;font-weight:700;color:' + SUB + ';margin-top:12px;line-height:1.55;word-break:keep-all;">쉬는 동안엔 맘마 · 기저귀 알림이 아기 보는 사람 폰으로 가요</div>' : '') +   // 351
+            (rest ? '<div style="font-size:12px;font-weight:700;color:' + SUB + ';margin-top:12px;line-height:1.55;word-break:keep-all;">쉬는 동안엔 맘마 · 기저귀 알림이 아기 보는 사람 폰으로 가요' +
+                ((typeof window.nightPlanRestLink === "function") ? window.nightPlanRestLink() : '') + '</div>' : '') +   // 351 · 355: 밤 교대를 안 정했으면 한 줄
             '<div style="display:flex;gap:8px;margin-top:12px;">' +
                 (rest ? '<div onclick="window.setDutyWhere(\'with\')" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
                     'color:' + INK + ';font-size:14.5px;font-weight:800;cursor:pointer;">일어났어요</div>' :   // 352: 알림 없이 아기랑 있어요로 (아침 · 낮잠 뒤)
@@ -340,7 +343,10 @@
         if (!c || !window.db || typeof window.onSnapshot !== "function" || senior()) return;
         window.onSnapshot(window.doc(window.db, "duty_" + c, "status"), function (snap) {
             if (!snap.exists()) return;
-            var h = (snap.data() || {}).handoff;
+            var data = snap.data() || {};
+            /* 355: 밤 교대 (nightplan.js) — 같은 문서를 또 듣지 않게 여기서 넘긴다 */
+            try { window.dispatchEvent(new CustomEvent("baenaet:duty", { detail: data })); } catch (e) {}
+            var h = data.handoff;
             if (!h || !h.at || Number(h.at) <= lastSeen) return;
             lastSeen = Number(h.at);
             try { localStorage.setItem("tosil_handoff_seen", String(lastSeen)); } catch (e) {}
