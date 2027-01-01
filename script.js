@@ -10123,7 +10123,7 @@ window.renderHomeBatonList = function() {
     function bodyOf(r) {
         var esc = window.escapeHTML;
         if (r.kind === 'shop' && Array.isArray(r.items) && r.items.length) {
-            return '\uD83D\uDED2 장 볼 거 ' + r.items.length + '가지' +
+            return '장 볼 거 ' + r.items.length + '가지' +   // 346: 🛒 그림 글자를 뺐다
                 '<div style="margin-top:8px; font-size:14px; font-weight:700; line-height:1.75; color:var(--text-s); letter-spacing:-0.2px;">' +
                 r.items.map(function (it) { return '· ' + esc(String(it)); }).join('<br>') + '</div>';
         }
@@ -10140,9 +10140,10 @@ window.renderHomeBatonList = function() {
         var when = '<b style="color:' + PURPLE + ' !important;">' + window.escapeHTML(window.batonWhen(r)) + '</b>';   // 어제 보낸 것은 '어제 17:50'
 
         // 머리말 — 지금 이 부탁이 어떤 상태인지를 사람 말로
-        var head = take ? '\uD83D\uDE4C ' + who + when + '에 보낸 소식'
-            : waiting ? '\uD83D\uDC8C ' + who + when + '에 보낸 부탁'
-            : '\uD83E\uDD1D 제가 맡았어요';
+        /* 346: 머리말 앞 그림 글자(🙌 💌 🤝)를 뺐다 — 홈 맨 위 카드라 제일 먼저 보인다 */
+        var head = take ? who + when + '에 보낸 소식'
+            : waiting ? who + when + '에 보낸 부탁'
+            : '제가 맡았어요';
 
         // 약속한 것
         var cleanReward = r.reward ? r.reward.replace(/[\u2728\uD83C\uDF81]/g, '').trim() : '';
@@ -10150,7 +10151,7 @@ window.renderHomeBatonList = function() {
             ? '<div style="margin-top:12px; padding:10px 12px; background:' + CREAM + ' !important; ' +
                   'border-radius:12px; font-size:12.5px; font-weight:700; ' +
                   'color:rgb(160, 119, 34) !important; word-break:keep-all;">' +
-                  '\uD83E\uDD1E 끝내면 약속한 것 · ' + window.escapeHTML(cleanReward) + '</div>'
+                  '끝내면 약속한 것 · ' + window.escapeHTML(cleanReward) + '</div>'
             : '';
 
         // 버튼 — 눌렀을 때 무슨 일이 일어나는지를 그대로 적는다
