@@ -214,7 +214,9 @@
                 '<span style="flex-shrink:0;white-space:nowrap;font-size:13px;font-weight:800;color:#5B53B8;">보기 ›</span></div>' : '') +
             (rest ? '<div style="font-size:12px;font-weight:700;color:' + SUB + ';margin-top:12px;line-height:1.55;word-break:keep-all;">쉬는 동안엔 맘마 · 기저귀 알림이 아기 보는 사람 폰으로 가요</div>' : '') +   // 351
             '<div style="display:flex;gap:8px;margin-top:12px;">' +
-                (rest ? '' : '<div onclick="window.openComingHome()" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
+                (rest ? '<div onclick="window.setDutyWhere(\'with\')" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
+                    'color:' + INK + ';font-size:14.5px;font-weight:800;cursor:pointer;">일어났어요</div>' :   // 352: 알림 없이 아기랑 있어요로 (아침 · 낮잠 뒤)
+                '<div onclick="window.openComingHome()" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
                     'color:' + INK + ';font-size:14.5px;font-weight:800;cursor:pointer;">곧 들어가요</div>') +   // 351: 집에서 쉬는 사람에게 '곧 들어가요' 는 없다
                 '<div onclick="window.takeOverDuty()" style="flex:1;text-align:center;padding:14px;border-radius:14px;background:' + INK + ';color:#FFF;' +
                     'font-size:14.5px;font-weight:800;cursor:pointer;">교대할게요</div>' +

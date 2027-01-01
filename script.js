@@ -7394,7 +7394,8 @@ window.initRealtimeSync = () => {
     if (typeof startCommunityRealtimeSync === 'function') startCommunityRealtimeSync();
     if (typeof startCommentRealtimeSync === 'function') startCommentRealtimeSync();
     if (typeof startSettingsRealtimeSync === 'function') startSettingsRealtimeSync();
-    if (typeof startNightDutyRealtimeSync === 'function') startNightDutyRealtimeSync();
+    /* 352: 예전 '야간 당번'(아빠 전용) 실시간 감시는 켜지 않는다 — 그 화면(night-duty-container)이 없어진 뒤로도
+            모든 폰이 앱을 열 때마다 nightduty_ 문서를 지켜봤다 (읽은 만큼 요금). 밤 교대는 duty.js '쉬는 중' (빌드 351) */
 };
 
 // ==========================================
