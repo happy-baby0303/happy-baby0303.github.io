@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v353';
+const CACHE = 'baenaet-v354';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -210,6 +210,7 @@ const ASSETS = [
     './visitbrief.js',      /* 344: 소아과 진료 브리핑 */
     './batonshop.js',       /* 347: 바통터치 장보기 */
     './handnote.js',        /* 348: 넘겨줄 말 */
+    './firstrec.js',        /* 354: 처음 온 집 첫 기록 */
     './statweek.js',
     './stage.js',
     './heartbeat.js',

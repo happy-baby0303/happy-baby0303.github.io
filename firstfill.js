@@ -142,6 +142,13 @@
         try { if (typeof window.switchTab === "function") window.switchTab("memorybox", document.getElementById("nav-memorybox")); } catch (e) {}
     };
 
+    /* 빌드 354 — 첫 담기 대신 맘마 기록부터. firstrec.js 가 홈 '지금 꿈이' 로 데려가서 '마지막 맘마는 언제였어요?' 를 짚어 준다 */
+    function toRecord() { try { return typeof window.firstRecFresh === "function" && window.firstRecFresh(); } catch (e) { return false; } }
+    window.firstFillToRecord = function () {
+        window.closeFirstFill();
+        if (typeof window.firstRecFocus === "function") window.firstRecFocus();
+    };
+
     window.firstFillNext = function () {
         stopPoll();
         step++;
@@ -241,8 +248,13 @@
                 '<div>' +
                     '<div onclick="window.firstFillNext()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
                         'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">첫 담기 시작하기</div>' +
-                    '<div onclick="window.closeFirstFill()" style="text-align:center; padding:15px; font-size:13px; ' +
-                        'font-weight:700; color:var(--text-sub); cursor:pointer;">그냥 둘러볼게요</div>' +
+                    /* 빌드 354: 태어난 아기 · 기록이 하나도 없으면 '맘마 기록부터 할게요'.
+                          첫날 길(첫 담기 → 배냇함 탭)에 기록 단추가 없어서, 처음 온 집 일곱 곳이 맘마를 한 번도 안 적었다 (firstrec.js) */
+                    (toRecord()
+                        ? '<div onclick="window.firstFillToRecord()" style="text-align:center; padding:15px; font-size:14px; ' +
+                            'font-weight:800; color:var(--text-s, #7A6F68); cursor:pointer;">맘마 기록부터 할게요</div>'
+                        : '<div onclick="window.closeFirstFill()" style="text-align:center; padding:15px; font-size:13px; ' +
+                            'font-weight:700; color:var(--text-sub); cursor:pointer;">그냥 둘러볼게요</div>') +
                 '</div>'
             );
 
@@ -313,8 +325,12 @@
                     '<div style="font-size:14px; font-weight:600; color:var(--text-sub); line-height:1.9; margin-top:26px; word-break:keep-all;">' +
                         tail + '</div>' +
                 '</div>' +
-                '<div onclick="window.firstFillOpenBox()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
-                    'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">배냇함 열어보기</div>' +
+                /* 빌드 354: 하나도 안 담았으면 빈 배냇함 탭 대신 맘마 기록으로 (태어난 아기 · 기록이 없을 때) */
+                ((!got.length && toRecord())
+                    ? '<div onclick="window.firstFillToRecord()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
+                        'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">맘마 기록하러 가기</div>'
+                    : '<div onclick="window.firstFillOpenBox()" style="text-align:center; padding:17px; background:' + PURPLE + '; ' +
+                        'color:#FFF; border-radius:16px; font-size:15.5px; font-weight:800; cursor:pointer;">배냇함 열어보기</div>') +
                 // ⚠️ 이 화면만 아래 '나중에 담을게요' 줄이 없어 단추가 한 줄만큼 내려앉았다 — 그 자리에 짝꿍 초대 한 줄 (아니면 같은 높이의 빈 줄)
                 inviteLine()
             );
