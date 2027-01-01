@@ -15173,12 +15173,16 @@ window.updateSeniorBriefing = function() {
     const meal = [fd, fo].filter(fresh).sort((a, b) => Number(b.timestamp) - Number(a.timestamp))[0];
     if (meal) {
         feedMain = ago(meal.timestamp);
-        if (feedEvery > 0 && now - meal.timestamp >= feedEvery * 60000)
+        /* 350: 요즘 낮 간격으로 다음 맘마를 짐작할 수 있으면 그 셈으로 ('맘마 시간이에요' 도) — 엄마 · 아빠 폰 '밖에 있어요' 카드와 같다.
+                할머니 · 시터가 제일 많이 묻는 게 '언제 먹여?' 다. 기록이 모자라면 예전처럼 알림 간격으로 */
+        const fnx = (typeof window.feedNextGuess === 'function') ? window.feedNextGuess(now) : null;
+        if (fnx ? fnx.late : (feedEvery > 0 && now - meal.timestamp >= feedEvery * 60000))
             feedMain += ' <span style="font-size:12px; font-weight:800; color:#B98A2E;">· 맘마 시간이에요</span>';
         const milkLine = fresh(fd) ? clock(fd.timestamp) + ' · ' + esc(fd.subType || '맘마') + (fd.amount ? ' ' + esc(fd.amount + (fd.subType === '모유' ? '분' : 'ml')) : '') : '';
         const foodLine = fresh(fo) ? clock(fo.timestamp) + ' · 이유식' + (fo.amount ? ' ' + esc(fo.amount + 'g') : '') : '';
         // 이유식이 마지막이면 이유식 줄 위, 수유 줄 아래. 수유가 마지막이면 수유 줄만 (예전과 같다)
         feedSub = meal === fo ? [foodLine, milkLine].filter(Boolean).join('<br>') : milkLine;
+        if (fnx && !fnx.late) feedSub += (feedSub ? '<br>' : '') + '<span style="color:#6A61CE; font-weight:800;">' + clock(fnx.at) + '쯤 다음 맘마예요 · 요즘 ' + esc(fnx.soft) + '마다</span>';   // 350
     }
 
     let diaperMain = NONE, diaperSub = '';
@@ -15227,6 +15231,7 @@ window.updateSeniorBriefing = function() {
             row(bnIco('diaper', 28), '마지막 기저귀', diaperMain, diaperSub) +
             row(bnIco(sleeping ? 'moon' : 'sun', 28), '잠', sleepMain, sleepSub, sleeping ? '#6A61CE' : null, true) +
         '</div>';
+    if (typeof window.paintHandNoteHelper === 'function') window.paintHandNoteHelper();   // 350: 넘겨줄 말 — 도우미 화면 맨 위 (사진 칸보다 위)
 };
 
 // ==========================================
@@ -15341,6 +15346,8 @@ window.startParentNoticeRealtimeSync = function() {
                 localStorage.setItem('tosil_parent_notice', data.notice);
                 window.renderParentNotice();
             }
+            // 350: 넘겨줄 말 (도우미 화면 맨 위) · 도우미가 봤는지 (엄마 · 아빠 '밖에 있어요' 카드)
+            if (typeof window.handNoteFromNotice === 'function') window.handNoteFromNotice(data);
         }
     }, (error) => {
         console.warn("전달사항 실시간 연동 에러", error);

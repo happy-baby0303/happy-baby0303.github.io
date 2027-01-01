@@ -12,6 +12,9 @@
    저장은 바통 기록(kind 'note', status 'note' → 'seen') — baton.js 가 합치고 묘비를 단다.
    status 가 'requested' 가 아니라서 부탁 칸(받은 부탁 · 툴박스 목록 · 요약 · 대시보드)에는 섞이지 않는다.
 
+   빌드 350 — 할머니 · 시터 선생님 화면에도 맨 위에 크게. 길은 전달사항 문서(parentNotice_가족코드/status)의 handoff 칸
+   (도우미 폰이 원래 늘 읽는 문서다). 도우미가 '확인했어요' 를 누르면 handoffSeen → 남긴 사람 카드에 '할머니가 봤어요'.
+
    index.html 에서 duty.js 다음에 로드하세요.
    ============================================================ */
 (function () {
@@ -23,6 +26,7 @@
     var INK = '#4A413C', SUB = '#8A7F76', PURPLE = 'rgb(127, 119, 221)';
     var TTL = 12 * HOUR;
     var picked = [];
+    var NOTICE_KEY = 'tosil_parent_handoff', SEEN_KEY = 'tosil_parent_handoff_seen';   // 350: 도우미 화면 길
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -54,6 +58,26 @@
     function median(a) {
         var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length;
         return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2;
+    }
+    function helper() { return get('user_role') === 'senior'; }
+    function whoAmI() { return helper() ? (String(get('tosil_helper_label') || '').trim() || '도우미') : myWord(); }
+    function readJSON(k) { try { return JSON.parse(get(k)); } catch (e) { return null; } }
+    // '할머니가' · '시터 선생님이'
+    function iGa(w) { w = String(w || ''); var c = w.charCodeAt(w.length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '이' : '가'); }
+    function noticeRef() {
+        var c = get('family_sync_code');
+        if (!c || !window.db || typeof window.doc !== 'function') return null;
+        return window.doc(window.db, 'parentNotice_' + c + (window.currentBabySuffix || ''), 'status');
+    }
+    /* 350: 할머니 · 시터 화면은 전달사항 문서로 받는다 — 고정 글(notice)은 건드리지 않고 handoff 칸만 (merge) */
+    function toHelpers(items, at) {
+        var h = { items: items.slice(0, 8), at: at, byRole: myWord() };
+        try { localStorage.setItem(NOTICE_KEY, JSON.stringify(h)); } catch (e) {}
+        var ref = noticeRef();
+        if (ref && typeof window.setDoc === 'function') {
+            Promise.resolve().then(function () { return window.setDoc(ref, { handoff: h }, { merge: true }); })
+                .catch(function (e) { console.warn('[넘겨줄 말] 도우미 칸 올리기 실패', e); });
+        }
     }
 
     /* ---------- 앱이 아는 것 ---------- */
@@ -191,7 +215,7 @@
             '<div style="width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:var(--bg-card); border-radius:24px 24px 0 0; ' +
                 'padding:22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">' +
                 '<div style="font-size:18px; font-weight:900; color:' + INK + '; letter-spacing:-0.4px;">넘겨줄 말</div>' +
-                '<div style="font-size:13px; font-weight:600; color:' + SUB + '; margin:5px 0 16px; line-height:1.55;">아기 곁에 있는 짝꿍 폰 맨 위에 떠요</div>' +
+                '<div style="font-size:13px; font-weight:600; color:' + SUB + '; margin:5px 0 16px; line-height:1.55;">짝꿍 폰 맨 위에 떠요. 할머니 · 시터 선생님 화면에도 크게 보여요</div>' +
                 (cands.length ? '<div id="hn-rows"></div>' : '') +
                 '<input id="hn-text" type="text" maxlength="80" enterkeyhint="done" placeholder="더 적을 말 (예: 8시에 목욕시켜 줘)" oninput="window.__hnPaintSend()" ' +
                     'style="width:100%; box-sizing:border-box; border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:' + (cands.length ? '4' : '0') + 'px; ' +
@@ -241,6 +265,7 @@
         closeSheet();
         picked = [];
         await window.saveBatonToFirebase(all);
+        toHelpers(items, now);   // 350
         toast('남겼어요. 짝꿍 폰 맨 위에 떠요');
         push(items);
         refresh();
@@ -250,7 +275,7 @@
     window.seenHandNote = async function (id) {
         var hit = false;
         var all = list('tosil_baton_records').map(function (r) {
-            if (r && r.id === id && r.kind === 'note' && r.status === 'note') { hit = true; return Object.assign({}, r, { status: 'seen', seenAt: Date.now(), seenRole: myWord() }); }
+            if (r && r.id === id && r.kind === 'note' && r.status === 'note') { hit = true; return Object.assign({}, r, { status: 'seen', seenAt: Date.now(), seenRole: whoAmI() }); }
             return r;
         });
         if (!hit || typeof window.saveBatonToFirebase !== 'function') return;
@@ -296,16 +321,76 @@
                 '<span style="font-size:14px; font-weight:800; color:' + INK + ';">넘겨줄 말 남기기</span>' +
                 '<span style="font-size:12.5px; font-weight:700; color:' + SUB + '; white-space:nowrap;">짝꿍 폰 맨 위에 떠요 ›</span></div>';
         }
-        var seen = mine.status === 'seen';
+        /* 350: 짝꿍이 봤는지(바통 기록) · 할머니 · 시터가 봤는지(전달사항 문서 handoffSeen — 이 말보다 뒤에 누른 것만) */
+        var hs = readJSON(SEEN_KEY), hSeen = hs && (hs.of ? Number(hs.of) === born(mine) : Number(hs.at) >= born(mine)) ? hs : null;   // of = 어느 말을 봤는지 (폰끼리 시계가 몇 초 달라도 맞게)
+        var names = [], seenAt = 0;
+        if (mine.status === 'seen') { names.push(mine.seenRole || '짝꿍'); seenAt = Number(mine.seenAt) || 0; }
+        if (hSeen) { names.push(hSeen.role || '도우미'); seenAt = Math.max(seenAt, Number(hSeen.at) || 0); }
+        var seen = names.length > 0;
         var items = itemsOf(mine), cnt = items.length > 1 ? ' ' + items.length + '개' : '';   // 개수는 윗줄에 — 아랫줄은 길면 잘린다
         return '<div id="hn-away" onclick="window.openHandNote()" style="' + box.replace('dashed', 'solid') + '">' +
             '<span style="flex:1; min-width:0;">' +
                 '<span style="display:block; font-size:12.5px; font-weight:800; color:' + (seen ? PURPLE : SUB) + ';">' +
-                    '남긴 말' + cnt + ' · ' + (seen ? esc(mine.seenRole || '짝꿍') + '가 봤어요 ' + esc(when(mine.seenAt)) : '아직 안 봤어요') + '</span>' +
+                    '남긴 말' + cnt + ' · ' + (seen ? esc(iGa(names.join(' · '))) + ' 봤어요 ' + esc(when(seenAt)) : '아직 안 봤어요') + '</span>' +
                 '<span style="display:block; margin-top:3px; font-size:14px; font-weight:800; color:' + INK + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
                     esc(items[0] || '') + '</span>' +
             '</span>' +
             '<span style="font-size:12.5px; font-weight:700; color:' + SUB + '; white-space:nowrap;">다시 남기기 ›</span></div>';
+    };
+
+    /* ---------- 350: 할머니 · 시터 화면 ---------- */
+    /* 전달사항 문서가 오면 (script.js startParentNoticeRealtimeSync 가 부른다) */
+    window.handNoteFromNotice = function (data) {
+        if (!data) return;
+        try {
+            if (data.handoff && data.handoff.at) localStorage.setItem(NOTICE_KEY, JSON.stringify(data.handoff));
+            if (data.handoffSeen && data.handoffSeen.at) localStorage.setItem(SEEN_KEY, JSON.stringify(data.handoffSeen));
+        } catch (e) {}
+        try { if (helper() && typeof window.updateSeniorBriefing === 'function') window.updateSeniorBriefing(); } catch (e) {}
+        try { if (!helper() && get('tosil_where') === 'away' && typeof window.refreshDuty === 'function') window.refreshDuty(); } catch (e) {}
+    };
+
+    /* 도우미 화면 맨 위 (paintHandNoteHelper · script.js updateSeniorBriefing 끝에서) — 어르신 눈에 맞춰 크게. 확인한 뒤에도 12시간은 남긴다
+       (봐 주시는 동안 '15시쯤 재워 주세요' 를 다시 보실 수 있게) */
+    window.handNoteHelperHTML = function () {
+        if (!helper()) return '';
+        var h = readJSON(NOTICE_KEY);
+        if (!h || !h.at || Date.now() - Number(h.at) > TTL || !Array.isArray(h.items) || !h.items.length) return '';
+        var s = readJSON(SEEN_KEY), seen = !!(s && (s.of ? Number(s.of) === Number(h.at) : Number(s.at) >= Number(h.at)));
+        var who = (h.byRole === '아빠' || h.byRole === '엄마') ? h.byRole + '가 ' : '';
+        return '<div id="hn-helper" style="background:var(--bg-card); border:2px solid ' + (seen ? 'var(--border)' : PURPLE) + ' !important; ' +
+                'border-radius:24px; padding:20px 20px 18px; margin-bottom:16px; box-shadow:0 4px 12px rgba(0,0,0,0.04);">' +
+            '<div style="font-size:13px; font-weight:800; color:#B98A2E; margin-bottom:10px;">' + esc(who) + esc(when(Number(h.at))) + '에 남긴 말</div>' +
+            h.items.map(function (t) {
+                return '<div style="display:flex; gap:8px; font-size:18px; font-weight:800; color:var(--text-m); line-height:1.5; margin-bottom:6px; ' +
+                    'letter-spacing:-0.4px; word-break:keep-all;"><span style="color:#B98A2E;">·</span><span>' + esc(t) + '</span></div>';
+            }).join('') +
+            (seen ? '<div style="margin-top:10px; font-size:14px; font-weight:800; color:' + SUB + ';">확인했어요 · ' + esc(hm(Number(s.at))) + '</div>'
+                  : '<button onclick="window.seenHandNoteHelper()" style="width:100%; margin-top:12px; padding:16px; border-radius:14px; border:none; ' +
+                        'background:' + INK + ' !important; color:#FFF !important; font-size:16px; font-weight:800; cursor:pointer; font-family:inherit;">확인했어요</button>') +
+        '</div>';
+    };
+
+    /* 도우미 화면 맨 위 칸 — 할머니 화면은 사진 칸(grandhome.js)이 맨 위에 들어오니, 그보다 위로 (늘 첫째로 옮긴다) */
+    window.paintHandNoteHelper = function () {
+        var block = document.querySelector('.show-on-senior-block');
+        var html = window.handNoteHelperHTML(), w = document.getElementById('hn-helper-wrap');
+        if (!block || !html) { if (w) w.remove(); return; }
+        if (!w) { w = document.createElement('div'); w.id = 'hn-helper-wrap'; }
+        if (block.firstChild !== w) block.insertBefore(w, block.firstChild);
+        if (w.innerHTML !== html) w.innerHTML = html;
+    };
+
+    window.seenHandNoteHelper = function () {
+        var h = readJSON(NOTICE_KEY);
+        var s = { at: Date.now(), role: whoAmI(), of: h ? Number(h.at) || 0 : 0 };   // of — 이 말을 봤다 (남긴 사람 카드가 맞춰 본다)
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch (e) {}
+        var ref = noticeRef();
+        if (ref && typeof window.setDoc === 'function') {
+            Promise.resolve().then(function () { return window.setDoc(ref, { handoffSeen: s }, { merge: true }); })
+                .catch(function (e) { console.warn('[넘겨줄 말] 확인 올리기 실패', e); });
+        }
+        try { if (typeof window.updateSeniorBriefing === 'function') window.updateSeniorBriefing(); } catch (e) {}
     };
 
     setTimeout(refresh, 0);
