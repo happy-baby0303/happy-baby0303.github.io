@@ -181,10 +181,13 @@
         if (s.foods.length) cnt.push("이유식 " + s.foods.length + "번");
         var awayCnt = cnt.length ? "나간 뒤로 " + cnt.join(" · ") : "";
         var feedSub = milkAgo ? joinSub([feedWhat, milkAgo]) + (awayCnt ? "<br>" + awayCnt : "") : joinSub([feedWhat, awayCnt]);
+        /* 빌드 348: 다음 맘마 — 들어가는 사람이 제일 먼저 알아야 하는 건 '곧 먹일 때인가' 다 (handnote.js · 요즘 낮 간격) */
+        var fn = (typeof window.feedNextGuess === "function") ? window.feedNextGuess() : null;
+        if (fn) feedSub += (feedSub ? "<br>" : "") + '<b style="color:' + INK + ';">' + (fn.late ? "먹을 때가 지났어요" : hhmm(fn.at) + "쯤 먹을 때예요") + "</b> · 요즘 " + fn.soft + "마다";
         var dpWhat = ld ? (ld.subType === "소변+대변" ? "소변 · 대변" : (ld.subType || "")) : "";
         /* 받은 부탁 — 아래쪽 바통 카드까지 내려가지 않아도 보이게, 맨 위에서 몇 개인지와 첫 부탁을 */
         var myId = myUid(), bat = [];
-        try { bat = (JSON.parse(localStorage.getItem("tosil_baton_records")) || []).filter(function (r) { return (r.status === "requested" || r.status === "accepted") && (!r.by || r.by !== myId); }); } catch (e) {}
+        try { bat = (JSON.parse(localStorage.getItem("tosil_baton_records")) || []).filter(function (r) { return (r.status === "requested" || r.status === "accepted") && (!r.by || r.by !== myId) && !(typeof window.batonIsTake === "function" && window.batonIsTake(r)); });   /* 348: '이제 내가 볼게요' 는 알림이지 부탁이 아니다 */ } catch (e) {}
         var firstAsk = bat.length ? String(bat[0].task || bat[0].title || bat[0].text || bat[0].mission || "").slice(0, 30) : "";
         return '<div id="duty-away-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:18px 18px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">' +
             '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">' +
@@ -193,6 +196,7 @@
             row("맘마", lf ? ago(lf.timestamp) : NONE, feedSub) +
             row("기저귀", ld ? ago(ld.timestamp) : NONE, joinSub([dpWhat, s.diapers.length ? "나간 뒤로 " + s.diapers.length + "번" : ""])) +
             row("잠", sleepTxt || NONE, sl ? sleepyTxt() : "") +
+            ((typeof window.handNoteAwayHTML === "function") ? window.handNoteAwayHTML() : "") +   // 빌드 348: 넘겨줄 말
             (bat.length ? '<div onclick="var t=document.getElementById(\'home-dad-baton-list\'); if(t) t.scrollIntoView({behavior:\'smooth\', block:\'center\'});" ' +
                 'style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(127,119,221,0.08);cursor:pointer;">' +
                 '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;color:#5B53B8;"><svg width="15" height="15" aria-hidden="true" style="display:inline-block;vertical-align:-0.25em;margin-right:5px;"><use href="#bn-mail"/></svg>받은 부탁 ' + bat.length + '개' + (firstAsk ? ' · ' + firstAsk.replace(/</g, "&lt;") : '') + '</span>' +
@@ -297,12 +301,18 @@
         toast(ok ? "가족에게 " + at + "쯤 도착한다고 알렸어요" : "지금은 알리지 못했어요. 연결을 확인해 주세요");
     };
 
-    window.takeOverDuty = async function () {
+    /* 빌드 348: 교대 신호만 (알림 없이) — 바통 '퇴근 완료, 이제 내가 볼게요' 도 이걸 부른다.
+       예전엔 그 단추가 알림만 보내고 짝꿍 폰은 '아기랑 있어요' 그대로여서 교대가 두 갈래였다 */
+    window.dutyHandoff = async function () {
         setWhere("with", true);
         var c = code();
         if (c && window.db && typeof window.setDoc === "function") {
             try { await window.setDoc(window.doc(window.db, "duty_" + c, "status"), { handoff: { by: myUid(), word: myWord(), at: Date.now() } }, { merge: true }); } catch (e) {}
         }
+    };
+
+    window.takeOverDuty = async function () {
+        await window.dutyHandoff();
         var ok = await push("🙌 " + myWord() + "가 교대했어요", "이제 " + callBaby("는") + " " + myWord() + "가 볼게요. 푹 쉬어요");
         toast(ok ? "교대했어요. 가족에게 알렸어요" : "교대했어요");
     };
@@ -321,7 +331,7 @@
             if (h.by && h.by === myUid()) return;
             if (Date.now() - Number(h.at) > 30 * MIN) return;          // 오래된 신호는 무시
             setWhere("away", true);
-            toast((h.word || "짝꿍") + "가 교대했어요. 이제 쉬어요");   // 🙌 는 emoji.js 가 곧바로 지워서 깜빡였다
+            toast((h.word || "짝꿍") + "가 교대했어요. 넘겨줄 말이 있으면 남겨 주세요");   // 빌드 348 · 🙌 는 emoji.js 가 곧바로 지워서 깜빡였다
         }, function () {});
     }
 

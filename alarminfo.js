@@ -63,6 +63,7 @@
         }
         return gaps.length >= 5 ? median(gaps) / MIN : null;
     }
+    window.usualCareGap = usualGap;   // 빌드 348: 넘겨줄 말 · '밖에 있어요' 카드의 다음 맘마 (handnote.js) — 알림과 같은 셈
 
     function planFor(kind, every) {
         if (typeof window.careAlarmPlan !== "function") return null;

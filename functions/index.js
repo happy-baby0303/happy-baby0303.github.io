@@ -1623,8 +1623,8 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
     accounts.forEach((a) => {
       if (skipKid.has(a.kid)) return;
       const p = people.get(a.kid);
-      if (!p) people.set(a.kid, { born: a.born, seen: a.seen });
-      else { p.born = Math.min(p.born, a.born); p.seen = Math.max(p.seen, a.seen); }
+      if (!p) people.set(a.kid, { born: a.born, seen: a.seen, uids: [a.uid] });   // 빌드 348: uids — 어느 집 사람인지 (짝꿍 있는 집 · 혼자 쓰는 집)
+      else { p.born = Math.min(p.born, a.born); p.seen = Math.max(p.seen, a.seen); p.uids.push(a.uid); }
     });
     const ppl = [...people.values()];
     const weeks = [0, 0, 0, 0, 0, 0, 0, 0];         // [이번 7일, 그 전 7일, …] 새로 가입한 사람
@@ -1647,13 +1647,20 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
       const code = d.id, m = (d.data() || {}).members || {}, ids = idsOf(m);
       const parents = ids.filter((k) => roleOf(m, k) === "master").length;
       const helper = ids.some((k) => roleOf(m, k) === "viewer");
-      let recs = 0, recent = false, pages = 0, pagesWeek = 0;
+      let recs = 0, recent = false, pages = 0, pagesWeek = 0, days14 = 0;
       try {
         const t = await db.collection("tracker_" + code).doc("status").get();
         const a = t.exists ? (t.data() || {}).records : null;
         if (Array.isArray(a)) {
           recs = a.length;
           recent = a.some((r) => r && Number(r.timestamp) >= now - WEEK && Number(r.timestamp) <= now + DAY);
+          /* 빌드 348: 최근 14일 중 기록을 남긴 날 수 (한국 날짜) — 얼마나 자주 쓰는지 */
+          const ds = new Set();
+          a.forEach((r) => {
+            const ts = Number(r && r.timestamp);
+            if (ts >= now - 14 * DAY && ts <= now + DAY) ds.add(Math.floor((ts + 9 * 3600000) / DAY));
+          });
+          days14 = ds.size;
         }
       } catch (e) { /* 기록 없이 센다 */ }
       try {
@@ -1667,7 +1674,7 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
       } catch (e) { /* 문답 없이 센다 */ }
       const live = ids.some((k) => famOf.get(k) === code) || parents >= 2 || recs > 0 || pages > 0;
       const invited = (d.data() || {}).inviteRole === "master" || parents >= 2;
-      return { live, recs: recs > 0, invited, partner: parents >= 2, helper, qa: pages > 0, recent, pages, pagesWeek };
+      return { code, ids, live, recs: recs > 0, invited, partner: parents >= 2, helper, qa: pages > 0, recent, pages, pagesWeek, days14 };
     };
     const res = [];
     for (let i = 0; i < rooms.length; i += 20) res.push(...(await Promise.all(rooms.slice(i, i + 20).map(one))));
@@ -1679,7 +1686,30 @@ exports.opsStats = onCall({ ...SEOUL, timeoutSeconds: 120, memory: "512MiB" }, a
       recent: cnt((x) => x.recent), helper: cnt((x) => x.helper),
       pages: live.reduce((s, x) => s + x.pages, 0), pagesWeek: live.reduce((s, x) => s + x.pagesWeek, 0),
     };
-    return { ok: true, at: now, person, home };
+    /* 빌드 348: 짝꿍 있는 집 · 혼자 쓰는 집 — 짝꿍이 들어온 집이 더 자주, 더 오래 쓰는지 (숫자만 나간다 · 코드 · uid 는 안 나간다) */
+    const byCode = new Map(live.map((x) => [x.code, x]));
+    const memberOf = new Map();
+    live.forEach((x) => x.ids.forEach((u) => { if (!memberOf.has(u)) memberOf.set(u, x.code); }));
+    const groupOf = (uids) => {
+      let g = null;
+      uids.forEach((u) => {
+        const x = byCode.get(famOf.get(u)) || byCode.get(memberOf.get(u));
+        if (x) g = (g === "partner" || x.partner) ? "partner" : "solo";
+      });
+      return g;
+    };
+    const grp = (f) => {
+      const hs = live.filter(f);
+      return { homes: hs.length, recent: hs.filter((x) => x.recent).length, days14: hs.reduce((s, x) => s + x.days14, 0), d7Base: 0, d7Kept: 0 };
+    };
+    const split = { partner: grp((x) => x.partner), solo: grp((x) => !x.partner) };
+    old.forEach((p) => {
+      const g = groupOf(p.uids || []);
+      if (!g) return;
+      split[g].d7Base++;
+      if (p.seen >= p.born + WEEK) split[g].d7Kept++;
+    });
+    return { ok: true, at: now, person, home, split };
   } catch (e) {
     logger.error("[숫자 보기] 실패", e);
     return { ok: false, error: "server" };

@@ -94,6 +94,28 @@
         '</div>';
     }
 
+    /* 빌드 348 — 짝꿍 있는 집 · 혼자 쓰는 집 (서버 opsStats 의 split · 옛 서버면 안내만) */
+    function splitHTML(S, live) {
+        if (!S || !S.partner || !S.solo) return head('짝꿍 있는 집 · 혼자 쓰는 집', '서버 함수(opsStats)를 새로 배포하면 보여요.');
+        function col(title, g) {
+            var avg = g.homes ? Math.round(g.days14 / g.homes * 10) / 10 : 0;
+            var line = function (k, v) {
+                return '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px; padding:9px 0; border-top:1px solid ' + C.line + '; ' +
+                    'font-size:12px; font-weight:700; color:' + C.sub + '; line-height:1.4;"><span>' + k + '</span>' +
+                    '<span style="color:' + C.ink + '; font-weight:800; white-space:nowrap;">' + v + '</span></div>';
+            };
+            return '<div style="flex:1; min-width:0; background:' + C.card + '; border:1px solid ' + C.line + '; border-radius:16px; padding:14px 12px 6px;">' +
+                '<div style="font-size:13px; font-weight:900; color:' + C.ink + '; margin-bottom:8px;">' + title + ' <span style="color:' + C.sub + ';">' + n(g.homes) + '집</span></div>' +
+                line('최근 7일에 쓴 집', n(g.recent) + '집' + (g.homes ? ' · ' + pct(g.recent, g.homes) + '%' : '')) +
+                line('2주 중 기록한 날', g.homes ? avg + '일' : '—') +
+                line('일주일 뒤에도 연 사람', g.d7Base ? n(g.d7Kept) + '/' + n(g.d7Base) + '명' : '—') +
+            '</div>';
+        }
+        return head('짝꿍 있는 집 · 혼자 쓰는 집', '짝꿍이 들어온 집이 더 자주, 더 오래 쓰는지 봐요. 2주 중 기록한 날은 한 집 평균이에요.') +
+            '<div style="display:flex; gap:8px;">' + col('짝꿍 있는 집', S.partner) + col('혼자 쓰는 집', S.solo) + '</div>' +
+            (live < 30 ? '<div style="font-size:12px; font-weight:600; color:' + C.mute + '; margin-top:6px; line-height:1.55;">집이 적을 땐 한두 집으로 크게 흔들려요. 차이가 몇 주 계속 나는지 같이 봐요.</div>' : '');
+    }
+
     function render(d) {
         var P = d.person || {}, H = d.home || {};
         var live = H.live || 0;
@@ -166,6 +188,8 @@
 
             head('지금도 쓰는 집', '최근 7일 안에 기록이나 문답을 남긴 집이에요.') +
             step('최근 7일에 쓴 집', H.recent || 0, live, false) +
+
+            splitHTML(d.split, live) +
 
             head('문답') +
             '<div style="display:flex; gap:8px;">' +

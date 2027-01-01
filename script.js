@@ -3539,6 +3539,8 @@ async function createBatonTask(text, reward, extra) {
     if (take) {
         const me0 = (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : (localStorage.getItem('firebase_uid') || '');
         records = records.filter(r => !(window.batonIsTake(r) && (!r.by || r.by === me0)));
+        /* 348: 교대 신호도 — 짝꿍 폰은 '쉬는 쪽'(밖에 있어요)으로, 넘겨줄 말을 남길 수 있게 (duty.js) */
+        if (typeof window.dutyHandoff === 'function') window.dutyHandoff();
     } else {
         /* 347: 기다리는 부탁만 막는다. '다 했대요 · 어렵대요' 로 남은 같은 글은 치우고 다시 보낸다 */
         const isDuplicate = records.some(r => r.text === text && (r.status === 'requested' || r.status === 'accepted'));
@@ -3656,6 +3658,7 @@ window.batonIsTake = function (r) { return !!r && (r.kind === 'take' || /이제 
 /* 347: 받은 사람이 답한 부탁 — '다 했대요' · '지금은 어렵대요'. 이틀 뒤 내린다 (다음 날 열어 봐도 보이게) */
 window.batonReply = function (r) { return !!r && (r.status === 'done' || r.status === 'declined'); };
 window.batonStale = function (r) {
+    if (r && r.kind === 'note') return Date.now() - window.batonBorn(r) > 12 * 3600000;   // 348: 넘겨줄 말은 12시간 (handnote.js)
     if (window.batonReply(r)) return Date.now() - (Number(r.doneAt) || window.batonBorn(r)) > 2 * 86400000;
     return window.batonIsTake(r) && Date.now() - window.batonBorn(r) > 86400000;
 };
@@ -3708,7 +3711,8 @@ function renderBatonTasks() {
     /* 347: '다 했대요 · 어렵대요' 는 부탁한 사람 목록에만 남는다 */
     const me347 = (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : (localStorage.getItem('firebase_uid') || '');
     let records = (JSON.parse(localStorage.getItem('tosil_baton_records')) || []).filter(r => r && !window.batonStale(r) &&
-        !(window.batonReply(r) && !(r.by && me347 && r.by === me347)));
+        !(window.batonReply(r) && !(r.by && me347 && r.by === me347)) &&
+        r.kind !== 'note');   // 348: 넘겨줄 말은 부탁이 아니다 — 홈 맨 위에서만
     
     if (records.length === 0) {
         container.innerHTML = `
@@ -10134,17 +10138,19 @@ window.renderHomeBatonList = function() {
     );
     /* 347: 내가 보낸 부탁에 '지금은 어렵대요' 가 왔으면 홈에도 — 다른 방법을 찾아야 한다 ('다 했대요' 는 툴박스에만) */
     const myNo = records.filter(r => r.status === 'declined' && r.by && r.by === myUid && !window.batonStale(r));
+    /* 348: 짝꿍이 남긴 말(넘겨줄 말) — 받은 부탁보다 위에 (handnote.js) */
+    const notesHtml = (typeof window.handNoteCardsHTML === 'function') ? window.handNoteCardsHTML(records, myUid) : '';
 
     /* 이 칸은 아빠 화면에만 있었다(엄마가 부탁하고 아빠가 받는 모양). 이제 아빠도 '아내한테 장볼 거' 를 보낸다.
        엄마 폰도 받은 부탁이 있을 때만 이 칸을 연다 (없으면 엄마 홈에는 안 보인다). */
     const block = container.closest('.show-on-dad-block');
     if (block) {
         const senior = document.body.classList.contains('mode-senior') || localStorage.getItem('user_role') === 'senior';
-        if ((activeRecords.length || myNo.length) && !senior) block.style.setProperty('display', 'block', 'important');
+        if ((activeRecords.length || myNo.length || notesHtml) && !senior) block.style.setProperty('display', 'block', 'important');
         else block.style.removeProperty('display');
     }
 
-    if (activeRecords.length === 0 && myNo.length === 0) {
+    if (activeRecords.length === 0 && myNo.length === 0 && !notesHtml) {
         container.innerHTML = `
             <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.04); text-align: center;">
                 <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m); margin-bottom: 5px;">지금은 쉬셔도 돼요</div>
@@ -10178,7 +10184,7 @@ window.renderHomeBatonList = function() {
         return esc(String(r.text || ''));
     }
 
-    let html = '';
+    let html = notesHtml;   // 348: 남긴 말이 맨 위
     activeRecords.forEach(r => {
 
         var waiting = (r.status === 'requested');
