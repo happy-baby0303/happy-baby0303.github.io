@@ -42,7 +42,8 @@
         base: "tosil_invite_base",             // 보낼 때 가족방에 있던 다른 보호자들
         seen: "tosil_partner_joined_seen",     // 들어온 걸 처음 본 때 — 하루 동안 '들어왔어요'
         welcome: "tosil_partner_welcome",      // 초대받은 폰 — 먼저 답한 질문에 답했거나 닫았으면 done
-        since: "tosil_partner_since"           // 이 카드가 처음 짝꿍 없는 걸 본 때 (첫날은 기다린다)
+        since: "tosil_partner_since",          // 이 카드가 처음 짝꿍 없는 걸 본 때 (첫날은 기다린다)
+        start: "tosil_partner_start"           // 빌드 349: 초대받은 폰 — '지금 같이 있어요?' 를 골랐다
     };
     var DAY = 86400000;
     var INK = "#4A413C", KAKAO = "#FEE500";
@@ -139,6 +140,40 @@
     }
 
     /* ---------- 지금 어떤 카드인가 ---------- */
+    /* 빌드 349 — 초대받아 들어온 폰의 첫 할 일: 지금 아기 곁인지 고르기 (duty.js 교대 스위치).
+       들어와도 홈이 엄마 폰과 똑같아서 이 폰으로 뭘 하면 되는지 몰랐다. 고르는 게 곧 설정이다 */
+    function startState(joinedAt) {
+        if (get(K.start) === "done" || Date.now() - joinedAt > 3 * DAY) return null;
+        if (typeof window.setDutyWhere !== "function") return null;
+        return { kind: "start" };
+    }
+    function babyJ(j) {
+        try { if (typeof window.babyCall === "function") return window.babyCall(j); } catch (e) {}
+        return baby() + j;
+    }
+    function hm(t) { var d = new Date(t); return (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes(); }
+    function agoText(t) {
+        var m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+        if (m < 1) return "방금";
+        if (m < 60) return m + "분 전";
+        var h = Math.floor(m / 60), r = m % 60;
+        return h >= 24 ? Math.floor(h / 24) + "일 전" : h + "시간" + (r ? " " + r + "분" : "") + " 전";
+    }
+    /* 빌드 349 — 초대하면 짝꿍 폰에 뭐가 뜨는지, 지금 내 기록으로 보여 준다 ('밖에 있어요' 카드와 같은 셈) */
+    function previewHTML() {
+        var recs = []; try { recs = JSON.parse(get("tosil_tracker_records")) || []; } catch (e) {}
+        var last = 0, rows = [];
+        recs.forEach(function (r) { var t = Number(r && r.timestamp); if (r && r.type === "feed" && t <= Date.now() + 300000 && t > last) last = t; });
+        if (last && Date.now() - last < 24 * 3600000) {
+            var fn = (typeof window.feedNextGuess === "function") ? window.feedNextGuess() : null;
+            rows.push(["맘마", agoText(last) + (fn ? " · " + (fn.late ? "먹을 때가 지났어요" : hm(fn.at) + "쯤 먹을 때") : "")]);
+        }
+        var g = (typeof window.sleepyGuess === "function") ? window.sleepyGuess() : null;
+        if (g && g.at && g.state !== "late") rows.push(["잠", hm(g.at) + (g.night ? "쯤 밤잠 들 때" : "쯤 졸려할 때")]);
+        if (!rows.length) return "";
+        return '<div class="pc-pre"><div class="pc-pre-t">' + esc(you()) + ' 폰엔 이렇게 떠요</div>' +
+            rows.map(function (r) { return '<div class="pc-pre-r"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
+    }
     function welcomeState(joinedAt) {
         if (get(K.welcome) === "done" || Date.now() - joinedAt > 3 * DAY) return null;
         var A = QA(); if (!A || !A.myKey()) return null;
@@ -153,7 +188,7 @@
     function state(f) {
         if (helper() || !role() || !code() || !get("tosil_babyName")) return null;
         var joinedAt = Number(get("tosil_joined_at") || 0);
-        if (joinedAt) return welcomeState(joinedAt);           // 초대받아 들어온 폰은 초대하지 않는다
+        if (joinedAt) return welcomeState(joinedAt) || startState(joinedAt);   // 초대받아 들어온 폰은 초대하지 않는다 · 349: 먼저 답한 문답이 없으면 '지금 같이 있어요?' 
         if (!f) return null;                                    // 모르면 안 띄운다
         var now = Date.now(), mark = get(K.mark), sent = Number(get(K.sent) || 0);
         if (f.others.length) {
@@ -201,8 +236,9 @@
         if (s.kind === "invite") {
             title = Y + "도 같이 쓰게 초대해요";
             // 내가 먼저 쓴 문답 답이 있으면 그게 첫 까닭이다 — 짝꿍이 답해야 열린다
-            sub = myAloneDay() ? M + "가 쓴 문답 답은 " + Y + "가 답해야 열려요. 맘마 · 잠 기록도 " + Y + " 폰에 바로 떠요."
-                               : M + "가 남긴 맘마 · 잠 기록이 " + Y + " 폰에도 바로 떠요. 문답은 둘 다 답해야 열려요.";
+            /* 빌드 349: '기록이 짝꿍 폰에도 떠요' 는 큰 앱도 다 한다 — 배냇함은 교대다. 지금 내 기록으로 미리보기까지 */
+            sub = myAloneDay() ? M + "가 쓴 문답 답은 " + Y + "가 답해야 열려요. 지금 " + babyJ("도") + " " + Y + " 폰에 바로 떠요."
+                               : Y + " 폰에도 지금 " + babyJ("가") + " 떠요. 교대할 땐 넘겨줄 말까지 한 장으로 넘겨요.";
             acts = btn("카카오톡으로 초대하기", "window.__partnerInvite()", "kakao") + btn("닫기", "window.__partnerSolo()", "text");
         } else if (s.kind === "sent") {
             title = Y + "에게 초대장을 보냈어요";
@@ -216,8 +252,13 @@
             who = "bn-qa";
             var waiting = myAloneDay();
             title = Y + "가 들어왔어요";
-            sub = "이제 기록이 두 폰에 같이 떠요. " + (waiting ? M + "가 먼저 답한 질문이 " + Y + "를 기다려요." : "문답은 둘 다 답하면 열려요.");
+            sub = "이제 기록이 두 폰에 같이 떠요. " + (waiting ? M + "가 먼저 답한 질문이 " + Y + "를 기다려요." : "나갈 땐 '밖에 있어요'에서 넘겨줄 말을 남길 수 있어요.");   // 349
             acts = btn("문답 열기", "window.__partnerQa(" + qaDay() + ", 'joined')", "ink") + btn("닫기", "window.__partnerDone()", "text");
+        } else if (s.kind === "start") {   // 빌드 349 — 초대받아 들어온 폰
+            who = "bn-baton";
+            title = "지금 " + babyJ("랑") + " 같이 있어요?";
+            sub = "밖에 있으면 나간 뒤 " + babyJ("가") + " 어땠는지, 다음 맘마는 언제인지 한 장으로 보여 줘요. 들어갈 땐 '교대할게요'를 누르면 " + Y + " 폰에 알려요.";
+            acts = btn("같이 있어요", "window.__partnerWhere('with')", "ink") + btn("밖에 있어요", "window.__partnerWhere('away')", "line");
         } else {   // welcome
             who = "bn-qa";
             title = Y + "가 먼저 답한 질문이 있어요";
@@ -226,6 +267,7 @@
         }
         return '<div class="pc-row">' + icon(who) +
                 '<div class="pc-txt"><div class="pc-title">' + esc(title) + '</div><div class="pc-sub">' + esc(sub) + '</div></div></div>' +
+            (s.kind === "invite" ? previewHTML() : '') +   // 349
             '<div class="pc-acts">' + acts + '</div>';
     }
     function css() {
@@ -246,6 +288,10 @@
             '#' + ID + ' .pc-btn.ink{background:' + INK + ';color:#FFFDF9;}' +
             '#' + ID + ' .pc-btn.line{border:1px solid var(--border);color:var(--text-m);background:transparent;}' +
             '#' + ID + ' .pc-btn.text{flex-shrink:0;padding:13px 6px 13px 10px;font-size:13px;color:var(--text-sub);}' +
+            '#' + ID + ' .pc-pre{margin-top:12px;background:var(--bg-sub);border-radius:14px;padding:11px 14px 6px;}' +
+            '#' + ID + ' .pc-pre-t{font-size:11.5px;font-weight:800;color:var(--text-sub);margin-bottom:2px;}' +
+            '#' + ID + ' .pc-pre-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:13px;font-weight:700;color:var(--text-sub);}' +
+            '#' + ID + ' .pc-pre-r b{font-weight:800;color:var(--text-m);text-align:right;word-break:keep-all;}' +
             'body.dark-mode #' + ID + ' .pc-btn.ink{background:#FBF8F3;color:#1E2024;}';
         document.head.appendChild(s);
     }
@@ -314,6 +360,13 @@
         toast("다시 띄우지 않을게요. 설정 '가족'에서 언제든 초대할 수 있어요");
     };
     window.__partnerWelcomeDone = function () { set(K.welcome, "done"); paint(null); };
+    /* 빌드 349 — '지금 같이 있어요?' 에 답했다: 교대 스위치를 그대로 맞춘다 */
+    window.__partnerWhere = function (w) {
+        set(K.start, "done");
+        paint(null);
+        if (typeof window.setDutyWhere === "function") window.setDutyWhere(w === "away" ? "away" : "with");
+        toast(w === "away" ? "밖에 있어요로 뒀어요. 들어갈 땐 '교대할게요'를 눌러요" : "아기랑 있어요로 뒀어요. 나갈 땐 위에서 바꿔요");
+    };
     window.__partnerDone = function () { set(K.mark, "done"); paint(null); };
     window.__partnerQa = function (day, from) {
         if (from === "joined") set(K.mark, "done");
@@ -347,8 +400,10 @@
             return { title: M + "가 문답에 먼저 답했어요",
                      desc: "「" + q + "」 " + Y + " 답을 쓰면 서로의 답이 열려요. " + b + " 기록도 같이 봐요.", day: day };
         }
-        return { title: b + " 기록, " + (M ? Y + "도 " : "") + "같이 봐요",
-                 desc: "맘마 · 잠 · 기저귀를 " + (M ? M + "가" : "한 사람이") + " 남기면 " + (M ? Y + " 폰" : "다른 사람 폰") + "에도 바로 떠요. 둘 다 답해야 열리는 문답도 있어요.", day: 0 };
+        /* 빌드 349: '기록, 같이 봐요' 는 다른 기록 앱을 쓰는 사람에게 눌러 볼 까닭이 안 된다 — 교대 육아로.
+           시각(21:00쯤)은 싣지 않는다. 카톡은 다음 날 열어 볼 수도 있다 */
+        return { title: b + " 지금 어떤지, " + (M ? Y + " 폰에서도 봐요" : "같이 봐요"),
+                 desc: "마지막 맘마 · 다음 맘마 때 · 졸려할 때가 " + (M ? Y + " 폰" : "다른 사람 폰") + "에도 바로 떠요. 교대할 땐 넘겨줄 말도 남겨요.", day: 0 };
     };
 
     /* ---------- 언제 다시 보나 ---------- */

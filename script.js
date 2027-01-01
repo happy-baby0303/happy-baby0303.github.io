@@ -8120,7 +8120,7 @@ window.paintInviteNote = function () {
     if (T) T.innerHTML = (home ? esc(home) + ' 가족방에' : '가족방에') + '<br>초대받았어요';
     if (S) S.innerHTML = helper ? '맘마 먹고 자는 게 바로바로 보여요.<br>돌봐 주실 땐 버튼 하나로 남겨요.'
         : qa ? (who ? who + '가 ' : '') + '먼저 답한 질문이 기다려요.<br>내 답을 쓰면 서로의 답이 열려요.'
-        : who ? who + '가 남기는 맘마 · 잠 기록이<br>내 폰에도 바로 떠요.'
+        : who ? who + '가 남긴 기록으로<br>다음 맘마 · 졸려할 때까지 바로 떠요.'   // 349: 카톡 초대장과 같은 이야기
         : '맘마 · 잠 기록이 두 폰에 같이 떠요.<br>문답은 둘 다 답해야 열려요.';
     note.innerHTML = '<svg class="bn-ico bn-in" width="17" height="17" aria-hidden="true"><use href="#bn-mail"/></svg>' +   // ⚠️ 예전엔 💌 이모지
         '카카오로 시작하면 바로 들어가요' + (helper ? '' : '<span>아기 이름 · 생일은 따로 안 적어도 돼요</span>');
