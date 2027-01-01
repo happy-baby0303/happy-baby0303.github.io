@@ -6515,6 +6515,14 @@ window.updateNowStatusCard = function() {
 
     // 1. 수유: 기존 방식 유지 (HTML 태그 그대로 복사해서 숫자 큼)
     if (srcFeed) feedEl.innerHTML = srcFeed.innerHTML || '기록 없음';
+    /* 353: 다음 맘마 — 요즘 낮 간격으로 (handnote.js feedNextGuess · '밖에 있어요' 카드 · 할머니 화면과 같은 셈).
+            칸이 좁아 시각만. 기록이 모자라면 (낮 간격 다섯 번 미만) 안 붙인다 */
+    const fnx = (typeof window.feedNextGuess === 'function') ? window.feedNextGuess() : null;
+    if (fnx && srcFeed && srcFeed.innerHTML) {
+        const p2 = (n) => String(n).padStart(2, '0'), at = new Date(fnx.at);
+        feedEl.innerHTML += '<div class="ns-next" style="margin-top:3px; font-size:11.5px; font-weight:800; letter-spacing:-0.3px; white-space:nowrap; color:' +
+            (fnx.late ? '#B98A2E' : '#6A61CE') + ';">' + (fnx.late ? '먹을 때예요' : '다음 ' + p2(at.getHours()) + ':' + p2(at.getMinutes()) + '쯤') + '</div>';
+    }
 
     // 2. 🚨 기저귀: innerText ➔ innerHTML로 변경! (숫자 커지는 효과 유지)
     const dEl = document.getElementById('now-diaper');
