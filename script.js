@@ -3528,8 +3528,10 @@ async function addCustomBaton() {
 }
 
 // 💌 바통터치 생성 (토스트 적용 + 🔔 푸시알림 발송)
-async function createBatonTask(text, reward) {
+async function createBatonTask(text, reward, extra) {
     let records = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
+    /* 347: 장보기는 살 것 목록(items)을 같이 보낸다 — batonshop.js */
+    const shop = !!(extra && extra.kind === 'shop' && Array.isArray(extra.items) && extra.items.length);
     
     /* '퇴근 완료, 이제 내가 볼게요' 는 부탁이 아니라 알림 (빌드 331) — 받은 쪽은 '고마워요' 하나.
        알림은 하나면 된다. 내가 앞서 보낸 것은 새 것으로 바꾼다 */
@@ -3538,8 +3540,10 @@ async function createBatonTask(text, reward) {
         const me0 = (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : (localStorage.getItem('firebase_uid') || '');
         records = records.filter(r => !(window.batonIsTake(r) && (!r.by || r.by === me0)));
     } else {
-        const isDuplicate = records.some(r => r.text === text);
-        if (isDuplicate) return showToast("같은 부탁을 이미 보냈어요");
+        /* 347: 기다리는 부탁만 막는다. '다 했대요 · 어렵대요' 로 남은 같은 글은 치우고 다시 보낸다 */
+        const isDuplicate = records.some(r => r.text === text && (r.status === 'requested' || r.status === 'accepted'));
+        if (isDuplicate) { showToast("같은 부탁을 이미 보냈어요"); return false; }
+        records = records.filter(r => !(r.text === text && window.batonReply(r)));
     }
 
     const now = new Date(), timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
@@ -3552,10 +3556,11 @@ async function createBatonTask(text, reward) {
         id: "baton_" + now.getTime(),
         text, reward, time: timeStr, status: "requested",
         by: myUid, byRole: myRole,
-        ...(take ? { kind: 'take' } : {})
+        ...(take ? { kind: 'take' } : {}),
+        ...(shop ? { kind: 'shop', items: extra.items.map(s => String(s).slice(0, 40)).slice(0, 20) } : {})
     });
     await saveBatonToFirebase(records);
-    showToast(take ? "짝꿍 폰에 알렸어요" : "부탁을 보냈어요");
+    showToast(take ? "짝꿍 폰에 알렸어요" : shop ? "장 볼 거를 보냈어요" : "부탁을 보냈어요");
 
     // 아빠한테 진짜 푸시 알림 쏘기!
     const syncCode = window.getSyncCode ? window.getSyncCode() : localStorage.getItem('family_sync_code');
@@ -3571,12 +3576,15 @@ async function createBatonTask(text, reward) {
             excludeToken: window.myPushToken(),
             /* \u26a0\ufe0f "[OOO]님이 OOO을 요청합니다" 는 업무 알림 말투다.
                   부부 사이에 쓰는 말이 아니다. 이름을 앞세우지 않는다. */
-            title: take ? "\uD83D\uDE4C " + roleWord + "가 이제 아기 본대요" : "\uD83D\uDE4F " + roleWord + "가 부탁할 게 있대요",
-            body: text,
+            title: take ? "\uD83D\uDE4C " + roleWord + "가 이제 아기 본대요"
+                 : shop ? "\uD83D\uDED2 " + roleWord + "가 장 볼 거를 보냈어요"
+                 : "\uD83D\uDE4F " + roleWord + "가 부탁할 게 있대요",
+            body: shop ? extra.items.join(' · ').slice(0, 60) : text,
             // 알림을 누르면 바통터치로 (제목에 '바통' 이 없어서 sw.js 가 짐작을 못 했다)
             link: "index.html?go=toolbox"
         }).catch(e => console.error("푸시 발송 에러", e));
     }
+    return true;
 }
 
 async function acceptBaton(id) {
@@ -3599,9 +3607,14 @@ async function cancelBaton(id) {
     const ask = mine ? "보낸 부탁을 지울까요?" : "지금은 어렵다고 알릴까요?";
     showConfirm(ask, async function() {
         let records = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
-        records = records.filter(r => r.id !== id);
+        if (mine) {
+            await saveBatonToFirebase(records.filter(r => r.id !== id));
+            return showToast("부탁을 지웠어요");
+        }
+        /* 347: 지우지 않고 '지금은 어렵대요' 로 남긴다. 알림을 꺼 둔 쪽은 부탁이 말없이 사라졌다.
+                부탁한 사람의 바통터치 목록 · 홈에 뜨고, 그쪽이 '확인' 하면 내린다 (받은 쪽 목록엔 안 뜬다) */
+        records = records.map(r => r.id === id ? Object.assign({}, r, { status: 'declined', doneAt: Date.now(), doneRole: window.myRoleWord() }) : r);
         await saveBatonToFirebase(records);
-        if (mine) return showToast("부탁을 지웠어요");
         showToast((rec.byRole || "짝꿍") + "에게 알렸어요");
         const syncCode = window.getSyncCode ? window.getSyncCode() : localStorage.getItem('family_sync_code');
         if (syncCode && window.functions && window.httpsCallable) {
@@ -3640,7 +3653,21 @@ window.batonWhen = function (r) {
     return (d.getMonth() + 1) + '.' + String(d.getDate()).padStart(2, '0') + ' ' + clock;
 };
 window.batonIsTake = function (r) { return !!r && (r.kind === 'take' || /이제 내가 볼게요/.test(String(r.text || ''))); };
-window.batonStale = function (r) { return window.batonIsTake(r) && Date.now() - window.batonBorn(r) > 86400000; };
+/* 347: 받은 사람이 답한 부탁 — '다 했대요' · '지금은 어렵대요'. 이틀 뒤 내린다 (다음 날 열어 봐도 보이게) */
+window.batonReply = function (r) { return !!r && (r.status === 'done' || r.status === 'declined'); };
+window.batonStale = function (r) {
+    if (window.batonReply(r)) return Date.now() - (Number(r.doneAt) || window.batonBorn(r)) > 2 * 86400000;
+    return window.batonIsTake(r) && Date.now() - window.batonBorn(r) > 86400000;
+};
+/* 347: 장보기는 살 것을 한 줄씩 (툴박스 목록) — 예전엔 '🛒 장보기 — 소고기 · 애호박 …' 한 줄이었다 */
+window.batonBodyHtml = function (r) {
+    if (r && r.kind === 'shop' && Array.isArray(r.items) && r.items.length) {
+        return '장 볼 거 ' + r.items.length + '가지' +
+            '<div style="margin-top:4px; font-size:13px; font-weight:700; line-height:1.65; color:var(--text-s);">' +
+            r.items.map(it => '· ' + window.escapeHTML(String(it))).join('<br>') + '</div>';
+    }
+    return window.escapeHTML(String((r && r.text) || ''));
+};
 
 /* 알림을 받은 쪽 — '고마워요' 를 누르면 내리고 보낸 쪽에 알린다 */
 async function thankBaton(id) {
@@ -3664,13 +3691,24 @@ async function thankBaton(id) {
 }
 window.thankBaton = thankBaton;
 
+/* 347: '지금은 어렵대요' 를 본 쪽 — 확인하면 내린다 (알림은 안 보낸다) */
+async function ackBaton(id) {
+    const all = JSON.parse(localStorage.getItem('tosil_baton_records')) || [];
+    if (!all.some(r => r.id === id)) return;
+    await saveBatonToFirebase(all.filter(r => r.id !== id));
+}
+window.ackBaton = ackBaton;
+
 // ==========================================
 // 💌 1. 툴박스용 바통터치 미션 보드 렌더링 (1줄 짤림 방지 + 이모지 완전 삭제)
 // ==========================================
 function renderBatonTasks() {
     const container = document.getElementById('baton-list-container');
     if (!container) return;
-    let records = (JSON.parse(localStorage.getItem('tosil_baton_records')) || []).filter(r => r && !window.batonStale(r));
+    /* 347: '다 했대요 · 어렵대요' 는 부탁한 사람 목록에만 남는다 */
+    const me347 = (window.auth && window.auth.currentUser) ? window.auth.currentUser.uid : (localStorage.getItem('firebase_uid') || '');
+    let records = (JSON.parse(localStorage.getItem('tosil_baton_records')) || []).filter(r => r && !window.batonStale(r) &&
+        !(window.batonReply(r) && !(r.by && me347 && r.by === me347)));
     
     if (records.length === 0) {
         container.innerHTML = `
@@ -3701,17 +3739,24 @@ function renderBatonTasks() {
         } else if (r.status === 'requested') {
             statusHtml = mine ? chip('보냈어요', 'rgb(247, 243, 237)', 'rgb(122, 111, 104)', 'rgb(237, 230, 222)')
                               : chip('기다리고 있어요', 'rgb(255, 240, 241)', 'rgb(214, 74, 90)', 'rgb(255, 227, 227)');
-            if (!mine) actionBtn = `<button onclick="acceptBaton('${sid}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">제가 할게요</button>`;
+            if (!mine) actionBtn = `<button onclick="acceptBaton('${sid}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">제가 갈게요</button>`;
         } else if (r.status === 'accepted') {
             statusHtml = chip(mine ? '맡아 줬어요' : '제가 맡았어요', 'rgb(242, 240, 252)', 'rgb(127, 119, 221)', 'rgb(221, 217, 247)');
             if (!mine) actionBtn = `<button onclick="completeBaton('${sid}')" style="padding:14px; background:rgb(160, 119, 34) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(160,119,34,0.28);">다 했어요</button>`;
+        } else if (r.status === 'done') {
+            /* 347: 받은 사람이 끝내면 남겨 둔다 — '고마워요' 로 내린다 (thankBaton 이 보낸 쪽에 알린다) */
+            statusHtml = chip(window.escapeHTML(String(r.doneRole || '짝꿍')) + '가 다 했대요', 'rgb(242, 240, 252)', 'rgb(127, 119, 221)', 'rgb(221, 217, 247)');
+            actionBtn = `<button onclick="thankBaton('${sid}')" style="padding:14px; background:rgb(127, 119, 221) !important; color:#FFF !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap; box-shadow:0 4px 12px rgba(127,119,221,0.3);">고마워요</button>`;
+        } else if (r.status === 'declined') {
+            statusHtml = chip(window.escapeHTML(String(r.doneRole || '짝꿍')) + '가 지금은 어렵대요', 'rgb(255, 240, 241)', 'rgb(214, 74, 90)', 'rgb(255, 227, 227)');
+            actionBtn = `<button onclick="ackBaton('${sid}')" style="padding:14px; background:var(--bg-sub) !important; color:rgb(122, 111, 104) !important; border:none; border-radius:12px; font-size:13.5px; font-weight:900; cursor:pointer; flex-shrink:0; white-space:nowrap;">확인</button>`;
         }
 
-        // 받은 알림엔 '어려워요' 가 없다 (부탁이 아니다)
-        let cancelBtn = (take && !mine) ? '' : `<button onclick="cancelBaton('${sid}')" style="padding:14px; background:var(--bg-sub) !important; color:rgb(139, 149, 161) !important; border:none; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; flex-shrink:0; white-space:nowrap;${actionBtn ? ' margin-right:8px;' : ''}">${mine ? '취소' : '어려워요'}</button>`;
+        // 받은 알림엔 '어려워요' 가 없다 (부탁이 아니다) · 347: 답이 온 부탁엔 '취소' 가 없다
+        let cancelBtn = ((take && !mine) || window.batonReply(r)) ? '' : `<button onclick="cancelBaton('${sid}')" style="padding:14px; background:var(--bg-sub) !important; color:rgb(139, 149, 161) !important; border:none; border-radius:12px; font-size:13.5px; font-weight:800; cursor:pointer; flex-shrink:0; white-space:nowrap;${actionBtn ? ' margin-right:8px;' : ''}">${mine ? '취소' : '어려워요'}</button>`;
         
         // 보상 텍스트에서 이모지 제거 (✨, 🎁 등 제거)
-        let cleanReward = r.reward ? r.reward.replace(/[✨🎁]/g, '').trim() : '';
+        let cleanReward = r.reward ? r.reward.replace(/\u2728\uFE0F?|\uD83C\uDF81/g, '').trim() : '';   // 347: [✨🎁] 는 🎁 반쪽만 지워 다른 그림 글자를 깨뜨렸다
         /* ⚠️ 보상 칸이 짧다고 보고 폭을 안 막았다 — 띄어쓰기 없는 긴 글(주소 등)이면 오른쪽 단추 밑으로 삐져나갔다. 칸 폭 안에서 줄을 바꾼다.
               보상 · 시각은 짝꿍 폰이 적은 글자라 바꿔 넣는다 (safesync.js 가 받을 때 한 번 닦지만, 그리는 곳도 막는다)
               '보상:' → '약속 ·' — 끝낼 때 '약속한 …, 꼭 받으세요' 와 같은 말 (빌드 331) */
@@ -3722,9 +3767,9 @@ function renderBatonTasks() {
         <div class="timeline-item" style="background:#FFFFFF; border:1px solid var(--border); padding:16px; border-radius:16px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.01); margin-bottom:8px;">
             <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
                 <div style="flex:1; min-width:0;">
-                    <div style="font-size:15px; font-weight:900; color:var(--text-m); margin-bottom:6px; line-height:1.4; word-break:keep-all;">${window.escapeHTML(String(r.text || ''))}</div>
+                    <div style="font-size:15px; font-weight:900; color:var(--text-m); margin-bottom:6px; line-height:1.4; word-break:keep-all;">${window.batonBodyHtml(r)}</div>
                     <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-s); font-weight:600;">
-                        ${statusHtml} <span style="margin-left:2px; white-space:nowrap;">${window.escapeHTML(window.batonWhen(r))}</span>
+                        ${statusHtml} <span style="margin-left:2px; white-space:nowrap;">${window.escapeHTML(window.batonWhen(window.batonReply(r) && r.doneAt ? { at: r.doneAt } : r))}</span>
                     </div>
                     ${rewardHtml}
                 </div>
@@ -8983,8 +9028,10 @@ async function completeBaton(id) {
     if (idx === -1) return;
     
     const taskText = records[idx].text || "";
-    const reward = records[idx].reward; 
-    records.splice(idx, 1); 
+    const reward = String(records[idx].reward || '').replace(/\u2728\uFE0F?|\uD83C\uDF81/g, '').trim();   // 347: 직접 적은 약속 앞 ✨ 가 토스트 · 알림에 그대로 떴다
+    /* 347: 지우지 않고 '다 했대요' 로 남긴다 — 부탁한 사람이 바통터치에서 '고마워요' 로 내린다.
+            알림을 꺼 둔 쪽은 부탁이 말없이 사라져서 한 건지 안 한 건지 몰랐다 */
+    records[idx] = Object.assign({}, records[idx], { status: 'done', doneAt: Date.now(), doneRole: window.myRoleWord() });
     await saveBatonToFirebase(records);
 
     let earnedExp = 20; 
@@ -9030,7 +9077,7 @@ async function completeBaton(id) {
             body: reward && reward !== "없음"
                 ? ("약속한 " + reward + ", 잊지 않으셨죠?")
                 : "고맙다고 한마디 해 주세요",
-            link: "index.html?go=toolbox"
+            link: "index.html?go=baton"   // 347: '고마워요' 단추가 있는 바통터치로 바로
         }).catch(e => console.error("푸시 발송 에러", e));
     }
 }
@@ -10085,20 +10132,21 @@ window.renderHomeBatonList = function() {
         (!r.by || r.by !== myUid) &&    // by 가 없는 옛날 기록은 그대로 보여준다
         !window.batonStale(r)           // 하루 지난 '이제 내가 볼게요' 는 내린다 (빌드 331)
     );
+    /* 347: 내가 보낸 부탁에 '지금은 어렵대요' 가 왔으면 홈에도 — 다른 방법을 찾아야 한다 ('다 했대요' 는 툴박스에만) */
+    const myNo = records.filter(r => r.status === 'declined' && r.by && r.by === myUid && !window.batonStale(r));
 
     /* 이 칸은 아빠 화면에만 있었다(엄마가 부탁하고 아빠가 받는 모양). 이제 아빠도 '아내한테 장볼 거' 를 보낸다.
        엄마 폰도 받은 부탁이 있을 때만 이 칸을 연다 (없으면 엄마 홈에는 안 보인다). */
     const block = container.closest('.show-on-dad-block');
     if (block) {
         const senior = document.body.classList.contains('mode-senior') || localStorage.getItem('user_role') === 'senior';
-        if (activeRecords.length && !senior) block.style.setProperty('display', 'block', 'important');
+        if ((activeRecords.length || myNo.length) && !senior) block.style.setProperty('display', 'block', 'important');
         else block.style.removeProperty('display');
     }
 
-    if (activeRecords.length === 0) {
+    if (activeRecords.length === 0 && myNo.length === 0) {
         container.innerHTML = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 20px; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.04); text-align: center;">
-                <div style="font-size: 30px; margin-bottom: 10px;">\u2615</div>
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.04); text-align: center;">
                 <div style="font-size: 14.5px; font-weight: 800; color: var(--text-m); margin-bottom: 5px;">지금은 쉬셔도 돼요</div>
                 <div style="font-size: 12.5px; font-weight: 600; color: var(--text-s); line-height: 1.7;">부탁이 오면 여기에 떠요</div>
             </div>`;
@@ -10146,7 +10194,7 @@ window.renderHomeBatonList = function() {
             : '제가 맡았어요';
 
         // 약속한 것
-        var cleanReward = r.reward ? r.reward.replace(/[\u2728\uD83C\uDF81]/g, '').trim() : '';
+        var cleanReward = r.reward ? r.reward.replace(/\u2728\uFE0F?|\uD83C\uDF81/g, '').trim() : '';   // 347: 🎁 반쪽만 지우던 것
         var rewardHtml = (cleanReward && cleanReward !== '없음')
             ? '<div style="margin-top:12px; padding:10px 12px; background:' + CREAM + ' !important; ' +
                   'border-radius:12px; font-size:12.5px; font-weight:700; ' +
@@ -10193,6 +10241,24 @@ window.renderHomeBatonList = function() {
             rewardHtml +
 
             '<div style="display:flex; gap:8px; margin-top:16px;">' + subBtn + mainBtn + '</div>' +
+        '</div>';
+    });
+    /* 347: 내가 보낸 부탁 — '지금은 어렵대요'. 확인하면 내린다 */
+    myNo.forEach(r => {
+        var sid = /^[\w-]+$/.test(String(r.id || '')) ? r.id : '';
+        var who = window.escapeHTML(String(r.doneRole || '짝꿍'));
+        html +=
+        '<div style="background:var(--bg-card); border:1px solid var(--border) !important; border-radius:20px; ' +
+             'padding:16px 18px; margin-bottom:12px; display:flex; align-items:center; gap:12px; ' +
+             'box-shadow:0 4px 16px rgba(120,100,80,0.06);">' +
+            '<div style="flex:1; min-width:0;">' +
+                '<div style="font-size:12px; font-weight:800; color:rgb(214, 74, 90) !important; margin-bottom:6px; letter-spacing:-0.2px;">' +
+                    who + '가 지금은 어렵대요 · ' + window.escapeHTML(window.batonWhen(r.doneAt ? { at: r.doneAt } : r)) + '</div>' +
+                '<div style="font-size:15px; font-weight:800; color:var(--text-m); line-height:1.5; word-break:keep-all; letter-spacing:-0.3px;">' + bodyOf(r) + '</div>' +
+            '</div>' +
+            '<button onclick="ackBaton(\'' + sid + '\')" style="padding:12px 16px; background:var(--bg-sub) !important; ' +
+                'color:rgb(122, 111, 104) !important; border:none; border-radius:12px; font-size:13px; font-weight:800; ' +
+                'cursor:pointer; flex-shrink:0;">확인</button>' +
         '</div>';
     });
     container.innerHTML = html;

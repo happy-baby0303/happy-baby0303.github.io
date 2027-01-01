@@ -56,13 +56,13 @@
         var name = red.locked ? "아세트아미노펜" : "이부프로펜 계열";
 
         if (pick.kind === "daily") {
-            return { tool: "fever", icon: "🌡️", label: "해열제",
+            return { tool: "fever", ico: "bn-thermo", label: "해열제",
                      text: name + " 하루 한도를 채웠어요", color: RED, urgent: true };
         }
 
         var other = red.locked ? blue : red;
         if (!other.locked) {
-            return { tool: "fever", icon: "🌡️", label: "해열제",
+            return { tool: "fever", ico: "bn-thermo", label: "해열제",
                      text: (red.locked ? "이부프로펜 계열" : "아세트아미노펜") + "은 지금 줄 수 있어요",
                      color: PURPLE, urgent: false };
         }
@@ -74,7 +74,7 @@
         var mins = isFinite(soon.minsLeft) ? soon.minsLeft : 0;
         var h = Math.floor(mins / 60), m = mins % 60;
         var soonName = (soon === red) ? "아세트아미노펜" : "이부프로펜 계열";
-        return { tool: "fever", icon: "🌡️", label: "해열제",
+        return { tool: "fever", ico: "bn-thermo", label: "해열제",
                  text: soonName + " " + (h ? h + "시간 " : "") + m + "분 뒤부터 가능해요",
                  color: GOLD, urgent: false };
     }
@@ -112,7 +112,7 @@
 
         var twoDays = (now - oldest) > 24 * 3600000;
 
-        return { tool: "fever", icon: "🏥", label: "소아과",
+        return { tool: "fever", ico: "bn-medkit", label: "소아과",
                  act: "window.openPediatricianReport()",
                  /* ⚠️ '오늘예요'(틀린 말) · '진료 브리핑'(어려운 말) */
                  text: (twoDays ? "이틀째 열이 나요. " : "") + max.toFixed(1) + "도까지 올랐어요. 병원에 갈 땐 진료용 요약을 보여 주세요",
@@ -142,7 +142,7 @@
 
         if (!gone.length) return null;
 
-        return { tool: "cube", icon: "🥄", label: "언제깠지",
+        return { tool: "cube", ico: "bn-cal", label: "언제깠지",
                  text: gone.length === 1
                      ? esc(gone[0]) + " 기한이 지났어요"
                      : esc(gone[0]) + " 외 " + (gone.length - 1) + "개 기한이 지났어요",
@@ -171,7 +171,7 @@
 
         if (!oldest) return null;
 
-        return { tool: "cube", icon: "🧊", label: "냉동실",
+        return { tool: "cube", ico: "bn-cube", label: "냉동실",
                  text: esc(oldest.name) + "부터 쓰세요 (보관 " + oldestDays + "일차)",
                  color: PURPLE, urgent: false };
     }
@@ -188,16 +188,36 @@
         var me = (window.auth && window.auth.currentUser && window.auth.currentUser.uid) ||
                  localStorage.getItem("firebase_uid") || "";
 
+        /* 347: '퇴근 완료, 이제 내가 볼게요' 는 알림이다 — '부탁받았어요' 가 아니다 (홈 맨 위에 이미 뜬다)
+                장보기는 '장 볼 거 N가지'. 받은 부탁이 없으면 내가 보낸 부탁에 온 답을 */
+        var isTake = function (r) { return r.kind === "take" || /이제 내가 볼게요/.test(String(r.text || "")); };
+        var short = function (r) {
+            return (r.kind === "shop" && Array.isArray(r.items) && r.items.length)
+                ? "장 볼 거 " + r.items.length + "가지" : esc(String(r.text || "").slice(0, 18));
+        };
+        var fresh = function (r) { return typeof window.batonStale !== "function" || !window.batonStale(r); };
         var waiting = recs.filter(function (r) {
-            return r.status === "requested" && (!r.by || r.by !== me);
+            return r && r.status === "requested" && (!r.by || r.by !== me) && !isTake(r);
         });
-        if (!waiting.length) return null;
-
-        return { tool: "baton", icon: "🔄", label: "바통터치",
-                 text: waiting.length === 1
-                     ? esc(String(waiting[0].text).slice(0, 20)) + " 부탁받았어요"
-                     : "부탁받은 게 " + waiting.length + "개 있어요",
-                 color: PURPLE, urgent: false };
+        if (waiting.length) {
+            return { tool: "baton", ico: "bn-baton", label: "바통터치",
+                     text: waiting.length === 1 ? "받은 부탁 · " + short(waiting[0]) : "받은 부탁 " + waiting.length + "개",
+                     color: PURPLE, urgent: false };
+        }
+        var mine = recs.filter(function (r) { return r && r.by && r.by === me && fresh(r); });
+        var no = mine.filter(function (r) { return r.status === "declined"; })[0];
+        if (no) {
+            return { tool: "baton", ico: "bn-baton", label: "바통터치",
+                     text: esc(String(no.doneRole || "짝꿍")) + "가 지금은 어렵대요 · " + short(no),
+                     color: "rgb(214, 74, 90)", urgent: false };
+        }
+        var done = mine.filter(function (r) { return r.status === "done"; })[0];
+        if (done) {
+            return { tool: "baton", ico: "bn-baton", label: "바통터치",
+                     text: esc(String(done.doneRole || "짝꿍")) + "가 다 했대요 · " + short(done),
+                     color: PURPLE, urgent: false };
+        }
+        return null;
     }
 
     /* ==========================================================
@@ -221,7 +241,8 @@
         var go = it.act ? it.act : "window.switchTool('" + it.tool + "')";
         return '<div onclick="' + go + '" ' +
             'style="display:flex; align-items:center; gap:10px; padding:9px 2px; cursor:pointer;">' +
-            '<span style="font-size:17px; flex-shrink:0;">' + it.icon + '</span>' +
+            /* 347: 그림 글자(🌡️ 🏥 🥄 🧊 🔄) 대신 아래 도구 칸과 같은 bn 그림 */
+            '<svg class="bn-ico" width="20" height="20" aria-hidden="true" style="flex-shrink:0; color:var(--text-m);"><use href="#' + (it.ico || 'bn-gear') + '"/></svg>' +
             '<span style="font-size:11.5px; font-weight:800; color:var(--text-sub); ' +
                 'flex-shrink:0; width:52px;">' + esc(it.label) + '</span>' +
             '<span style="flex:1; min-width:0; font-size:13px; font-weight:800; ' +

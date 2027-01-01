@@ -72,7 +72,7 @@
          앱 배경(#FAF7F2)과 정확히 같은 값 하나로 통일한다. -->
     <meta name="theme-color" content="#FAF7F2">
     <!-- 판 번호 — sw.js 의 CACHE(baenaet-vN) 와 같은 수. 설정 '앱 버전' 과 의견 보내기에 붙는다 -->
-    <meta name="baenaet-build" content="346">
+    <meta name="baenaet-build" content="347">
     <link rel="manifest" href="./manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2523,11 +2523,14 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
                     <!-- 텍스트 다이어트: 이모지 및 불필요한 서술어 삭제! -->
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;">
                         <button class="box-main" onclick="addQuickBaton('오늘 새벽 수유 부탁해요')" style="padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">새벽 수유 대타</button>
-                        <button class="box-main" onclick="addQuickBaton('퇴근길에 장 좀 봐 줘요')" style="padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">퇴근길 장보기</button>
+                        <button class="box-main" id="baton-shop-chip" onclick="openBatonShop()" style="padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">퇴근길 장보기</button>
                         <button class="box-main" onclick="addQuickBaton('기저귀 좀 갈아 줘요')" style="padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">기저귀 갈아 주기</button>
                                                <button class="box-main" onclick="addQuickBaton('아기 재우기 바꿔 줘요')" style="padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">아기 재우기</button>
                         <button class="box-main" onclick="addQuickBaton('퇴근 완료, 이제 내가 볼게요')" style="grid-column: span 2; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s; border:1px solid var(--border);">퇴근 완료, 이제 내가 볼게요</button>
                     </div>
+
+                    <!-- 347: 장보기 — 살 것 고르기 (batonshop.js) -->
+                    <div id="baton-shop-box" style="display:none; margin:-4px 0 16px;"></div>
 
                     <div style="display:flex; gap:8px;">
                         <input type="text" id="baton-text" placeholder="부탁할 내용을 적어 주세요" style="flex:1; min-width:0; border:1px solid var(--border); border-radius:12px; padding:14px; font-size:14px; font-weight:800; background:var(--bg-main); color:var(--text-m); outline:none;">
@@ -4212,11 +4215,12 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./idle.js?v=1"></script>
 <script src="./sleepsync.js"></script>
 <script src="./shared/babyage.js?v=1"></script>
-<script src="script.js?v=20270101-6"></script>
+<script src="script.js?v=20270101-7"></script>
 <!-- 빌드 343 — 하루 요약 (기록이 500개에서 잘려도 그날의 숫자는 남는다) -->
 <script src="./daysum.js?v=1"></script>
 <!-- 빌드 344 — 소아과 진료 브리핑 (이번 열 · 해열제 24시간 · 최근 24시간 먹은 양과 기저귀 · 여쭤볼 것) -->
 <script src="./visitbrief.js?v=1"></script>
+<script src="./batonshop.js?v=1"></script>
     <script src="./statweek.js?v=3"></script>
     <script src="./stage.js?v=5"></script>
     <script src="./preterm.js?v=4"></script>
@@ -4253,7 +4257,7 @@ body.mode-senior #hero-empty-hint span { display: none !important; }
 <script src="./monthcard.js?v=6"></script> 
 <script src="./monthgift.js?v=4"></script>
 <script src="./expiryalert.js?v=4"></script>
-<script src="./toolbrief.js"></script> 
+<script src="./toolbrief.js?v=2"></script> 
 <script src="./placefilter.js?v=5"></script> 
 <script src="./nursing.js?v=7"></script>
 <script src="./openhours.js?v=9"></script>
