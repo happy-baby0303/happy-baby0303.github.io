@@ -50,7 +50,7 @@
     function recs() { try { return JSON.parse(localStorage.getItem("tosil_tracker_records")) || []; } catch (e) { return []; } }
     function every(key) { var v = parseInt(localStorage.getItem(key), 10); return isNaN(v) ? 180 : Math.max(0, v); }   // 분 · 0 = 끔
     function myUid() { return (window.auth && window.auth.currentUser && window.auth.currentUser.uid) || localStorage.getItem("firebase_uid") || ""; }
-    function isAway() { return localStorage.getItem("tosil_where") === "away" && localStorage.getItem("user_role") !== "senior"; }
+    function isAway() { return /^(away|rest)$/.test(localStorage.getItem("tosil_where") || "") && localStorage.getItem("user_role") !== "senior"; }   // 351: 쉬는 중도 조용히
     function serverPushes() { return !!(localStorage.getItem("fcm_token") && localStorage.getItem("family_sync_code")); }
     function sleepyOn() { return localStorage.getItem(SLEEPY_KEY) !== "off"; }
     // 지금 재우는 중인가 (수면 타이머 · 둘째부터는 열쇠 끝에 _2 · 14시간이 넘은 건 끄는 걸 잊은 것)

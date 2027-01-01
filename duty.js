@@ -30,9 +30,12 @@
     /* 가족방에 나 혼자일 때 (짝꿍 · 도우미가 아직 안 들어왔다) — '밖에 있어요' 로 할 일이 없다.
        ⚠️ 처음 깐 사람 홈에서 이 스위치가 기록 버튼보다 먼저 자리를 차지했다. 밖에 있는 중이면 돌아올 수 있게 남겨 둔다 */
     function soloHere() {
-        try { return localStorage.getItem("tosil_family_size") === "1" && where() !== "away"; } catch (e) { return false; }
+        try { return localStorage.getItem("tosil_family_size") === "1" && where() === "with"; } catch (e) { return false; }
     }
-    function where() { return localStorage.getItem("tosil_where") === "away" ? "away" : "with"; }
+    /* 빌드 351: 셋 — with (아기랑 있어요) · rest (쉬는 중 — 집에서 쉬거나 자는 중) · away (밖에 있어요).
+       교대하면 넘겨준 사람이 '밖에 있어요' 가 됐는데, 집에서 자는 사람에게 '19:40에 나왔어요' · '곧 들어가요' 는 맞지 않았다.
+       쉬는 중도 밖에 있어요처럼 맘마 · 기저귀 알림이 이 폰에 안 온다 (서버는 둘 다 away 장부로 본다) */
+    function where() { var w = localStorage.getItem("tosil_where"); return (w === "away" || w === "rest") ? w : "with"; }
     function myWord() { return (typeof window.myRoleWord === "function") ? window.myRoleWord() : (localStorage.getItem("user_role") === "dad" ? "아빠" : "엄마"); }
     function myUid() { return (window.auth && window.auth.currentUser && window.auth.currentUser.uid) || localStorage.getItem("firebase_uid") || ""; }
     function code() { return localStorage.getItem("family_sync_code") || ""; }
@@ -57,7 +60,8 @@
         try {
             localStorage.setItem("tosil_where", w);
             /* ⚠️ 이미 밖에 있을 때 한 번 더 누르면 '내가 나간 뒤로 · 몇 시부터' 가 지금 시각으로 바뀌었다 */
-            if (w === "away" && was !== "away") localStorage.setItem("tosil_away_since", String(Date.now()));
+            if (w !== "with" && was === "with") localStorage.setItem("tosil_away_since", String(Date.now()));   // 351: 쉬는 중 ↔ 밖에 있어요를 오가도 '몇 시부터' 는 그대로
+            if (w === "rest") localStorage.setItem("tosil_rest_used", "1");
         } catch (e) {}
         apply();
         if (w !== was) syncAway();
@@ -75,11 +79,11 @@
             return;
         }
         var mark = {};
-        mark[uid] = where() === "away" ? (Number(localStorage.getItem("tosil_away_since")) || Date.now()) : 0;
+        mark[uid] = where() !== "with" ? (Number(localStorage.getItem("tosil_away_since")) || Date.now()) : 0;   // 351: 쉬는 중도
         window.setDoc(window.doc(window.db, "reminders", c), { away: mark }, { merge: true })
             .catch(function (e) { console.warn("[교대] 알림 장부에 적기 실패", e); });
     }
-    window.setDutyWhere = function (w) { setWhere(w === "away" ? "away" : "with"); };
+    window.setDutyWhere = function (w) { setWhere(w === "away" || w === "rest" ? w : "with"); };
 
     /* ---------- 화면 ---------- */
     function css() {
@@ -88,12 +92,14 @@
         s.id = "duty-css";
         s.textContent =
             /* 아빠 전용이던 덩어리(받은 부탁 · 브리핑)는 이제 '밖에 있어요' 일 때 누구에게나 */
-            "body.mode-dad:not(.state-away) .show-on-dad-block, body.mode-dad:not(.state-away) .show-on-dad { display: none !important; }" +
-            "body.state-away:not(.mode-senior) .show-on-dad-block { display: block !important; }" +
+            "body.mode-dad:not(.state-away):not(.state-rest) .show-on-dad-block, body.mode-dad:not(.state-away) .show-on-dad { display: none !important; }" +
+            "body.state-away:not(.mode-senior) .show-on-dad-block, body.state-rest:not(.mode-senior) .show-on-dad-block { display: block !important; }" +
             "body.state-away:not(.mode-senior) .show-on-dad { display: flex !important; }" +
-            /* 밖에 있을 땐 기록 버튼 · 루틴 · 오늘의 우리는 접어 둔다 (돌아오면 그대로) */
+            /* 밖에 있을 땐 · 쉬는 중엔(351) 기록 버튼 · 루틴 · 오늘의 우리는 접어 둔다 (돌아오면 그대로) */
             "body.state-away #now-status-card, body.state-away #routine-checklist-container, body.state-away #em-count, " +
-            "body.state-away #info-month-home { display: none !important; }" +
+            "body.state-away #info-month-home, body.state-rest #now-status-card, body.state-rest #routine-checklist-container, " +
+            "body.state-rest #em-count, body.state-rest #info-month-home { display: none !important; }" +
+            ".duty-hint{font-size:12px;font-weight:700;color:" + SUB + ";margin:-6px 4px 14px;line-height:1.5;word-break:keep-all;}" +
             ".duty-seg{display:flex;gap:4px;padding:4px;background:var(--bg-sub);border:1px solid var(--border);border-radius:14px;margin:0 0 14px;}" +
             ".duty-seg div{flex:1;text-align:center;padding:10px 0;border-radius:11px;font-size:14px;font-weight:800;color:" + SUB + ";cursor:pointer;}" +
             ".duty-seg div.on{background:var(--bg-card);color:" + INK + ";box-shadow:0 1px 3px rgba(59,50,44,0.10);}";
@@ -101,10 +107,14 @@
     }
 
     function segHTML() {
-        var w = where();
+        var w = where(), h = new Date().getHours();
+        /* 351: 밤에 먼저 자는 사람 — 한 번 써 보면 이 줄은 안 띄운다 */
+        var hint = (w === "with" && (h >= 20 || h < 1) && localStorage.getItem("tosil_rest_used") !== "1")
+            ? '<div class="duty-hint">먼저 자는 사람은 \'쉬는 중\'으로 바꿔 두면 새벽 알림이 아기 보는 사람 폰으로만 가요</div>' : '';
         return '<div class="duty-seg">' +
             '<div data-w="with" class="' + (w === "with" ? "on" : "") + '" onclick="window.setDutyWhere(\'with\')">아기랑 있어요</div>' +
-            '<div data-w="away" class="' + (w === "away" ? "on" : "") + '" onclick="window.setDutyWhere(\'away\')">밖에 있어요</div></div>';
+            '<div data-w="rest" class="' + (w === "rest" ? "on" : "") + '" onclick="window.setDutyWhere(\'rest\')">쉬는 중</div>' +
+            '<div data-w="away" class="' + (w === "away" ? "on" : "") + '" onclick="window.setDutyWhere(\'away\')">밖에 있어요</div></div>' + hint;
     }
 
     /* 다시 졸릴 때 (sleepwindow.js) — 집에 가기 전에 '곧 재울 때' 인지 알 수 있게 */
@@ -146,6 +156,7 @@
     }
 
     function awayHTML() {
+        var rest = where() === "rest", during = rest ? "쉬는 동안" : "나간 뒤로";   // 351: 쉬는 중 카드도 같은 칸
         var since = Number(localStorage.getItem("tosil_away_since")) || new Date(new Date().setHours(0, 0, 0, 0)).getTime();
         var s = sinceStats(since);
         var sl = sleepState(), sleepTxt = "", sa = sl ? ago(sl.at) : "";
@@ -179,7 +190,7 @@
         var cnt = [];
         if (s.feeds.length) cnt.push((s.foods.length ? "수유 " : "") + s.feeds.length + "번");
         if (s.foods.length) cnt.push("이유식 " + s.foods.length + "번");
-        var awayCnt = cnt.length ? "나간 뒤로 " + cnt.join(" · ") : "";
+        var awayCnt = cnt.length ? during + " " + cnt.join(" · ") : "";
         var feedSub = milkAgo ? joinSub([feedWhat, milkAgo]) + (awayCnt ? "<br>" + awayCnt : "") : joinSub([feedWhat, awayCnt]);
         /* 빌드 348: 다음 맘마 — 들어가는 사람이 제일 먼저 알아야 하는 건 '곧 먹일 때인가' 다 (handnote.js · 요즘 낮 간격) */
         var fn = (typeof window.feedNextGuess === "function") ? window.feedNextGuess() : null;
@@ -192,18 +203,19 @@
         return '<div id="duty-away-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:18px 18px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">' +
             '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">' +
                 '<span style="font-size:16px;font-weight:900;color:' + INK + ';">지금 ' + callBaby("") + '</span>' +
-                '<span style="font-size:12.5px;font-weight:700;color:' + SUB + ';">' + hhmm(since) + '에 나왔어요</span></div>' +
+                '<span style="font-size:12.5px;font-weight:700;color:' + SUB + ';">' + hhmm(since) + (rest ? '부터 쉬는 중' : '에 나왔어요') + '</span></div>' +
             row("맘마", lf ? ago(lf.timestamp) : NONE, feedSub) +
-            row("기저귀", ld ? ago(ld.timestamp) : NONE, joinSub([dpWhat, s.diapers.length ? "나간 뒤로 " + s.diapers.length + "번" : ""])) +
+            row("기저귀", ld ? ago(ld.timestamp) : NONE, joinSub([dpWhat, s.diapers.length ? during + " " + s.diapers.length + "번" : ""])) +
             row("잠", sleepTxt || NONE, sl ? sleepyTxt() : "") +
             ((typeof window.handNoteAwayHTML === "function") ? window.handNoteAwayHTML() : "") +   // 빌드 348: 넘겨줄 말
             (bat.length ? '<div onclick="var t=document.getElementById(\'home-dad-baton-list\'); if(t) t.scrollIntoView({behavior:\'smooth\', block:\'center\'});" ' +
                 'style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:13px;background:rgba(127,119,221,0.08);cursor:pointer;">' +
                 '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;color:#5B53B8;"><svg width="15" height="15" aria-hidden="true" style="display:inline-block;vertical-align:-0.25em;margin-right:5px;"><use href="#bn-mail"/></svg>받은 부탁 ' + bat.length + '개' + (firstAsk ? ' · ' + firstAsk.replace(/</g, "&lt;") : '') + '</span>' +
                 '<span style="flex-shrink:0;white-space:nowrap;font-size:13px;font-weight:800;color:#5B53B8;">보기 ›</span></div>' : '') +
+            (rest ? '<div style="font-size:12px;font-weight:700;color:' + SUB + ';margin-top:12px;line-height:1.55;word-break:keep-all;">쉬는 동안엔 맘마 · 기저귀 알림이 아기 보는 사람 폰으로 가요</div>' : '') +   // 351
             '<div style="display:flex;gap:8px;margin-top:12px;">' +
-                '<div onclick="window.openComingHome()" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
-                    'color:' + INK + ';font-size:14.5px;font-weight:800;cursor:pointer;">곧 들어가요</div>' +
+                (rest ? '' : '<div onclick="window.openComingHome()" style="flex:1;text-align:center;padding:14px;border-radius:14px;border:1px solid ' + LINE + ';background:var(--bg-card);' +
+                    'color:' + INK + ';font-size:14.5px;font-weight:800;cursor:pointer;">곧 들어가요</div>') +   // 351: 집에서 쉬는 사람에게 '곧 들어가요' 는 없다
                 '<div onclick="window.takeOverDuty()" style="flex:1;text-align:center;padding:14px;border-radius:14px;background:' + INK + ';color:#FFF;' +
                     'font-size:14.5px;font-weight:800;cursor:pointer;">교대할게요</div>' +
             '</div></div>';
@@ -211,8 +223,9 @@
 
     function apply() {
         css();
-        var away = where() === "away" && !senior();
+        var w0 = senior() ? "with" : where(), away = w0 === "away", off = w0 !== "with";   // 351: 쉬는 중(rest)도 카드를 쓴다
         document.body.classList.toggle("state-away", away);
+        document.body.classList.toggle("state-rest", w0 === "rest");
         var host = document.getElementById("tab-home");
         if (!host) return;
         var seg = document.getElementById("duty-seg-wrap"), card = document.getElementById("duty-away-card");
@@ -226,7 +239,7 @@
             if (anchor && anchor.parentNode === host) host.insertBefore(seg, anchor.nextSibling);
             else host.insertBefore(seg, host.firstChild);
         }
-        if (away) {
+        if (off) {
             var box = document.createElement("div"); box.innerHTML = awayHTML();
             var fresh = box.firstChild;
             if (card) card.parentNode.replaceChild(fresh, card); else host.insertBefore(fresh, seg.nextSibling);
@@ -243,12 +256,13 @@
        지금 상태와 화면이 맞는지 보고, 다르면 다시 그린다. (맞으면 아무것도 안 한다) */
     function healIfNeeded() {
         if (senior() || soloHere()) return;
-        var w = where(), away = w === "away";
+        var w = where(), away = w === "away", off = w !== "with";
         var seg = document.getElementById("duty-seg-wrap");
         var on = seg ? seg.querySelector(".on") : null;
         var ok = !!(seg && seg.parentNode && on && on.getAttribute("data-w") === w) &&
-                 (!away || !!document.getElementById("duty-away-card")) &&
-                 document.body.classList.contains("state-away") === away;
+                 (!off || !!document.getElementById("duty-away-card")) &&
+                 document.body.classList.contains("state-away") === away &&
+                 document.body.classList.contains("state-rest") === (w === "rest");
         if (!ok) apply();
     }
     var healT = null;
@@ -330,7 +344,7 @@
             try { localStorage.setItem("tosil_handoff_seen", String(lastSeen)); } catch (e) {}
             if (h.by && h.by === myUid()) return;
             if (Date.now() - Number(h.at) > 30 * MIN) return;          // 오래된 신호는 무시
-            setWhere("away", true);
+            setWhere("rest", true);   // 351: 넘겨준 사람은 보통 집에서 쉰다 — '밖에 있어요' 가 아니라 '쉬는 중' (나가면 그때 바꾼다)
             toast((h.word || "짝꿍") + "가 교대했어요. 넘겨줄 말이 있으면 남겨 주세요");   // 빌드 348 · 🙌 는 emoji.js 가 곧바로 지워서 깜빡였다
         }, function () {});
     }
@@ -342,8 +356,8 @@
           홈 대시보드를 다시 그릴 때마다 (내가 남기거나 짝꿍 폰에서 오면) 카드도 다시 그린다. */
     var awayT = null;
     function soonAway() {
-        if (awayT || where() !== "away") return;
-        awayT = setTimeout(function () { awayT = null; if (where() === "away") apply(); }, 60);
+        if (awayT || where() === "with") return;
+        awayT = setTimeout(function () { awayT = null; if (where() !== "with") apply(); }, 60);
     }
     function wrapDash() {
         var d = window.updateTrackerDashboard;
@@ -367,7 +381,7 @@
         setTimeout(apply, 1500);
         setTimeout(watch, 3500);
         setTimeout(function () { syncAway(0); }, 4000);   // 이 버전 전에 '밖에 있어요' 로 둔 폰도 서버에 알린다
-        setInterval(function () { if (where() === "away" && !document.hidden) apply(); }, 60000);
+        setInterval(function () { if (where() !== "with" && !document.hidden) apply(); }, 60000);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) apply(); });
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

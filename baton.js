@@ -72,7 +72,7 @@
         try { if (typeof window.renderHomeBatonList === 'function') window.renderHomeBatonList(); } catch (e) {}
         try { if (typeof window.refreshHomeFix === 'function') window.refreshHomeFix(); } catch (e) {}
         /* 빌드 348: '밖에 있어요' 카드의 넘겨줄 말 — 짝꿍이 봤는지 바로 (refreshDuty 는 renderHomeBatonList 만 다시 부른다 · paint 는 안 부른다) */
-        try { if (typeof window.refreshDuty === 'function' && localStorage.getItem('tosil_where') === 'away') window.refreshDuty(); } catch (e) {}
+        try { if (typeof window.refreshDuty === 'function' && /^(away|rest)$/.test(localStorage.getItem('tosil_where') || '')) window.refreshDuty(); } catch (e) {}   // 351: 쉬는 중도
     }
     function push(g) {
         var r = ref();

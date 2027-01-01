@@ -347,7 +347,7 @@
             if (data.handoffSeen && data.handoffSeen.at) localStorage.setItem(SEEN_KEY, JSON.stringify(data.handoffSeen));
         } catch (e) {}
         try { if (helper() && typeof window.updateSeniorBriefing === 'function') window.updateSeniorBriefing(); } catch (e) {}
-        try { if (!helper() && get('tosil_where') === 'away' && typeof window.refreshDuty === 'function') window.refreshDuty(); } catch (e) {}
+        try { if (!helper() && /^(away|rest)$/.test(get('tosil_where') || '') && typeof window.refreshDuty === 'function') window.refreshDuty(); } catch (e) {}   // 351: 쉬는 중도
     };
 
     /* 도우미 화면 맨 위 (paintHandNoteHelper · script.js updateSeniorBriefing 끝에서) — 어르신 눈에 맞춰 크게. 확인한 뒤에도 12시간은 남긴다
