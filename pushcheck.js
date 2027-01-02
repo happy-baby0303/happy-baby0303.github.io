@@ -89,6 +89,21 @@
     }
     window.pushDeniedHelp = deniedHelp;
 
+    /* 359: 이 폰에 알림이 올 수 있는가
+         ok      — 허용됨
+         ios-tab — 아이폰 사파리 탭(인스타 · 카톡 안 포함): 알림 자체가 없다. 홈 화면에 둔 배냇함에서만 온다
+         ask     — 아직 안 물었다 (안드로이드 · 아이폰 홈 화면 배냇함 · 플레이 앱)
+         denied  — 막아 둠
+         none    — 이 브라우저엔 알림이 없다 (오래된 브라우저 · iOS 16.4 전 홈 화면 앱 — iospush.js 가 업데이트를 권한다) */
+    function where() {
+        var p = perm();
+        if (p === "granted") return "ok";
+        if (isIOS && !standalone()) return "ios-tab";
+        if (p === "unsupported") return "none";
+        return p === "denied" ? "denied" : "ask";
+    }
+    window.pushWhere = where;
+
     /* ---------- 1. 알림 켜기 ---------- */
 
     /* 허용을 묻고, 허용되면 서버에 이 폰을 적고 알림 시각들을 다시 올린다.
@@ -123,9 +138,10 @@
 
     /* 홈 카드 — 알림이 꺼져 있을 때만. 닫으면 사흘 뒤 한 번 더, 세 번 닫으면 그만 (설정에서는 언제든 켤 수 있다) */
     function askCardWanted() {
-        if (isIOS) return false;                         // 아이폰은 iospush.js 가 따로 안내한다
-        var p = perm();
-        if (p === "granted" || p === "unsupported") return false;
+        /* 359: 아이폰도 — 사파리 탭이면 '홈 화면 배냇함에서 와요', 홈 화면 배냇함이면 안드로이드와 같은 '켜기'
+                (예전엔 아이폰을 빼고 iospush.js 가 로그인 직후에 쪽지를 띄웠다) */
+        var w = where();
+        if (w === "ok" || w === "none") return false;
         if (!ready()) return false;
         if (tooEarly()) return false;
         var a = readAsk();
@@ -134,17 +150,20 @@
         return true;
     }
     function askCardHTML() {
-        var denied = perm() === "denied";
+        var denied = perm() === "denied", tab = where() === "ios-tab";
         var senior = localStorage.getItem("user_role") === "senior";
         var what = senior ? "맘마 시간, 가족이 남긴 말" : "맘마 시간, 육퇴, 가족이 남긴 부탁";
+        var title = tab ? "지금은 사파리라 알림이 안 와요" : denied ? "이 폰은 알림이 꺼져 있어요" : "알림이 아직 꺼져 있어요";
+        var sub = tab ? "홈 화면에 둔 배냇함에서 " + what + "을 알려 드려요" : what + "을 폰으로 알려 드려요";
+        var btn = tab ? "방법 보기" : denied ? "켜는 법" : "켜기";
         return '<div style="display:flex; align-items:center; gap:12px;">' +
                 '<div style="width:38px; height:38px; border-radius:12px; flex-shrink:0; background:rgba(127,119,221,0.10); display:flex; align-items:center; justify-content:center; font-size:19px;"><svg class="bn-ico" width="24" height="24" aria-hidden="true"><use href="#bn-bell"/></svg></div>' +
                 '<div style="flex:1; min-width:0;">' +
-                    '<div style="font-size:14.5px; font-weight:900; color:' + INK + ';">' + (denied ? "이 폰은 알림이 꺼져 있어요" : "알림이 아직 꺼져 있어요") + '</div>' +
-                    '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub); margin-top:2px; line-height:1.5; word-break:keep-all;">' + what + '을 폰으로 알려 드려요</div>' +
+                    '<div style="font-size:14.5px; font-weight:900; color:' + INK + ';">' + title + '</div>' +
+                    '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub); margin-top:2px; line-height:1.5; word-break:keep-all;">' + sub + '</div>' +
                     '<div onclick="window.__pushAskLater()" style="display:inline-block; margin-top:5px; font-size:12px; font-weight:700; color:#A3958A; cursor:pointer; text-decoration:underline; text-underline-offset:2px;">나중에</div>' +
                 '</div>' +
-                '<div onclick="window.__pushAskTap()" style="flex-shrink:0; align-self:center; padding:10px 15px; border-radius:12px; background:' + INK + '; color:#FFF; font-size:13.5px; font-weight:800; cursor:pointer;">' + (denied ? "켜는 법" : "켜기") + '</div>' +
+                '<div onclick="window.__pushAskTap()" style="flex-shrink:0; align-self:center; padding:10px 15px; border-radius:12px; background:' + INK + '; color:#FFF; font-size:13.5px; font-weight:800; cursor:pointer; white-space:nowrap;">' + btn + '</div>' +
             '</div>';
     }
     function mountAskCard() {
@@ -167,6 +186,7 @@
         old.innerHTML = askCardHTML();
     }
     window.__pushAskTap = async function () {
+        if (where() === "ios-tab") { if (typeof window.openIosGuide === "function") window.openIosGuide({ from: "card" }); return; }
         if (perm() === "denied") return window.openPushCheck();
         var ok = await window.askPush();
         toast(ok ? "이제 알림이 와요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
@@ -177,9 +197,30 @@
         var c = document.getElementById("home-push-ask"); if (c) c.remove();
     };
 
+    /* 359: 아이폰 사파리 탭 — 켤 길이 없다. 같은 순간에 '알림은 홈 화면 배냇함에서 와요' 와 두는 법 (iosguide.js)
+       '알겠어요' 든 바깥을 누르든 홈 카드는 사흘 쉰다 (안드로이드 '괜찮아요' 와 같다) */
+    function iosAfterSave(line) {
+        var w = document.createElement("div");
+        w.id = "pushask-sheet";
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
+        function close() { w.remove(); var a2 = readAsk(); a2.at = Date.now(); writeAsk(a2); mountAskCard(); }
+        w.onclick = function (e) { if (e.target === w) close(); };
+        w.innerHTML =
+            '<div style="width:100%; max-width:480px; max-height:92vh; max-height:92dvh; overflow-y:auto; background:var(--bg-card); border-radius:24px 24px 0 0; padding:24px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">' +
+                '<div style="font-size:18px; font-weight:900; color:' + INK + '; line-height:1.45; word-break:keep-all;">' + esc(line.replace(/\.$/, "")) + '<br>알림은 홈 화면 배냇함에서 와요</div>' +
+                '<div style="font-size:13px; font-weight:600; color:var(--text-sub); margin:8px 0 16px; line-height:1.6; word-break:keep-all;">아이폰은 사파리에선 알림을 안 보내 줘요<br>한 번만 옮겨 두면 그때부터 와요</div>' +
+                (typeof window.iosGuideSteps === "function" ? window.iosGuideSteps() : "") +
+                '<div style="font-size:12.5px; font-weight:600; color:var(--text-sub); margin:14px 2px 0; line-height:1.6; word-break:keep-all;">홈 화면 배냇함에서 카카오로 시작하면 지금 기록이 그대로 이어져요</div>' +
+                '<div id="pushask-yes" style="text-align:center; padding:15px; margin-top:16px; border-radius:14px; background:' + INK + '; color:#FFF; font-size:15px; font-weight:900; cursor:pointer;">알겠어요</div>' +
+            '</div>';
+        document.body.appendChild(w);
+        document.getElementById("pushask-yes").onclick = close;
+    }
+
     /* 첫 수유 · 기저귀를 적은 직후 — 제일 알림이 필요해 보이는 순간에 한 번만 묻는다 */
     function afterSaveAsk() {
-        if (isIOS || perm() !== "default" || !ready()) return;
+        var wh = where();   // 359: 아이폰도 (사파리 탭 · 홈 화면 배냇함)
+        if ((wh !== "ask" && wh !== "ios-tab") || !ready()) return;
         var a = readAsk();
         if (a.feed) return;
         var recs = []; try { recs = JSON.parse(localStorage.getItem("tosil_tracker_records")) || []; } catch (e) {}
@@ -194,6 +235,7 @@
         var at0 = (cp && cp.from === Number(last.timestamp)) ? cp.at : Number(last.timestamp) + gap * 60000;
         var when = kTime(Math.round(at0 / 600000) * 600000);   // '6시 39분쯤' 보다 '6시 40분쯤'
         var line = last.type === "feed" ? "다음 맘마는 " + when + "쯤이에요." : "다음 기저귀는 " + when + "쯤 보면 돼요.";
+        if (wh === "ios-tab") return iosAfterSave(line);
         var w = document.createElement("div");
         w.id = "pushask-sheet";
         w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
@@ -239,6 +281,9 @@
         var line;
         if (!on) line = '지금은 꺼져 있어요';
         // 막아 둔 알림(denied)은 눌러서 켤 수 없다 — 누르면 켜는 법이 열린다. 가족 알림 칸과 같은 말로 (script.js pushPermLine)
+        /* 359: 아이폰 사파리 탭 — '이 브라우저는 알림을 지원하지 않아요' 가 아니라 홈 화면 배냇함에서 온다 */
+        else if (where() === "ios-tab") line = '<span style="color:' + WARN + '; font-weight:800;">지금은 사파리라 알림이 안 와요</span><br>홈 화면에 둔 배냇함에서 와요' +
+                '  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
         else if (p !== "granted") line = '<span style="color:' + WARN + '; font-weight:800;">' + (typeof window.pushPermLine === "function" ? window.pushPermLine(p) : "이 폰 알림이 꺼져 있어요") + '</span>';
         else {
             /* 한 줄에 다 넣으면 '바꾸기 ›' 만 다음 줄로 떨어진다. 졸릴 때 · 바꿀 때는 둘째 줄로 */
@@ -287,6 +332,28 @@
         if (typeof window.redrawPushPermissionCard === "function") window.redrawPushPermissionCard();
     }
     window.redrawCareAlarmCard = redrawCare;
+
+    /* 359: 알림 설정 창 맨 위 — 이 폰에 알림이 안 오면 왜인지 한 줄 (alarminfo.js 가 그린다).
+       창은 '앱을 닫아 둬도 폰으로 알려 드려요' 라고만 해서, 켜 두지 않은 폰 · 아이폰 사파리에서도 오는 줄 알았다 */
+    window.pushStateRowHTML = function () {
+        var w = where();
+        if (w === "ok") return "";
+        var t, go = "", act = "";
+        if (w === "ios-tab") { t = "지금은 사파리라 알림이 안 와요"; go = "홈 화면에 두기 ›"; act = "window.openIosGuide && window.openIosGuide({from:'settings'})"; }
+        else if (w === "ask") { t = "이 폰은 아직 알림이 꺼져 있어요"; go = "켜기 ›"; act = "window.__pushRowTap()"; }
+        else if (w === "denied") { t = "이 폰은 알림을 막아 뒀어요"; go = "켜는 법 ›"; act = "window.__pushBlockedTap && window.__pushBlockedTap()"; }
+        else t = "이 브라우저에선 알림이 안 와요";
+        return '<div' + (act ? ' role="button" onclick="' + act + '"' : '') +
+               ' style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding:11px 14px; border-radius:14px; background:rgba(176,122,34,0.09); text-align:left;' + (act ? ' cursor:pointer;' : '') + '">' +
+               '<span style="font-size:13px; font-weight:800; color:' + WARN + '; line-height:1.5; word-break:keep-all;">' + t + '</span>' +
+               (go ? '<span style="font-size:13px; font-weight:900; color:' + INK + '; white-space:nowrap; flex-shrink:0;">' + go + '</span>' : '') + '</div>';
+    };
+    /* '켜기' — 누른 그 순간에 폰이 묻게 (askPush 는 첫 줄에서 바로 허용 창을 부른다) */
+    window.__pushRowTap = async function () {
+        var ok = await window.askPush();
+        toast(ok ? "이제 알림이 와요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
+        try { if (typeof window.refreshAlarmInfo === "function") window.refreshAlarmInfo(); } catch (e) {}
+    };
 
     (function mount() {
         var _origin = window.renderSettingsTab;

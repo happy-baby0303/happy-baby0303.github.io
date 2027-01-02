@@ -357,6 +357,11 @@
     }
 
     function start() {
+        /* 359: 홈 화면에 두는 법 · 알림 켜기 · 막아 둔 알림은 pushcheck.js 가 알림이 필요한 순간에 맡는다
+                (첫 맘마 기록 직후 · 홈 카드 · 알림 설정 맨 위 · 두는 법은 iosguide.js).
+                예전엔 로그인 · 첫 담기를 막 끝낸 화면에 이 쪽지가 떠서, 써 보기도 전에 '홈 화면에 추가하고 로그인 한 번 더' 였다.
+                여기는 iOS 16.4 전 폰(웹 알림이 아예 없다)에 업데이트를 권하는 것만 남긴다 */
+        if (state !== "old") return;
         var tries = 0;
         (function wait() {
             if (state === "done") return;

@@ -17032,6 +17032,8 @@ window.openSettingsTab = function() {
       ⚠️ 막혀 있을 때 세 칸이 같은 두 줄('이 폰에서 알림이 막혀 있어요 · 눌러서 켜는 법 보기')을 되풀이했다.
       설정 '알림' 맨 위에 한 번만 적고(st-alarm-blocked), 칸에는 짧게 회색으로 (빌드 254) */
 window.pushPermLine = function (p) {
+    /* 359: 아이폰 사파리 탭은 '지원하지 않는 브라우저' 가 아니라 홈 화면 배냇함에서만 온다 (pushcheck.js pushWhere) */
+    if (p === 'unsupported' && typeof window.pushWhere === 'function' && window.pushWhere() === 'ios-tab') return '지금은 사파리라 알림이 안 와요 · 홈 화면 배냇함에서 와요';
     return p === 'denied'      ? '<span style="color: var(--text-sub); font-weight: 600;">막혀 있어서 지금은 안 와요</span>'
          : p === 'unsupported' ? '이 브라우저는 알림을 지원하지 않아요'
          :                       '이 폰 알림이 아직 꺼져 있어요 · 눌러서 켜기';

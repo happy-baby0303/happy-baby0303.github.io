@@ -216,6 +216,15 @@
     }
 
     function paint() {
+        /* 359: 맨 위 '이 폰에 알림이 오는지' 한 줄 (pushcheck.js pushStateRowHTML) — 제목 밑 '앱을 닫아 둬도 폰으로 알려 드려요' 아래 */
+        var desc = document.querySelector("#tracker-settings-modal .sos-choice-desc");
+        if (desc && desc.parentNode) {
+            var html = typeof window.pushStateRowHTML === "function" ? window.pushStateRowHTML() : "";
+            var pr = document.getElementById("set-push-state");
+            if (!pr && html) { pr = document.createElement("div"); pr.id = "set-push-state"; desc.parentNode.appendChild(pr); }
+            if (pr) { pr.innerHTML = html; pr.style.display = html ? "" : "none"; }
+            desc.style.display = html ? "none" : "";   // '앱을 닫아 둬도 폰으로 알려 드려요' 와 '지금은 안 와요' 가 나란히 서지 않게
+        }
         [["feed", "set-feed-info", "set-feed-chips", "set-feed-interval"],
          ["diaper", "set-diaper-info", "set-diaper-chips", "set-diaper-interval"]].forEach(function (x) {
             var box = infoBox(x[1], x[2]);
