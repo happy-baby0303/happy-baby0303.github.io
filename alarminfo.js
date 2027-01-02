@@ -107,6 +107,12 @@
         return { gap: gap, why: why, n: pick.length };
     }
     window.feedGapAt = feedGapAt;
+    /* 빌드 357: 첫 주 — 낮 · 밤 간격이 몇 개 모였나 ('맘마를 3번 더 적으면 …' · firstrec.js) */
+    window.feedGapCounts = function () {
+        var d = 0, n = 0;
+        feedGaps(Date.now()).forEach(function (x) { if (isNightH(x.h)) n++; else d++; });
+        return { day: d, night: n };
+    };
     /* 밤(21~6시)에 시작한 간격의 가운데 값 — 알림 설정 줄 (세 개가 넘어야) */
     function nightGap() {
         var n = feedGaps(Date.now()).filter(function (x) { return isNightH(x.h); });

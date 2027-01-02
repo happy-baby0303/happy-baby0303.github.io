@@ -22,6 +22,13 @@
    ⚠️ 예정일을 넣은 집 (배 속 아기) · 할머니 · 시터 선생님 폰에는 안 띄운다.
    ⚠️ 초대받아 막 들어온 폰은 가족방 기록이 서버에서 오기 전에 잠깐 '기록 없음' 이다 — 3분 동안은 서버 사본을 받은 뒤에만 본다.
    ⚠️ 저장 코드는 안 고친다. 창을 연 뒤 시간 바퀴와 숨은 칸(v-tracker-year · custom-date · time)만 그 시각으로 맞춘다.
+   빌드 357 — 첫 주 (가입 2~7일째). 첫 기록을 남긴 뒤에도 무엇이 생기는지 · 얼마나 남았는지 몰랐다.
+     '지금 꿈이' 세 칸 바로 밑 한 줄 (첫 기록부터 7일 동안 · 생길 게 남아 있을 때만)
+         맘마를 3번 더 적으면 다음 맘마 때가 여기에 떠요      (alarminfo.js feedGapAt — 낮 간격 다섯 · 밤 간격 셋)
+         잠을 이틀 더 적으면 다시 졸려할 때도 알려 드려요       (sleepwindow.js — 비슷한 시각에 깬 날 사흘)
+     생기는 순간 한 번 알린다 — '다음 맘마 때가 생겼어요 · 21:05쯤' (그 줄을 한 번 짚는다) · '이제 다시 졸려할 때도 알려 드려요'
+     ⚠️ 졸려할 때 칸(now-sleepy)이 떠 있으면 이 줄은 안 띄운다 — '지금 꿈이' 가 첫 화면 안에 끝나야 한다 (빌드 345)
+     ⚠️ 이 줄을 한 번도 안 본 집 (예전부터 짐작이 뜨던 집) 에는 '생겼어요' 를 안 띄운다
    index.html 에서 partnercard.js 다음에 로드하세요.
    ============================================================ */
 (function () {
@@ -33,6 +40,8 @@
     var CHIPS = [[0, '방금'], [30, '30분 전'], [60, '1시간 전'], [120, '2시간 전']];
 
     function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function toast(m) { if (typeof window.showToast === 'function') window.showToast(m); }
     function pad(n) { return String(n).padStart(2, '0'); }
     function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
     function recCount() {
@@ -64,6 +73,10 @@
                 'font-size:13.5px;font-weight:800;color:var(--text-m,#4A413C);cursor:pointer;text-align:center;white-space:nowrap;letter-spacing:-0.3px;}' +
             '.fr-chip:active{background:var(--bg-sub);}' +
             '.fr-why{font-size:12px;font-weight:700;color:var(--text-sub,#8A7F76);line-height:1.55;word-break:keep-all;}' +
+            '.fr-week{font-size:12px;font-weight:700;color:var(--text-sub,#8A7F76);margin:12px 0 0;line-height:1.5;word-break:keep-all;text-align:center;}' +
+            '.fr-week b{color:#6A61CE;font-weight:900;}' +
+            '@keyframes frGlow{0%{background:rgba(127,119,221,0.28);}100%{background:rgba(127,119,221,0);}}' +
+            '.fr-glow{animation:frGlow 1.6s ease-out 2;border-radius:6px;}' +
             '@keyframes frPulse{0%{box-shadow:0 0 0 0 rgba(127,119,221,0.38);}100%{box-shadow:0 0 0 14px rgba(127,119,221,0);}}' +
             '#now-status-card.fr-pulse{animation:frPulse 1.1s ease-out 2;}';
         document.head.appendChild(s);
@@ -104,7 +117,72 @@
         if (was === true && !on) firstDone();
         was = on;
     }
-    window.paintFirstRec = paint;
+    window.paintFirstRec = function () { paint(); paintWeek(); };
+
+    /* ---------- 빌드 357: 첫 주 ---------- */
+    var WEEK = 7 * 24 * 60 * MIN, DAYW = ['', '하루', '이틀', '사흘'];
+    function recList() { try { var a = JSON.parse(get('tosil_tracker_records') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function firstAt(list) { var m = 0; list.forEach(function (r) { var t = Number(r && r.timestamp); if (t && (!m || t < m)) m = t; }); return m; }
+    function nightNow() { var h = new Date().getHours(); return h >= 21 || h < 6; }
+    function hhmm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    /* 맘마를 몇 번 더 — 다음 맘마 짐작(feedGapAt)은 낮 간격 다섯 · 밤 간격 셋이 있어야 한다 (가까운 시각 넷이면 더 일찍) */
+    function feedLeft() {
+        if (typeof window.feedNextGuess === 'function' && window.feedNextGuess()) return 0;
+        if (typeof window.feedGapCounts !== 'function') return 0;
+        var c = window.feedGapCounts() || {}, left = nightNow() ? 3 - (c.night || 0) : 5 - (c.day || 0);
+        return left > 0 ? left : 0;
+    }
+    /* 잠을 며칠 더 — 졸려할 때(sleepyGuess)는 비슷한 시각에 깬 날이 사흘 있어야 한다. 잠이 끝난(깬) 날을 센다 */
+    function sleepLeft(list) {
+        if (typeof window.sleepyGuess === 'function' && window.sleepyGuess()) return 0;
+        var days = {}, now = Date.now();
+        list.forEach(function (r) {
+            if (!r || r.type !== 'sleep') return;
+            var e = Number(r.endTs) || (Number(r.amount) > 0 ? Number(r.timestamp) + Number(r.amount) * MIN : 0);
+            if (e && e > now - WEEK && e <= now) { var d = new Date(e); days[d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()] = 1; }
+        });
+        var left = 3 - Object.keys(days).length;
+        return left > 0 ? left : 0;
+    }
+    function weekHTML(list) {
+        var f = feedLeft();
+        if (f) return (nightNow() ? '밤 맘마를 ' : '맘마를 ') + '<b>' + f + '번</b> 더 적으면 다음 맘마 때가 여기에 떠요';
+        var s = sleepLeft(list);
+        if (s) return '잠을 <b>' + DAYW[s] + '</b> 더 적으면 다시 졸려할 때도 알려 드려요';
+        return '';
+    }
+    function paintWeek() {
+        var card = document.getElementById('now-status-card'), row = colsRow();
+        var wk = document.getElementById('fr-week');
+        var list = recList(), html = '';
+        if (card && row && !fresh() && list.length && born() && !helper() && Date.now() - firstAt(list) < WEEK && !document.getElementById('now-sleepy'))
+            html = weekHTML(list);
+        if (html) {
+            css();
+            set('tosil_fw_seen', '1');
+            if (!wk) { wk = document.createElement('div'); wk.id = 'fr-week'; wk.className = 'fr-week hide-on-senior'; }
+            if (wk.getAttribute('data-k') !== html) { wk.innerHTML = html; wk.setAttribute('data-k', html); }
+            if (wk.parentNode !== row.parentNode || wk.previousElementSibling !== row) row.parentNode.insertBefore(wk, row.nextSibling);
+        } else if (wk) wk.remove();
+        unlocks();
+    }
+    /* 생기는 순간 한 번 — 이 줄을 본 적 있는 집만 */
+    function unlocks() {
+        if (get('tosil_fw_seen') !== '1') return;
+        var fn = (typeof window.feedNextGuess === 'function') ? window.feedNextGuess() : null;
+        if (fn && !fn.late && get('tosil_fw_feed') !== '1') {
+            set('tosil_fw_feed', '1');
+            toast('다음 맘마 때가 생겼어요 · ' + hhmm(fn.at) + '쯤');
+            var nx = document.querySelector('#now-feed .ns-next');
+            if (nx) { nx.classList.remove('fr-glow'); void nx.offsetWidth; nx.classList.add('fr-glow'); }
+            return;
+        }
+        var sg = (typeof window.sleepyGuess === 'function') ? window.sleepyGuess() : null;
+        if (sg && sg.at && get('tosil_fw_sleep') !== '1') {
+            set('tosil_fw_sleep', '1');
+            toast('이제 다시 졸려할 때도 알려 드려요');
+        }
+    }
 
     /* 첫 기록을 남겼다 — 짝꿍 카드 ('아빠 폰엔 이렇게 떠요' 에 방금 적은 맘마) */
     function firstDone() {
@@ -170,6 +248,8 @@
         var w = function () {
             var out = o.apply(this, arguments);
             try { paint(); } catch (e) { console.warn('[첫 기록]', e); }
+            /* 357: 첫 주 줄은 졸려할 때 칸(sleepwindow.js · updateTrackerDashboard 뒤에 그린다)이 정해진 다음에 */
+            setTimeout(function () { try { paintWeek(); } catch (e) { console.warn('[첫 주]', e); } }, 0);
             return out;
         };
         Object.keys(o).forEach(function (k) { try { w[k] = o[k]; } catch (e) {} });
@@ -180,8 +260,8 @@
     function boot() {
         var n = 0;
         (function tryHook() { if (!hook() && ++n < 40) setTimeout(tryHook, 250); })();
-        [0, 1200, 4000].forEach(function (t) { setTimeout(function () { try { paint(); } catch (e) {} }, t); });
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { paint(); } catch (e) {} } });
+        [0, 1200, 4000].forEach(function (t) { setTimeout(function () { try { paint(); paintWeek(); } catch (e) {} }, t); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { paint(); paintWeek(); } catch (e) {} } });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

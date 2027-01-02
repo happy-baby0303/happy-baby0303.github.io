@@ -6338,7 +6338,8 @@ window.updateTrackerDashboard = function() {
     if (!isSleeping && feedInterval > 0 && latestMeal && diffFeedMins >= feedInterval && diffFeedMins <= 12 * 60 && !briefHidden('feed', latestMeal)) {
         isFeedAlert = true;
         briefBg = "#F3F1FC"; briefColor = "#4F47A5"; briefBorder = "#E4E0F7";
-        briefing = `🍼 맘마 먹은 지 ${Math.floor(diffFeedMins/60)}시간 넘었어요`;
+        /* 357: 이모지 대신 앱 아이콘 (홈의 다른 칸은 다 bn 아이콘이다) */
+        briefing = `<span style="display:inline-flex; align-items:center; gap:7px;"><svg class="bn-ico" width="18" height="18" aria-hidden="true"><use href="#bn-bottle"/></svg>맘마 먹은 지 ${Math.floor(diffFeedMins/60)}시간 넘었어요</span>`;
         briefBadge = `
             <div style="display:flex; align-items:center; gap:10px;">
                 <div onclick="window.openTrackerSheet('feed')" style="font-size:12px; font-weight:800; color:#fff; background:#7F77DD; padding:6px 14px; border-radius:8px; cursor:pointer;">기록하기</div>
@@ -6352,7 +6353,7 @@ window.updateTrackerDashboard = function() {
         if (!isFeedAlert && !isSleeping && diaperInterval > 0 && latestDiaper && diffDiaperMins >= diaperInterval && diffDiaperMins <= 12 * 60 && !briefHidden('diaper', latestDiaper)) {
             isFeedAlert = true;      // 같은 띠를 쓴다
             briefBg = "#FFF9E6"; briefColor = "#8A6D00"; briefBorder = "#F5E1A4";
-            briefing = `🧷 기저귀 확인한 지 ${Math.floor(diffDiaperMins/60)}시간 넘었어요`;
+            briefing = `<span style="display:inline-flex; align-items:center; gap:7px;"><svg class="bn-ico" width="18" height="18" aria-hidden="true"><use href="#bn-diaper"/></svg>기저귀 확인한 지 ${Math.floor(diffDiaperMins/60)}시간 넘었어요</span>`;   /* 357 */
             briefBadge = `<div style="display:flex; align-items:center; gap:10px;"><div onclick="window.openTrackerSheet('diaper')" style="font-size:12px; font-weight:800; color:#fff; background:#B98A2E; padding:6px 14px; border-radius:8px; cursor:pointer;">기록하기</div><div onclick="${briefClose('diaper', latestDiaper)}" aria-label="닫기" style="font-size:16px; color:#B98A2E; cursor:pointer; font-weight:bold;">✕</div></div>`;
         }
 
