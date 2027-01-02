@@ -88,12 +88,32 @@
         return { at: at, from: g.wake, for: g.at, gap: Math.round(g.gap) || 0, night: !!g.night };
     }
 
-    /* 341: over = { feed: 분, diaper: 분 } — 알림 설정 창이 저장 전 칩 값으로 '다음 알림' 을 센다 (alarminfo.js) */
+    /* 358: 맘마 알림 — 꿈이 리듬에 맞추기 (tosil_feed_auto '1' · '0').
+            켜져 있으면 마지막으로 먹은 시각 근처의 요즘 간격으로 (alarminfo.js feedGapAt · 홈 '다음 HH:MM쯤' 과 같은 셈 · 5분 단위).
+            기록이 모자라면(짐작이 없으면) 정해 둔 간격으로. 간격을 한 번도 안 건드린 폰(tosil_feed_interval 없음)은 처음부터 켜져 있다 */
+    function feedAuto() {
+        var v = localStorage.getItem("tosil_feed_auto");
+        if (v === "1") return true;
+        if (v === "0") return false;
+        return localStorage.getItem("tosil_feed_interval") === null;
+    }
+    window.careFeedAuto = feedAuto;
+    function autoGap(fromTs) {
+        if (typeof window.feedGapAt !== "function") return 0;
+        var p = null;
+        try { p = window.feedGapAt(fromTs); } catch (e) { p = null; }
+        /* why: '저녁엔' 처럼 그 시간대 말 — 낮 · 밤 평소 간격과 다른 까닭을 설정 창에 적는다 */
+        return (p && p.gap) ? { gap: Math.max(30, Math.round(p.gap / 5) * 5), why: p.why || "" } : null;
+    }
+
+    /* 341: over = { feed: 분, diaper: 분, auto: 참/거짓 } — 알림 설정 창이 저장 전 칩 · 스위치 값으로 '다음 알림' 을 센다 (alarminfo.js) */
     function plan(over) {
         var out = {};
         [["feed", "tosil_feed_interval"], ["diaper", "tosil_diaper_interval"]].forEach(function (x) {
             var m = (over && over[x[0]] != null) ? Math.max(0, Number(over[x[0]]) || 0) : every(x[1]), r = latest(x[0]);
-            out[x[0]] = (m > 0 && r) ? { at: Number(r.timestamp) + m * 60000, from: Number(r.timestamp), every: m } : null;
+            var auto = x[0] === "feed" && m > 0 && !!r && ((over && over.auto != null) ? !!over.auto : feedAuto());
+            var ag = auto ? autoGap(Number(r.timestamp)) : null, g = ag ? ag.gap : 0, mm = g || m;
+            out[x[0]] = (m > 0 && r) ? { at: Number(r.timestamp) + mm * 60000, from: Number(r.timestamp), every: mm, auto: !!g, why: ag ? ag.why : "" } : null;
         });
         out.sleepy = sleepyPlan();
         return out;

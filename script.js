@@ -6335,7 +6335,10 @@ window.updateTrackerDashboard = function() {
     const briefKey = (kind, rec) => kind + ':' + (rec && (rec.id || rec.timestamp));
     const briefHidden = (kind, rec) => { try { return localStorage.getItem('tosil_brief_hide') === briefKey(kind, rec); } catch (e) { return false; } };
     const briefClose = (kind, rec) => `try{localStorage.setItem('tosil_brief_hide','${briefKey(kind, rec)}')}catch(e){}this.parentElement.parentElement.style.display='none'`;
-    if (!isSleeping && feedInterval > 0 && latestMeal && diffFeedMins >= feedInterval && diffFeedMins <= 12 * 60 && !briefHidden('feed', latestMeal)) {
+    /* 358: 맘마 알림이 꿈이 리듬에 맞춰져 있으면 띠도 그 시각에 (carealarm.js careAlarmPlan — 알림과 같은 때) */
+    const cpFeed = (typeof window.careAlarmPlan === 'function') ? ((window.careAlarmPlan() || {}).feed || null) : null;
+    const feedDue = (cpFeed && cpFeed.auto && latestMeal && cpFeed.from === Number(latestMeal.timestamp)) ? nowTime >= cpFeed.at : diffFeedMins >= feedInterval;
+    if (!isSleeping && feedInterval > 0 && latestMeal && feedDue && diffFeedMins <= 12 * 60 && !briefHidden('feed', latestMeal)) {
         isFeedAlert = true;
         briefBg = "#F3F1FC"; briefColor = "#4F47A5"; briefBorder = "#E4E0F7";
         /* 357: 이모지 대신 앱 아이콘 (홈의 다른 칸은 다 bn 아이콘이다) */

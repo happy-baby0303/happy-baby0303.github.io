@@ -122,6 +122,7 @@
     function planFor(kind, every) {
         if (typeof window.careAlarmPlan !== "function") return null;
         var over = {}; over[kind] = every;
+        if (kind === "feed") over.auto = autoOn();    // 358: 스위치 값으로 (저장 전)
         var p = window.careAlarmPlan(over);
         return p ? p[kind] : null;
     }
@@ -134,7 +135,7 @@
         if (!p) return word + "를 적으면 그때부터 세요";
         if (now - p.at > 6 * HOUR) return "마지막 기록이 오래돼서 지금은 알리지 않아요 · 새로 적으면 다시 세요";
         if (p.at <= now) { var ago = soft((now - p.from) / MIN); return '<b style="color:' + PURPLE + ';">지금 알릴 때예요</b> · ' + clock(p.from) + "에 " + did + ago + iGa(ago) + " 지났어요"; }
-        return '다음 알림 · <b style="color:' + PURPLE + ';">' + clock(p.at) + "</b> (" + clock(p.from) + "에 " + did + soft(every) + " 뒤)";
+        return '다음 알림 · <b style="color:' + PURPLE + ';">' + clock(p.at) + "</b> (" + clock(p.from) + "에 " + did + soft(p.every || every) + " 뒤" + (p.auto ? " · 요즘 " + (p.why ? p.why.replace(/엔$/, "") + " " : "") + "리듬대로" : "") + ")";
     }
     function usualLine(kind) {
         var g = usualGap(kind);
@@ -175,6 +176,45 @@
         anchor.parentNode.insertBefore(el, anchor.nextSibling);
         return el;
     }
+    /* 358: 맘마 칸 밑 스위치 '꿈이 리듬에 맞추기' — 누르면 바뀌고, 저장하기에서 적는다 (졸릴 때 스위치와 같은 모양) */
+    function autoOn() {
+        var row = document.getElementById("set-feed-auto-row");
+        if (row) return row.getAttribute("data-on") === "1";
+        return typeof window.careFeedAuto === "function" ? window.careFeedAuto() : false;
+    }
+    function autoRow() {
+        var row = document.getElementById("set-feed-auto-row");
+        if (row) return row;
+        var info = document.getElementById("set-feed-info");
+        if (!info || !info.parentNode) return null;
+        var nm = (get("tosil_babyName") || "우리 아기").replace(/[<>&"']/g, "");
+        row = document.createElement("div");
+        row.id = "set-feed-auto-row";
+        row.setAttribute("role", "switch");
+        row.setAttribute("style", "display:flex; align-items:center; gap:12px; margin-top:10px; padding:12px 14px 12px 16px; border-radius:16px; border:1.5px solid var(--border); cursor:pointer;");
+        row.innerHTML = '<div style="flex:1; min-width:0;"><div style="font-size:13.5px; font-weight:800; color:var(--text-m);">' + nm + ' 리듬에 맞추기</div>' +
+            '<div id="set-feed-auto-sub" style="font-size:12px; font-weight:600; color:var(--text-sub); line-height:1.55; margin-top:2px; word-break:keep-all;"></div></div>' +
+            '<div id="set-feed-auto-knob" style="width:46px; height:27px; border-radius:14px; flex-shrink:0; background:var(--border); position:relative; transition:0.2s;">' +
+                '<div style="position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#FFFFFF; transition:0.2s; box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div></div>';
+        row.onclick = function () { setAuto(row.getAttribute("data-on") !== "1"); paint(); };
+        info.parentNode.insertBefore(row, info.nextSibling);
+        setAuto(typeof window.careFeedAuto === "function" ? window.careFeedAuto() : false);
+        return row;
+    }
+    function setAuto(on) {
+        var row = document.getElementById("set-feed-auto-row"), knob = document.getElementById("set-feed-auto-knob");
+        if (!row || !knob) return;
+        row.setAttribute("data-on", on ? "1" : "0");
+        row.setAttribute("aria-checked", on ? "true" : "false");
+        knob.style.background = on ? "#7F77DD" : "var(--border)";
+        if (knob.firstElementChild) knob.firstElementChild.style.left = on ? "22px" : "3px";
+    }
+    /* 숫자(요즘 낮 · 밤 간격)는 바로 위 안내 칸에 있다 — 여기선 켜면 무엇이 바뀌는지만 (같은 숫자를 두 번 쓰지 않는다) */
+    function autoSub() {
+        if (usualGap("feed")) return "켜면 위 간격 대신, 그 시간대에 요즘 먹던 간격으로 알려 드려요";
+        return "하루이틀 적으면 맞춰져요. 그 전엔 위 간격으로 알려 드려요";
+    }
+
     function paint() {
         [["feed", "set-feed-info", "set-feed-chips", "set-feed-interval"],
          ["diaper", "set-diaper-info", "set-diaper-chips", "set-diaper-interval"]].forEach(function (x) {
@@ -183,16 +223,39 @@
             var u = usualLine(x[0]);
             box.innerHTML = nextLine(x[0], chipMin(x[3])) + (u ? '<div style="font-weight:600; color:var(--text-sub); margin-top:2px;">' + u + "</div>" : "");
         });
+        /* 358: 리듬 스위치 — 맘마 칸 안내 밑 (안내 칸이 생긴 뒤에). 맘마 알림을 끈 칩(0)이면 숨긴다 */
+        var ar = autoRow(), fm = chipMin("set-feed-interval");
+        if (ar) {
+            ar.style.display = fm === 0 ? "none" : "flex";
+            var sub = document.getElementById("set-feed-auto-sub");
+            if (sub) sub.textContent = autoSub();
+        }
         var row = document.getElementById("set-sleepy-row"), sb = infoBox("set-sleepy-info", "set-sleepy-row");
         if (row && sb) sb.innerHTML = sleepyLine(row.getAttribute("data-on") === "1");
     }
     window.refreshAlarmInfo = paint;
+    /* 358: 저장하기 — 리듬 스위치 값도 적는다 (간격을 저장하면 '한 번도 안 건드린 폰' 이 아니게 되니 늘 또렷하게 '1' · '0') */
+    function hookSave() {
+        var s = window.saveTrackerSettings;
+        if (typeof s !== "function" || s.__ai) return !!s;
+        var w = function () {
+            var row = document.getElementById("set-feed-auto-row");
+            if (row) { try { localStorage.setItem("tosil_feed_auto", row.getAttribute("data-on") === "1" ? "1" : "0"); } catch (e) {} }
+            return s.apply(this, arguments);
+        };
+        w.__ai = true;
+        window.saveTrackerSettings = w;
+        return true;
+    }
+    (function trySave(n) { if (!hookSave() && n < 40) setTimeout(function () { trySave(n + 1); }, 250); })(0);
 
     function hook() {
         var orig = window.openTrackerSettings;
         if (typeof orig === "function" && !orig.__ai) {
             var w = function () {
                 var out = orig.apply(this, arguments);
+                /* 358: 저장 안 하고 닫았다 다시 열면 리듬 스위치도 저장된 값으로 (칩은 script.js 가 저장된 값으로 다시 그린다) */
+                try { if (document.getElementById("set-feed-auto-row") && typeof window.careFeedAuto === "function") setAuto(window.careFeedAuto()); } catch (e) {}
                 try { paint(); } catch (e) {}
                 return out;
             };
@@ -210,7 +273,12 @@
             var box = document.getElementById(id);
             if (box && !box.__ai) {
                 box.__ai = true;
-                box.addEventListener("click", function () { setTimeout(function () { try { paint(); } catch (e) {} }, 0); });
+                box.addEventListener("click", function (ev) {
+                    /* 358: 맘마 간격 칩을 고르면 '리듬에 맞추기' 는 끈다 — 고른 간격대로 오길 바란 거다 (끔 칩 0 은 스위치를 숨길 뿐) */
+                    var bt = ev && ev.target && ev.target.closest ? ev.target.closest("button[data-h]") : null;
+                    if (id === "set-feed-chips" && bt && Number(bt.getAttribute("data-h")) > 0) setAuto(false);
+                    setTimeout(function () { try { paint(); } catch (e) {} }, 0);
+                });
             }
         });
     }

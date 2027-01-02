@@ -189,7 +189,10 @@
         var gap = every(last.type === "feed" ? "tosil_feed_interval" : "tosil_diaper_interval");
         if (!(gap > 0)) return;
         a.feed = Date.now(); writeAsk(a);
-        var when = kTime(Math.round((Number(last.timestamp) + gap * 60000) / 600000) * 600000);   // '6시 39분쯤' 보다 '6시 40분쯤'
+        /* 358: 맘마 알림이 꿈이 리듬에 맞춰져 있으면 그 시각으로 (carealarm.js careAlarmPlan · 알림이 실제로 오는 때) */
+        var cp = (last.type === "feed" && typeof window.careAlarmPlan === "function") ? ((window.careAlarmPlan() || {}).feed || null) : null;
+        var at0 = (cp && cp.from === Number(last.timestamp)) ? cp.at : Number(last.timestamp) + gap * 60000;
+        var when = kTime(Math.round(at0 / 600000) * 600000);   // '6시 39분쯤' 보다 '6시 40분쯤'
         var line = last.type === "feed" ? "다음 맘마는 " + when + "쯤이에요." : "다음 기저귀는 " + when + "쯤 보면 돼요.";
         var w = document.createElement("div");
         w.id = "pushask-sheet";
@@ -240,10 +243,15 @@
         else {
             /* 한 줄에 다 넣으면 '바꾸기 ›' 만 다음 줄로 떨어진다. 졸릴 때 · 바꿀 때는 둘째 줄로 */
             var t = [f > 0 ? "맘마 " + hm(f) : "", d > 0 ? "기저귀 " + hm(d) : ""].filter(Boolean).join(" · ");   // 341: 폰 알림 글 · 설정 창과 같은 말
+            /* 358: 맘마가 리듬에 맞춰져 있으면 '맘마 3시간' 이 아니다 — '맘마 꿈이 리듬대로 · 기저귀 3시간마다' */
+            var auto = f > 0 && typeof window.careFeedAuto === "function" && window.careFeedAuto();
+            var tt = auto ? [(localStorage.getItem("tosil_babyName") || "아기") + " 리듬대로", d > 0 ? "기저귀 " + hm(d) + "마다" : ""].filter(Boolean).join(" · ")
+                          : (t ? t + "마다" : "");
+            if (auto) tt = "맘마 " + tt;
             var more = [z ? "졸릴 때" : "", nx ? "바꿀 때" : ""].filter(Boolean).join(" · ");
             /* 341: 다음 알림이 언제인지 한 줄 (alarminfo.js) — 예전엔 알림이 와 봐야 되는 줄 알았다 */
             var soon = typeof window.careNextSummary === "function" ? window.careNextSummary() : "";
-            line = (t ? esc(t) + "마다" + (more ? "<br>" + more + "도" : "") : more) + ' 알려 드려요' +
+            line = (tt ? esc(tt) + (more ? "<br>" + more + "도" : "") : more) + ' 알려 드려요' +
                    (soon ? '<br><span style="color:var(--text-s); font-weight:800;">' + esc(soon) + '</span>' : '') +
                    '  <span style="color:' + PURPLE + '; font-weight:800;">바꾸기 ›</span>';
         }
