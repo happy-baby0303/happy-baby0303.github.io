@@ -43,7 +43,8 @@
         seen: "tosil_partner_joined_seen",     // 들어온 걸 처음 본 때 — 하루 동안 '들어왔어요'
         welcome: "tosil_partner_welcome",      // 초대받은 폰 — 먼저 답한 질문에 답했거나 닫았으면 done
         since: "tosil_partner_since",          // 이 카드가 처음 짝꿍 없는 걸 본 때 (첫날은 기다린다)
-        start: "tosil_partner_start"           // 빌드 349: 초대받은 폰 — '지금 같이 있어요?' 를 골랐다
+        start: "tosil_partner_start",          // 빌드 349: 초대받은 폰 — '지금 같이 있어요?' 를 골랐다
+        quiet: "tosil_partner_quiet"           // 360: 이때까지 '짝꿍 폰엔 아직 알림이 안 가요' 카드를 쉰다 (닫았다 · 켜는 법을 보냈다)
     };
     var DAY = 86400000;
     var INK = "#4A413C", KAKAO = "#FEE500";
@@ -80,6 +81,45 @@
             return fam;
         }).catch(function () { return null; });
     }
+
+    /* ---------- 360: 짝꿍 폰 — 가족 보관함(settings_코드/devices · rolelock.js 가 폰마다 적는다) ----------
+       { role: mom|dad, app: app|iphone|web, push: on|off|ask|blocked|na, at: 마지막으로 연 때 }
+       ⚠️ 짝꿍 폰에 알림이 안 켜지면 다음 맘마 때 · 부탁 · 교대를 보내도 그 폰이 안 울린다. 보내는 쪽은
+          설정 깊숙한 '우리 가족' 줄에서만 알 수 있었다. 같이 쓰는 집이 같이 안 쓰게 되는 첫 갈림길이다 */
+    var devs = null;
+    function readDevices(force) {
+        var c = code();
+        if (!c || !window.db || typeof window.getDoc !== "function" || typeof window.doc !== "function") return Promise.resolve(null);
+        if (!force && devs && devs.code === c && Date.now() - devs.at < 60000) return Promise.resolve(devs.data);
+        return window.getDoc(window.doc(window.db, "settings_" + c, "devices")).then(function (snap) {
+            var d = snap && snap.exists() ? (snap.data() || {}) : {};
+            devs = { code: c, at: Date.now(), data: d };
+            return d;
+        }).catch(function () { return null; });
+    }
+    function partnerPhone(f, dev) {
+        var want = role() === "mom" ? "dad" : (role() === "dad" ? "mom" : ""), pick = null;
+        if (!f || !dev || !want) return null;
+        f.others.forEach(function (u) { var x = dev[u]; if (x && x.role === want && x.at && (!pick || x.at > pick.at)) pick = x; });
+        return pick;
+    }
+    var APPS = ["iphone", "web", "app"], PUSHES = ["ask", "blocked", "na"];   // 보관함 글자는 가족 누구나 고칠 수 있다 — 아는 값만 쓴다
+    function quietState(f, dev) {
+        var p = partnerPhone(f, dev);
+        if (!p || Date.now() - p.at > 30 * DAY) return null;                // 모른다 · 한 달 넘게 안 연 폰
+        if (PUSHES.indexOf(p.push) < 0) return null;                        // 켜져 있다 · 일부러 꺼 뒀다(off) · 모른다
+        if (Number(get(K.quiet) || 0) > Date.now()) return null;            // 닫았다 · 방금 보냈다
+        return { kind: "quiet", app: APPS.indexOf(p.app) > -1 ? p.app : "web", push: p.push };
+    }
+    function quietLater() { if (Number(get(K.quiet) || 0) < Date.now()) set(K.quiet, Date.now() + 12 * 3600000); }
+    /* 짝꿍 폰에서 어떻게 켜는지 — 그 폰이 배냇함을 여는 곳에 맞게 */
+    function quietFix(app, push) {
+        if (app === "iphone") return push === "na" ? "아이폰은 홈 화면에 둔 배냇함에만 알림이 와요."
+            : push === "blocked" ? "아이폰 설정 → 알림 → 배냇함에서 켜면 와요." : "홈 화면 배냇함에서 알림을 켜면 와요.";
+        if (app === "app") return push === "blocked" ? "폰 설정 → 애플리케이션 → 배냇함 → 알림을 켜면 와요." : "배냇함 앱에서 알림을 켜면 와요.";
+        return push === "blocked" ? "브라우저에서 알림을 막아 뒀어요." : push === "na" ? "지금 브라우저는 알림을 못 받아요. 배냇함 앱을 쓰면 와요." : "배냇함에서 알림을 켜면 와요.";
+    }
+    window.partnerQuietFix = quietFix;   // rolelock.js '우리 가족' 줄이 같은 말을 쓴다
 
     /* ---------- 문답 — 내가 먼저 답했고 짝꿍은 아직인 질문 ---------- */
     function QA() { return window.QA || null; }
@@ -133,7 +173,7 @@
         var jd = joinDay(), mk = A.myKey(), yk = A.otherKey(mk), d = A.read(jd);
         if (d[mk]) { set(JOIN_OPEN, "1"); return; }             // 이미 답했다
         if (!d[yk]) return;                                       // 짝꿍 답이 아직 안 왔다 — 다음에 다시 받아 본다
-        if (document.getElementById("firstfill") || document.getElementById("role-onboarding-overlay")) return;
+        if (document.getElementById("firstfill") || document.getElementById("role-onboarding-overlay") || document.getElementById("join-welcome")) return;   // 360
         if (typeof window.openQaSheet !== "function") return;
         set(JOIN_OPEN, "1");
         window.openQaSheet(jd);
@@ -185,26 +225,27 @@
         if (j && j[yk] && !j[mk]) { day = jd; d = j; }
         return (d[yk] && !d[mk]) ? { kind: "welcome", day: day, q: question(day) } : null;
     }
-    function state(f) {
+    function state(f, dev) {
         if (helper() || !role() || !code() || !get("tosil_babyName")) return null;
         var joinedAt = Number(get("tosil_joined_at") || 0);
-        if (joinedAt) return welcomeState(joinedAt) || startState(joinedAt);   // 초대받아 들어온 폰은 초대하지 않는다 · 349: 먼저 답한 문답이 없으면 '지금 같이 있어요?' 
+        if (joinedAt) return welcomeState(joinedAt) || startState(joinedAt) || (f ? quietState(f, dev) : null);   // 360: 그다음은 짝꿍 폰 알림   // 초대받아 들어온 폰은 초대하지 않는다 · 349: 먼저 답한 문답이 없으면 '지금 같이 있어요?' 
         if (!f) return null;                                    // 모르면 안 띄운다
         var now = Date.now(), mark = get(K.mark), sent = Number(get(K.sent) || 0);
         if (f.others.length) {
-            if (mark === "done") return null;
-            if (!sent) { set(K.mark, "done"); return null; }      // 처음부터 같이 쓰는 집 — 더 볼 일이 없다 (가족방을 다시 안 읽는다)
+            if (mark === "done") return quietState(f, dev);        // 360: 같이 쓰는 집 — 짝꿍 폰에 알림이 안 가면 알려 준다
+            if (!sent) { set(K.mark, "done"); return quietState(f, dev); }      // 처음부터 같이 쓰는 집
             var base = null; try { base = JSON.parse(get(K.base) || "null"); } catch (e) {}
             var fresh = Array.isArray(base) ? f.others.some(function (u) { return base.indexOf(u) < 0; }) : true;
             if (!fresh) {
                 // 보낼 때부터 있던 사람뿐 — 초대장이 닫힐 때까지 새 사람이 없으면 끝
                 if (now > (Number(get(K.until) || 0) || (sent + DAY))) set(K.mark, "done");
-                return null;
+                return quietState(f, dev);
             }
             var seen = Number(get(K.seen) || 0);
             if (!seen) { seen = now; set(K.seen, seen); }
-            if (now - seen < DAY) return { kind: "joined" };
+            if (now - seen < DAY) return { kind: "joined", phone: partnerPhone(f, dev) };
             set(K.mark, "done");
+            quietLater();   // 360: '들어왔어요' 가 끝나고 12시간 뒤부터 (그동안 짝꿍 폰의 첫 화면이 알림을 맡는다 · joinwelcome.js)
             return null;
         }
         if (mark === "solo") return null;
@@ -252,13 +293,20 @@
             who = "bn-qa";
             var waiting = myAloneDay();
             title = Y + "가 들어왔어요";
-            sub = "이제 기록이 두 폰에 같이 떠요. " + (waiting ? M + "가 먼저 답한 질문이 " + Y + "를 기다려요." : "나갈 땐 '밖에 있어요'에서 넘겨줄 말을 남길 수 있어요.");   // 349
+            /* 360: 짝꿍 폰에 알림이 가는지 한 줄 (가족 보관함) */
+            var ph = s.phone, pl = !ph ? "" : ph.push === "on" ? Y + " 폰에도 맘마 때 · 부탁 알림이 가요." : (PUSHES.indexOf(ph.push) > -1 ? Y + " 폰은 아직 알림을 안 켰어요." : "");
+            sub = "이제 기록이 두 폰에 같이 떠요. " + (waiting ? M + "가 먼저 답한 질문이 " + Y + "를 기다려요." : (pl || "나갈 땐 '밖에 있어요'에서 넘겨줄 말을 남길 수 있어요."));   // 349
             acts = btn("문답 열기", "window.__partnerQa(" + qaDay() + ", 'joined')", "ink") + btn("닫기", "window.__partnerDone()", "text");
         } else if (s.kind === "start") {   // 빌드 349 — 초대받아 들어온 폰
             who = "bn-baton";
             title = "지금 " + babyJ("랑") + " 같이 있어요?";
             sub = "밖에 있으면 나간 뒤 " + babyJ("가") + " 어땠는지, 다음 맘마는 언제인지 한 장으로 보여 줘요. 들어갈 땐 '교대할게요'를 누르면 " + Y + " 폰에 알려요.";
             acts = btn("같이 있어요", "window.__partnerWhere('with')", "ink") + btn("밖에 있어요", "window.__partnerWhere('away')", "line");
+        } else if (s.kind === "quiet") {   // 360 — 같이 쓰는 집 · 짝꿍 폰에 알림이 안 간다
+            who = "bn-bell";
+            title = Y + " 폰엔 아직 알림이 안 가요";
+            sub = "다음 맘마 때 · 부탁을 보내도 " + Y + " 폰이 울리지 않아요. " + quietFix(s.app, s.push);
+            acts = btn("카톡으로 켜는 법 보내기", "window.__partnerNudge()", "kakao") + btn("닫기", "window.__partnerQuietLater()", "text");
         } else {   // welcome
             who = "bn-qa";
             title = Y + "가 먼저 답한 질문이 있어요";
@@ -327,7 +375,12 @@
             if (helper() || !role() || !code()) { paint(null); return; }
             var joinedAt = Number(get("tosil_joined_at") || 0);
             if (joinedAt) {
-                paint(state(null));
+                var js = state(null);
+                if (js) paint(js);
+                else readFamily(!!force).then(function (f) {   // 360: 첫 카드들이 끝났으면 짝꿍 폰 알림
+                    if (!f) return paint(null);
+                    return readDevices(!!force).then(function (d) { paint(state(f, d)); });
+                });
                 // 초대받아 들어온 폰엔 짝꿍 답이 아직 없다 — 그날 한 칸만 받아 본다
                 var A = QA();
                 if (A && A.myKey() && get(K.welcome) !== "done" && Date.now() - joinedAt <= 3 * DAY) {
@@ -336,15 +389,19 @@
                     var gap = joinPending() ? 4000 : 5 * 60000;
                     if (!pulled[day] || Date.now() - pulled[day] > gap) {
                         pulled[day] = Date.now();
-                        A.pull(day).then(function (changed) { if (changed) paint(state(null)); openJoinQa(); }, function () {});
+                        A.pull(day).then(function (changed) { if (changed) { var s2 = state(null); if (s2) paint(s2); } openJoinQa(); }, function () {});   // 360: 짝꿍 폰 알림 카드를 지우지 않게
                     } else openJoinQa();
                     if (joinPending()) setTimeout(function () { mount(); }, gap + 500);
                 }
                 return;
             }
             var mark = get(K.mark);
-            if (mark === "done" || mark === "solo") { paint(null); return; }   // 끝났거나 혼자 쓴다고 했다 — 가족방을 읽지 않는다
-            readFamily(!!force).then(function (f) { paint(state(f)); });
+            if (mark === "solo") { paint(null); return; }   // 혼자 쓴다고 했다 — 가족방을 읽지 않는다
+            /* 360: 같이 쓰는 집(done)도 읽는다 — 짝꿍 폰에 알림이 안 가면 알려 준다 (가족방 · 보관함은 1분 기억) */
+            readFamily(!!force).then(function (f) {
+                if (!f || !f.others.length) return paint(state(f, null));
+                return readDevices(!!force).then(function (d) { paint(state(f, d)); });
+            });
         } catch (e) { console.warn("[짝꿍 카드]", e); }
     }
     window.refreshPartnerCard = mount;
@@ -367,9 +424,60 @@
         if (typeof window.setDutyWhere === "function") window.setDutyWhere(w === "away" ? "away" : "with");
         toast(w === "away" ? "밖에 있어요로 뒀어요. 들어갈 땐 '교대할게요'를 눌러요" : "아기랑 있어요로 뒀어요. 나갈 땐 위에서 바꿔요");
     };
-    window.__partnerDone = function () { set(K.mark, "done"); paint(null); };
+    window.__partnerDone = function () { set(K.mark, "done"); quietLater(); paint(null); };
+    /* 360: 짝꿍 폰 알림 카드 — 닫기는 일주일 쉰다 (설정 '우리 가족' 에서도 볼 수 있다) */
+    window.__partnerQuietLater = function () {
+        set(K.quiet, Date.now() + 7 * DAY);
+        paint(null);
+        toast("일주일 뒤에 다시 알려 드릴게요. 설정 '우리 가족'에서도 볼 수 있어요");
+    };
+    /* 360: 짝꿍에게 켜는 법을 카톡으로 — 짝꿍 폰이 배냇함을 여는 곳에 맞는 말과 길로.
+       ⚠️ 카톡 링크는 그 폰의 기본 브라우저로 열린다 (index.html 맨 위). 짝꿍이 그 브라우저로 쓰고 있을 때만 링크가 그 폰의 배냇함에 닿는다:
+            아이폰 사파리 탭 → ?guide=home (두는 법이 바로 열린다 · iosguide.js)
+            안드로이드 · 컴퓨터 브라우저 → ?guide=push (알림 켜기가 바로 뜬다 · pushcheck.js)
+          홈 화면 배냇함 · 플레이 앱은 링크로 열 수 없다 → 글로만 ('홈 화면 배냇함을 열고 …') */
+    window.partnerNudgeSend = function (app, push) {
+        app = APPS.indexOf(app) > -1 ? app : "web";
+        push = PUSHES.indexOf(push) > -1 ? push : "ask";
+        var Y = you(), b = baby(), w = role() === "dad" ? "d" : "m", base = "https://happy-baby0303.github.io/";
+        var title = Y + " 폰에도 " + b + " 알림이 오게", desc, url, button, link = true;
+        if (app === "iphone" && push === "na") {
+            desc = "아이폰은 홈 화면에 둔 배냇함에만 알림이 와요. 눌러서 방법을 보고, 홈 화면 배냇함에서 카카오로 시작하면 돼요.";
+            url = base + "?guide=home&w=" + w; button = "방법 보기";
+        } else if (app === "web" && push !== "na") {
+            desc = push === "blocked" ? "알림이 막혀 있어요. 눌러서 켜는 법을 봐 주세요." : "눌러서 배냇함을 열고 '알림 켜기'만 누르면 다음 맘마 때 · 부탁이 이 폰으로 와요.";
+            url = base + "?guide=push&w=" + w; button = push === "blocked" ? "켜는 법 보기" : "알림 켜기";
+        } else {
+            link = false;
+            desc = app === "web" ? "지금 쓰는 브라우저는 알림을 못 받아요. 배냇함 앱을 받아서 카카오로 시작하면 이 가족방으로 바로 들어오고, 알림도 와요."
+                 : (app === "iphone" ? "홈 화면에 있는 배냇함을 열고 " : "배냇함 앱을 열고 ") +
+                   (push === "blocked" ? (app === "iphone" ? "아이폰 설정 → 알림 → 배냇함에서 알림 허용을 켜 주세요." : "폰 설정 → 애플리케이션 → 배냇함 → 알림을 켜 주세요.")
+                                       : "알림을 켜 주세요.") + " 다음 맘마 때 · 부탁이 그 폰으로 와요.";
+            url = base + "go/?from=nudge"; button = "배냇함 안내";
+        }
+        var sent = false;
+        try {
+            if (typeof Kakao !== "undefined" && Kakao.isInitialized && Kakao.isInitialized()) {
+                if (link) Kakao.Share.sendDefault({
+                    objectType: "feed",
+                    content: { title: title, description: desc, imageUrl: base + "icon-512.png", link: { mobileWebUrl: url, webUrl: url } },
+                    buttons: [{ title: button, link: { mobileWebUrl: url, webUrl: url } }]
+                });
+                else Kakao.Share.sendDefault({ objectType: "text", text: title + "\n" + desc, link: { mobileWebUrl: url, webUrl: url }, buttonTitle: button });
+                sent = true;
+            }
+        } catch (e) { console.warn("[짝꿍 알림] 카톡 보내기 실패", e); }
+        if (!sent) {
+            if (navigator.share) navigator.share({ title: title, text: desc, url: url }).catch(function () {});
+            else window.prompt("아래 글을 복사해서 카톡으로 보내 주세요", title + "\n" + desc + " " + url);
+        }
+        set(K.quiet, Date.now() + 2 * DAY);   // 보냈으니 이틀은 쉰다 — 그사이 켜면 이 카드는 안 뜬다
+        if (last && last.kind === "quiet") paint(null);
+        toast(Y + " 폰에서 알림을 켜면 이 카드는 사라져요");
+    };
+    window.__partnerNudge = function () { if (last && last.kind === "quiet") window.partnerNudgeSend(last.app, last.push); };
     window.__partnerQa = function (day, from) {
-        if (from === "joined") set(K.mark, "done");
+        if (from === "joined") { set(K.mark, "done"); quietLater(); }
         if (typeof window.openQaSheet === "function") window.openQaSheet(Number(day) || 1);
         else location.href = "diary.html";
         setTimeout(function () { mount(); }, 400);
@@ -430,5 +538,5 @@
             return state(f);
         });
     };
-    window.__partnerTest = { state: state, cardHTML: cardHTML, whenText: whenText, paint: paint, K: K };
+    window.__partnerTest = { state: state, cardHTML: cardHTML, whenText: whenText, paint: paint, K: K, quietState: quietState, quietFix: quietFix };
 })();

@@ -9702,6 +9702,15 @@ window.showRoleOnboarding = function() {
     if (localStorage.getItem('firebase_uid') && localStorage.getItem('family_sync_code') && typeof window.__otherParentRole === 'function') {
         window.__otherParentRole().then((r) => { if (r) window.__markTakenRole(r, false); }).catch(() => {});
     }
+    /* 빌드 360 — 같은 카카오 계정이 전에 이 가족방에서 고른 자리가 있으면 그대로 (rolelock.js __myKnownRole).
+          홈 화면 배냇함 · 새 폰에서 다시 로그인하면 '이 폰은 누구 폰인가요?' 를 또 물었다 */
+    if (localStorage.getItem('firebase_uid') && localStorage.getItem('family_sync_code') && typeof window.__myKnownRole === 'function') {
+        window.__myKnownRole().then((r) => {
+            const ov = document.getElementById('role-onboarding-overlay');
+            if (!r || localStorage.getItem('user_role') || !ov || ov.getAttribute('data-asking')) return;
+            window.selectRoleOnboarding(r, true);
+        }).catch(() => {});
+    }
 };
 window.__markTakenRole = function (r, invited) {
     const ov = document.getElementById('role-onboarding-overlay');
@@ -9746,7 +9755,8 @@ window.selectRoleOnboarding = function(role, sure) {
     
     /* ⚠️ 처음 고르는 순간엔 바로 '첫 담기' 화면이 뜬다. 그 위에 '엄마로 시작할게요' 알림이 2초쯤 떠서
           '첫 담기 시작하기' 단추를 가렸다. 첫 담기가 뜰 때는 알림을 띄우지 않는다 (화면이 바뀌는 게 알림이다) */
-    const quiet = typeof window.firstFillPending === 'function' && window.firstFillPending();
+    const quiet = (typeof window.firstFillPending === 'function' && window.firstFillPending()) ||
+                  (typeof window.joinWelcomeDue === 'function' && window.joinWelcomeDue());   // 360: 들어온 폰의 첫 화면이 곧 뜬다
     if (role === 'dad') {
         document.body.classList.add('mode-dad');
         if (!quiet) window.showToast("아빠로 시작할게요");

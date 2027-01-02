@@ -68,6 +68,8 @@
         { id: "words-sheet",            close: null },
         { id: "kiosk-modal",            close: "hide" },   // 키오스크 연습 — index.html 에 박힌 화면
         { id: "firstfill",              close: "closeFirstFill" },   // 첫 담기 — 여기서 앱이 꺼지면 최악이다
+        { id: "join-welcome",           close: "closeJoinWelcome" }, // 360: 초대받아 들어온 폰의 첫 화면
+        { id: "iosguide-sheet",         close: null },               // 359: 아이폰 홈 화면에 두기
         { id: "sos-modal",              close: "closeSOS" },
         { id: "edit-baby-modal",        close: null },
         { id: "nursing-sheet",          close: null },   // 수유실 — 급할 때 여는 화면

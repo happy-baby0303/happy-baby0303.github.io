@@ -96,7 +96,7 @@ messaging.onBackgroundMessage((payload) => {
       이미 처리하고 있다. 우리가 끼어들 자리가 아니다.
    ============================================================ */
 
-const CACHE = 'baenaet-v359';
+const CACHE = 'baenaet-v360';
 
 /* 우리 서버 파일 */
 const ASSETS = [
@@ -166,6 +166,7 @@ const ASSETS = [
     './infopick.js',
     './iospush.js',
     './iosguide.js',        /* 359: 아이폰 홈 화면에 두기 */
+    './joinwelcome.js',     /* 360: 초대받아 들어온 폰의 첫 화면 */
     './libraryplus.js',
     './memories.js',
     './memorybox.js',

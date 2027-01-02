@@ -313,8 +313,13 @@
         me.at = Date.now();
         var data = {}; data[uid] = me;
         try {
-            var snap = await window.getDoc(devicesRef(code));
-            if (!snap.exists() || !(snap.data() || {})._since) data._since = Date.now();
+            var snap = await window.getDoc(devicesRef(code)), cur = snap.exists() ? (snap.data() || {}) : {};
+            if (!snap.exists() || !cur._since) data._since = Date.now();
+            /* 360: 아이폰 사파리 탭(알림이 아예 없다)으로 열었는데, 같은 사람의 홈 화면 배냇함이 알림을 받고 있으면 '켜짐' 을 지킨다.
+                  사파리로 들어왔다가 홈 화면으로 옮긴 사람은 사파리에도 로그인이 남아 있어서, 링크로 사파리가 한 번 열리면
+                  짝꿍 폰에 '사파리라 알림 안 감' 이 잘못 떴다 (알림은 홈 화면 배냇함으로 잘 가고 있는데) */
+            var old = cur[uid];
+            if (me.push === "na" && me.app === "iphone" && old && old.push === "on" && old.at && Date.now() - old.at < 30 * DAY) me.push = "on";
             await window.setDoc(devicesRef(code), data, { merge: true });
             localStorage.setItem(DEV_MARK, JSON.stringify({ sig: sig, at: Date.now() }));
             devCache = null;
@@ -344,6 +349,22 @@
             if (r === "mom" || r === "dad") seen[r] = true;
         });
         return (seen.mom && !seen.dad) ? "mom" : (seen.dad && !seen.mom) ? "dad" : "";
+    };
+
+    /* 360: 같은 카카오 계정이 전에 이 가족방에서 고른 자리 (가족 보관함 devices[나].role).
+          홈 화면 배냇함 · 새 폰 · 다시 설치한 앱은 저장 공간이 새로 시작해서 '이 폰은 누구 폰인가요?' 를 또 물었다
+          (사파리로 들어와 홈 화면으로 옮긴 짝꿍이 한 번 더 골라야 했다). 이 가족방 엄마 · 아빠 자리에 있을 때만 돌려준다 */
+    window.__myKnownRole = async function () {
+        for (var i = 0; i < 34 && !(window.auth && window.auth.currentUser && window.db && typeof window.getDoc === "function"); i++) {
+            await new Promise(function (res) { setTimeout(res, 300); });
+        }
+        if (!(window.auth && window.auth.currentUser)) return "";
+        var fam = await loadFamily(true), m = fam && fam.members, me = myUid();
+        if (!m || !me) return "";
+        var inRoom = Array.isArray(m) ? m.indexOf(me) > -1 : (Object.prototype.hasOwnProperty.call(m, me) && m[me] !== "viewer");
+        if (!inRoom) return "";
+        var dev = await loadDevices(true) || {}, r = dev[me] && dev[me].role;
+        return (r === "mom" || r === "dad") ? r : "";
     };
 
     var devCache = null, devAt = 0;
@@ -438,8 +459,11 @@
                 if (!info && !isMe) bits.push(old ? "예전 로그인으로 남은 연결 같아요" : "아직 확인 전이에요");
                 /* 342: 짝꿍 폰 알림이 꺼져 있으면 부탁 · 교대를 보내도 안 울리는데, 보내는 쪽은 몰랐다 */
                 if (!isMe && !old && info && info.push && info.push !== "on") {
-                    bits.push('<span style="color:#B07A22;font-weight:800;">' + (info.push === "off" ? "가족 알림 꺼 둠" : "알림 꺼짐") + '</span>');
-                    if (!quiet) quiet = { who: word || "짝꿍", off: info.push === "off" };
+                    /* 360: 아이폰 사파리로 쓰는 폰은 '꺼짐' 이 아니라 사파리라 안 가는 것 — 홈 화면 배냇함에서 온다 */
+                    var tab = info.app === "iphone" && info.push === "na";
+                    bits.push('<span style="color:#B07A22;font-weight:800;">' + (info.push === "off" ? "가족 알림 꺼 둠" : tab ? "사파리라 알림 안 감" : "알림 꺼짐") + '</span>');
+                    if (!quiet) quiet = { who: word || "짝꿍", off: info.push === "off", app: ["iphone", "web", "app"].indexOf(info.app) > -1 ? info.app : "web",
+                                          push: ["ask", "blocked", "na"].indexOf(info.push) > -1 ? info.push : "ask" };
                 }
             }
             var sub = bits.join(" · ");
@@ -463,8 +487,13 @@
                 '<span style="font-size:12.5px;font-weight:700;color:var(--text-sub);">' + (ids.length - tidy) + '명</span></div>' + rows +   // 342: 예전 로그인 줄은 사람이 아니다
             (quiet ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +
                 (quiet.off ? quiet.who + (quiet.who === "짝꿍" ? "이" : "가") + ' 가족 알림을 꺼 둬서 부탁 · 교대 · 문답을 보내도 폰이 울리지 않아요.'
-                           : quiet.who + ' 폰은 알림이 꺼져 있어서 부탁 · 교대 · 문답을 보내도 울리지 않아요. ' + quiet.who +
-                             ' 폰 배냇함 설정에서 \'알림이 안 오나요?\' 를 누르면 차례로 고칠 수 있어요.') + '</div>' : '') +
+                           /* 360: 그 폰이 배냇함을 여는 곳에 맞는 고치는 법 (partnercard.js) · 카톡으로 켜는 법 보내기 */
+                           : quiet.who + (quiet.app === "iphone" && quiet.push === "na" ? ' 폰은 사파리로 열고 있어서' : ' 폰은 알림이 꺼져 있어서') +
+                             ' 부탁 · 교대 · 문답을 보내도 울리지 않아요. ' +
+                             (typeof window.partnerQuietFix === "function" ? window.partnerQuietFix(quiet.app, quiet.push)
+                                 : quiet.who + ' 폰 배냇함 설정에서 \'알림이 안 오나요?\' 를 누르면 차례로 고칠 수 있어요.') +
+                             (typeof window.partnerNudgeSend === "function" ? ' <span role="button" onclick="window.partnerNudgeSend(\'' + quiet.app + '\', \'' + quiet.push + '\')" ' +
+                                 'style="color:#7F77DD;font-weight:800;cursor:pointer;white-space:nowrap;">카톡으로 켜는 법 보내기 ›</span>' : '')) + '</div>' : '') +
             (tidy ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +
                 '\'정리\'는 예전 로그인으로 남은 줄을 지우는 거예요. 기록은 그대로예요.</div>' : '') +
             (helpers ? '<div style="font-size:12px;font-weight:600;color:var(--text-sub);line-height:1.6;margin-top:10px;word-break:keep-all;">' +

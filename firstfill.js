@@ -407,6 +407,10 @@
     function shouldShow() {
         if (localStorage.getItem(FLAG)) return false;          // 한 번 보면 다시 안 뜬다
         if (isHelper()) return false;
+        /* 빌드 360 — 초대받아 들어온 폰: 들어온 날은 '들어온 폰의 첫 화면'(joinwelcome.js — 지금 아기 · 알림 한 걸음)만.
+              초대장은 '지금 어떤지 같이 봐요' 였는데 들어오자마자 '3분이면 첫 세 가지' 를 내밀었다. 첫 담기는 다음에 열 때 (20시간 뒤) */
+        var joinedAt = Number(localStorage.getItem("tosil_joined_at") || 0);
+        if (joinedAt && Date.now() - joinedAt < 20 * 3600000) return false;
         // 빌드 317 — 초대장에 실려 온 질문을 열 차례 (받은 폰 · 30분까지). 그 질문이 먼저다 — 첫 담기는 다음에 열 때
         if (typeof window.partnerJoinQaPending === "function" && window.partnerJoinQaPending()) return false;
         if (!localStorage.getItem("tosil_babyName")) return false;  // 온보딩 전

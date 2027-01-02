@@ -63,6 +63,10 @@
         return false;
     }
     function due() {
+        /* 360: 초대받아 막 들어온 폰 — 들어온 날은 '들어온 폰의 첫 화면'(joinwelcome.js)이 알림 한 걸음을 맡았다. 앱 받기는 다음에 열 때 */
+        var jw = Number(get('tosil_join_welcome') || 0);
+        if (jw && Date.now() - jw < 20 * 3600000) return false;
+        if (typeof window.joinWelcomeDue === 'function' && window.joinWelcomeDue()) return false;
         var s = seen(), n = s.n || 0;
         if (n >= 2) return false;
         return n === 0 || Date.now() - (s.at || 0) >= 2 * DAY;

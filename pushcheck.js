@@ -706,8 +706,60 @@
         if (c) return run();
     };
 
+    /* ---------- 360: 짝꿍이 카톡으로 보낸 '켜는 법' 링크 (?guide=push&w=m|d · partnercard.js partnerNudgeSend) ----------
+       안드로이드 · 컴퓨터 브라우저로 쓰는 폰 — 열자마자 '엄마가 알림 켜는 법을 보냈어요 · 알림 켜기'.
+       (아이폰 사파리 탭 링크는 ?guide=home — iosguide.js 가 두는 법을 연다) 주소에서는 바로 지운다 (새로 고쳐도 또 뜨지 않게) */
+    var linkPush = "", linkWho = "";
+    try {
+        var lsp = new URLSearchParams(location.search);
+        if (lsp.get("guide") === "push") {
+            linkPush = "push"; linkWho = lsp.get("w") === "d" ? "아빠" : lsp.get("w") === "m" ? "엄마" : "";
+            lsp.delete("guide"); lsp.delete("w");
+            var lqs = lsp.toString();
+            history.replaceState(history.state, "", location.pathname + (lqs ? "?" + lqs : "") + location.hash);
+        }
+    } catch (e) {}
+    function linkAsk() {
+        var w = document.createElement("div");
+        w.id = "pushask-sheet";
+        w.setAttribute("style", "position:fixed; top:0;right:0;bottom:0;left:0;inset:0; z-index:100004; background:rgba(43,36,30,0.45); display:flex; align-items:flex-end; justify-content:center;");
+        w.onclick = function (e) { if (e.target === w) w.remove(); };
+        w.innerHTML =
+            '<div style="width:100%; max-width:480px; background:var(--bg-card); border-radius:24px 24px 0 0; padding:24px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box;">' +
+                '<div style="font-size:18px; font-weight:900; color:' + INK + '; line-height:1.45; word-break:keep-all;">' + (linkWho ? linkWho + "가 알림 켜는 법을 보냈어요" : "알림을 켤까요?") + '</div>' +
+                '<div style="font-size:13px; font-weight:600; color:var(--text-sub); margin:8px 0 18px; line-height:1.6; word-break:keep-all;">이 폰에도 다음 맘마 때 · 부탁 · 교대 알림이 오게 할까요?<br>앱을 닫아 둬도 와요</div>' +
+                '<div id="pushask-yes" style="text-align:center; padding:15px; border-radius:14px; background:' + INK + '; color:#FFF; font-size:15px; font-weight:900; cursor:pointer;">알림 켜기</div>' +
+                '<div id="pushask-no" style="text-align:center; padding:13px; margin-top:6px; font-size:13.5px; font-weight:700; color:var(--text-sub); cursor:pointer;">나중에</div>' +
+            '</div>';
+        document.body.appendChild(w);
+        document.getElementById("pushask-yes").onclick = async function () {
+            w.remove();
+            var ok = await window.askPush();   // ⚠️ 누른 그 자리에서 — askPush 는 첫 줄에서 바로 허용 창을 부른다
+            toast(ok ? "이제 알림이 와요" : (perm() === "denied" ? deniedHelp() : "알림을 켜지 않았어요. 설정에서 언제든 켤 수 있어요"));
+        };
+        document.getElementById("pushask-no").onclick = function () { w.remove(); };
+    }
+    function fromLink() {
+        if (linkPush !== "push") return;
+        var tries = 0;
+        (function wait() {
+            if (!localStorage.getItem("firebase_uid") || !localStorage.getItem("family_sync_code")) return;   // 로그인 전 — 시작 화면이 먼저
+            var busy = false;
+            try { busy = typeof window.__anyLayerOpen === "function" && window.__anyLayerOpen(); } catch (e) {}
+            if (!busy) busy = !!(document.getElementById("role-onboarding-overlay") || document.getElementById("join-welcome") || document.getElementById("pushask-sheet"));
+            if (busy) { if (++tries < 180) setTimeout(wait, 1000); return; }   // 첫 담기 같은 창이 닫힐 때까지 (3분)
+            var wh = where();
+            if (wh === "ok") return toast("이 폰은 알림이 이미 켜져 있어요");
+            if (wh === "ios-tab") { if (typeof window.openIosGuide === "function") window.openIosGuide({ from: "nudge", who: linkWho }); return; }
+            if (wh === "denied") return window.openPushCheck();
+            if (wh === "none") return toast("이 브라우저는 알림을 못 받아요. 배냇함 앱을 쓰면 와요");
+            linkAsk();
+        })();
+    }
+
     /* ---------- 시작 ---------- */
     function boot() {
+        setTimeout(fromLink, 2500);   // 360
         hookSave();
         setTimeout(hookSave, 5500);            // carealarm.js 가 감싼 뒤에도 한 번 더 (순서와 상관없이)
         setTimeout(mountAskCard, 2500);

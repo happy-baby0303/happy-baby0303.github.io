@@ -25,6 +25,11 @@
      · 크롬 · 네이버 같은 다른 브라우저는 주소창 쪽 공유 버튼
      · 인스타 같은 앱 안이면 먼저 사파리로 열어야 한다 (inapp.js 가 window.inAppWhere 를 적어 둔다)
 
+   빌드 360
+     · from 'join' — 초대받아 막 들어온 폰(joinwelcome.js): '홈 화면 배냇함에서 카카오로 시작하면 이 가족방으로 바로 들어와요'
+     · from 'nudge' — 짝꿍이 카톡으로 보낸 '켜는 법' 링크(?guide=home · partnercard.js): '엄마가 보냈어요'
+       링크는 카톡 → 사파리로 열린다 (index.html 맨 위). 사파리 탭으로 쓰는 폰이면 열자마자 두는 법이 뜬다
+
    ⚠️ 아이폰이 아니면 · 앱 껍데기(플레이 · 나중 앱스토어)면 아무것도 안 한다
    index.html 에서 inapp.js 다음에 로드하세요.
    ============================================================ */
@@ -117,12 +122,14 @@
     window.openIosGuide = function (opt) {
         opt = opt || {};
         if (document.getElementById('iosguide-sheet')) return;
-        var start = opt.from === 'start';
+        var start = opt.from === 'start', who = opt.who === '엄마' || opt.who === '아빠' ? opt.who : '';
         var title = start ? '홈 화면에 먼저 두면 편해요' : '홈 화면에 배냇함 두기';
         var lead = start ? '홈 화면 배냇함에서 시작하면<br>로그인은 한 번이고 맘마 알림도 와요'
-                         : '아이폰은 홈 화면에 둔 배냇함에만 알림이 와요<br>사파리에선 안 와요';
+                 : (opt.from === 'nudge' && who) ? who + '가 보냈어요<br>아이폰은 홈 화면에 둔 배냇함에만 알림이 와요'
+                 : '아이폰은 홈 화면에 둔 배냇함에만 알림이 와요<br>사파리에선 안 와요';
         var note = start ? '사파리에서 그냥 시작해도 돼요. 나중에 옮겨도 기록은 그대로예요'
-                         : '홈 화면 배냇함에서 카카오로 시작하면 지금 기록이 그대로 이어져요';
+                 : (opt.from === 'join' || opt.from === 'nudge') ? '홈 화면 배냇함에서 카카오로 시작하면 이 가족방으로 바로 들어와요'
+                 : '홈 화면 배냇함에서 카카오로 시작하면 지금 기록이 그대로 이어져요';
         var w = document.createElement('div');
         w.id = 'iosguide-sheet';
         w.setAttribute('role', 'dialog');
@@ -167,9 +174,33 @@
         }
     }
 
+    /* 360: 짝꿍이 보낸 '켜는 법' 링크 (?guide=home&w=m|d) — 주소에서 지우고, 사파리 탭이면 두는 법을 연다
+       (홈 화면 배냇함 · 다른 폰에서 열었으면 지우기만 한다) */
+    var linkGuide = '', linkWho = '';
+    try {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get('guide') === 'home') {
+            linkGuide = 'home'; linkWho = sp.get('w') === 'd' ? '아빠' : sp.get('w') === 'm' ? '엄마' : '';
+            sp.delete('guide'); sp.delete('w');
+            var qs = sp.toString();
+            history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        }
+    } catch (e) {}
+    function fromLink() {
+        if (linkGuide !== 'home' || standalone()) return;
+        var tries = 0;
+        (function wait() {
+            var busy = false;
+            try { busy = typeof window.__anyLayerOpen === 'function' && window.__anyLayerOpen(); } catch (e) {}
+            if (!busy && document.getElementById('role-onboarding-overlay')) busy = true;
+            if (busy && ++tries < 180) return setTimeout(wait, 1000);   // 첫 담기 같은 창이 닫힐 때까지 (3분)
+            window.openIosGuide({ from: 'nudge', who: linkWho });
+        })();
+    }
+
     if (!IOS || NATIVE) return;   // 그림 · 쪽지 함수는 남겨 둔다 (다른 곳에서 불러도 깨지지 않게)
     /* 초대장 주소는 index.html 의 모듈 스크립트가 읽는다 — 그 뒤(DOMContentLoaded)에 본다 */
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(paintStart, 0); });
     else setTimeout(paintStart, 0);
-    window.addEventListener('load', function () { setTimeout(paintStart, 300); });   // inapp.js 가 늦게 정해도 한 번 더
+    window.addEventListener('load', function () { setTimeout(paintStart, 300); setTimeout(fromLink, 1500); });   // inapp.js 가 늦게 정해도 한 번 더
 })();
