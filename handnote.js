@@ -82,28 +82,32 @@
 
     /* ---------- 앱이 아는 것 ---------- */
 
-    /* 다음 맘마 — 마지막으로 먹은 때 + 요즘 낮 간격 (alarminfo.js usualGap 과 같은 셈 · 이유식 포함).
-       밤(22~6시)으로 넘어가는 때는 낮 간격으로 짐작하지 않는다 */
+    /* 다음 맘마 — 마지막으로 먹은 때 + 그 시간대의 요즘 간격 (빌드 356 · alarminfo.js feedGapAt · 이유식 포함).
+       밤에도 짐작한다 (밤 간격으로). feedGapAt 이 없으면 예전처럼 낮 간격 · 밤으로 넘어가면 안 짐작.
+       자는 중이면 '먹을 때가 지났어요' 를 안 띄운다 — 자는 아기는 깨우지 않는다 (밤 교대 차례인 사람이 괜히 깨지 않게) */
     function feedNext(now) {
         now = now || Date.now();
-        var gap = (typeof window.usualCareGap === 'function') ? window.usualCareGap('feed') : null;
-        if (!gap) return null;
         var last = 0;
         recs().forEach(function (r) {
             var t = Number(r && r.timestamp);
             if (r && r.type === 'feed' && t <= now + 5 * MIN && t > last) last = t;
         });
         if (!last || now - last > 12 * HOUR) return null;
+        var p = (typeof window.feedGapAt === 'function') ? window.feedGapAt(last, now) : null;
+        var gap = p ? p.gap : ((typeof window.usualCareGap === 'function') ? window.usualCareGap('feed') : null);
+        if (!gap) return null;
         var at = Math.round((last + gap * MIN) / (5 * MIN)) * 5 * MIN, h = new Date(at).getHours();
-        if (at > now && (h < 6 || h >= 22)) return null;
-        return { at: at, gap: gap, soft: soft(gap), late: at <= now, last: last };
+        if (!p && at > now && (h < 6 || h >= 22)) return null;
+        if (at <= now && get('tosil_sleep_start')) return null;
+        return { at: at, gap: gap, soft: soft(gap), why: p ? p.why : '', late: at <= now, last: last };
     }
     window.feedNextGuess = function (now) { try { return feedNext(now); } catch (e) { return null; } };
 
     function feedChip() {
         var f = feedNext();
         if (!f) return null;
-        return f.late ? '맘마 먹을 때가 지났어요 (요즘 ' + f.soft + '마다)' : '맘마는 ' + hm(f.at) + '쯤 먹을 때예요 (요즘 ' + f.soft + '마다)';
+        var every = '요즘 ' + (f.why ? f.why + ' ' : '') + f.soft + '마다';   // 356: '요즘 밤엔 3시간 반마다'
+        return f.late ? '맘마 먹을 때가 지났어요 (' + every + ')' : '맘마는 ' + hm(f.at) + '쯤 먹을 때예요 (' + every + ')';
     }
 
     /* 다시 졸릴 때 (sleepwindow.js) — '지금쯤' 대신 그 시각으로 */

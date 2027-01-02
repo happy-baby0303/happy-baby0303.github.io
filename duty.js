@@ -196,7 +196,7 @@
         var feedSub = milkAgo ? joinSub([feedWhat, milkAgo]) + (awayCnt ? "<br>" + awayCnt : "") : joinSub([feedWhat, awayCnt]);
         /* 빌드 348: 다음 맘마 — 들어가는 사람이 제일 먼저 알아야 하는 건 '곧 먹일 때인가' 다 (handnote.js · 요즘 낮 간격) */
         var fn = (typeof window.feedNextGuess === "function") ? window.feedNextGuess() : null;
-        if (fn) feedSub += (feedSub ? "<br>" : "") + '<b style="color:' + INK + ';">' + (fn.late ? "먹을 때가 지났어요" : hhmm(fn.at) + "쯤 먹을 때예요") + "</b> · 요즘 " + fn.soft + "마다";
+        if (fn) feedSub += (feedSub ? "<br>" : "") + '<b style="color:' + INK + ';">' + (fn.late ? "먹을 때가 지났어요" : hhmm(fn.at) + "쯤 먹을 때예요") + "</b> · 요즘 " + (fn.why ? fn.why + " " : "") + fn.soft + "마다";   // 356: 요즘 밤엔 …
         var dpWhat = ld ? (ld.subType === "소변+대변" ? "소변 · 대변" : (ld.subType || "")) : "";
         /* 받은 부탁 — 아래쪽 바통 카드까지 내려가지 않아도 보이게, 맨 위에서 몇 개인지와 첫 부탁을 */
         var myId = myUid(), bat = [];

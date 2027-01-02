@@ -15191,7 +15191,7 @@ window.updateSeniorBriefing = function() {
         const foodLine = fresh(fo) ? clock(fo.timestamp) + ' · 이유식' + (fo.amount ? ' ' + esc(fo.amount + 'g') : '') : '';
         // 이유식이 마지막이면 이유식 줄 위, 수유 줄 아래. 수유가 마지막이면 수유 줄만 (예전과 같다)
         feedSub = meal === fo ? [foodLine, milkLine].filter(Boolean).join('<br>') : milkLine;
-        if (fnx && !fnx.late) feedSub += (feedSub ? '<br>' : '') + '<span style="color:#6A61CE; font-weight:800;">' + clock(fnx.at) + '쯤 다음 맘마예요 · 요즘 ' + esc(fnx.soft) + '마다</span>';   // 350
+        if (fnx && !fnx.late) feedSub += (feedSub ? '<br>' : '') + '<span style="color:#6A61CE; font-weight:800;">' + clock(fnx.at) + '쯤 다음 맘마예요 · 요즘 ' + (fnx.why ? esc(fnx.why) + ' ' : '') + esc(fnx.soft) + '마다</span>';   /* 356: 요즘 밤엔 … */   // 350
     }
 
     let diaperMain = NONE, diaperSub = '';

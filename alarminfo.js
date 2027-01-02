@@ -65,6 +65,54 @@
     }
     window.usualCareGap = usualGap;   // 빌드 348: 넘겨줄 말 · '밖에 있어요' 카드의 다음 맘마 (handnote.js) — 알림과 같은 셈
 
+    /* 빌드 356: 다음 맘마 — 그 시각 근처의 간격으로. 아기는 시간대마다 간격이 다르다 (저녁엔 자주, 밤엔 길게).
+         1. 마지막으로 먹은 시각과 가장 가까운 시각에 시작한 간격 여섯 개 (같은 낮 · 밤 안 · 3시간 안 · 네 개 이상이어야) → 가운데 값
+         2. 모자라면 낮(6~21시) · 밤(21~6시) 통으로 (낮 5개 · 밤 3개 이상). 그것도 모자라면 null
+         3. 최근 3일 간격은 두 번 센다 — 아기는 며칠 새 바뀐다
+         4. 간격은 30분 ~ 8시간 (밤엔 길다 · 8시간 넘게 안 먹은 밤은 통잠이라 간격으로 안 친다)
+       why — 시간대를 말할지: 밤 · 새벽은 늘, 낮은 낮 전체 가운데 값과 15분 넘게 다를 때만 ('요즘 저녁엔 1시간 50분마다') */
+    function feedGaps(now) {
+        var ts = recs().filter(function (r) {
+            var t = Number(r && r.timestamp);
+            return r && r.type === "feed" && t > now - 7 * DAY && t <= now + 5 * MIN;
+        }).map(function (r) { return Number(r.timestamp); }).sort(function (a, b) { return a - b; });
+        var ev = [], out = [];
+        ts.forEach(function (t) { if (!ev.length || t - ev[ev.length - 1] > 10 * MIN) ev.push(t); });
+        for (var i = 1; i < ev.length; i++) {
+            var g = ev[i] - ev[i - 1], d = new Date(ev[i - 1]);
+            if (g < 30 * MIN || g > 8 * HOUR) continue;
+            out.push({ g: g, h: d.getHours() + d.getMinutes() / 60, recent: now - ev[i - 1] < 3 * DAY });
+        }
+        return out;
+    }
+    function wmedian(list) { var a = []; list.forEach(function (x) { a.push(x.g); if (x.recent) a.push(x.g); }); return median(a); }
+    function isNightH(h) { return h >= 21 || h < 6; }
+    function partWord(h) { return h < 6 ? "새벽엔" : h < 11 ? "오전엔" : h < 17 ? "낮엔" : h < 21 ? "저녁엔" : "밤엔"; }
+    function feedGapAt(lastTs, now) {
+        now = now || Date.now();
+        var gaps = feedGaps(now), L = new Date(lastTs), hL = L.getHours() + L.getMinutes() / 60, night = isNightH(hL);
+        var circ = function (a, b) { var x = Math.abs(a - b) % 24; return Math.min(x, 24 - x); };
+        /* 그 시각과 가까운 간격 여섯 개 (같은 낮 · 밤 안 · 3시간 안) — 아기는 날마다 비슷한 시각에 비슷하게 먹는다.
+             ±2시간 반을 통으로 섞었더니 ① 밤 10시 다음에 저녁 몰아 먹기 간격이 섞여 1시간 50분 뒤로,
+             ② 저녁 6시 반 맘마 다음에 이유식 뒤 짧은 간격(1시간)이 섞여 3시간 반 뒤가 아니라 곧 먹을 때로 짐작했다 */
+        var near = gaps.filter(function (x) { return isNightH(x.h) === night && circ(x.h, hL) <= 3; })
+                       .sort(function (a, b) { return circ(a.h, hL) - circ(b.h, hL); }).slice(0, 6);
+        var same = gaps.filter(function (x) { return isNightH(x.h) === night; });
+        var day = gaps.filter(function (x) { return !isNightH(x.h); });
+        var pick = near.length >= 4 ? near : (same.length >= (night ? 3 : 5) ? same : null);
+        if (!pick) return null;
+        var gap = wmedian(pick) / MIN, why = "";
+        if (night) why = partWord(hL);
+        else if (pick === near && day.length >= 5 && Math.abs(wmedian(day) / MIN - gap) >= 15) why = partWord(hL);
+        return { gap: gap, why: why, n: pick.length };
+    }
+    window.feedGapAt = feedGapAt;
+    /* 밤(21~6시)에 시작한 간격의 가운데 값 — 알림 설정 줄 (세 개가 넘어야) */
+    function nightGap() {
+        var n = feedGaps(Date.now()).filter(function (x) { return isNightH(x.h); });
+        return n.length >= 3 ? wmedian(n) / MIN : null;
+    }
+
     function planFor(kind, every) {
         if (typeof window.careAlarmPlan !== "function") return null;
         var over = {}; over[kind] = every;
@@ -85,6 +133,9 @@
     function usualLine(kind) {
         var g = usualGap(kind);
         if (!g) return "";
+        /* 356: 맘마는 밤 간격도 — 밤엔 보통 훨씬 길다 (다음 맘마 짐작이 밤에도 그 셈을 쓴다) */
+        var ng = kind === "feed" ? nightGap() : null;
+        if (ng) return "요즘 낮에는 보통 " + soft(g) + ", 밤에는 " + soft(ng) + " 간격으로 먹었어요 (이유식 포함 · 지난 7일)";
         return "요즘 낮에는 보통 " + soft(g) + " 간격으로 " + (kind === "feed" ? "먹었어요 (이유식 포함 · 지난 7일)" : "갈았어요 (지난 7일)");
     }
 
